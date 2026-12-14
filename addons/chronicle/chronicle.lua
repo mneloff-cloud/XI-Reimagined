@@ -1,0 +1,740 @@
+-- XI: Chronicle - standalone Ashita v4 story overlay.
+-- Original implementation. No server changes or input interception.
+addon.name = 'chronicle';
+addon.author = 'Matt and Asher';
+addon.version = '0.6.5';
+addon.desc = 'Classic JRPG dialogue panels and session dialogue history.';
+require('common');
+local imgui = require('imgui');
+local settings = require('settings');
+local bit = require('bit');
+
+local defaults = T{
+    enabled = true, layout = 'classic', theme = 'midnight',
+    font = 90, width = 0.92, bottom = 0.22, opacity = 1.00,
+    tv_defaults_applied = false, tv_large_applied = false, tv_native_applied = false, tv_direct_applied = false, renderer = 'direct',
+    delay = 12, speed = 0, systems = true, extra = false,
+    combat = false, dismiss = true, cinematic = true, npcquiet = true,
+};
+local cfg = defaults;
+local current, previous, last = nil, nil, nil;
+local history, sides = {}, {};
+local next_side, serial = 0, 0;
+local history_open, options_open = {false}, {false};
+local debug_mode = false;
+local renderer_ready = false;
+local player_event = false;
+local clock = os.time;
+-- Windows wall-clock timer and CP932 decoder, optional for portable tests.
+local decode = function(s) return (s:gsub('[\128-\255]', '?')); end;
+local okffi, ffi = pcall(require, 'ffi');
+if okffi then
+    local ok = pcall(function()
+        ffi.cdef[[unsigned long __stdcall GetTickCount(void);
+        int __stdcall MultiByteToWideChar(unsigned int, unsigned long, const char*, int, wchar_t*, int);
+        int __stdcall WideCharToMultiByte(unsigned int, unsigned long, const wchar_t*, int, char*, int, const char*, int*);]];
+        local kernel = ffi.load('kernel32');
+        clock = function() return tonumber(kernel.GetTickCount()) / 1000; end;
+        decode = function(s)
+            if #s == 0 then return s; end
+            local n = kernel.MultiByteToWideChar(932, 0, s, #s, nil, 0);
+            if n <= 0 then return (s:gsub('[\128-\255]', '?')); end
+            local wide = ffi.new('wchar_t[?]', n);
+            kernel.MultiByteToWideChar(932, 0, s, #s, wide, n);
+            local m = kernel.WideCharToMultiByte(65001, 0, wide, n, nil, 0, nil, nil);
+            if m <= 0 then return (s:gsub('[\128-\255]', '?')); end
+            local out = ffi.new('char[?]', m);
+            kernel.WideCharToMultiByte(65001, 0, wide, n, out, m, nil, nil);
+            return ffi.string(out, m);
+        end;
+    end);
+end
+local function elapsed(t)
+    local d = clock() - t;
+    if d < 0 then d = d + 4294967.296; end
+    return d;
+end
+local function say(s) print('[Chronicle] ' .. s); end
+local function trim(s) return (s:gsub('^%s+', ''):gsub('%s+$', '')); end
+local function clamp(x, a, b) return math.max(a, math.min(b, x)); end
+local themes = {
+    midnight = {bg={0.055,0.075,0.12}, edge={0.46,0.48,0.53,1}, text={0.86,0.83,0.76,1}, names={{0.83,0.72,0.49,1},{0.69,0.76,0.85,1}}},
+    dusk = {bg={0.19,0.15,0.19}, edge={0.48,0.40,0.47,1}, text={0.85,0.81,0.80,1}, names={{0.81,0.68,0.57,1},{0.73,0.67,0.82,1}}},
+    slate = {bg={0.13,0.17,0.17}, edge={0.40,0.49,0.47,1}, text={0.81,0.85,0.81,1}, names={{0.77,0.72,0.57,1},{0.60,0.77,0.72,1}}},
+};
+local function normalize()
+    if cfg.npcquiet==nil then cfg.npcquiet=true; end
+    cfg.font = clamp(tonumber(cfg.font) or 90, 18, 180);
+    cfg.width = clamp(tonumber(cfg.width) or .82, .40, .94);
+    cfg.bottom = clamp(tonumber(cfg.bottom) or .22, .02, .65);
+    cfg.opacity = clamp(tonumber(cfg.opacity) or 1.00, .50, 1);
+    cfg.delay = clamp(tonumber(cfg.delay) or 12, 3, 60);
+    cfg.speed = clamp(tonumber(cfg.speed) or 0, 0, 150);
+    if not themes[cfg.theme] then cfg.theme = 'midnight'; end
+    if cfg.renderer ~= 'imgui' and cfg.renderer ~= 'native' then cfg.renderer='direct'; end
+    if cfg.layout ~= 'comic' then cfg.layout = 'classic'; end
+end
+local function save() normalize(); settings.save(); end
+
+-- FFXI NPC text arrives as CP932 with embedded formatting and prompt bytes.
+local function parse(raw)
+    if type(raw) ~= 'string' then return nil; end
+    local prompt = raw:find('\127[1234567]') ~= nil;
+    local auto = raw:find('\127[456][\001-\006]') ~= nil;
+    local s = raw:gsub('\127[456][\001-\006]', ''):gsub('\127[1234567]', '');
+    -- Special FFXI characters not represented by standard CP932.
+    s = s:gsub('\135\178', '"'):gsub('\135\179', '"'):gsub('\136\105', 'e');
+    s = s:gsub(string.char(239)..'%%%$', '[Water]'):gsub(string.char(239)..'%%%%', '[Light]');
+    local elements = {'Fire','Ice','Wind','Lightning'};
+    for i, name in ipairs(elements) do s = s:gsub(string.char(239,30+i), '['..name..']'); end
+    s = s:gsub('\239\038', '[Dark]');
+    s = s:gsub('[\030\031].', ''):gsub('\007', '\n'):gsub('\r\n', '\n'):gsub('\r','\n');
+    s = s:gsub('[%z\001-\008\011\012\014-\031\127]', '');
+    s = trim(s);
+    if s == '' then return nil, auto; end
+    local name, text = s:match('^([^\n:]+):%s*(.*)$');
+    if not name or #name > 48 then name, text = nil, s; end
+    name = name and trim(decode(trim(name))) or nil;
+    text = trim(decode(text));
+    if text == '' then return nil, auto; end
+    return {name=name, text=text, prompt=prompt and not auto}, auto;
+end
+-- Native interface visibility is optional and independent of the chat stream.
+-- Signature references: onimitch/ffxi-balloon-ashitav4/helpers.lua.
+-- No client files are patched. Only restore a flag we changed ourselves.
+local native = {menu=0, visibility=0, owned=nil, disabled=false};
+local function init_native()
+    local ok = pcall(function()
+        native.menu = ashita.memory.find('FFXiMain.dll',0,'8B480C85C974??8B510885D274??3B05',16,0);
+        native.visibility = ashita.memory.find('FFXiMain.dll',0,'8B4424046A016A0050B9????????E8????????F6D81BC040C3',0,0);
+    end);
+    native.disabled = not ok or not native.menu or native.menu==0 or not native.visibility or native.visibility==0;
+end
+local function ptr(addr)
+    if not addr or addr<0x10000 then return nil; end
+    local v=ashita.memory.read_uint32(addr);
+    if not v or v<0x10000 then return nil; end
+    return v;
+end
+local function native_state()
+    if native.disabled then return nil; end
+    local ok,addr,menu = pcall(function()
+        local base=ptr(native.visibility+10);
+        local mp=ptr(native.menu);
+        if not base or not mp then return nil; end
+        local obj=ashita.memory.read_uint32(mp);
+        if obj==0 then return base+0xB4,''; end
+        local header=ptr(obj+4);
+        if not header then return nil; end
+        local name=ashita.memory.read_string(header+0x46,16);
+        if type(name)~='string' then return nil; end
+        return base+0xB4,trim(name:gsub('%z',''));
+    end);
+    if ok and addr then return addr,menu; end
+    return nil;
+end
+local function restore_native()
+    if not native.owned then return; end
+    local old=native.owned;
+    local ok,restored=pcall(function()
+        -- Never write to a stale pointer after a client state transition.
+        local base=ptr(native.visibility+10);
+        if not base or base+0xB4~=old then return false; end
+        local value=ashita.memory.read_uint8(old);
+        if value==1 then ashita.memory.write_uint8(old,0); end
+        return value==0 or value==1;
+    end);
+    if ok and restored then native.owned=nil; end
+end
+local function update_native(st)
+    if not cfg.cinematic or not cfg.enabled or not current or current.demo or options_open[1] or history_open[1] or st~=4 then
+        restore_native(); return;
+    end
+    local addr, menu=native_state();
+    -- Fail open whenever any native menu is present, including choice and chat input.
+    if not addr or menu~='' then restore_native(); return; end
+    if native.owned then
+        if native.owned~=addr then restore_native(); return; end
+        -- If another UI system/player has restored the UI, don't fight it.
+        local ok,v=pcall(ashita.memory.read_uint8,addr);
+        if not ok or v~=1 then native.owned=nil; current.no_hide=true; end
+        return;
+    end
+    if current.no_hide then return; end
+    local ok,v=pcall(ashita.memory.read_uint8,addr);
+    if ok and v==0 then
+        local wrote=pcall(ashita.memory.write_uint8,addr,1);
+        if wrote then native.owned=addr; end
+    end
+end
+local function close(reset_scene)
+    restore_native();
+    current, previous = nil, nil;
+    if reset_scene then sides, next_side, last = {}, 0, nil; end
+end
+local function show(line, demo)
+    if not line then return; end
+    if current and current.name == line.name and current.text == line.text and elapsed(current.at) < .25 then return; end
+    if not current and (not last or elapsed(last.at) > 40) then sides, next_side = {}, 0; end
+    serial = serial + 1;
+    local key = line.name or '';
+    if sides[key] == nil then sides[key] = next_side; next_side = 1-next_side; end
+    line.side, line.at, line.id, line.demo = sides[key], clock(), serial, demo or false;
+    previous = current or (last and elapsed(last.at) < 40 and last or nil);
+    if previous and previous.demo ~= (demo or false) then previous = nil; end
+    current, last = line, line;
+    if not demo then
+        history[#history+1] = {name=line.name, text=line.text, time=os.date('%H:%M'), side=line.side};
+        if #history > 250 then table.remove(history,1); end
+    end
+end
+local function status()
+    local ok, ent = pcall(GetPlayerEntity);
+    if ok and ent then return tonumber(ent.StatusServer); end
+    return nil;
+end
+-- Read-only entity identity fallback. Use target and interaction target, not a global name list.
+local function target_matches(name)
+    if type(name)~='string' or name=='' then return false end
+    local ok, match=pcall(function()
+        local mm=AshitaCore:GetMemoryManager(); local tm=mm:GetTarget(); local em=mm:GetEntity();
+        local function matches(idx)
+            idx=tonumber(idx); if not idx or idx<=0 or idx>=2304 then return false end
+            local n=em:GetName(idx); local flags=tonumber(em:GetSpawnFlags(idx)) or 0;
+            return type(n)=='string' and n:lower()==name:lower() and bit.band(flags,2)~=0 and bit.band(flags,1)==0;
+        end
+        if matches(tm:GetTargetIndex(0)) then return true end
+        local subok,sub=pcall(function() return tm:GetTargetIndex(tm:GetIsSubTargetActive()) end);
+        if subok and matches(sub) then return true end
+        local p=GetPlayerEntity(); if p and matches(p.InteractionTargetIndex) then return true end
+        return false;
+    end);
+    return ok and match==true;
+end
+local function npc_mode(mode,name,st,matched,injected)
+    -- An exact live NPC identity can admit alternate modes, including injected offline dialogue.
+    -- Never infer an NPC from a colon alone. Unmatched injected lines remain excluded.
+    if matched then return true end
+    if injected then return false end
+    if mode==150 then return true end
+    if mode==142 or mode==144 or mode==152 then return name~=nil end
+    if mode==151 then return st==4 end
+    return false;
+end
+-- UTF-8 safe text reveal; no split multi-byte character.
+local function reveal(s, n)
+    local i, count = 1, 0;
+    while i <= #s and count < n do
+        local b = s:byte(i);
+        i = i + (b < 128 and 1 or b < 224 and 2 or b < 240 and 3 or 4);
+        count = count + 1;
+    end
+    return s:sub(1, i-1);
+end
+-- Verify actual font size, not merely whether a Lua binding accepted arguments.
+local dialogue_font, fallback_font, fallback_failed;
+local native_error;
+local font_report = 'No dialogue rendered yet.';
+local function load_dialogue_font()
+    -- The existing Ashita font is the safest option; do not register a new atlas at runtime.
+end
+local function font_end(mode)
+    if mode=='push' then imgui.PopFont();
+    elseif mode=='scale' then pcall(imgui.SetWindowFontScale,1); end
+end
+local function actual_size()
+    local ok,n=pcall(imgui.GetFontSize);
+    return ok and tonumber(n) or 0;
+end
+local function font_begin(px)
+    if imgui.PushFont and imgui.GetFont then
+        local font=imgui.GetFont();
+        local request=px;
+        for i=1,2 do
+            local ok=pcall(imgui.PushFont,font,request);
+            if not ok then break; end
+            local got=actual_size();
+            if got>=px*.90 and got<=px*1.15 then return 'push',got; end
+            imgui.PopFont();
+            if got<=0 then break; end
+            request=math.min(200,request*px/got);
+        end
+    end
+    if imgui.SetWindowFontScale then
+        local ok=pcall(imgui.SetWindowFontScale,1);
+        local before=actual_size();
+        if ok and before>0 and pcall(imgui.SetWindowFontScale,px/before) then
+            local got=actual_size();
+            if got>=px*.90 and got<=px*1.15 then return 'scale',got; end
+        end
+        pcall(imgui.SetWindowFontScale,1);
+    end
+    return nil,actual_size();
+end
+local function hide_fallback()
+    if fallback_font then pcall(function() fallback_font.visible=false; end); end
+end
+local function release_fallback()
+    if fallback_font then pcall(function() fallback_font:destroy(); end); fallback_font=nil; end
+end
+local function argb(c,a)
+    return math.floor((a or c[4] or 1)*255+.5)*16777216 + math.floor(c[1]*255+.5)*65536 + math.floor(c[2]*255+.5)*256 + math.floor(c[3]*255+.5);
+end
+local function wrap_for_font(f,text,maxw)
+    local out={};
+    for raw in (text..'\n'):gmatch('(.-)\n') do
+        local line='';
+        for word in raw:gmatch('%S+') do
+            local candidate=line=='' and word or line..' '..word;
+            f.text=candidate;
+            local w=f:get_text_size();
+            if (tonumber(w) or 0)>maxw and line~='' then out[#out+1]=line; line=word;
+            else line=candidate; end
+        end
+        out[#out+1]=line;
+    end
+    return table.concat(out,'\n');
+end
+local fallback_key, fallback_ok;
+local function native_font_panel(px,sw,sh,width,x,y,comic,scale)
+    if fallback_failed then return false; end
+    local key=table.concat({current.id,comic and previous and previous.id or 0,px,sw,sh,width,x,y,cfg.theme,cfg.opacity,cfg.speed,cfg.speed>0 and math.floor(elapsed(current.at)*cfg.speed) or 0},':');
+    if key==fallback_key and fallback_font and fallback_ok then fallback_font.visible=true; return true; end
+    local ok,err=pcall(function()
+        if not fallback_font then
+            local fonts=require('fonts');
+            fallback_font=fonts.new({visible=false,can_focus=false,locked=true,lockedz=true,font_family='Arial',bold=true,font_height=math.floor(px),padding=0.15,auto_resize=true,color=0xFFF0E8D8,color_outline=0xFF101624,background={visible=true,can_focus=false,locked=true,lockedz=true,color=0xFF101624}});
+        end
+        local f=fallback_font; local t=themes[cfg.theme];
+        local size=math.floor(px);
+        local text=current.text;
+        if cfg.speed>0 then text=reveal(text,math.floor(elapsed(current.at)*cfg.speed)); end
+        local full=(current.name and current.name..'\n' or '')..text..(current.prompt and '\n>' or '');
+        if current.demo and current.diagnostic then full=full..'\n[NATIVE FONT TEST]'; end
+        if comic and previous and previous.name~=current.name and previous.id~=current.id then full=(previous.name and previous.name..'\n' or '')..previous.text..'\n\n'..full; end
+        f.visible=false; f.color=argb(t.text); f.background.color=argb(t.bg,cfg.opacity);
+        local w,h;
+        f.font_height=size; f.text='Ag';
+        local _,sampleh=f:get_text_size(); sampleh=tonumber(sampleh) or 0;
+        if sampleh<=0 then error('Native font measurement returned zero height'); end;
+        -- Some builds interpret font heights in different coordinate units.
+        if sampleh>0 and sampleh<size*.65 then size=math.min(math.floor(180*scale),math.floor(size*size/sampleh)); end
+        repeat
+            f.font_height=size;
+            f.text=wrap_for_font(f,full,math.max(100,width-70*scale));
+            w,h=f:get_text_size(); w=tonumber(w) or width; h=tonumber(h) or size*4;
+            if h<=y-48*scale and w<=width+20*scale or size<=18 then break; end
+            size=math.max(18,math.floor(size*.87));
+        until false;
+        f.position_x=math.floor(math.max(12*scale,math.min(sw-w-40*scale,comic and x or (sw-w)/2)));
+        f.position_y=math.floor(math.max(12*scale,y-h-32*scale));
+        f.visible=true;
+        font_report=string.format('Native Arial Bold: height setting %d, requested %.0f, measured block %.0fx%.0f, screen %.0fx%.0f.',size,px,w,h,sw,sh);
+    end);
+    if not ok then fallback_failed=true; native_error=tostring(err); hide_fallback(); font_report='Native font unavailable: '..native_error; return false; end
+    fallback_key=key; fallback_ok=true; return true;
+end
+local function color(c, alpha) return {c[1],c[2],c[3],alpha or c[4] or 1}; end
+local function text_wrapped(s)
+    imgui.PushTextWrapPos(0);
+    imgui.TextUnformatted(s);
+    imgui.PopTextWrapPos();
+end
+local function panel(line, old)
+    local t = themes[cfg.theme];
+    if line.name then
+        imgui.PushStyleColor(ImGuiCol_Text, color(t.names[line.side+1],old and .73 or 1));
+        imgui.TextUnformatted(line.name);
+        imgui.PopStyleColor();
+        imgui.Separator();
+    end
+    imgui.PushStyleColor(ImGuiCol_Text, color(t.text,old and .72 or 1));
+    local text = line.text;
+    if not old and cfg.speed > 0 then text = reveal(text, math.floor(elapsed(line.at)*cfg.speed)); end
+    text_wrapped(text);
+    imgui.PopStyleColor();
+    if not old and line.prompt then
+        imgui.PushStyleColor(ImGuiCol_Text, color(t.edge,1));
+        local arrow='>';
+        local aw=imgui.CalcTextSize(arrow);
+        if type(aw)~='number' then local ok,v=pcall(function() return aw.x or aw[1]; end); aw=ok and tonumber(v) or 16; end
+        imgui.SetCursorPosX(math.max(imgui.GetCursorPosX(),imgui.GetWindowWidth()-24-aw));
+        imgui.TextUnformatted(arrow);
+        imgui.PopStyleColor();
+    end
+end
+-- Direct-sized renderer: use the current ImGui binding in the actual dialogue window.
+-- Do not probe a different window or reject the font based on a stale GetFontSize.
+local direct_error;
+local function text_measure(s)
+    local a,b=imgui.CalcTextSize(s);
+    if type(a)=='number' then return a,tonumber(b) or 0; end
+    local ok,x,y=pcall(function() return a.x or a[1],a.y or a[2]; end);
+    if ok then return tonumber(x) or 0,tonumber(y) or 0; end
+    return 0,0;
+end
+local function draw_sized_dialogue(sw,sh,width,x,y,comic,scale)
+    local t=themes[cfg.theme];
+    local flags=bit.bor(ImGuiWindowFlags_NoTitleBar,ImGuiWindowFlags_NoResize,ImGuiWindowFlags_NoMove,
+        ImGuiWindowFlags_NoSavedSettings,ImGuiWindowFlags_NoFocusOnAppearing,ImGuiWindowFlags_NoInputs,
+        ImGuiWindowFlags_NoCollapse,ImGuiWindowFlags_NoScrollbar,ImGuiWindowFlags_NoBackground);
+    -- Fixed full-screen canvas; no auto-size feedback loop or text clipping from old panel.
+    imgui.SetNextWindowPos({0,0},ImGuiCond_Always);
+    imgui.SetNextWindowSize({sw,sh},ImGuiCond_Always);
+    imgui.PushStyleVar(ImGuiStyleVar_WindowPadding,{0,0});
+    imgui.PushStyleVar(ImGuiStyleVar_WindowBorderSize,0);
+    local began=imgui.Begin('##chronicle_direct_canvas',nil,flags);
+    local pushed=false; local scale_style, old_main;
+    local function restore_scale()
+        if scale_style and old_main then pcall(function() scale_style.FontScaleMain=old_main; end); scale_style=nil; old_main=nil; end
+    end
+    local ok,err=pcall(function()
+        if not began then return; end
+        local draw=imgui.GetWindowDrawList();
+        local font=imgui.GetFont();
+        local base=math.max(1,tonumber(imgui.GetFontSize()) or 16);
+        local pad=math.floor(28*scale);
+        local maxw=width-pad*2;
+        local has_old=comic and previous and previous.name~=current.name and previous.id~=current.id;
+        local entries={};
+        if has_old then entries[#entries+1]={line=previous,old=true}; end
+        entries[#entries+1]={line=current,old=false};
+        local requested=math.floor(cfg.font*scale+.5);
+        local px=requested;
+        local function measure(s,size)
+            local w=text_measure(s);
+            if w<=0 then w=#s*base*.62; end
+            return w*size/base;
+        end
+        local function split_text(s,size)
+            local lines={};
+            for raw in (s..'\n'):gmatch('(.-)\n') do
+                local line='';
+                for word in raw:gmatch('%S+') do
+                    local candidate=line=='' and word or line..' '..word;
+                    if line~='' and measure(candidate,size)>maxw then lines[#lines+1]=line; line=word;
+                    else line=candidate; end
+                    -- Split exceptionally long tokens on UTF-8 character boundaries.
+                    if measure(line,size)>maxw then
+                        local rest=line; local part='';
+                        for ch in rest:gmatch('[%z\1-\127\194-\244][\128-\191]*') do
+                            if part~='' and measure(part..ch,size)>maxw then lines[#lines+1]=part; part=ch; else part=part..ch; end
+                        end
+                        line=part;
+                    end
+                end
+                lines[#lines+1]=line;
+            end
+            return lines;
+        end
+        local rows,total;
+        local function layout(size)
+            local r={}; local h=pad*2;
+            for _,entry in ipairs(entries) do
+                if entry.line.name then
+                    local nsize=math.floor(size*.76);
+                    for _,line in ipairs(split_text(entry.line.name,nsize)) do r[#r+1]={text=line,size=nsize,step=nsize*1.20,col=t.names[entry.line.side+1]}; h=h+nsize*1.20; end
+                    h=h+8*scale; r[#r+1]={step=8*scale,rule=true};
+                end
+                local full=entry.line.text;
+                local showtext=full;
+                if not entry.old and cfg.speed>0 then showtext=reveal(full,math.floor(elapsed(entry.line.at)*cfg.speed)); end
+                local shown=split_text(showtext,size); local all=split_text(full,size);
+                for i=1,#all do r[#r+1]={text=shown[i] or '',size=size,step=size*1.20,col=t.text,alpha=entry.old and .72 or 1}; h=h+size*1.20; end
+                if entry.old then r[#r+1]={step=18*scale,rule=true}; h=h+18*scale; end
+            end
+            if current.prompt then h=h+size*.58; r[#r+1]={text='>',size=size*.55,step=size*.58,col=t.edge,right=true}; end
+            return r,h;
+        end
+        repeat
+            rows,total=layout(px);
+            if total<=y-18*scale or px<=math.max(16,math.floor(18*scale)) then break; end
+            px=math.max(math.max(16,math.floor(18*scale)),math.floor(px*.90));
+        until false;
+        local top=math.max(10*scale,y-total);
+        local function u32(c,a) return imgui.GetColorU32({c[1],c[2],c[3],a or c[4] or 1}); end
+        -- Test the explicit-size draw-list overload with transparent text before drawing.
+        local function sized(s,size,tx,ty,col)
+            draw:AddText(font,size,{tx,ty},col,s);
+        end
+        local mode='explicit-size draw list';
+        local explicit=pcall(sized,'Ag',px,0,0,0);
+        local function put(row,tx,ty)
+            if explicit then sized(row.text,row.size,tx,ty,u32(row.col,row.alpha)); return; end
+            -- Use exactly the PushFont path that Echo uses, in this real canvas.
+            -- No size validation rejection; on modern clients compensate for DPI/style scaling.
+            local function push(size)
+                local good=pcall(imgui.PushFont,font,size);
+                if not good then error('PushFont(font,size) not supported'); end
+                pushed=true;
+                local got=tonumber(imgui.GetFontSize()) or 0;
+                if got>0 and math.abs(got-size)>size*.12 then
+                    imgui.PopFont(); pushed=false;
+                    local corrected=size*size/got;
+                    imgui.PushFont(font,corrected); pushed=true;
+                end
+                return tonumber(imgui.GetFontSize()) or 0;
+            end
+            local got=push(row.size);
+            if got<row.size*.70 then
+                imgui.PopFont(); pushed=false;
+                -- Modern ImGui's style scaling is the alternative when the binding ignores size.
+                local style=imgui.GetStyle and imgui.GetStyle();
+                local main=style and tonumber(style.FontScaleMain);
+                if main and main>0 and got>0 then
+                    scale_style=style; old_main=main;
+                    style.FontScaleMain=main*row.size/got;
+                    imgui.PushFont(font,row.size); pushed=true;
+                    got=tonumber(imgui.GetFontSize()) or 0;
+                end
+                if got<row.size*.70 or got>row.size*1.4 then error(string.format('Requested %.0f but returned %.0f',row.size,got)); end
+            end
+            draw:AddText({tx,ty},u32(row.col,row.alpha),row.text);
+            restore_scale(); imgui.PopFont(); pushed=false;
+            mode=string.format('PushFont draw list (%.0fpx actual for %.0fpx row)',got,row.size);
+        end
+        draw:AddRectFilled({x,top},{x+width,math.min(sh-8,y)},u32(t.edge),6*scale);
+        draw:AddRectFilled({x+3*scale,top+3*scale},{x+width-3*scale,math.min(sh-8,y)-3*scale},u32(t.bg,cfg.opacity),4*scale);
+        local yy=top+pad;
+        for _,r in ipairs(rows) do
+            if r.rule then draw:AddRectFilled({x+pad,yy+2*scale},{x+width-pad,yy+4*scale},u32(t.edge,.60));
+            elseif r.text~='' then local tx=r.right and x+width-pad-measure(r.text,r.size) or x+pad; put(r,tx,yy); end
+            yy=yy+r.step;
+        end
+        font_report=string.format('Direct: %s; requested %dpx; fitted %dpx; base %.0fpx; screen %.0fx%.0f.',mode,requested,px,base,sw,sh);
+        if current.demo and current.diagnostic then
+            -- Put the diagnostic on screen as well, so Echo cannot hide it.
+            local txt=string.format('Chronicle 0.6.0 | requested %d | fitted %d | base %.0f | %s',requested,px,base,explicit and 'direct' or 'push');
+            draw:AddRectFilled({12,12},{sw-12,52*scale},u32(t.bg,1));
+            put({text=txt,size=math.floor(24*scale),col=t.text},20,16);
+        end
+    end);
+    restore_scale();
+    if pushed then pcall(imgui.PopFont); end
+    imgui.End(); imgui.PopStyleVar(2);
+    if not ok then direct_error=tostring(err); return false; end
+    return began;
+end
+local function draw_dialogue()
+    if not current then hide_fallback(); return; end
+    local screen=imgui.GetIO().DisplaySize;
+    local sw,sh=screen.x,screen.y;
+    if sw<100 or sh<100 then return; end
+    local scale=clamp(sh/1080,.65,2.0);
+    local comic=cfg.layout=='comic'; local t=themes[cfg.theme];
+    local width=math.floor(sw*cfg.width*(comic and .83 or 1));
+    local x=comic and (current.side==0 and sw*.06 or sw*.94-width) or (sw-width)/2;
+    local y=sh*(1-cfg.bottom);
+    if cfg.renderer=='direct' and not direct_error then
+        hide_fallback();
+        if draw_sized_dialogue(sw,sh,width,x,y,comic,scale) then return true; end
+    end
+    if cfg.renderer~='imgui' and native_font_panel(cfg.font*scale,sw,sh,width,x,y,comic,scale) then return true; end
+    hide_fallback();
+    -- Last-resort dialogue renderer: keep the text available even if scaling fails.
+    local flags=bit.bor(ImGuiWindowFlags_NoTitleBar,ImGuiWindowFlags_NoResize,ImGuiWindowFlags_NoMove,
+        ImGuiWindowFlags_NoSavedSettings,ImGuiWindowFlags_NoFocusOnAppearing,ImGuiWindowFlags_NoInputs,
+        ImGuiWindowFlags_AlwaysAutoResize,ImGuiWindowFlags_NoCollapse,ImGuiWindowFlags_NoScrollbar);
+    imgui.SetNextWindowPos({x,y},ImGuiCond_Always,{0,1}); imgui.SetNextWindowSize({width,0},ImGuiCond_Always);
+    imgui.PushStyleVar(ImGuiStyleVar_WindowPadding,{30*scale,22*scale});
+    imgui.PushStyleVar(ImGuiStyleVar_WindowRounding,6*scale); imgui.PushStyleVar(ImGuiStyleVar_WindowBorderSize,3*scale);
+    imgui.PushStyleColor(ImGuiCol_WindowBg,color(t.bg,cfg.opacity)); imgui.PushStyleColor(ImGuiCol_Border,t.edge);
+    local began=imgui.Begin('##chronicle_dialogue',nil,flags);
+    if began then
+        local pushed=pcall(imgui.PushFont,imgui.GetFont(),cfg.font*scale);
+        local actual=actual_size();
+        if comic and previous and previous.name~=current.name and previous.id~=current.id then panel(previous,true); imgui.Separator(); end
+        panel(current,false);
+        if pushed then imgui.PopFont(); end
+        font_report=string.format('Legacy ImGui: %.0fpx reported, %.0fpx requested.',actual,cfg.font*scale);
+        if current.demo and current.diagnostic then imgui.TextUnformatted(font_report..' | '..(direct_error or native_error or '')); end
+    end
+    imgui.End(); imgui.PopStyleColor(2); imgui.PopStyleVar(3);
+    return began;
+end
+local function draw_history()
+    if not history_open[1] then return; end
+    imgui.SetNextWindowSize({760,480},ImGuiCond_FirstUseEver);
+    if imgui.Begin('Chronicle - dialogue history',history_open) then
+        imgui.TextUnformatted('Session history | last 250 lines');
+        if imgui.Button('Clear history') then history = {}; end
+        imgui.SameLine();
+        if imgui.Button('Close') then history_open[1] = false; end
+        imgui.Separator();
+        -- Newest first; standard ImGui window scrolling, no child API dependency.
+        for i=#history,1,-1 do
+            local h=history[i];
+            imgui.PushStyleColor(ImGuiCol_Text,themes[cfg.theme].names[h.side+1]);
+            imgui.TextUnformatted(h.time..'  '..(h.name or 'Narration')); imgui.PopStyleColor();
+            text_wrapped(h.text); imgui.Separator();
+        end
+    end
+    imgui.End();
+end
+local function draw_options()
+    if not options_open[1] then return; end
+    imgui.SetNextWindowSize({440,420},ImGuiCond_FirstUseEver);
+    if imgui.Begin('XI: Chronicle - settings',options_open) then
+        imgui.TextUnformatted('Classic story dialogue');
+        if imgui.Button(cfg.enabled and 'Enabled' or 'Disabled') then cfg.enabled=not cfg.enabled; close(true); save(); end
+        imgui.SameLine(); if imgui.Button('Preview') then
+            show({name='Lion',text='The road ahead is ours to discover.',prompt=true},true);
+        end
+        imgui.Separator();
+        if imgui.Button('Classic') then cfg.layout='classic'; save(); end
+        imgui.SameLine(); if imgui.Button('Comic') then cfg.layout='comic'; save(); end
+        imgui.TextUnformatted('Layout: '..cfg.layout);
+        for i,name in ipairs({'midnight','dusk','slate'}) do
+            if i>1 then imgui.SameLine(); end
+            if imgui.Button(name) then cfg.theme=name; save(); end
+        end
+        local function adjust(label,key,step,fmt)
+            imgui.TextUnformatted(label..': '..string.format(fmt,cfg[key]));
+            imgui.SameLine(); if imgui.Button('-##'..key) then cfg[key]=cfg[key]-step; save(); end
+            imgui.SameLine(); if imgui.Button('+##'..key) then cfg[key]=cfg[key]+step; save(); end
+        end
+        adjust('Font','font',8,'%.0f'); adjust('Width','width',.05,'%.2f');
+        adjust('Bottom margin','bottom',.05,'%.2f'); adjust('Opacity','opacity',.05,'%.2f');
+        adjust('Timed dialogue seconds','delay',2,'%.0f'); adjust('Reveal chars/sec','speed',10,'%.0f');
+        if imgui.Button(cfg.npcquiet and 'Quiet NPC log: ON' or 'Quiet NPC log: OFF') then cfg.npcquiet=not cfg.npcquiet; save(); end
+        if imgui.Button(cfg.cinematic and 'Cinematic UI: ON' or 'Cinematic UI: OFF') then cfg.cinematic=not cfg.cinematic; restore_native(); save(); end
+        if imgui.Button('History') then history_open[1]=true; end
+        imgui.SameLine(); if imgui.Button('Close settings') then options_open[1]=false; end
+    end
+    imgui.End();
+end
+ashita.events.register('load','chronicle_load',function()
+    cfg=settings.load(defaults); normalize();
+    if not cfg.tv_defaults_applied then
+        -- Upgrade old defaults once; retain any explicitly different settings.
+        if cfg.font==26 then cfg.font=42; end
+        if cfg.width==0.70 then cfg.width=0.82; end
+        if cfg.opacity==0.96 then cfg.opacity=1.00; end
+        cfg.tv_defaults_applied=true; settings.save();
+    end
+    if not cfg.tv_large_applied then
+        if cfg.font<76 then cfg.font=76; end
+        if cfg.width==.82 then cfg.width=.88; end
+        cfg.tv_large_applied=true; settings.save();
+    end
+    if not cfg.tv_native_applied then
+        cfg.font=math.max(90,cfg.font); cfg.width=math.max(.92,cfg.width); cfg.renderer='native'; cfg.tv_native_applied=true; settings.save();
+    end
+    if not cfg.tv_direct_applied then
+        cfg.font=math.max(90,cfg.font); cfg.renderer='direct'; cfg.tv_direct_applied=true; settings.save();
+    end
+    init_native();
+    load_dialogue_font();
+    settings.register('settings','chronicle_settings',function(s) if s then cfg=s; normalize(); end end);
+    say('Loaded v0.6.5. /chronicle test or /chronicle settings');
+    if native.disabled then say('Native UI signatures unavailable; cinematic hiding disabled.'); end
+end);
+ashita.events.register('unload','chronicle_unload',function() restore_native(); release_fallback(); settings.save(); end);
+ashita.events.register('text_in','chronicle_text',function(e)
+    if not cfg.enabled then return; end
+    local mode=bit.band(tonumber(e.mode) or 0,255);
+    local st=status();
+    local line, auto=parse(e.message);
+    if not line then if auto and mode==150 and not e.injected then close(false); end; return; end
+    local matched=target_matches(line.name);
+    local accepted=npc_mode(mode,line.name,st,matched,e.injected);
+    if not accepted then return; end
+    if not matched and ((not cfg.combat and st==1) or (mode==151 and not cfg.systems)) then return; end
+    -- Preserve recent named context for plain, unnamed NPC continuation lines.
+    local continuation=not line.name and not e.injected and mode==150 and current and not current.demo
+        and current.name~=nil and target_matches(current.name) and elapsed(current.at)<20;
+    if continuation then
+        local t=line.text:lower();
+        if t:match('^you obtain ') or t:match('^you receive ') or t:match('^you have received ')
+            or t:match("^you've received ") or t:match('^you are now taking part in ') then continuation=false; end
+    end
+    if debug_mode then say('mode '..mode..' / '..(line.name or 'narration')); end
+    -- Mode 142 is already recognized by Voices. Display it without any new native UI hiding or blocking.
+    if mode==142 then line.no_hide=true; end
+    show(line,false);
+    if mode==142 then restore_native(); return; end
+    -- Only suppress text already admitted to Chronicle; never suppress prompt/control frames.
+    -- Color tags, line breaks and trailing NUL are formatting, not interactive controls.
+    local raw=e.message:gsub('[\030\031].',''):gsub('%z+$',''):gsub('[\007\010\013]','');
+    local plain=not raw:find('[%z\001-\031\127]');
+    local safe_mode=matched or (not e.injected and (mode==144 or mode==150 or mode==152));
+    local safe_state=st==0;
+    if st==4 then
+        -- Only plain dialogue in a known menu-free event; fail open if memory lookup fails.
+        local _, menu=native_state(); safe_state=menu=='';
+    end
+    if cfg.npcquiet and renderer_ready and not e.blocked and safe_mode and safe_state
+        and (line.name or continuation) and not line.prompt and not auto and plain
+        and not options_open[1] and not history_open[1] then
+        e.blocked=true;
+    end
+end);
+ashita.events.register('packet_in','chronicle_zone',function(e)
+    if e.id==0x00A or e.id==0x00B then close(true); last=nil;
+    elseif e.id==0x052 then close(true); last=nil; end
+end);
+local function dismiss(e)
+    if not e.blocked and not e.injected and current then
+        -- Restore before the game's normal confirm/cancel handler. No simulated input.
+        restore_native(); current.no_hide=true;
+        if cfg.dismiss then close(false); end
+    end
+end
+ashita.events.register('key_data','chronicle_key',function(e)
+    if e.down and (e.key==0x01 or e.key==0x1C or e.key==0x9C or e.key==0x35) then dismiss(e); end
+end);
+ashita.events.register('xinput_button','chronicle_xinput',function(e)
+    if e.state==1 and (e.button==12 or e.button==13) then dismiss(e); end
+end);
+ashita.events.register('dinput_button','chronicle_dinput',function(e)
+    if e.state==128 and (e.button==49 or e.button==50) then dismiss(e); end
+end);
+ashita.events.register('d3d_present','chronicle_render',function()
+    local st=status();
+    if player_event and st~=4 and current and not current.demo then close(true); last=nil; end
+    player_event=(st==4);
+    if current and (not current.prompt or st~=4 or current.demo) and elapsed(current.at)>cfg.delay then close(false); end
+    -- Keep the native choice menu clear of our overlay as well.
+    local menu;
+    if current and not current.demo and cfg.cinematic then local _, name=native_state(); menu=name; end
+    local choosing = menu and menu:match('menu%s+query') ~= nil;
+    if choosing and current then current.no_hide=true; end
+    local ok,err=pcall(function()
+        if cfg.enabled and not choosing then local drawn=draw_dialogue(); if current then renderer_ready=(drawn==true); end else hide_fallback(); end
+        draw_history(); draw_options();
+    end);
+    if not ok then renderer_ready=false; hide_fallback(); restore_native(); error(err); end
+    -- Hide only after rendering succeeds. Menus and all non-dialogue states restore it.
+    if fallback_failed or direct_error then restore_native(); else update_native(st); end;
+end);
+ashita.events.register('command','chronicle_command',function(e)
+    local a=e.command:args();
+    if #a==0 or (a[1]:lower()~='/chronicle' and a[1]:lower()~='/chr') then return; end
+    e.blocked=true;
+    local cmd=(a[2] or 'settings'):lower(); local arg=(a[3] or ''):lower();
+    if cmd=='settings' then options_open[1]=not options_open[1]; restore_native(); return;
+    elseif cmd=='history' then history_open[1]=not history_open[1]; restore_native(); return;
+    elseif cmd=='clear' then history={}; close(true); last=nil; say('History cleared.'); return;
+    elseif cmd=='hide' then close(true); return;
+    elseif cmd=='test' then
+        cfg.enabled=true;
+        if arg=='comic' then cfg.layout='comic'; end
+        close(true); last=nil;
+        show({name='Zeid',text='There is more to this world than what lies before your eyes. The road ahead will take us beyond the mountains, to places few have ever seen.',prompt=true},true);
+        if cfg.layout=='comic' then show({name='Lion',text='Then let us see where this journey takes us.',prompt=true},true); end
+        if arg=='size' then current.text='This is your new television dialogue size.'; current.diagnostic=true; end
+        return;
+    elseif cmd=='renderer' and (arg=='native' or arg=='imgui' or arg=='direct') then cfg.renderer=arg; renderer_ready=false; fallback_failed=false; direct_error=nil; native_error=nil; fallback_key=nil; hide_fallback();
+    elseif cmd=='fontinfo' then say(font_report..(direct_error and (' | direct error: '..direct_error) or '')..(native_error and (' | native error: '..native_error) or '')); return;
+    elseif cmd=='debug' then debug_mode=not debug_mode; say('Debug '..tostring(debug_mode)); return;
+    elseif cmd=='on' or cmd=='off' then cfg.enabled=cmd=='on'; if not cfg.enabled then close(true); end;
+    elseif cmd=='classic' or cmd=='comic' then cfg.layout=cmd;
+    elseif cmd=='theme' and themes[arg] then cfg.theme=arg;
+    elseif (cmd=='font' or cmd=='width' or cmd=='bottom' or cmd=='opacity' or cmd=='delay' or cmd=='speed') and tonumber(arg) then cfg[cmd]=tonumber(arg);
+    elseif (cmd=='systems' or cmd=='extra' or cmd=='combat' or cmd=='dismiss') and (arg=='on' or arg=='off') then cfg[cmd]=arg=='on';
+    elseif cmd=='npcquiet' and (arg=='on' or arg=='off') then cfg.npcquiet=arg=='on';
+    elseif cmd=='cinematic' and (arg=='on' or arg=='off') then cfg.cinematic=arg=='on'; restore_native();
+    elseif cmd=='reset' then settings.reset(); cfg=settings.load(defaults); close(true);
+    else say('Commands: settings, test [comic/size], classic, comic, history, hide, on/off, theme midnight/dusk/slate, font 18-180, width .40-.94, bottom .02-.65, opacity .5-1, delay 3-60, speed 0-150, fontinfo, renderer direct/native/imgui, extra/systems/combat/dismiss/cinematic/npcquiet on/off, reset.'); return; end
+    save(); say('Saved: '..cmd..(arg~='' and ' '..arg or ''));
+end);

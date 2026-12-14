@@ -1,0 +1,82 @@
+XI: Voices 0.1.0 - experimental Chatterbox Nano bridge
+Minzara and Asher | for XISpeaks beta 4 (Daeloth)
+
+This is a first test build, not a finished drop-in voice engine. The original
+XISpeaks companion and voice UI remain installed. No server files are edited.
+The patch is based on the exact beta 4 Lua source supplied by the user.
+
+SETUP
+1. Close FFXI. Extract the XI-Voices folder into the EXISTING XISpeaks folder:
+   your Ashita/addons directory\XISpeaks\XI-Voices\
+2. Run SETUP-XI-VOICES.cmd. Requires 64-bit Python 3.11 (with py launcher) and
+   Git for Windows. The script checks prerequisites, installs a separate CPU
+   Python environment and downloads the open-source Nano model and reference
+   audio. Internet is needed for setup; no API keys or subscription.
+3. Setup generates PREVIEW.wav using the actual model. Only after that succeeds
+   and you agree does it patch XISpeaks.lua. The existing file is backed up.
+4. Start Forever as normal. The bridge attempts to launch the new companion
+   automatically from the Ashita load event. If it doesn't start, double-click
+   START-XI-VOICES.cmd. The original companion should also keep running.
+5. In game: /xis engine (status), /xis test (test line).
+
+COMMANDS
+/xis engine nano    Select Nano (falls back to Pocket while unavailable)
+/xis engine pocket  Immediately switch back to the original voices
+/xis engine         Show selected engine and Nano readiness
+/xis test           Speak a sample
+/xis stop           Stop both speech engines
+/xis off            Disable speaking
+/xis on             Enable speaking
+/xis voices         Original Pocket editor, not the Nano casting editor
+/xis status         Original Pocket connection status
+All other original XISpeaks commands are unchanged.
+
+CASTING
+90 distinct VCTK speaker candidates derived from the supplied XISpeaks
+VOICE-LICENSES.md, attributed CC BY 4.0. The installer downloads only these
+sources, rejects audio <=5 sec (Nano requires >5s), and records usable clips
+in available.json. The actual number depends on download and duration checks;
+not 589 voices. Reference files and Chatterbox weights are not bundled.
+The existing .safetensors voice states cannot be used by Nano. Unavailable or
+uncleared celebrity/game character samples are not included.
+Casting is saved in casting.json. Some prominent story characters reserve a
+unique reference before ordinary NPCs are assigned. Ordinary NPCs prefer a
+reference not heard in their zone, then the least-used available reference.
+Explicit gender hints are attempted from the installed NPC metadata; unknown
+NPCs can receive any voice. The name-based identity is stable across zones;
+distinct characters with identical names may share. To adjust a voice, close
+FFXI and edit the 'manual' object in casting.json: lower-case NPC name ->
+reference ID from available.json (e.g. "matica, r.k.": "p228"). Manual casts
+can deliberately override the automatic reservation rules.
+The original Pocket voice editor and tuning do NOT control Nano, and existing
+Pocket assignments/mutes/approvals are not migrated. Switch to Pocket for
+that UI. No per-character emotion classifier is implemented; Nano uses its own
+natural delivery. No extra dramatic tags are inserted into canon dialogue.
+
+PERFORMANCE
+CPU only (4 threads default), no CUDA, no local LLM. Audio generation may
+lag behind the game. Latest dialogue wins; old pending audio is discarded
+when a new line arrives. Repeated identical text/voice is cached locally in
+cache/. Delete cache when closed to recover disk space. Logs: startup.log,
+voices.log. First load can take time; Pocket continues while Nano warms up.
+No model inference or Windows/Ashita live test has been performed by the
+packager. Python syntax, beta 4 Lua patch application and syntax, and
+mocked UDP/casting tests passed. The installer performs a real sample test on your machine.
+
+RECOVERY
+Use /xis engine pocket in-game. To remove the bridge entirely, close FFXI
+and run RESTORE-XISPEAKS.cmd. The script restores the exact backup only if
+our patch is still installed. Then optionally remove XI-Voices. Updates to
+XISpeaks may overwrite the patch; do not reapply blindly to a newer version.
+
+CREDITS
+XISpeaks by Daeloth: https://github.com/lord-daeloth/XISpeaks (GPL-3.0-or-later).
+Modified Lua integration offered under the same GPL terms; see patch.py and
+LICENSE-GPL-3.0.txt. Chatterbox by Resemble AI:
+https://github.com/resemble-ai/chatterbox and
+https://huggingface.co/ResembleAI/chatterbox-nano.
+Reference attribution and original URLs in references.json. Source voice
+license: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+VCTK corpus by CSTR / University of Edinburgh, via Kyutai tts-voices; audio
+is downloaded from the documented pinned collection, not redistributed here.
+Upstream dependencies and models retain their respective license terms.

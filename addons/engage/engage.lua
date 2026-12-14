@@ -1,0 +1,266 @@
+addon.name = 'engage';
+addon.author = 'Matt and Asher';
+addon.version = '0.2.0';
+addon.desc = 'One-press combat targeting and engagement for FFXI Forever.';
+require('common');
+local bit = require('bit');
+local settings = require('settings');
+local defaults = { enabled=true, party=true, nearest=true, range=24, autoattack=true, spells=true, abilities=true, weaponskills=true, ranged=true, subtarget=true, verbose=false, drawdelay=0.65, timeout=3.0, smart_v2=false, exact=true };
+local initial = {}; for k,v in pairs(defaults) do initial[k]=v; end
+local cfg = settings.load(initial);
+local pending, sending, echoes = nil, false, {};
+local now=os.clock;
+-- Windows monotonic wall time, not Lua process CPU time.
+pcall(function()
+    local ffi=require('ffi'); ffi.cdef[[unsigned long long __stdcall GetTickCount64(void);]];
+    local k=ffi.load('kernel32'); now=function() return tonumber(k.GetTickCount64())/1000; end;
+end);
+local function say(s) print('[Engage] '..s); end
+local function debuglog(s) if cfg.verbose then say(s); end end
+local function mm() return AshitaCore:GetMemoryManager(); end
+local function player() return GetPlayerEntity(); end
+local function status() local p=player(); if not p then return -1; end; local s=tonumber(p.StatusServer); local l=tonumber(p.Status); if s==0 and l==1 then return 1; end; return s or l or -1; end
+local function target()
+    local tm=mm():GetTarget();
+    -- Slot zero is the confirmed target, not the unconfirmed selection cursor.
+    local i=tonumber(tm:GetTargetIndex(0));
+    if i and i>0 and i<0x900 then
+        local e=GetEntity(i);
+        local ok,active=pcall(function() return tm:GetIsActive(0); end);
+        if ok and (active==0 or active==false) then return nil; end
+        return e;
+    end
+end
+local function id(e) return e and tonumber(e.ServerId) or 0; end
+local function distance(e) return math.sqrt(math.max(0,tonumber(e.Distance) or math.huge)); end
+local function mob(e) return e~=nil and id(e)>0 and bit.band(tonumber(e.SpawnFlags) or 0,0x10)~=0 and (tonumber(e.HPPercent) or 0)>0 and tonumber(e.Status)~=2 and tonumber(e.Status)~=3; end
+local function party_claim(e)
+    local claim=bit.band(tonumber(e.ClaimStatus) or 0,0xFFFF);
+    if claim==0 then return true; end
+    local p=mm():GetParty();
+    for i=0,17 do
+        local sid=tonumber(p:GetMemberServerId(i)) or 0;
+        if sid~=0 and bit.band(sid,0xFFFF)==claim then return true; end
+    end
+    return false;
+end
+local function eligible(e)
+    if not mob(e) or distance(e)>cfg.range or not party_claim(e) then return false; end
+    local actor=tonumber(e.ActorPointer); if actor==0 then return false; end
+    return true;
+end
+local function nearest_enemy()
+    local best,bd=nil,math.huge;
+    for i=1,0x8FE do
+        local e=GetEntity(i);
+        if eligible(e) then local d=distance(e); if d<bd then best,bd=e,d; end end
+    end
+    return best;
+end
+-- Local assist-response packet selects an exact entity; all combat still uses normal game commands.
+local function select_exact(e)
+    if not cfg.exact then return false; end
+    local p=player(); if not p or id(p)==0 or not tonumber(p.TargetIndex) then return false; end
+    local bytes={0x58,0x08,0,0};
+    local function le(v,n) for j=1,n do bytes[#bytes+1]=v%256; v=math.floor(v/256); end end
+    le(id(p),4); le(id(e),4); le(tonumber(p.TargetIndex),2); le(0,2);
+    local ok,err=pcall(function() AshitaCore:GetPacketManager():AddIncomingPacket(0x058,bytes); end);
+    if not ok then debuglog('Exact selection unavailable: '..tostring(err)); end
+    return ok;
+end
+local function normal(s) return s:lower():gsub('^%s+',''):gsub('%s+$',''):gsub('%s+',' '); end
+local function send(s)
+    debuglog('Sending '..s);
+    local k=normal(s);
+    echoes[k]=now()+0.25;
+    sending=true;
+    local ok,err=pcall(function() AshitaCore:GetChatManager():QueueCommand(-1,s); end);
+    sending=false;
+    if not ok then echoes[k]=nil; say('Could not send command: '..tostring(err)); end
+    return ok;
+end
+local function cancel(reason) if pending then debuglog('Cancelled: '..reason); pending=nil; end end
+local aliases={['/a']='attack',['/attack']='attack',['/ra']='ranged',['/shoot']='ranged',['/throw']='ranged',['/range']='ranged',['/rangedattack']='ranged',['/ws']='weaponskills',['/weaponskill']='weaponskills',['/ma']='spells',['/magic']='spells',['/ja']='abilities',['/jobability']='abilities'};
+local safeja={['provoke']=true,['shield bash']=true,['weapon bash']=true,['jump']=true,['high jump']=true,['chi blast']=true,['steal']=true,['mug']=true,['desperate flourish']=true,['animated flourish']=true,['quick draw']=true,['meditate']=false,['sneak attack']=false,['trick attack']=false,['boost']=false,['berserk']=false};
+local selfws={['starlight']=true,['moonlight']=true,['dagan']=true,['myrkr']=true};
+local function hostile(kind,name)
+    local n=normal(name);
+    if kind=='attack' or kind=='ranged' then return true; end
+    if kind=='weaponskills' then return not selfws[n]; end
+    local ok,res=pcall(function()
+        local r=AshitaCore:GetResourceManager();
+        local entry;
+        if kind=='spells' then entry=r:GetSpellByName(name,0); else entry=r:GetAbilityByName(name,0); end
+        if entry then return tonumber(entry.Targets); end
+    end);
+    if ok and res~=nil then
+        -- Only exclusively hostile abilities are auto-targeted. Mixed-target spells retain native behavior.
+        return bit.band(res,0x20)~=0 and bit.band(res,0x1F)==0;
+    end
+    return kind=='abilities' and safeja[n]==true;
+end
+local function trim(s) return (s:gsub('^%s+',''):gsub('%s+$','')); end
+local function parse(cmd)
+    local verb,tail=cmd:match('^%s*(/%S+)%s*(.-)%s*$');
+    if not verb then return; end
+    verb=verb:lower(); local kind=aliases[verb]; if not kind then return; end
+    if kind=='attack' and (normal(tail)=='off' or normal(tail)=='disengage') then return {off=true}; end
+    if kind=='attack' and normal(tail)=='on' then tail=''; end
+    if not cfg[kind] and kind~='attack' then return; end
+    local name,token;
+    if kind=='attack' or kind=='ranged' then token=normal(tail); name='';
+    else
+        local q,rest=tail:match('^"([^"]+)"%s*(.*)$');
+        if q then name=q; token=normal(rest);
+        else
+            local a,b=tail:match('^(.-)%s+(<[^>]+>)$');
+            name=trim(a or tail); token=normal(b or '');
+        end
+        if name=='' then return; end
+    end
+    if token~='' and token~='<t>' and token~='<bt>' and token~='<stnpc>' and token~='<st>' then return; end
+    if (token=='<stnpc>' or token=='<st>') and not cfg.subtarget then return; end
+    if not hostile(kind,name) then return; end
+    local rewritten=verb..((name~='') and (' "'..name..'"') or '')..' <t>';
+    if kind=='attack' then rewritten='/attack <t>'; end
+    return {kind=kind, token=token, command=rewritten, original=cmd};
+end
+local libok, targetlib=pcall(require,'ffxi.targets');
+local function battle_target()
+    if not cfg.party then return nil; end
+    -- Native battle-target resolver; optional library, no hard dependency.
+    local ok,e=pcall(function()
+        if libok and type(targetlib)=='table' and targetlib.get_bt then return targetlib.get_bt(); end
+        if ashita.ffxi and ashita.ffxi.targets and ashita.ffxi.targets.get_target then return ashita.ffxi.targets.get_target('bt'); end
+    end);
+    if ok and eligible(e) then return e; end
+end
+local function issue_action(p)
+    local e=target();
+    if not mob(e) or id(e)~=p.id then cancel('Target changed or died'); return; end
+    pending=nil;
+    send(p.command);
+end
+local function begin(p,e)
+    p.id=id(e); p.started=now(); p.phase='action'; pending=p;
+    if p.kind=='attack' then issue_action(p); return; end
+    if status()==1 or not cfg.autoattack then issue_action(p); return; end
+    p.phase='engage'; p.deadline=now()+cfg.timeout;
+    if not send('/attack <t>') then cancel('Engagement command failed'); end
+end
+local function request_target(p,e,kind)
+    p.phase='target'; p.expected=e and id(e) or nil; p.candidate=e and tonumber(e.TargetIndex) or nil;
+    p.deadline=now()+0.65; p.method=kind; p.source=kind; pending=p;
+    if e then
+        debuglog(string.format('Selecting %s (%.1f yalms, id %d)',tostring(e.Name),distance(e),id(e)));
+        if select_exact(e) then return; end
+    end
+    p.method='native'; p.deadline=now()+0.9;
+    if kind=='party' then send('/target <bt>'); else send('/targetbnpc'); end
+end
+local function choose(p)
+    local e=target();
+    if p.token~='<bt>' and mob(e) then begin(p,e); return; end
+    local bt=battle_target();
+    if bt then
+        if mob(e) and id(e)==id(bt) then begin(p,e); return; end
+        request_target(p,bt,'party'); return;
+    end
+    if p.token=='<bt>' then pending=nil; send(p.original); return; end
+    if not cfg.nearest then pending=nil; send(p.original); return; end
+    local n=nearest_enemy();
+    if n then request_target(p,n,'nearest'); else
+        cancel('No eligible enemy'); say('No eligible enemy within '..cfg.range..' yalms.');
+    end
+end
+local function update()
+    local t=now(); for k,v in pairs(echoes) do if v<t then echoes[k]=nil; end end
+    local p=pending; if not p then return; end
+    local s=status(); if s~=0 and s~=1 then cancel('Player is not ready'); return; end
+    local e=target();
+    if p.phase=='target' then
+        if eligible(e) and (not p.expected or id(e)==p.expected) then begin(p,e);
+        elseif t>=p.deadline then
+            if p.method~='native' then
+                local candidate=p.candidate and GetEntity(p.candidate);
+                if not eligible(candidate) or id(candidate)~=p.expected then cancel('Target disappeared'); return; end
+                p.method='native'; p.deadline=t+0.9;
+                -- Native targeting fallback. Still require the chosen ID before attacking.
+                if p.source=='party' or p.token=='<bt>' then send('/target <bt>'); else send('/targetbnpc'); end
+            else cancel('Selection could not be confirmed'); say('Target selection failed; try /engage scan.'); end
+        end
+        return;
+    end
+    if not mob(e) or id(e)~=p.id then cancel('Target changed or died'); return; end
+    if p.phase=='engage' then
+        if s==1 then p.phase='draw'; p.ready=t+cfg.drawdelay;
+        elseif t>=p.deadline then
+            if p.kind=='weaponskills' then cancel('Could not engage'); say('Could not engage; weapon skill not sent.');
+            else issue_action(p); end
+        end
+    elseif p.phase=='draw' then
+        if s~=1 then cancel('Disengaged'); elseif t>=p.ready then issue_action(p); end
+    end
+end
+local function help()
+    say('/engage on|off | status | scan | cancel | reset | help');
+    say('/engage attack | /engage ranged | /engage ws "Combo"');
+    say('/engage range 24 | drawdelay .65 | timeout 3');
+    say('/engage party|nearest|autoattack|spells|abilities|weaponskills|ranged|subtarget|exact|verbose on|off');
+end
+local function handle(e)
+    if e.blocked then return; end
+    local cmd=e.command or ''; local key=normal(cmd);
+    if sending then echoes[key]=nil; return; end
+    if echoes[key] and echoes[key]>=now() then echoes[key]=nil; return; end
+    local arg=cmd:match('^%s*/[Ee][Nn][Gg][Aa][Gg][Ee]%s+(.+)$');
+    if key=='/engage' then arg=''; end
+    if arg then arg=trim(arg); end
+    if arg~=nil then
+        e.blocked=true; local a,b=arg:match('^(%S+)%s*(.-)$'); a=(a or 'help'):lower(); b=b or '';
+        if a=='on' or a=='off' then cfg.enabled=a=='on'; cancel('Toggled'); settings.save(); say(cfg.enabled and 'Enabled' or 'Disabled'); return; end
+        if a=='scan' then local n=nearest_enemy(); local t=target(); say('Status '..status()..' | selected '..(t and tostring(t.Name) or 'none')..' | nearest '..(n and (tostring(n.Name)..' '..string.format('%.1f',distance(n))..' yalms') or 'none')); return; end
+        if a=='cancel' then cancel('Manual cancellation'); return; end
+        if a=='reset' then for k,v in pairs(defaults) do cfg[k]=v; end cancel('Reset'); settings.save(); say('Defaults restored.'); return; end
+        if a=='status' then say(string.format('%s | range %.0f | draw delay %.2fs | pending %s',cfg.enabled and 'ON' or 'OFF',cfg.range,cfg.drawdelay,pending and pending.phase or 'none')); return; end
+        if a=='range' or a=='drawdelay' or a=='timeout' then
+            local v=tonumber(b); local bounds={range={5,35},drawdelay={0.3,2.5},timeout={1,5}};
+            if v then cfg[a]=math.max(bounds[a][1],math.min(bounds[a][2],v)); settings.save(); say(a..' = '..cfg[a]); else say(a..' = '..cfg[a]); end; return;
+        end
+        if type(cfg[a])=='boolean' and (b=='on' or b=='off') then cfg[a]=b=='on'; settings.save(); say(a..' = '..b); return; end
+        local direct={attack='/attack <t>',ranged='/ra <t>',ws='/ws '..b,ma='/ma '..b,ja='/ja '..b};
+        if direct[a] then
+            if not cfg.enabled then say('Addon disabled.'); return; end
+            local p=parse(direct[a]); if p and (status()==0 or status()==1) then cancel('New action'); choose(p); else say('Use a valid offensive action.'); end; return;
+        end
+        help(); return;
+    end
+    if key=='/disengage' or key=='/attack off' or key=='/a off' or key=='/a disengage' or key=='/attack disengage' then cancel('Disengage command'); return; end
+    if not cfg.enabled then return; end
+    local p=parse(cmd); if not p or p.off then return; end
+    local s=status(); if s~=0 and s~=1 then return; end
+    local current=target();
+    if s==1 and mob(current) and p.token~='<bt>' and (p.token=='<t>' or p.token=='') then
+        -- Do not delay existing battle actions. Bare commands get a native target token.
+        cancel('New action'); if p.kind=='attack' then e.blocked=true; return; end; if p.token=='' then e.blocked=true; send(p.command); end; return;
+    end
+    if p.kind=='attack' and mob(current) and p.token=='<t>' then cancel('Manual attack'); return; end
+    if not cfg.autoattack and mob(current) and p.token=='<t>' then return; end
+    e.blocked=true; cancel('New action'); choose(p);
+end
+local function migrate()
+    if not cfg.smart_v2 then
+        if cfg.drawdelay==1.15 then cfg.drawdelay=.65; end
+        cfg.exact=true; cfg.smart_v2=true; settings.save();
+    end
+end
+ashita.events.register('load','engage_load',function() migrate(); say('Loaded v0.2.0. /engage scan for diagnostics.'); end);
+if settings.register then settings.register('settings','engage_settings',function(s) if s then cfg=s; cancel('Character settings changed'); migrate(); end end); end
+ashita.events.register('command','engage_command',function(e)
+    local ok,err=pcall(handle,e); if not ok then cancel('Error'); say(tostring(err)); end
+end);
+ashita.events.register('d3d_present','engage_present',function()
+    if pending or next(echoes) then local ok,err=pcall(update); if not ok then cancel('Error'); say(tostring(err)); end end
+end);
+ashita.events.register('packet_in','engage_zone',function(e) if e.id==0x00A then cancel('Zone changed'); echoes={}; end end);
+ashita.events.register('unload','engage_unload',function() pending=nil; settings.save(); end);

@@ -1,0 +1,722 @@
+[
+  {
+    "id": "p228",
+    "profile": "bf_anna",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p228_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p228_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p229",
+    "profile": "bf_vera",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p229_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p229_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p244",
+    "profile": "bf_fantine",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p244_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p244_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p254",
+    "profile": "bm_charles",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p254_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p254_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p259",
+    "profile": "bm_paul",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p259_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p259_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p262",
+    "profile": "bf_eponine",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p262_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p262_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p303",
+    "profile": "af_azelma",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p303_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p303_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p315",
+    "profile": "xu_george",
+    "gender": "unknown",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p315_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p315_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p333",
+    "profile": "af_mary",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p333_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p333_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p339",
+    "profile": "af_jane",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p339_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p339_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p360",
+    "profile": "am_michael",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p360_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p360_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p361",
+    "profile": "af_eve",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p361_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p361_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p225",
+    "profile": "bf_vctk_p225_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p225_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p225_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p226",
+    "profile": "bm_vctk_p226_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p226_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p226_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p227",
+    "profile": "bm_vctk_p227_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p227_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p227_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p230",
+    "profile": "bf_vctk_p230_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p230_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p230_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p231",
+    "profile": "bf_vctk_p231_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p231_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p231_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p232",
+    "profile": "bm_vctk_p232_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p232_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p232_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p233",
+    "profile": "bf_vctk_p233_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p233_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p233_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p234",
+    "profile": "bf_vctk_p234_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p234_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p234_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p236",
+    "profile": "bf_vctk_p236_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p236_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p236_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p237",
+    "profile": "bm_vctk_p237_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p237_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p237_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p238",
+    "profile": "bf_vctk_p238_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p238_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p238_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p239",
+    "profile": "bf_vctk_p239_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p239_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p239_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p240",
+    "profile": "bf_vctk_p240_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p240_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p240_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p241",
+    "profile": "bm_vctk_p241_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p241_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p241_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p243",
+    "profile": "bm_vctk_p243_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p243_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p243_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p245",
+    "profile": "bm_vctk_p245_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p245_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p245_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p246",
+    "profile": "bm_vctk_p246_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p246_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p246_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p247",
+    "profile": "bm_vctk_p247_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p247_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p247_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p248",
+    "profile": "xf_vctk_p248_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p248_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p248_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p249",
+    "profile": "bf_vctk_p249_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p249_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p249_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p250",
+    "profile": "bf_vctk_p250_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p250_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p250_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p251",
+    "profile": "xm_vctk_p251_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p251_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p251_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p252",
+    "profile": "bm_vctk_p252_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p252_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p252_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p253",
+    "profile": "bf_vctk_p253_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p253_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p253_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p255",
+    "profile": "bm_vctk_p255_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p255_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p255_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p256",
+    "profile": "bm_vctk_p256_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p256_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p256_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p257",
+    "profile": "bf_vctk_p257_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p257_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p257_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p258",
+    "profile": "bm_vctk_p258_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p258_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p258_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p260",
+    "profile": "bm_vctk_p260_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p260_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p260_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p261",
+    "profile": "bf_vctk_p261_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p261_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p261_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p263",
+    "profile": "bm_vctk_p263_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p263_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p263_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p264",
+    "profile": "bf_vctk_p264_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p264_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p264_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p265",
+    "profile": "bf_vctk_p265_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p265_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p265_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p266",
+    "profile": "bf_vctk_p266_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p266_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p266_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p267",
+    "profile": "bf_vctk_p267_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p267_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p267_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p269",
+    "profile": "bf_vctk_p269_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p269_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p269_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p270",
+    "profile": "bm_vctk_p270_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p270_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p270_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p271",
+    "profile": "bm_vctk_p271_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p271_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p271_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p272",
+    "profile": "bm_vctk_p272_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p272_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p272_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p273",
+    "profile": "bm_vctk_p273_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p273_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p273_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p274",
+    "profile": "bm_vctk_p274_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p274_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p274_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p275",
+    "profile": "bm_vctk_p275_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p275_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p275_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p276",
+    "profile": "bf_vctk_p276_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p276_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p276_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p277",
+    "profile": "bf_vctk_p277_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p277_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p277_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p278",
+    "profile": "bm_vctk_p278_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p278_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p278_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p279",
+    "profile": "bm_vctk_p279_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p279_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p279_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p280",
+    "profile": "bf_vctk_p280_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p280_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p280_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p281",
+    "profile": "bm_vctk_p281_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p281_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p281_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p282",
+    "profile": "bf_vctk_p282_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p282_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p282_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p283",
+    "profile": "bf_vctk_p283_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p283_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p283_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p284",
+    "profile": "bm_vctk_p284_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p284_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p284_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p285",
+    "profile": "bm_vctk_p285_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p285_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p285_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p286",
+    "profile": "bm_vctk_p286_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p286_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p286_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p287",
+    "profile": "bm_vctk_p287_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p287_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p287_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p288",
+    "profile": "bf_vctk_p288_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p288_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p288_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p292",
+    "profile": "bm_vctk_p292_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p292_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p292_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p293",
+    "profile": "bf_vctk_p293_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p293_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p293_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p298",
+    "profile": "bm_vctk_p298_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p298_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p298_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p299",
+    "profile": "af_vctk_p299_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p299_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p299_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p302",
+    "profile": "am_vctk_p302_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p302_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p302_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p304",
+    "profile": "bm_vctk_p304_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p304_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p304_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p312",
+    "profile": "af_vctk_p312_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p312_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p312_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p313",
+    "profile": "bf_vctk_p313_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p313_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p313_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p314",
+    "profile": "xf_vctk_p314_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p314_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p314_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p318",
+    "profile": "af_vctk_p318_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p318_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p318_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p323",
+    "profile": "xf_vctk_p323_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p323_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p323_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p326",
+    "profile": "xm_vctk_p326_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p326_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p326_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p329",
+    "profile": "af_vctk_p329_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p329_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p329_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p330",
+    "profile": "af_vctk_p330_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p330_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p330_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p335",
+    "profile": "bf_vctk_p335_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p335_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p335_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p336",
+    "profile": "xf_vctk_p336_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p336_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p336_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p341",
+    "profile": "af_vctk_p341_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p341_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p341_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p347",
+    "profile": "xm_vctk_p347_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p347_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p347_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p351",
+    "profile": "bf_vctk_p351_023",
+    "gender": "female",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p351_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p351_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p363",
+    "profile": "am_vctk_p363_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p363_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p363_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p364",
+    "profile": "bm_vctk_p364_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p364_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p364_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p374",
+    "profile": "xm_vctk_p374_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p374_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p374_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "p376",
+    "profile": "xm_vctk_p376_023",
+    "gender": "male",
+    "source": "https://huggingface.co/kyutai/tts-voices/blob/323332d33f997de8394f24a193e1a76df720e01a/vctk/p376_023_enhanced.wav",
+    "download": "https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/vctk/p376_023_enhanced.wav",
+    "license": "CC-BY-4.0"
+  }
+]

@@ -1,0 +1,19 @@
+# User-generated files and local configuration
+**/VOICE-PATHS.local.cmd
+**/voice-assets/
+**/q4-runtime/
+**/.venv/
+**/__pycache__/
+**/cache/
+**/casting.json
+**/casting-overrides.json
+**/casting-overrides.json.*.bak
+**/npc_associations.json
+**/*.log
+**/*.log.previous
+**/dialogue-debug.txt
+**/*.wav
+**/*.ogg
+**/*.sqlite3*
+**/pause.flag
+**/*.part

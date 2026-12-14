@@ -1,0 +1,801 @@
+-- XI: Echo - transient chat and notifications; no command or packet injection.
+addon.name='echo'; addon.author='Matt and Asher'; addon.version='0.3.28';
+addon.desc='TV-friendly speech bubbles, notices and hidden chat history.';
+require('common'); local imgui=require('imgui'); local settings=require('settings'); local bit=require('bit');
+local defaults=T{enabled=true,hide=true,world=true,font=36,seconds=5,opacity=.96,combat=false,strict=false,height=1.8,system=false,status=false,emotes=false,compact=true,battlex=97,battley=36};
+local cfg=defaults; local fault, pending_error; local history,active={},{}; local history_open,options_open={false},{false}; local serial=0; local now=os.time;
+pcall(function() local ffi=require('ffi'); ffi.cdef[[unsigned long long __stdcall GetTickCount64(void);]]; local k=ffi.load('kernel32'); now=function() return tonumber(k.GetTickCount64())/1000 end end);
+-- Fail open on callback errors; a renderer failure must never keep hiding chat.
+local function fail(where,err)
+    if not fault then pending_error='[Echo] '..where..': '..tostring(err)..' (native chat restored; /xecho on to retry)' end
+    fault=true;
+end
+local function clamp(v,a,b) return math.max(a,math.min(b,v)) end
+local function norm() if cfg.compact==nil then cfg.compact=true end; cfg.font=clamp(tonumber(cfg.font) or 36,24,64); cfg.seconds=clamp(tonumber(cfg.seconds) or 5,3,20); cfg.opacity=clamp(tonumber(cfg.opacity) or .96,.6,1); cfg.height=clamp(tonumber(cfg.height) or 1.8,.3,4); cfg.battlex=clamp(tonumber(cfg.battlex) or 97,35,99); cfg.battley=clamp(tonumber(cfg.battley) or 36,6,65) end
+local function save() norm(); settings.save() end
+local decode = function(s) return (s:gsub('[\128-\255]', '')); end;
+local okffi, ffi = pcall(require, 'ffi');
+if okffi then
+    local ok = pcall(function()
+        ffi.cdef[[unsigned long __stdcall GetTickCount(void);
+        int __stdcall MultiByteToWideChar(unsigned int, unsigned long, const char*, int, wchar_t*, int);
+        int __stdcall WideCharToMultiByte(unsigned int, unsigned long, const wchar_t*, int, char*, int, const char*, int*);]];
+        local kernel = ffi.load('kernel32');
+        
+        decode = function(s)
+            if #s == 0 then return s; end
+            local n = kernel.MultiByteToWideChar(932, 0, s, #s, nil, 0);
+            if n <= 0 then return (s:gsub('[\128-\255]', '')); end
+            local wide = ffi.new('wchar_t[?]', n);
+            kernel.MultiByteToWideChar(932, 0, s, #s, wide, n);
+            local m = kernel.WideCharToMultiByte(65001, 0, wide, n, nil, 0, nil, nil);
+            if m <= 0 then return (s:gsub('[\128-\255]', '')); end
+            local out = ffi.new('char[?]', m);
+            kernel.WideCharToMultiByte(65001, 0, wide, n, out, m, nil, nil);
+            return ffi.string(out, m);
+        end;
+    end);
+end
+
+local function clean(s)
+    if type(s)~='string' then return '' end
+    local ok,v=pcall(function() return AshitaCore:GetChatManager():ParseAutoTranslate(s,true) end); if ok and type(v)=='string' then s=v end
+    -- FFXI color/format codes are two-byte tokens; strip before decoding.
+    s=s:gsub('[\030\031\127].',''):gsub('\239[\039\040]',''):gsub('[%z\001-\031\127]',' '):gsub('%s+',' '):gsub('^%s+',''):gsub('%s+$','');
+    if not s:find('[\128-\255]') then return s end
+    local success,u=pcall(function() return ashita.encoding.shiftjis_to_utf8(s) end);
+    if not success or type(u)~='string' then u=decode(s) end
+    -- Remove replacement glyphs (not real question marks) and private-use glyphs.
+    return (u:gsub('\239\191\189',''):gsub('\238[\128-\191][\128-\191]',''):gsub('\239[\128-\163][\128-\191]',''));
+
+end
+local channels={[1]='say',[9]='say',[2]='shout',[3]='shout',[10]='shout',[11]='shout',[4]='tell',[12]='tell',[5]='party',[13]='party',[6]='linkshell',[14]='linkshell',[213]='linkshell',[214]='linkshell',[7]='emote',[15]='emote',[210]='party',[211]='unity',[212]='unity'};
+local colors={xp={1,.83,.38},learn={.70,.92,1},say={.83,.87,.90},party={.37,.95,.82},shout={1,.78,.31},tell={.88,.67,.95},linkshell={.65,.86,.68},unity={.75,.86,.65},emote={.80,.75,.89},reward={.78,.90,.63},level={.98,.82,.46},quest={.83,.78,.98},error={.98,.57,.52},status={.70,.85,.94},system={.86,.85,.78},combat={.76,.80,.83},story={.85,.76,.59},defeat={.98,.78,.40},ranged={.56,.93,1}};
+local function internal(s)
+    local l=s:lower();
+    return l:match('^%s*!hcicons%s*$') or l:match('^%s*!hcicons%s+')
+        or l:match(':%s*!hcicons%s*$') or l:match(':%s*!hcicons%s+')
+        or l:match('^%s*squadexp%s*:') or l:match('^%s*squadpanel%s*:')
+        or l:match('^%s*[-= ]*systemmessage%s*[-= ]*squadexp%s*:')
+        or l:match('^%s*[-= ]*systemmessage%s*[-= ]*squadpanel%s*:')
+        or l:match('^%s*[-= ]*systemmessage%s*[-= ]*$')
+        or l:match('^%s*!squad[%s:]') or l:match(':%s*!squad[%s:]');
+end
+local function noisy_status(s)
+    local l=s:lower(); return l:find('gains the effect of',1,true) or l:find('receives the effect of',1,true) or l:find('effect of ',1,true) or l:find('wears off',1,true) or l:find('readies ',1,true);
+end
+local function transaction(s)
+    local l=s:lower();
+    return l:find('auction house',1,true) or l:match('%f[%a]bid%f[%A]') or l:match('%f[%a]bidding%f[%A]')
+        or l:match('%f[%a]purchase[ds]?%f[%A]') or l:match('^you buy ') or l:match('^you bought ')
+        or l:match('^you sold ') or l:match('^you sell ') or l:match('^you pay ') or l:match('^you paid ')
+        or l:match('^you (.*) for [%d,]+ gil') or l:find('successful sale',1,true);
+end
+local function zone_notice(s)
+    local l=s:lower();
+    return l:match('^%s*[=%- ]*area%s*:%s*%S') or l:match('^%s*[=%- ]*zone%s*:%s*%S');
+end
+-- Quiet other characters' crafting spam, but preserve our own results.
+-- An isolated item loss is ambiguous; only suppress it after recent synthesis by that actor.
+local crafting_actors={};
+local function other_crafting(mode,s,k)
+    if (channels[mode] and k~='system') or mode==144 or mode==150 or mode==152 then return false end
+    local ok,p=pcall(GetPlayerEntity);
+    if not ok or not p then return false end
+    local own_ok,own=pcall(function() return p.Name end);
+    if not own_ok or type(own)~='string' or own=='' then return false end
+    local l=s:lower(); local actor=l:match('^([%w_%-]+) synthesized .+[%.!]$')
+        or l:match('^([%w_%-]+) fails to synthesize .+[%.!]$')
+        or l:match('^([%w_%-]+) failed to synthesize .+[%.!]$')
+        or l:match('^([%w_%-]+) starts synthesizing[%.!]$')
+        or l:match('^([%w_%-]+) starts synthesizing .+[%.!]$');
+    local t=now();
+    if actor then
+        if actor==own:lower() or actor=='you' then return false end
+        for a,stamp in pairs(crafting_actors) do if t-stamp>90 then crafting_actors[a]=nil end end
+        crafting_actors[actor]=t; return true;
+    end
+    actor=l:match('^([%w_%-]+) lost an? .+[%.!]$') or l:match('^([%w_%-]+) loses an? .+[%.!]$');
+    return actor~=nil and actor~=own:lower() and actor~='you' and crafting_actors[actor]~=nil and t-crafting_actors[actor]<=90;
+end
+local function known_combat(s)
+    local l=s:lower();
+    -- Routine combat narration; never apply to player chat or NPC prompts.
+    local actor="^[%w%s%-%']+ ";
+    if l:match(actor..'starts casting %S') or l:match(actor..'begins casting %S')
+        or l:match(actor..'casts %S') or l:match(actor..'readies %S')
+        or l:match(actor..'uses .+ on .+[%.!]?$')
+        or l:match(actor..'is interrupted[%.!]?$')
+        or l:match(actor..'resists the spell[%.!]?$') then return true end
+    return l:match("^[%w%s%-']+'s ranged attack hits .+ for [%d,]+ points? of damage")
+        or l:match("^[%w%s%-']+'s ranged attack scores a critical hit")
+        or l:match("^[%w%s%-%']+ hits? .+ for [%d,]+ points? of damage")
+        or l:match("^[%w%s%-%']+ takes? [%d,]+ points? of damage")
+        or l:match("^[%w%s%-%']+ misses? [%w%s%-%']+[%.!]?$")
+        or l:match("^[%w%s%-%']+ scores? a critical hit")
+        or l:match("^[%w%s%-%']+ recovers? [%d,]+ hp");
+end
+-- Exact combat result forms, independent of generic message-mode classification.
+local chain_names={light=true,darkness=true,gravitation=true,fragmentation=true,distortion=true,fusion=true,compression=true,liquefaction=true,induration=true,reverberation=true,transfixion=true,scission=true,detonation=true,impaction=true,['cosmic elucidation']=true,['radiance']=true,['umbra']=true};
+local function chain_name(s)
+    local name=s:lower():match('^skillchain:%s*([%a ]+)[%.!]?$');
+    if name and chain_names[name] then return name end
+end
+local function damage_line(s)
+    return s:lower():match("^[%w%s%-']+ takes? [%d,]+ points? of damage[%.!]?$")~=nil;
+end
+local recovered_status={bound=true,poisoned=true,paralyzed=true,silenced=true,blinded=true,asleep=true,petrified=true,stunned=true,slowed=true,weighted=true,charmed=true,amnesic=true,doomed=true,plagued=true,diseased=true,terrified=true};
+-- Route these specific combat results even with ordinary combat notices disabled.
+local function compact_kind(mode,s)
+    if channels[mode] or mode==142 or mode==144 or mode==150 or mode==152 then return nil end
+    local l=s:lower(); local actor="^[%w%s%-']+ ";
+    if l:match(actor..'starts casting .+[%.!]$') or l:match(actor..'begins casting .+[%.!]$') or l:match(actor..'parries .+ attack with h[ie][sr] weapon[%.!]$') or l:match(actor.."parries .+'s attack with .+ weapon[%.!]$") then return 'battle' end
+    if l:match("^[%w_%-]+'s [%w%s%-']+ effect wears off[%.!]?$") then return 'battle' end
+    if chain_name(s) or l:match(actor.."attack is countered by .+%. .+ takes? [%d,]+ points? of damage[%.!]?$" )
+        or l:match(actor..'is no longer afflicted with .+[%.!]$') then return 'battle' end
+    local recovery=l:match(actor..'is no longer ([%a]+)[%.!]?$');
+    if recovery and recovered_status[recovery] then return 'battle' end
+    if l:match('^additional effect:%s*%S') or l:match(actor..'is afflicted with .+[%.!]$')
+        or l:match(actor..'are afflicted with .+[%.!]$') or l:match(actor..'suffers from .+[%.!]$')
+        or l:match('^no effect[%.!]?$') or l:match('^no effect on .+[%.!]$') or l:match(actor..'has no effect on .+[%.!]$')
+        or l:match(actor..'has no effect[%.!]$') or l:match("^[%w%s%-']+'s ranged attack misses[%.!]$") then return 'battle' end
+    if l:match(actor..'uses? .+[%.!]$') or l:match(actor..'readies .+[%.!]$') or l:match(actor..'ready .+[%.!]$') then return 'action' end
+    -- Named damage results outside the older generic hit patterns: readable fallback,
+    -- never synthesize an Impact packet or assume the packet overlay accepted it.
+    if l:match(actor..'deals [%d,]+ points? of damage') or l:match(actor..'dealt [%d,]+ points? of damage')
+        or l:match(actor..'deals .+ [%d,]+ points? of damage')
+        or l:match(actor..'takes? [%d,]+ points? of damage') then
+        if not known_combat(s) then return 'battle' end
+    end
+end
+local function squad_notice(mode,s,k)
+    if mode==142 or mode==144 or mode==150 or mode==152 or (channels[mode] and k~='system') then return false end
+    local l=s:lower();
+    return l:match('^camp set here%. your squad holds this spot')
+        or l:match('^camp lifted%. your squad follows you again[%.!]?$')
+        or l:match('^[%w_%-]+ pulls%. monsters level %d')
+        or l:match('^pulls resume[%.!]?$')
+        or l:match('^pulls paused %(the squad still holds camp%)[%.!]?$')
+        or l:match('^your puller goes for .+ now %(up to level %d+, counted from the lowest level in your party%)[%.!]?$')
+        or l:match('^%[followme%] holding camp: not following')
+        or l:match('^%[followme%] following again[%.!]?$');
+end
+local function own_loot(mode,s)
+    if channels[mode] or mode==142 or mode==144 or mode==150 or mode==152 then return false end
+    local ok,p=pcall(GetPlayerEntity); if not ok or not p or type(p.Name)~='string' then return false end
+    local actor=s:lower():match('^([%w_%-]+) obtains .+[%.!]$');
+    return actor~=nil and actor==p.Name:lower();
+end
+local function casket_notice(mode,s)
+    if channels[mode] or mode==142 or mode==144 or mode==150 or mode==152 then return false end
+    return s:lower():match('^%.%.%.and it is a golden super casket!$')~=nil;
+end
+local function important_result(mode,s)
+    local l=s:lower();
+    if l:match('^%[engage%] no eligible enemy within [%d%.]+ yalms[%.!]?$') then return 'error' end
+    if channels[mode] or mode==150 or mode==152 or mode==144 then return nil end
+    if l:match("^[%w%s%-']+ defeats .+[%.!]$") or l:match('^you defeat .+[%.!]$') then return 'defeat' end
+    if l:match('^the monster was concealing a treasure chest[%.!]?$') then return 'reward' end
+    if l:match("^[%w%s%-']+'s ranged attack strikes true, pummeling .+ for [%d,]+ points? of damage[%.!]?$") then return 'ranged' end
+end
+local function classify(mode,s)
+    if mode==150 or mode==151 or mode==152 then return 'story' end
+    local k=channels[mode]; if k=='say' and s:match('^%[[%w_%-]+%]') then return 'system' end; if k then return k end
+    local l=s:lower();
+    if l:find('levels up',1,true) or l:find('level up',1,true) or l:find('attains level',1,true) or l:find('reaches level',1,true) then return 'level' end
+    if mode==122 or mode==123 or mode==157 or l:find('not enough',1,true) or l:find('not have enough',1,true) or l:find('out of range',1,true) or l:find('unable to',1,true) or l:find('too far away',1,true) or l:find('cannot',1,true) or l:find('not ready',1,true) or l:find('wait longer',1,true) then return 'error' end
+    if l:find('skill rises',1,true) or l:find('skill increases',1,true) or l:find('skill reaches',1,true) then return 'skill' end
+    if l:find('experience point',1,true) or l:find('limit point',1,true) or l:find('obtains ',1,true) or l:find('you obtain ',1,true) or l:find('treasure pool',1,true) or l:find('you find ',1,true) or l:find('skill rises',1,true) or l:find('skill increases',1,true) then return 'reward' end
+    if l:find('quest',1,true) or l:find('mission',1,true) or l:find('key item',1,true) then return 'quest' end
+    if l:find('effect of ',1,true) or l:find('wears off',1,true) or l:find('readies ',1,true) or l:find('is paralyzed',1,true) or l:find('is poisoned',1,true) or l:find('is silenced',1,true) or l:find('you are ',1,true) or l:find('you fall',1,true) then return 'status' end
+    if known_combat(s) then return 'combat' end
+    if (mode>=20 and mode<=44) or (mode>=50 and mode<=69) or (mode>=100 and mode<=114) or (mode>=162 and mode<=189) or mode==191 then return 'combat' end
+    return 'system'
+end
+local function speaker(s)
+    local n,t=s:match('^%(([^)]+)%)%s*(.+)$'); if not n then n,t=s:match('^<([^>]+)>%s*(.+)$') end
+    if not n then n,t=s:match('^([%w_%-]+)%s*:%s*(.+)$') end
+    if not n then n,t=s:match('^([%w_%-]+)%s*>>%s*(.+)$') end
+    if not n then n,t=s:match('^([%w_%-]+)%s+%[?[%w]+%]?%s*:%s*(.+)$') end
+    return n,t or s;
+end
+local function lane(k) if k=='xp' then return 'xp' elseif k=='squad' then return 'squad' elseif k=='action' or k=='battle' then return 'battle' elseif k=='shout' or k=='level' or k=='defeat' then return 'top' elseif k=='party' then return 'party' elseif k=='say' or k=='emote' then return 'speech' else return 'notice' end end
+local function push(k,s,mode)
+    local n,t=speaker(s); if k=='emote' and not n then n,t=s:match('^([%w_%-]+)%s+(.+)$'); t=t or s end; if internal(s) or (t and internal(t)) then return end; if lane(k)~='speech' and k~='party' and k~='shout' then n=nil; t=s end
+    serial=serial+1; local a={id=serial,kind=k,text=t,name=n,raw=s,mode=mode,time=now(),stamp=os.date('%H:%M:%S')};
+    history[#history+1]=a; if #history>600 then table.remove(history,1) end
+    local compact_battle=k=='action' or k=='battle';
+    local personal_status=k=='status' and (s:lower():match('^you are ') or s:lower():match('^you fall ') or s:lower():match('^you cannot '));
+    if fault or not cfg.enabled or (compact_battle and cfg.compact==false) or k=='story' or (k=='combat' and not cfg.combat) or (k=='system' and not cfg.system and mode~=0) or (k=='status' and not cfg.status and not personal_status) or (k=='emote' and not cfg.emotes) then return end
+    if not compact_battle and not cfg.status and not personal_status and noisy_status(s) and k~='say' and k~='party' and k~='shout' and k~='tell' then return end
+    a.duration=math.min(20,math.max(cfg.seconds,#s/22+1.5)+(k=='shout' and 2 or 0));
+    if compact_battle then a.duration=math.min(6,math.max(3,#s/24+1)) end
+    local l=lane(k); local count=0; for i=#active,1,-1 do local v=active[i]; if lane(v.kind)==l then
+        if v.kind==k and v.raw==s and k~='xp' then return true end
+        if l=='speech' and n and v.name==n then table.remove(active,i) else count=count+1; if count>=1 then table.remove(active,i) end end
+    end end
+    active[#active+1]=a; return true;
+end
+local function player_status()
+    local ok,p=pcall(GetPlayerEntity); if ok and p then return tonumber(p.StatusServer) end
+end
+local function event_status() return player_status()==4 end
+-- One reward packet and its corresponding chat line are two views of one award.
+-- Match one-to-one across sources only; consecutive identical awards still count.
+local xp_recent={};
+local function xp_notice(amount,kind,source,chain)
+    if not amount or amount<=0 or amount>100000000 then return false end
+    local t=now(); local found;
+    for i=#xp_recent,1,-1 do if t-xp_recent[i].time>2 then table.remove(xp_recent,i) end end
+    for i,v in ipairs(xp_recent) do if v.source~=source and v.amount==amount and v.kind==kind then found=i; break end end
+    if found then table.remove(xp_recent,found); return true end
+    local label=kind=='LP' and 'LP' or 'XP';
+    local display=('+'..tostring(amount)..' '..label)..(chain and chain>0 and ('  |  Chain '..chain) or '');
+    if not push('xp',display,131) then return false end
+    xp_recent[#xp_recent+1]={source=source,amount=amount,kind=kind,time=t};
+    if #xp_recent>32 then table.remove(xp_recent,1) end
+    return true;
+end
+local function u16(s,o) local a,b=s:byte(o+1,o+2); return a+b*256 end
+local function u32(s,o) return u16(s,o)+u16(s,o+2)*65536 end
+local function xp_packet(e)
+    if not cfg.enabled or fault or e.injected or e.id~=0x02D then return end
+    local d=e.data_modified or e.data; if type(d)~='string' or #d<28 then return end
+    local msg=bit.band(u16(d,24),0x7fff);
+    local kind=(msg==8 or msg==105) and 'XP' or (msg==371 or msg==372) and 'LP' or nil;
+    if not kind then return end
+    local p=GetPlayerEntity(); if not p or tonumber(p.ServerId)~=u32(d,4) or u32(d,4)==0 then return end
+    xp_notice(u32(d,16),kind,'packet',(msg==105 or msg==372) and u32(d,20) or nil);
+end
+local conquest_pending={};
+local function conquest_notice(mode,s,raw)
+    if channels[mode] then return false end
+    local l=s:lower();
+    if l~="you've received your nation's signet." and l~="you have received your nation's signet."
+        and l~="you are now taking part in your nation's conquest campaign!" then return false end
+    local plain=raw:gsub('[\030\031].',''):gsub('%z+$',''):gsub('\1271$',''):gsub('[\007\010\013]','');
+    return not plain:find('[%z\001-\031\127]');
+end
+local function flush_conquest()
+    if #conquest_pending==0 then return end
+    local lines=conquest_pending; conquest_pending={};
+    -- One combined notice prevents the second line replacing the first in Echo's notice lane.
+    push('reward',table.concat(lines,'\n'),0);
+end
+local render_ready=false;
+local pending_chain, pending_region;
+local trace_known=false;
+-- Forever uses system-style text that can arrive in protected story categories.
+-- Recognize only complete, distinctive non-interactive messages, before the
+-- broad story-mode return. Never generalize this to other story or player chat.
+local function plain_notice(raw)
+    local plain=raw:gsub('[\030\031].',''):gsub('%z+$',''):gsub('[\007\010\013]','');
+    return not plain:find('[%z\001-\031\127]');
+end
+local function exact_notice(mode,s)
+    local l=s:lower();
+    local header=l:match('^[-= ]+systemmessage%s*[-= ]+$');
+    local body=s:match('^[-= ]+[Ss][Yy][Ss][Tt][Ee][Mm][Mm][Ee][Ss][Ss][Aa][Gg][Ee]%s*[-= ]+%s*(.+)$');
+    -- A named player message cannot match these anchored forms. Still protect
+    -- player channels entirely except explicit server header / followme output.
+    local follow=l:match('^%[followme%] ');
+    if (channels[mode] or mode==142) and not body and not header and not follow then return end
+    if header then return 'header',s end
+    if body then s=body; l=s:lower() end
+    if body and mode==200 then
+        -- Complete server warning; retain the corrective instruction in Echo and history.
+        if l:match([[^squad: [%w_%-]+'s rule set has no weapon skill rule, so it uses no weapon skills%. in gambits, open the set and press "add weapon skill rules"%.$]]) then return 'error',s end
+        if l:match('^saved: %[%d+%] [%w_%-]+ %a+%d+/%a+%d+ .+ %(dismiss and call them again to apply%)$')
+            or l:match('^[%w_%-]+ %(%a+%) now follows rule set %d+, .+%. call it again to apply %(apply now%)%.$')
+            or l:match('^the squad gets its own .+ and you keep yours%.$')
+            or l=='your squad waits outside town. they rejoin you when you leave (no call timer).'
+            or l=='camp lifted: you left the area. your squad follows you again.'
+            or l=='use the squad tab in the launcher, or !squad equip, to dress your squad.' then return 'squad',s end
+    end
+    if follow and l:match('^%[followme%] profile auto applied to %a+ %(%d+ rows?%)$') then return 'squad',s end
+    if l:match('^camp set here%. your squad holds this spot')
+        or l:match('^camp lifted%. your squad follows you again[%.!]?$')
+        or l:match('^[%w_%-]+ pulls%. monsters level %d')
+        or l:match('^pulls resume[%.!]?$')
+        or l:match('^pulls paused %(the squad still holds camp%)[%.!]?$')
+        or l:match('^your puller goes for .+ now %(up to level %d+, counted from the lowest level in your party%)[%.!]?$')
+        or l:match('^%[followme%] holding camp: not following')
+        or l:match('^%[followme%] following again[%.!]?$')
+        or l:match('^[%w_%-]+ is already with you[%.!]$')
+        or l:match('^[%w_%-]+ comes back at level %d+[%.!]$') then return 'squad',s end
+    if l:match('^tetra master: you found a card in the casket: .+!$') then return 'reward',s end
+    if l:match("^the [%w%s%-']+ falls to the ground[%.!]$") then return 'battle',s end
+end
+-- Only distinctive, complete combat strings bypass story-mode routing.
+-- The same menu/control checks apply to these as to squad notices.
+local function early_combat(mode,s,prior)
+    if channels[mode] then return end
+    local l=s:lower(); local actor="^[%w%s%-']+ ";
+    if chain_name(s) then return 'chain' end
+    if prior and now()-prior.time<=2 and damage_line(s) then return 'chain_damage' end
+    if l:match("^[%w_%-]+'s [%w%s%-']+ effect wears off[%.!]$")
+        or l:match(actor..'starts casting .+[%.!]$')
+        or l:match(actor..'begins casting .+[%.!]$') then return 'battle' end
+end
+local function region_part(mode,s,prior)
+    if channels[mode] then return end
+    local l=s:lower();
+    if l=='regional influence:' then return 'region_start' end
+    if not prior or now()-prior.time>2 then return end
+    local nation,rank=l:match("^([%a%s']+)%s+%-%s+(%a+)$");
+    if nation and (nation=="san d'oria" or nation=='bastok' or nation=='windurst')
+        and (rank=='minor' or rank=='major' or rank=='dominant' or rank=='none' or rank=='moderate')
+        and not prior.seen[nation] then return 'region_line',nation end
+end
+local function on_text(e)
+    if not cfg.enabled or fault or type(e.message)~='string' then return end
+    local mode=bit.band(tonumber(e.mode) or 0,255); local s=clean(e.message); if s=='' then return end
+    local st=player_status();
+    -- A chain result is two consecutive chat lines. Merge only an immediately
+    -- following damage line (within two seconds), never an unrelated later hit.
+    local prior_chain=pending_chain; pending_chain=nil;
+    local prior_region=pending_region; pending_region=nil;
+    -- Trace 2026-12-13: mode 25 contains BOTH skillchain and damage in
+    -- one event, with a literal 0x07 separator and terminal 0x7F 0x31.
+    -- Match only the captured shape, not arbitrary combined combat or story.
+    if (tonumber(e.mode)==25 or tonumber(e.mode)==20) and not e.injected then
+        local head,body=e.message:match('^(Skillchain: [%a ]+%.)\007([^\007]+)\1271$');
+        if head and chain_name(head) and body:lower():match("^[%w %-']+ takes [%d,]+ points? of damage%.$") then
+            if not e.blocked and (st==0 or st==1) and render_ready and cfg.compact~=false
+                and not history_open[1] and not options_open[1] then
+                local shown=push('battle',head..'\n'..body,mode);
+                if shown and cfg.hide then e.blocked=true end
+            end
+            return;
+        end
+    end
+    -- Trace 0.1.1: party sleep (107) and pet evasion (114) are exact
+    -- standalone combat events, with the normal terminal 0x7F/0x31 token.
+    -- Keep this separate from the previously verified combat and squad paths.
+    if not e.injected and (tonumber(e.mode)==107 or tonumber(e.mode)==114) then
+        local body=e.message:match('^([%w %-]+ is asleep%.)\1271$');
+        if tonumber(e.mode)==114 then body=e.message:match('^([%w %-]+ evades%.)\1271$') end
+        if body then
+            if not e.blocked and (st==0 or st==1) and render_ready and cfg.compact~=false
+                and not history_open[1] and not options_open[1] then
+                local shown=push('battle',body,mode);
+                if shown and cfg.hide then e.blocked=true end
+            end
+            return;
+        end
+    end
+    -- Trace 0.1.1: exact self/party shadow absorption (29/33) and enemy defeat (44).
+    -- Do not loosen plain_notice or any shared combat / prompt rules.
+    if not e.injected and (tonumber(e.mode)==29 or tonumber(e.mode)==33 or tonumber(e.mode)==44) then
+        local body;
+        if tonumber(e.mode)==29 or tonumber(e.mode)==33 then
+            body=e.message:match("^(1 of [%w_%-]+'s shadows absorbs the damage and disappears%.)\1271$");
+        else
+            body=e.message:match("^(The [%w %-'_]+ falls to the ground%.)\1271$");
+        end
+        if body then
+            if not e.blocked and (st==0 or st==1) and render_ready and cfg.compact~=false
+                and not history_open[1] and not options_open[1] then
+                local shown=push('battle',body,mode);
+                if shown and cfg.hide then e.blocked=true end
+            end
+            return;
+        end
+    end
+    -- Trace: combined pet counter / shadow absorption, exact mode 41.
+    if tonumber(e.mode)==41 and not e.injected then
+        local attacker,enemy,count,possessive=e.message:match("^([%w_%-]+)'s attack is countered by ([%w %-'_]+)%. (%d+) of ([%w %-'_]+)'s shadows absorbs the damage and disappears%.\1271$");
+        if attacker and count=='1' and (possessive==attacker or possessive=='the '..attacker) then
+            if not e.blocked and (st==0 or st==1) and render_ready and cfg.compact~=false
+                and not history_open[1] and not options_open[1] then
+                local shown=push('battle',e.message:sub(1,-3),mode);
+                if shown and cfg.hide then e.blocked=true end
+            end
+            return;
+        end
+    end
+    -- Trace 0.1.1: exact completed acid bolt quiver reward, full mode 654.
+    -- Retain the general mode-142 dialogue and transaction protections.
+    if tonumber(e.mode)==654 and not e.injected
+        and e.message=='You obtain 99 \030\002acid bolts\030\001!\1271' then
+        if not e.blocked and (st==0 or st==1) and render_ready
+            and not history_open[1] and not options_open[1] then
+            local shown=push('reward','You obtain 99 acid bolts!',mode);
+            if shown and cfg.hide then e.blocked=true end
+        end
+        return;
+    end
+    -- Exact completed squad dismissal acknowledgement; keep it visible in Echo.
+    if tonumber(e.mode)==16584 and not e.injected
+        and e.message=='----== SystemMessage ==----\010Your trusts and squad mates have been dismissed.\010' then
+        if not e.blocked and (st==0 or st==1) and render_ready
+            and not history_open[1] and not options_open[1] then
+            local shown=push('squad','Your trusts and squad mates have been dismissed.',mode);
+            if shown and cfg.hide then e.blocked=true end
+        end
+        return;
+    end
+    -- Trace 0.1.1: completed Tetra Master monster-drop reward, full mode 16584.
+    -- Require the server header and a complete single-line card receipt.
+    if tonumber(e.mode)==16584 and not e.injected then
+        local body=e.message:match("^%-%-%-%-== SystemMessage ==%-%-%-%-\010(Tetra Master: you found a card on [%w %-'_]+: [%w %-'_]+ %([%w]+, [%a ]+%)!)\010$");
+        if body then
+            if not e.blocked and (st==0 or st==1) and render_ready
+                and not history_open[1] and not options_open[1] then
+                local shown=push('reward',body,mode);
+                if shown and cfg.hide then e.blocked=true end
+            end
+            return;
+        end
+    end
+    -- Trace 0.1.1: mode 209 countdown is a complete non-interactive notice.
+    -- Route only the captured format; keep other timer and menu text native.
+    if tonumber(e.mode)==209 and not e.injected then
+        local body=e.message:match('^(Time left: %(%d+:%d%d:%d%d%))\1271$');
+        if body then
+            if not e.blocked and (st==0 or st==1) and render_ready
+                and not history_open[1] and not options_open[1] then
+                local shown=push('squad',body,mode);
+                if shown and cfg.hide then e.blocked=true end
+            end
+            return;
+        end
+    end
+    -- Screenshot-confirmed native zone banner and own defeat wording.
+    -- Full mode may vary across zoning/death; keep exact text checks, exclude
+    -- player and protected NPC channels, and never match prompts/receipts.
+    local non_dialogue=not channels[mode] and mode~=142 and mode~=144 and mode~=150 and mode~=151 and mode~=152;
+    if non_dialogue then
+        local raw=e.message:gsub('[\030\031].',''):gsub('\1271$',''):gsub('%z+$','');
+        if mode==0 and not e.injected and raw:match("^=== Area: [%w %-'%.]+ ===$") then
+            -- Area banners can arrive while dead, zoning, or in an event.
+            -- This exact informational banner does not control menus.
+            if cfg.hide and not e.blocked and not history_open[1] and not options_open[1] then e.blocked=true end
+            return;
+        end
+        if not e.injected then
+            local victim,enemy=raw:match("^([%w_%-]+) was defeated by ([%w %-'_]+)%.$");
+            if victim then
+                local ok,p=pcall(GetPlayerEntity);
+                local name=ok and p and p.Name;
+                if type(name)=='string' and name:lower()==victim:lower() then
+                    if not e.blocked and render_ready and not history_open[1] and not options_open[1] then
+                        local shown=push('defeat',raw,mode);
+                        if shown and cfg.hide then e.blocked=true end
+                    end
+                    return;
+                end
+            end
+        end
+    end
+    -- Screenshot-observed inventory notifications. Only complete informational
+    -- lines, no player/NPC messages, interactive controls or unknown event state.
+    -- A bare "X lost." is ambiguous: require the game's colored item token.
+    if non_dialogue and not e.injected and not e.blocked and (st==0 or st==1)
+        and render_ready and not history_open[1] and not options_open[1] then
+        local raw=e.message:gsub('%z+$',''):gsub('\1271$','');
+        if not raw:find('[\007\010\013]') and plain_notice(raw) then
+            local l=s:lower(); local k;
+            if l:match('^you throw away .+%.$') then k='reward'
+            elseif l:match('^you do not meet the requirements to obtain .+%.$') then k='error'
+            elseif raw:gsub('^\031y',''):match('^\030\002[^\030\031\127]+\030\001 lost%.$') then k='error' end
+            if k then
+                local shown=push(k,s,mode); if shown and cfg.hide then e.blocked=true end; return
+            end
+        end
+    end
+    -- Completed shop transactions only, never offers, AH bids, or choices.
+    -- Raw mode 121 and colored item text are confirmed in the supplied logs.
+    if mode==121 and not e.injected and st~=nil and st~=4 and not history_open[1] and not options_open[1] and not e.blocked then
+        local l=s:lower();
+        if (l:match('^you sell .+ to the shop%.$') or l:match('^you buy .+ for [%d,]+ gil%.$'))
+            and not e.message:find('\127[234567]') then
+            local shown=push('reward',s,mode); if shown and render_ready and cfg.hide then e.blocked=true end; return
+        end
+    end
+    -- Match only personal progression, not player/NPC dialogue or menu prompts.
+    if non_dialogue and not e.injected and st~=nil and st~=4 and not history_open[1] and not options_open[1]
+        and (s:lower():find('experience point',1,true) or s:lower():find('limit point',1,true) or s:lower():find(' learn',1,true) or s:lower():find(' level',1,true)) then
+        local l=s:lower(); local ok,p=pcall(GetPlayerEntity); local actor=ok and p and p.Name and p.Name:lower() or '';
+        local who,amount,kind=l:match('^([%w_%-]+) gains? ([%d,]+) (%a+) points?[%.!]$');
+        if who and (who=='you' or who==actor) and (kind=='experience' or kind=='limit') then
+            local shown=xp_notice(tonumber((amount:gsub(',',''))),kind=='limit' and 'LP' or 'XP','text');
+            if shown and render_ready and cfg.hide then e.blocked=true end; return
+        end
+        local who2,learn=l:match('^([%w_%-]+) learns? (.+)[%.!]$');
+        local who3,level=l:match('^([%w_%-]+) attains? level (%d+)[%.!]$');
+        if not who3 then who3,level=l:match('^([%w_%-]+) reaches? level (%d+)[%.!]$') end
+        if not who3 then who3,level=l:match('^([%w_%-]+) levels? up[!.] level (%d+)[%.!]$') end
+        local own=function(w) return w and (w=='you' or w==actor) end;
+        local k=own(who2) and 'learn' or own(who3) and 'level' or nil;
+        if k and not e.blocked then
+            local shown=push(k,s,mode); if shown and render_ready and cfg.hide then e.blocked=true end; return
+        end
+    end
+    local chain=chain_name(s);
+    local exact,notice=exact_notice(mode,s);
+    local combat=early_combat(mode,s,prior_chain);
+    local region,nation=region_part(mode,s,prior_region);
+    local candidate=exact or combat or region;
+    local ready_context=not e.blocked and st~=nil and st~=4 and not history_open[1] and not options_open[1];
+    local safe=ready_context and plain_notice(e.message);
+    -- Ordinary combat must go through the pre-0.3.14 handler below, even
+    -- when the raw line contains formatting. Mode 151 is also supported by
+    -- that handler outside events. Only otherwise-protected modes need the
+    -- strict plain-text exception. A failed exception must never intercept
+    -- the ordinary path.
+    local protected_mode=mode==142 or mode==144 or mode==150 or mode==152;
+    local prompt=e.message:find('\127[1234567]')~=nil;
+    local combat_safe=protected_mode and safe and not prompt;
+    if trace_known then
+        local guessed=candidate or exact_notice(0,s) or early_combat(0,s,prior_chain) or region_part(0,s,prior_region) or compact_kind(0,s);
+        if guessed then
+            local controls={}; for c in e.message:gmatch('[%z\001-\031\127].?') do
+                controls[#controls+1]=(c:gsub('.',function(b) return ('%02X'):format(b:byte()) end));
+                if #controls>=12 then break end
+            end
+            print(('[Echo trace] mode=%d status=%s kind=%s plain=%s prompt=%s ready=%s blocked=%s hide=%s compact=%s codes=%s'):format(mode,tostring(st),guessed,tostring(plain_notice(e.message)),tostring(prompt),tostring(render_ready),tostring(e.blocked),tostring(cfg.hide),tostring(cfg.compact),table.concat(controls,',')))
+        end
+    end
+    if exact then
+        if not safe then return end
+        if exact=='header' then
+            if cfg.hide and render_ready then e.blocked=true end
+            return
+        end
+        local shown=push(exact,notice,mode);
+        if shown and render_ready and cfg.hide then e.blocked=true end
+        return
+    end
+    if combat and cfg.compact~=false and combat_safe then
+        local display=combat=='chain_damage' and (prior_chain.text..'\n'..s) or s;
+        local shown=push('battle',display,mode);
+        if shown and render_ready then
+            if combat=='chain' then pending_chain={text=s,time=now()} end
+            if cfg.hide then e.blocked=true end
+        end
+        return
+    end
+    if combat and protected_mode then return end
+    if region then
+        if not safe then return end
+        -- Keep the four-line report together, without filtering unrelated
+        -- nation text. If the next line is not a matching report row, fail open.
+        local report=region=='region_start' and {text=s,time=now(),seen={}} or prior_region;
+        if region=='region_line' then report.text=report.text..'\n'..s; report.seen[nation]=true end
+        local shown=push('squad',report.text,mode);
+        if shown and render_ready then
+            if not (report.seen["san d'oria"] and report.seen.bastok and report.seen.windurst) then pending_region=report end
+            if cfg.hide then e.blocked=true end
+        end
+        return
+    end
+    -- Named mode 142 NPC dialogue belongs to Chronicle; never classify its words as errors.
+    -- Keep the native message intact (including interactive prompts).
+    if mode==142 then
+        local raw=e.message:gsub('\127[456][\001-\006]',''):gsub('\127[1234567]',''):gsub('[\030\031].',''):gsub('[%z\001-\031\127]','');
+        local name=raw:match('^([^\r\n:]+):%s*%S');
+        if name then name=name:gsub('^%s+',''):gsub('%s+$',''); end
+        if name and #name>0 and #name<=48 then push('story',s,mode); return; end
+    end
+    local k=classify(mode,s);
+    if conquest_notice(mode,s,e.message) and st~=nil and (st==0 or st==4)
+        and not history_open[1] and not options_open[1] and cfg.hide and not e.blocked then
+        if #conquest_pending>=4 then return end -- fail open instead of dropping a queued result
+        conquest_pending[#conquest_pending+1]=s;
+        e.blocked=true;
+        return;
+    end
+    -- Story/choice messages belong to Chronicle and the game, never to Echo's filter.
+    if mode==150 or mode==152 or mode==144 or (mode==151 and st==4) then push('story',s,mode); return end
+    if mode==151 then k='system' end
+    -- Known non-interactive squad messages have their own lane. Unknown system
+    -- text remains subject to the existing rules; do not swallow all mode 151.
+    local lower=s:lower();
+    if lower=='obtain this item?' then return end
+    local special;
+    if squad_notice(mode,s,k) then special='squad'
+    elseif not transaction(s) and (own_loot(mode,s) or casket_notice(mode,s)) then special='reward' end
+    if special then
+        if e.blocked then return end
+        -- For actual events/menus retain native text; no assumptions about control codes.
+        if st==nil or st==4 or history_open[1] or options_open[1] then return end
+        local shown=push(special,s,mode);
+        if shown and render_ready and cfg.hide then e.blocked=true end
+        return
+    end
+    local important=important_result(mode,s); if important then k=important end
+    local is_zone=(not channels[mode] or k=='system') and zone_notice(s);
+    local is_internal=internal(s) or (function() local _,t=speaker(s); return t and internal(t) end)();
+    if is_zone or is_internal then
+        if cfg.hide and not e.blocked and st~=nil and st~=4 then e.blocked=true end
+        return
+    end
+    local purchase=(not channels[mode] or k=='system') and transaction(s);
+    local receipt=(not channels[mode] or k=='system') and (s:lower():match('^you obtain ') or s:lower():match('^you receive '));
+    if not purchase and not receipt and other_crafting(mode,s,k) then
+        if cfg.hide and not e.blocked and st~=nil and st~=4 and not history_open[1] and not options_open[1] then e.blocked=true end
+        return;
+    end
+    if purchase then k=(k=='error') and 'error' or 'reward' end
+    local battle=(not purchase and not receipt and not important) and compact_kind(mode,s);
+    local safe_compact=not channels[mode] and mode~=142 and mode~=144 and mode~=150 and mode~=152 and not purchase and not receipt and not important;
+    local paired=safe_compact and prior_chain and now()-prior_chain.time<=2 and damage_line(s);
+    -- Standalone damage in categories that would otherwise leak to native chat
+    -- gets a fallback; keep existing quiet handling of ordinary known combat.
+    if safe_compact and damage_line(s) and (paired or mode==151 or k~='combat') then battle='battle' end
+    if battle and cfg.compact~=false then
+        if e.blocked then return end
+        local display=paired and (prior_chain.text..'\n'..s) or s;
+        local shown=push(battle,display,mode);
+        if shown and render_ready and st~=nil and st~=4 and not history_open[1] and not options_open[1] then
+            if chain then pending_chain={text=s,time=now()} end
+            if cfg.hide then e.blocked=true end
+        end
+        return
+    end
+    local shown=push(k,s,mode);
+    if not cfg.hide or e.blocked or st==nil or st==4 or history_open[1] or options_open[1] then return end
+    -- Transaction confirmations always stay native until live AH behavior is verified.
+    -- Unknown or filtered-out messages stay native; only explicit quiet categories are exceptions.
+    if purchase or receipt or (mode==151 and not important) then return end
+    if shown or (k=='combat' and not cfg.combat and known_combat(s))
+        or (k=='emote' and not cfg.emotes)
+        or (k=='status' and not cfg.status and (s:lower():find('gains the effect of',1,true) or s:lower():find('receives the effect of',1,true) or s:lower():find('wears off',1,true) or (not cfg.combat and not channels[mode] and known_combat(s)))) then e.blocked=true end
+end
+local function guarded_text(e)
+    local ok,err=pcall(on_text,e); if not ok then fail('text',err) end
+end
+-- Approximate overhead position using documented entity coordinates and D3D8 view/projection.
+-- No actor pointer reads. Fail to named screen-space bubbles if the renderer cannot supply matrices.
+local device,ffi; pcall(function() ffi=require('ffi'); device=require('d3d8').get_device() end);
+local function resolve(name)
+    if not name then return nil end
+    local mm=AshitaCore:GetMemoryManager(); local em=mm:GetEntity(); local p=mm:GetParty(); local lower=name:lower();
+    if lower=='you' then return p:GetMemberTargetIndex(0) end
+    for i=0,5 do local idx=p:GetMemberTargetIndex(i); local n=p:GetMemberName(i); if idx and idx>0 and n and n:lower()==lower then return idx end end
+    local max=math.min(2304,tonumber(em:GetEntityMapSize()) or 2304);
+    for i=1,max-1 do local n=em:GetName(i); if n and n:lower()==lower and em:GetServerId(i)~=0 and bit.band(em:GetRenderFlags0(i),0x200)~=0 then return i end end
+end
+local function transform(x,y,z,w,m)
+    return x*m._11+y*m._21+z*m._31+w*m._41,x*m._12+y*m._22+z*m._32+w*m._42,x*m._13+y*m._23+z*m._33+w*m._43,x*m._14+y*m._24+z*m._34+w*m._44
+end
+local function project(a,sw,sh)
+    if not cfg.world or not device or not ffi or not a.name then return end
+    local ok,x,y=pcall(function()
+        local mm=AshitaCore:GetMemoryManager(); local em=mm:GetEntity();
+        if not a.idx then if a.lookup and now()-a.lookup<1 then return end; a.lookup=now(); a.idx=resolve(a.name) end
+        local i=a.idx; if not i or i<=0 then return end
+        local name=em:GetName(i); if not name or (a.name:lower()~='you' and name:lower()~=a.name:lower()) or bit.band(em:GetRenderFlags0(i),0x200)==0 then a.idx=nil; return end
+        local d=em:GetDistance(i); if not d or d>2500 then return end
+        local hr,v=device:GetTransform(ffi.C.D3DTS_VIEW); local hr2,p=device:GetTransform(ffi.C.D3DTS_PROJECTION); if hr~=0 or hr2~=0 or not v or not p then return end
+        local wx,wy,wz=em:GetLocalPositionX(i),em:GetLocalPositionZ(i)-cfg.height,em:GetLocalPositionY(i);
+        local vx,vy,vz,vw=transform(wx,wy,wz,1,v); local cx,cy,cz,cw=transform(vx,vy,vz,vw,p);
+        if cw<=.001 then return end; local nx,ny,nz=cx/cw,cy/cw,cz/cw; if nx~=nx or ny~=ny or math.abs(nx)>.93 or math.abs(ny)>.92 or nz<0 or nz>1 then return end
+        return (nx+1)*sw/2,(1-ny)*sh/2;
+    end); if ok then return x,y end
+end
+-- Track ImGui scopes so a Lua error cannot strand a window or style stack.
+local real_imgui=imgui; local scopes={}; local tracked={};
+local function track(push_name,pop_name)
+    tracked[push_name]=function(...)
+        local a,b,c=real_imgui[push_name](...);
+        scopes[#scopes+1]=pop_name; return a,b,c;
+    end;
+end
+local function pop(pop_name,n)
+    n=n or 1; for j=1,n do
+        for i=#scopes,1,-1 do if scopes[i]==pop_name then table.remove(scopes,i); break end end
+    end
+end
+for _,pair in ipairs({{'Begin','End'},{'PushStyleVar','PopStyleVar'},{'PushStyleColor','PopStyleColor'},
+    {'PushTextWrapPos','PopTextWrapPos'},{'PushFont','PopFont'}}) do
+    local a,b=pair[1],pair[2];
+    if real_imgui[a] and real_imgui[b] then
+        track(a,b); tracked[b]=function(...)
+            local result=real_imgui[b](...); pop(b,select(1,...)); return result;
+        end;
+    end
+end
+imgui=setmetatable(tracked,{__index=real_imgui});
+local function unwind()
+    -- Reset font scale before closing any current window.
+    if real_imgui.SetWindowFontScale then for _,v in ipairs(scopes) do if v=='End' then pcall(real_imgui.SetWindowFontScale,1); break end end end
+    for i=#scopes,1,-1 do pcall(real_imgui[scopes[i]]) end; scopes={};
+end
+-- Prefer Windows Segoe UI at the actual display size on dynamic-font builds.
+-- Older ImGui builds retain the previously working renderer.
+local body_font, heading_font;
+local dynamic_fonts=tostring(IMGUI_VERSION or ''):match('^1%.9[2-9]')~=nil;
+local function load_fonts()
+    if not dynamic_fonts or not real_imgui.AddFontFromFileTTF then return end
+    local root=(os.getenv('WINDIR') or 'C:\\Windows')..'\\Fonts\\';
+    local function load(name)
+        local f=io.open(root..name,'rb'); if not f then return end; f:close();
+        local ok, result=pcall(real_imgui.AddFontFromFileTTF,root..name,48);
+        if ok and result then return result end
+    end
+    body_font=load('segoeui.ttf'); heading_font=load('segoeuib.ttf') or body_font;
+end
+local function font(px,heading)
+    local face=heading and heading_font or body_font;
+    if dynamic_fonts and imgui.PushFont and (face or imgui.GetFont) then
+        local ok=pcall(function() imgui.PushFont(face or imgui.GetFont(),px) end);
+        if ok then return true end
+    end
+    if imgui.SetWindowFontScale then imgui.SetWindowFontScale(1); imgui.SetWindowFontScale(px/math.max(1,imgui.GetFontSize())); return false end
+    if imgui.PushFont and imgui.GetFont then return pcall(imgui.PushFont,imgui.GetFont(),px) end
+    return false
+end
+local function unfont(p) if p then imgui.PopFont() elseif imgui.SetWindowFontScale then imgui.SetWindowFontScale(1) end end
+local function wrap(s,w) imgui.PushTextWrapPos(w or 0); imgui.TextUnformatted(s); imgui.PopTextWrapPos() end
+local function rgba(c,a) return {c[1],c[2],c[3],a} end
+local size_by_kind={party=.94,shout=.93,xp=.93,learn=.88,tell=1.03,linkshell=.98,unity=.98,say=.96,level=1.05,quest=.94,error=.88,defeat=.88,ranged=.87,status=.80,combat=.80,action=.82,battle=.78,skill=.76,reward=.72,system=.82,squad=.80,emote=.92};
+local function draw(a,sw,sh,slot)
+    local sc=clamp(sh/1080,.65,2); local l=lane(a.kind);
+    local small=(l=='xp' or l=='squad' or a.kind=='reward' or a.kind=='skill' or l=='battle' or a.kind=='status' or a.kind=='combat');
+    local px=math.max(18*sc,cfg.font*sc*(size_by_kind[a.kind] or 1));
+    local w=sw*(a.kind=='shout' and .59 or l=='party' and .35 or l=='xp' and .24 or l=='top' and .54 or l=='speech' and .40 or l=='battle' and .32 or l=='squad' and .34 or small and .30 or .38);
+    local x,y,pivot; local ax,ay;
+    if l=='speech' then ax,ay=project(a,sw,sh) end
+    if ax and ay then x=clamp(ax,w*.5+8,sw-w*.5-8); y=clamp(ay,sh*.26,sh*.58); pivot={.5,1};
+    elseif a.kind=='shout' then x=sw*.5; y=sh*.07; pivot={.5,0};
+    elseif l=='party' then x=sw*.025; y=sh*.23; pivot={0,0};
+    elseif l=='top' then x=sw*.5; y=sh*.14; pivot={.5,0};
+    elseif l=='speech' then x=sw*.035; y=sh*.29; pivot={0,0};
+    elseif l=='xp' then x=sw*.025; y=sh*.78; pivot={0,1};
+    elseif l=='squad' then x=sw*.025; y=sh*.09; pivot={0,0};
+    elseif l=='battle' then x=clamp(sw*cfg.battlex/100,w+8,sw-8); y=sh*cfg.battley/100; pivot={1,0};
+    else x=sw*.5; y=sh*.82; pivot={.5,1}; end
+    local fade=clamp((a.duration-(now()-a.time))/.7,0,1); local c=colors[a.kind] or (a.kind=='skill' and colors.reward) or (l=='battle' and colors.status) or colors.system;
+    local flags=bit.bor(ImGuiWindowFlags_NoTitleBar,ImGuiWindowFlags_NoResize,ImGuiWindowFlags_NoMove,ImGuiWindowFlags_NoSavedSettings,ImGuiWindowFlags_NoFocusOnAppearing,ImGuiWindowFlags_NoInputs,ImGuiWindowFlags_AlwaysAutoResize,ImGuiWindowFlags_NoCollapse,ImGuiWindowFlags_NoScrollbar);
+    imgui.SetNextWindowPos({x,y},ImGuiCond_Always,pivot); imgui.SetNextWindowSize({w,0},ImGuiCond_Always);
+    imgui.PushStyleVar(ImGuiStyleVar_WindowPadding,{(small and 8 or (l=='party' or a.kind=='shout') and 13 or 18)*sc,(small and 4 or (l=='party' or a.kind=='shout') and 8 or 12)*sc}); imgui.PushStyleVar(ImGuiStyleVar_WindowRounding,(a.kind=='shout' and 1 or l=='party' and 3 or 7)*sc); imgui.PushStyleVar(ImGuiStyleVar_WindowBorderSize,(l=='party' or a.kind=='shout') and 2.5*sc or 1.5*sc);
+    local bg=l=='party' and {.025,.15,.14,cfg.opacity*fade} or a.kind=='shout' and {.19,.105,.025,cfg.opacity*fade} or {.035,.055,.09,cfg.opacity*fade};
+    imgui.PushStyleColor(ImGuiCol_WindowBg,bg); imgui.PushStyleColor(ImGuiCol_Border,rgba(c,fade*.75));
+    if imgui.Begin('##echo_'..a.id,nil,flags) then
+        local p=font(px*.78,true); imgui.PushStyleColor(ImGuiCol_Text,rgba(c,fade));
+        local heading=l=='party' and ('PARTY  /  '..(a.name or 'Member')) or a.kind=='shout' and ('SHOUT  /  '..(a.name or 'Announcement')) or a.name and (a.name..'  |  '..a.kind:upper()) or a.kind:upper();
+        if not small then wrap(heading) end; imgui.PopStyleColor(); unfont(p); if not small then imgui.Separator() end;
+        p=font(px); imgui.PushStyleColor(ImGuiCol_Text,l=='xp' and rgba(c,fade) or {.98,.98,.96,fade}); local display=a.text; if #display>220 then local n=220; while n>1 and display:byte(n+1) and display:byte(n+1)>=128 and display:byte(n+1)<192 do n=n-1 end; display=display:sub(1,n)..' ...' end; wrap(display); imgui.PopStyleColor(); unfont(p);
+        if ax then local q=font(20*sc); imgui.PushStyleColor(ImGuiCol_Text,rgba(c,fade)); imgui.TextUnformatted('▼'); imgui.PopStyleColor(); unfont(q) end
+    end; imgui.End(); imgui.PopStyleColor(2); imgui.PopStyleVar(3);
+end
+local function test() push('party','Rouvain: I will take this one!',5); push('shout','Adventurer: Anyone heading to Valkurm Dunes?',2); push('xp','+240 XP',131); push('learn','Minzara learns Blade: Rin!',131); push('action','The Seeker Bats use Sonic Boom.',20) end
+local help='Commands: test, settings, history, clear, on/off, hide on/off, world on/off, combat on/off, compact on/off, system/status/emotes on/off, font 24-64, seconds 3-20, opacity .6-1, height .3-4, battlex 35-99, battley 6-65, reset, trace on/off, help.';
+ashita.events.register('load','echo_load',function() cfg=settings.load(defaults); if not cfg.quiet_tv_applied then if cfg.font==40 then cfg.font=36 end; if cfg.seconds==7 then cfg.seconds=5 end; cfg.quiet_tv_applied=true; settings.save() end; norm(); load_fonts(); settings.register('settings','echo_settings',function(s) if s then cfg=s; norm() end end); push('system','Echo ready. /xecho help or /xecho history.',0) end);
+ashita.events.register('unload','echo_unload',function() cfg.enabled=false; local lines=conquest_pending; conquest_pending={}; for _,line in ipairs(lines) do print(line) end; settings.save() end);
+ashita.events.register('text_in','echo_text',guarded_text);
+ashita.events.register('packet_in','echo_zone',function(e) if e.id==0x00A or e.id==0x00B then active={}; crafting_actors={}; pending_chain=nil; pending_region=nil; xp_recent={} else local ok,err=pcall(xp_packet,e); if not ok and trace_known then print('[Echo] XP packet skipped: '..tostring(err)) end end end);
+local function render()
+    local s=imgui.GetIO().DisplaySize; local t=now();
+    if cfg.enabled and s.x>100 and s.y>100 and player_status()==0 and not history_open[1] and not options_open[1] then flush_conquest() end; for i=#active,1,-1 do if t-active[i].time>=active[i].duration then table.remove(active,i) end end
+    if cfg.enabled and s.x>100 and s.y>100 and not event_status() and not history_open[1] and not options_open[1] then local counts={top=0,speech=0,party=0,notice=0,battle=0,squad=0,xp=0}; for _,a in ipairs(active) do local l=lane(a.kind); counts[l]=counts[l]+1; draw(a,s.x,s.y,counts[l]) end end
+    if history_open[1] then imgui.SetNextWindowSize({s.x*.80,s.y*.75},ImGuiCond_FirstUseEver); if imgui.Begin('XI: Echo - session history',history_open) then
+        local p=font(cfg.font*clamp(s.y/1080,.65,2)*.75); if imgui.Button('Close') then history_open[1]=false end; imgui.SameLine(); if imgui.Button('Clear') then history={} end; imgui.Separator();
+        for i=#history,1,-1 do local a=history[i]; wrap(a.stamp..'  ['..a.kind:upper()..'] '..a.raw); imgui.Separator() end; unfont(p) end; imgui.End() end
+    if options_open[1] then imgui.SetNextWindowSize({s.x*.46,s.y*.62},ImGuiCond_FirstUseEver); if imgui.Begin('XI: Echo - settings',options_open) then
+        local p=font(cfg.font*clamp(s.y/1080,.65,2)*.75); for _,k in ipairs({'enabled','hide','world','combat','compact','system','status','emotes'}) do if imgui.Button(k..': '..(cfg[k] and 'ON' or 'OFF')) then cfg[k]=not cfg[k]; save() end end
+        wrap('NPC dialogue is managed by Chronicle; unknown chat stays native.'); for _,v in ipairs({{'font',4},{'seconds',1},{'height',.2},{'battlex',3},{'battley',3}}) do local k=v[1]; imgui.TextUnformatted(k..': '..string.format('%.1f',cfg[k])); imgui.SameLine(); if imgui.Button('-##'..k) then cfg[k]=cfg[k]-v[2]; save() end; imgui.SameLine(); if imgui.Button('+##'..k) then cfg[k]=cfg[k]+v[2]; save() end end
+        if imgui.Button('Close') then options_open[1]=false end; unfont(p) end; imgui.End() end
+end
+ashita.events.register('d3d_present','echo_render',function()
+    if pending_error then local msg=pending_error; pending_error=nil; print(msg) end
+    if fault then if #conquest_pending>0 then local lines=conquest_pending; conquest_pending={}; for _,line in ipairs(lines) do print(line) end end; return end
+    local saved_pending=conquest_pending; local ok,err=pcall(render); render_ready=ok; if not ok then if #conquest_pending==0 and #saved_pending>0 then conquest_pending=saved_pending end; unwind(); active={}; fail('render',err) end
+end);
+ashita.events.register('command','echo_command',function(e)
+    local a=e.command:args(); if #a==0 or a[1]:lower()~='/xecho' then return end
+    -- Native /echo <text> is untouched. Our controls use /xecho.
+    local k=(a[2] or 'settings'):lower(); local v=(a[3] or ''):lower();
+    if not ({settings=true,history=true,test=true,clear=true,on=true,off=true,hide=true,world=true,combat=true,compact=true,strict=true,system=true,status=true,emotes=true,font=true,seconds=true,opacity=true,height=true,battlex=true,battley=true,reset=true,trace=true,help=true})[k] then return end
+    e.blocked=true;
+    if k=='trace' then trace_known=v=='on'; print('[Echo] Known-notice trace '..(trace_known and 'ON' or 'OFF')); return end
+    if k=='settings' then options_open[1]=not options_open[1]; return elseif k=='history' then history_open[1]=not history_open[1]; return elseif k=='test' then test(); return elseif k=='clear' then history={}; active={}; return
+    elseif k=='help' then print('[Echo] '..help); return elseif k=='on' or k=='off' then cfg.enabled=k=='on'; active={}; if k=='on' then fault=nil; pending_error=nil else local lines=conquest_pending; conquest_pending={}; for _,line in ipairs(lines) do print(line) end end
+    elseif k=='strict' then print('[Echo] NPC filtering moved to Chronicle; /chronicle npcquiet on or off.'); return
+    elseif ({hide=true,world=true,combat=true,compact=true,system=true,status=true,emotes=true})[k] and (v=='on' or v=='off') then cfg[k]=v=='on'
+    elseif ({font=true,seconds=true,opacity=true,height=true,battlex=true,battley=true})[k] and tonumber(v) then cfg[k]=tonumber(v)
+    elseif k=='reset' then settings.reset(); cfg=settings.load(defaults); active={}; fault=nil; pending_error=nil else print('[Echo] '..help); return end
+    save(); if cfg.enabled then push('system','Echo: '..k..' '..v,0) else print('[Echo] Disabled; native chat restored for new messages.') end
+end);

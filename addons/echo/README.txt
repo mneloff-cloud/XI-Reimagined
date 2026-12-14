@@ -1,0 +1,7 @@
+XI: Echo 0.3.28 - Inventory Cleanup
+Install: /addon unload echo, extract into Ashita\addons, overwrite echo, /addon load echo.
+- Complete server warnings about a squad member having no weapon skill rule are redirected to Echo's ERROR notification with the corrective instruction intact. This is a presentation change only, not a Gambits fix.
+- Completed "You throw away ... ." messages use the existing reward notice. "You do not meet the requirements to obtain ... ." and colored item-only "... lost." messages use the existing error notice. The latter requires the game item-color token so unrelated losses are not caught. These are screenshot-derived patterns; actual message modes/control bytes were absent from supplied logs and need live verification.
+- Existing chat sizing, XP/LP detection, shops, combat, skillchains, history, protected menus and dialogue retained. Inventory exceptions require a ready renderer, normal/engaged player status, non-dialogue channel, no injected/blocked event and no interactive markers. Unknown formats stay native.
+- Mock replay: 38,321 records from both uploaded log files; exactly six complete squad weapon-skill warnings changed, 38,315 other blocking results unchanged. Targeted inventory tests and existing XP/progression/menu tests passed. Actual in-game rendering not tested.
+- /xecho history displays past notices; /xecho hide off restores native text.
