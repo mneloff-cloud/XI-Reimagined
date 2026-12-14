@@ -1,6 +1,10 @@
 # XI: Chronicle 0.6.5
 
-Designed to make NPC conversations feel like a traditional Final Fantasy dialogue box instead of a chat log. Large TV-friendly type, speaker names, classic/comic layouts, optional cinematic UI hiding and recent dialogue history. Native choices remain under game control. See [development notes](README.txt) for prior behavior and tests.
+I kept leaning forward to read NPC dialogue in the chat window. When I'm following a quest, I want to know who's talking and what they said without losing my place every time a new message comes in.
+
+I use `/chronicle settings` to choose a layout, theme, and text size that work from the couch. If I miss a direction, I can open `/chronicle history` to reread it. Cinematic hiding is optional, and I still make choices through the game's menus.
+
+Classic and comic layouts are available. See [development notes](README.txt) for prior behavior and tests.
 
 Copy `chronicle` into `Ashita/addons`, disable Balloon if it conflicts, and `/addon load chronicle`. Preview with `/chronicle test`. Test real NPC choices before enabling quiet/cinematic options.
 

@@ -1,5 +1,9 @@
 # XI: Impact 0.4.20 — Shock
 
+I wanted to feel the difference between a regular swing and landing a big weapon skill, even from across the room. A flash or a change in how a number moves tells me what happened while I'm still watching the fight.
+
+After loading Impact, try `/impact test shock` and open `/impact settings`. Start with size and position so you can see the numbers without covering the enemy. If a busy fight gets hard to follow, shorten the display time, dial back the effects, or turn individual animations off. You can keep incoming damage and healing visible and decide separately whether to show party damage.
+
 Combat should feel satisfying without filling the screen with a damage meter. Personal hits, criticals, weapon skills, magic bursts, skillchains, ranged hits, healing and defensive results get differentiated text and animation. Shock adds short impulses rather than camera shake or new layers. See [current test notes](README.txt).
 
 Copy `impact` into `Ashita/addons`, `/addon load impact`, and `/impact test shock`. Once confirmed, set native damage display to Log if desired. Party damage can be enabled separately. Latest visuals have simulated renderer tests, not a live game performance guarantee.

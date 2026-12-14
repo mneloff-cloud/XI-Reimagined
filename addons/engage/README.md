@@ -1,6 +1,35 @@
 # XI: Engage 0.2.0
 
-A controller-friendly way to select a valid enemy and issue an offensive action without repeatedly cycling targets. Uses native actions and targeting rules; no server changes or recast bypass. See [original detailed instructions](README.txt).
+I got tired of cycling through enemies with a controller every time I wanted to start a fight. I made Engage so I could put Attack on tCrossBar and press it when I'm ready. I still choose when to fight and which action to use.
+
+## Try one button first
+
+Once you've loaded Engage, make a tCrossBar button called **Attack**. The whole macro is `/attack`. You can also bind `/engage attack` directly. Try `/engage scan` in a safe area first to see what's nearby.
+
+With the default settings, here's what happens when you press Attack.
+
+1. If you've already picked a valid enemy, Engage keeps it.
+2. Otherwise it tries your party's battle target.
+3. If that doesn't work, it looks for the nearest eligible living monster within 24 yalms, either unclaimed or claimed by your party. It checks the selected enemy's ID before attacking.
+
+In a crowd, pick the enemy yourself first. If you only want to assist on the party's battle target, an explicit `<bt>` prevents the nearest-enemy fallback. You can also turn that fallback off with `/engage nearest off`.
+
+## Put other actions on tCrossBar
+
+Use one line per button. You can ask for the action directly without pressing Attack first.
+
+```text
+/engage ranged
+/engage ws "Combo"
+/engage ma "Fire"
+/engage ja "Provoke"
+```
+
+Engage handles targeting and engagement where appropriate. You still need the usual TP, ammunition, and available recasts. Heals, buffs, and self-targeted actions keep their normal behavior. Engage won't choose your next action or pull another enemy after a kill. Native menu actions that never send a slash command may bypass it.
+
+## Installation and reference
+
+Uses native actions and targeting rules; no server changes or recast bypass. See [original detailed instructions](README.txt).
 
 Copy `engage` into `Ashita/addons`, load with `/addon load engage` and inspect using `/engage scan`.
 

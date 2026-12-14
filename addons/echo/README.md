@@ -1,6 +1,12 @@
 # XI: Echo 0.3.28 — Inventory Cleanup
 
-The goal is to move useful information out of the old chat log: separate player/party speech, readable combat alerts, progression/rewards, item and shop messages, and session history. Preserves native slash commands, choices and unrecognized text where possible. See [current test notes](README.txt).
+I used to finish a fight and scroll back through a wall of combat text just to find out what dropped. I'd like to get through most of a session without needing that window.
+
+I use Chronicle for NPC dialogue and Impact for the hits themselves. Echo gives player and party conversations, combat and status alerts, and important system notices room of their own. I want to spot XP, a newly learned spell or ability, or an item reward at a glance. At a shop, I want to know whether a purchase went through or my inventory is full.
+
+Try `/xecho settings` to adjust the display. If you missed a message, check `/xecho history` for this session. If something isn't getting through, type `/xecho off` to restore normal chat routing. Native slash commands are still available.
+
+Preserves native slash commands, choices and unrecognized text where possible. See [current test notes](README.txt).
 
 Copy `echo` into `Ashita/addons` and `/addon load echo` after other normal message listeners. Native reactive window sizing ON, minimum displayed lines 0, resize time 3 helps the old log collapse; this does not permanently remove the native renderer. Avoid running conflicting chat filters. Use `/xecho off` immediately if necessary.
 

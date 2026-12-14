@@ -1,5 +1,11 @@
 # XI: Voices — Q4 0.6.2 + Precache 0.1.0
 
+I love hearing familiar characters speak when I come back to a town in an RPG. I wanted that feeling in Vana'diel. Voices tries to give each NPC a voice I'll recognize next time. If a voice feels wrong, I can correct the assignment.
+
+The first time an NPC says a line, generating it can take time. With precaching enabled, Voices can save compressed audio and reuse it on the next visit. It can also scan supported local dialogue data and work ahead during idle time. Live dialogue gets priority. My goal is for a cached line to start almost immediately, though performance depends on your computer and some scenes may be missed.
+
+If you're trying this for the first time, get live Q4 speech working with `/xiv test` before starting the precache companion. Choose the library location and storage limits below to fit your drive.
+
 Lua bridge 0.5.0. Local NPC speech, persistent casting, optional corrections, Q4 CPU inference and a compressed Ogg library. The goal is an offline, voiced JRPG experience, with repeated dialogue playing from cache and optional idle-time generation. No cloud speech API or API key. This is experimental, not a full voice catalogue or complete cutscene extraction.
 
 ## First-time public installation (Windows)
