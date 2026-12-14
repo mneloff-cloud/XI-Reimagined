@@ -17,6 +17,12 @@ I figured other people might enjoy some of this too, so I'm sharing it. I'm not 
 | [Voices](addons/xivoices/README.md) | Lua 0.5.0 / Q4 0.6.2 / Precache 0.1.0 | Local NPC voices, stable casting, compressed audio and background precaching |
 | [Trace](addons/xitrace/README.md) | 0.1.2 | Optional diagnostics for development and bug reports |
 
+## XI: Aether (in development)
+
+I'm working on XI: Aether, a menu overhaul and the final piece I have planned for XI: Reimagined. I play on a TV with a controller, so I want the menus to be easier to read from the couch and more natural to navigate.
+
+There's no download yet. I'll add one here once I've had a chance to test it in-game.
+
 ## Installation
 
 Windows / Ashita v4; developed around FFXI Forever Offline. These are client-side add-ons, not an offline server, game client or replacement launcher. Other setups have not been verified. Download this repository as ZIP, extract, and copy the desired folders from `addons/` into your own `Ashita/addons/` directory. Keep a backup of your previous versions and local settings. Voices needs additional setup; read its guide before starting. Enable in your launcher or load in game:
@@ -34,7 +40,7 @@ Load Voices before other dialogue listeners where possible; Echo after ordinary 
 
 ## Development status
 
-Current development snapshots, not a stable release or a guarantee of compatibility. Some recent revisions were tested against simulated messages or renderers rather than the actual game. Public Voices path and fresh-install changes are not yet Windows-tested. Read the individual notes. Aether is deliberately not included.
+Current development snapshots, not a stable release or a guarantee of compatibility. Some recent revisions were tested against simulated messages or renderers rather than the actual game. Public Voices path and fresh-install changes are not yet Windows-tested. Read the individual notes.
 
 ## Reporting issues
 
