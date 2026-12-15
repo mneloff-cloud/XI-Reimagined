@@ -1,0 +1,45 @@
+/* Elysium: direct panel overrides, not just inherited palette tokens.
+   These selectors style actual XIRML documents and preserve their data bindings. */
+.shell .glass, .shell .chat-glass, .shell .chat-glass.input {
+    decorator: none;
+    background-color: #111a25;
+    decorator: linear-gradient(180deg, #1a2938, #0b111b 66%, #0b151d);
+    border: 1dp #607b82;
+    border-radius: 5dp;
+    box-shadow: #000000b0 0 3dp 10dp 0, #b0d2d41f 0 0 0 1dp inset;
+    overflow: hidden;
+}
+.shell .glass .sheen { decorator: linear-gradient(180deg, #61d9c6a0 0dp, #61d9c600 2dp); }
+.glass .header .panel-title { position: relative; top: 0; left: 0; right: auto; text-align: left; font-family: Noto Sans JP; font-style: normal; font-weight: 600; font-size: 13dp; letter-spacing: 1dp; color: #e3c88e; font-effect: none; }
+.glass .header { background-color: #172532; }
+.glass .rule { decorator: none; background-color: #38525d; }
+.glass .card { decorator: none; background-color: #182633; border: 1dp #324a54; }
+.glass .card-title { color: #f4e9d6; }
+.glass .desc { color: #e0e5e7; }
+.glass .screen-slot.role-heading { background-color: #172532; }
+.glass .screen-field.role-title { font-family: Noto Sans JP; font-style: normal; color: #e3c88e; }
+/* Live worded command rows, including the lower-left action menu WHEN a contract is accepted. */
+body.contract.menu-column .glass .screen-slot.role-row.action {
+    background-color: #192a37; decorator: linear-gradient(90deg, #243c48, #17232e); border-bottom: 1dp #39555d; border-radius: 3dp; min-height: 27dp; padding: 1dp 5dp;
+}
+body.contract.menu-column .glass .screen-slot.role-row.action .screen-field { font-family: Noto Sans JP; font-weight: 600; font-size: 16dp; line-height: 21dp; color: #f1eee4; }
+body.contract.menu-column .glass .screen-slot.role-row.action.selected { background-color: #23504f; decorator: linear-gradient(90deg, #38756e, #203a44); border-bottom: 1dp #79e8d1; }
+body.contract.menu-column .glass .screen-slot.role-row.action.selected .screen-field { color: #b8ffed; }
+body.contract.menu-column .glass .screen-slot.disabled .screen-field { color: #7e8a91; }
+/* Compact RPG-style party rows: name + HP/MP/TP, no redundant secondary job badge. */
+.glass .member { height: 27dp; padding: 1dp 5dp 0 6dp; margin: 0 3dp; border-bottom: 1dp #30454f; }
+.glass .member-head { height: 12dp; }
+.glass .member-name { font-size: 12dp; }
+.glass .member .badge { font-size: 8dp; margin-right: 3dp; letter-spacing: 0dp; }
+.glass .member .jobs { display: none; }
+.glass .member .vitals { margin-top: 1dp; }
+.glass .member .vital { margin-right: 6dp; }
+.glass .member .vital.tp { margin-right: 0; }
+.glass .member .vital-value { height: 10dp; line-height: 10dp; font-size: 10dp; margin-top: 0; }
+.glass .member .gauge, .glass .member .gauge.hp { height: 3dp; }
+.glass .member .pointer { top: 3dp; bottom: 3dp; }
+/* Hide all XIRML compass parts, including the separate marks atlas. No minimap changes. */
+.compass-clock, .compass-dial, .compass-ring-inner, .compass-cross, .compass-tick, .compass-hub, .compass-letter, .compass-label, .compass-dot, .compass-marker, .compass-target, .mk { opacity: 0; }
+
+/* Keep the real party selector visible only while a member selection cursor is active. */
+.aether-party-idle { opacity: 0; pointer-events: none; }

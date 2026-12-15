@@ -17,3 +17,9 @@
 **/*.sqlite3*
 **/pause.flag
 **/*.part
+
+# Aether local files
+addons/aether/portrait-cache/
+config/xirml/settings.ini
+config/xirml/data/
+XI-Aether-backup-*/

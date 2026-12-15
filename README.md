@@ -8,13 +8,22 @@ I play FFXI Forever Offline on a TV with a controller. When I press Attack, I wa
 
 I originally made these add-ons for myself and figured other people might enjoy them too. I mostly test them by playing. Bug reports are welcome, though I can't promise regular support, fixes, or compatibility with every setup.
 
+## Downloads
+
+- [All seven add-ons](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Serenity-dev.zip) for a fresh setup. Install only the ones you want.
+- [Aether 0.6.3 + Echo 0.3.34 for Forever](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Aether-0.6.3-Echo-0.3.34-dev.zip) if you're updating. This has the cumulative XIRML fix, theme, templates, portrait tools and rollback script. Skip the old patches.
+- [Echo 0.3.34 alone](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Echo-0.3.34-dev.zip) if you just want chat and notification changes. Copy the extracted `echo` folder into `Ashita/addons`. [Other individual downloads](https://github.com/mneloff-cloud/XI-Reimagined/releases).
+
+**For Aether, start with the [Forever installation guide](AETHER-FOREVER-INSTALL.md).** You'll need an existing compatible XIRML installation. Copying the Lua folder alone won't fix the menus.
+
 ## Add-ons
 
 | Add-on | Current development version | Purpose |
 |---|---|---|
+| [Aether](addons/aether/README.md) | 0.6.3 Serenity | Party menus and combat HUD for compatible Forever XIRML setups |
 | [Chronicle](addons/chronicle/README.md) | 0.6.5 | Large JRPG-style dialogue and cinematic presentation |
 | [Impact](addons/impact/README.md) | 0.4.20 Shock | Modern animated damage, weapon skills, and combat feedback |
-| [Echo](addons/echo/README.md) | 0.3.28 | Cleaner chat, combat, progression and system notifications |
+| [Echo](addons/echo/README.md) | 0.3.34 | Cleaner chat, combat, progression and system notifications |
 | [Engage](addons/engage/README.md) | 0.2.0 | Attack or use an offensive action without manually cycling targets |
 | [Voices](addons/xivoices/README.md) | Lua 0.5.0 / Q4 0.6.2 / Precache 0.1.0 | Local NPC voices, stable casting, compressed audio and background precaching |
 | [Trace](addons/xitrace/README.md) | 0.1.2 | Optional diagnostics for development and bug reports |
@@ -54,13 +63,17 @@ In town, [Chronicle](addons/chronicle/README.md) puts the NPC's name and dialogu
 
 If I get an item but never see the notification, I use [Trace](addons/xitrace/README.md) to check what reached the client. It's a passive troubleshooting tool. You can leave it off for normal play. Check logs for private text before sharing.
 
-## XI: Aether (in development)
+### Checking the party with Aether
 
-Aether is the final piece I have planned for XI: Reimagined. I'd like checking my character, changing equipment, finding an item, and browsing abilities to feel like parts of one consistent menu system. My goal is to make it easy to read on a TV and navigate with a controller. I'm still working on it, and there's no public download yet.
+I wanted opening the menu to feel like pulling up a party screen in a single-player Final Fantasy. With [Aether 0.6.3 Serenity](addons/aether/README.md), I can see faces, HP, MP, TP and available EXP from the couch while still using the game's menu controls. In combat there's a compact party HUD and a target display. `/aether exp` refreshes available squad information and `/aether gambits` opens the existing editor.
+
+The Forever menu contract fix finally got the core menus working for me. I've included it with the preview so you can apply it in one go. The latest Serenity layout, Echo rendering and public installer still need live testing. The nation/rank profile and a small coordinate readout remain unresolved.
 
 ## Installation
 
-Windows / Ashita v4; developed around FFXI Forever Offline. These are client-side add-ons, not an offline server, game client or replacement launcher. Other setups have not been verified. Download this repository as ZIP, extract, and copy the desired folders from `addons/` into your own `Ashita/addons/` directory. Keep a backup of your previous versions and local settings. Voices needs additional setup; read its guide before starting. Enable in your launcher or load in game:
+**Aether and Echo together:** Close the game and Ashita, back up Ashita, and extract the full or paired ZIP outside your installation. Run the [compatibility check](AETHER-FOREVER-INSTALL.md) before applying anything. Keep the backup path for rollback. The installer includes Echo. Follow the guide for portraits, startup and recovery. With XIRML, use `/xirml chat off` so Echo can receive native text. Check `/aether status` and `/xecho diagnose` after loading.
+
+**Other add-ons:** Windows / Ashita v4; developed around FFXI Forever Offline. These are client-side add-ons, not an offline server, game client or replacement launcher. Other setups have not been verified. Download this repository as ZIP, extract, and copy the desired standalone folders from `addons/` into your own `Ashita/addons/` directory. Keep a backup of your previous versions and local settings. Voices needs additional setup; read its guide before starting. Enable in your launcher or load in game:
 
 ```text
 /addon load xivoices
@@ -83,4 +96,4 @@ If something is broken, include the add-on version, client setup, what happened 
 
 ## Credits and licenses
 
-Minzara — concept, design direction and in-game testing. Asher (ChatGPT) — implementation assistance. Independent fan project; not affiliated with Square Enix, Ashita or FFXI Forever. No game client, DAT files, third-party binaries, voice models, recorded audio or personal caches are distributed. Third-party sources and assets keep their own licenses. The Voices GPL notice is included; reference attribution is in `references.json` and the Voices guide. No blanket repository license is selected.
+Minzara — concept, design direction and in-game testing. Asher (ChatGPT) — implementation assistance. Independent fan project; not affiliated with Square Enix, Ashita or FFXI Forever. No game client, DAT files, third-party binaries, voice models, recorded audio or personal caches are distributed. Third-party sources and assets keep their own licenses. The Voices GPL notice is included; reference attribution is in `references.json` and the Voices guide. See [XIRML credits and GPL terms](compatibility/xirml/CREDITS.md) for the menu adaptations. No blanket repository license is selected.

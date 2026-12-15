@@ -1,0 +1,35 @@
+{
+  "source_hashes": {
+    "494eb3ac700ffbe5550ec8857373f7a6864b1f931a064a24d2dc4258b848d209": "stock recovered contract",
+    "0a76f899a7c2b3416aa98d5070d31e8dec67d2bcf6218568fea05f329bddab17": "Forever-corrected contract",
+    "9a3a4546ed48e99e65e5755df50694c2c2d47d994ca3bdd9aa46a77a343318b4": "Aether contract already patched"
+  },
+  "target_hash": "9a3a4546ed48e99e65e5755df50694c2c2d47d994ca3bdd9aa46a77a343318b4",
+  "dat": {
+    "path": "ROM/119/51.DAT",
+    "sha256": "df44e6c084723258fd8dc952f6289b39b6b6a39285f2ac1ad4f6d968569e523b",
+    "fnv1a64": "bad9bd62337089fd",
+    "bytes": 4315296
+  },
+  "base_dat": {
+    "path": "ROM/119/51.DAT",
+    "sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d",
+    "fnv1a64": "0713d5d0704f102e",
+    "bytes": 4286240
+  },
+  "screen_documents": {
+    "menuwind": "aether-main.rml",
+    "playermo": "aether-action.rml",
+    "socialme": "aether-main.rml"
+  },
+  "status_screen": "statcom2",
+  "status_control_index": 13,
+  "status_old_indices": [
+    843,
+    844
+  ],
+  "status_new_indices": [
+    845,
+    846
+  ]
+}
