@@ -2,6 +2,10 @@
 
 I got tired of cycling through enemies with a controller every time I wanted to start a fight. I made Engage so I could put Attack on tCrossBar and press it when I'm ready. I still choose when to fight and which action to use.
 
+[![Targeting](../../docs/screenshots/04-engage-combat-targeting.png)](../../docs/screenshots/04-engage-combat-targeting.png)
+
+The Wild Rabbit is 10.8 yalms away. Its health and distance appear above the action, with my own stats in the bottom corner. [View all ten screenshots](../../docs/screenshots/README.md)
+
 ## Try one button first
 
 Once you've loaded Engage, make a tCrossBar button called **Attack**. The whole macro is `/attack`. You can also bind `/engage attack` directly. Try `/engage scan` in a safe area first to see what's nearby.

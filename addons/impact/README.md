@@ -8,6 +8,10 @@ Combat should feel satisfying without filling the screen with a damage meter. Pe
 
 Copy `impact` into `Ashita/addons`, `/addon load impact`, and `/impact test shock`. Once confirmed, set native damage display to Log if desired. Party damage can be enabled separately. Latest visuals have simulated renderer tests, not a live game performance guarantee.
 
+[![Impact · Attack effects](../../docs/screenshots/06-impact-attack-effects.png)](../../docs/screenshots/06-impact-attack-effects.png)
+
+Damage numbers stay above the action while a reward notice tells me there’s a treasure chest. [View all ten screenshots](../../docs/screenshots/README.md)
+
 ## Commands
 ```text
 /impact settings

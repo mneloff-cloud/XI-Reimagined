@@ -2,6 +2,10 @@
 
 *Preserve the world. Reimagine the experience.*
 
+[![Aether · Party menu](docs/screenshots/01-aether-full-party.png)](docs/screenshots/01-aether-full-party.png)
+
+Aether party menu from the Harmony build. [View all ten screenshots](docs/screenshots/README.md)
+
 I love Final Fantasy XI. I want to keep Vana'diel, its story, and the way combat works. What I want to change is how it feels to play from the couch.
 
 I play FFXI Forever Offline on a TV with a controller. When I press Attack, I want to get into the fight without cycling through targets. When someone in town tells me where to go next, I want to see their name, read what they're saying from across the room, and hear them speak. That's my idea of playing XI like a single-player Final Fantasy RPG.

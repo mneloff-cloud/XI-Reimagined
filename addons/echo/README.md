@@ -12,6 +12,10 @@ Preserves native slash commands, choices and unrecognized text where possible. S
 
 Copy `echo` into `Ashita/addons` and `/addon load echo` after other normal message listeners. Native reactive window sizing ON, minimum displayed lines 0, resize time 3 helps the old log collapse; this does not permanently remove the native renderer. Avoid running conflicting chat filters. Use `/xecho off` immediately if necessary.
 
+[![Echo · Victory and rewards](../../docs/screenshots/07-echo-victory-rewards.png)](../../docs/screenshots/07-echo-victory-rewards.png)
+
+I can see who won the fight and what dropped. This time it was 129 gil, hare meat and a rabbit hide. [View all ten screenshots](../../docs/screenshots/README.md)
+
 ## Commands
 ```text
 /xecho settings
