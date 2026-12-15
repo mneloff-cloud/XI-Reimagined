@@ -8,12 +8,66 @@ If you're trying this for the first time, get live Q4 speech working with `/xiv 
 
 Lua bridge 0.5.0. Local NPC speech, persistent casting, optional corrections, Q4 CPU inference and a compressed Ogg library. The goal is an offline, voiced JRPG experience, with repeated dialogue playing from cache and optional idle-time generation. No cloud speech API or API key. This is experimental, not a full voice catalogue or complete cutscene extraction.
 
-## First-time public installation (Windows)
+## Start here on Windows
 
-1. Install 64-bit Python 3.11 with the `py` launcher and Git for Windows. Copy `xivoices` into `Ashita/addons`. Keep XISpeaks disabled to avoid duplicate speech.
-2. Run `SETUP-VOICES.cmd`. It creates a separate Python environment and downloads CPU dependencies and attributed voice references. Several GB may be needed. It does **not** patch the game or XISpeaks. The public fresh-install route is new and not verified on Windows; upstream dependency changes may require adjustments.
-3. Run `START-VOICES-Q4-LATENCY.cmd`. On first start it asks before downloading the pinned Q4 model and ONNX runtime (~500 MB model; allow at least 2 GB on the addon drive). Listen to the two previews and approve only if usable. Wait until READY. Use `/addon load xivoices` and `/xiv test` in game. Nano is the public default. Leave one companion window open only.
-4. For precaching, close the Q4 companion, then run `START-VOICES-PRECACHE.cmd`. It needs the approved Q4 installation. Test `/xiv test` again. Use `START-VOICES-COMPRESSED-ONLY.cmd` if you do not want idle scanning/generation.
+Voices has two parts. A window on your desktop makes the speech. The add-on inside FFXI sends it dialogue. You need both running.
+
+**Already installed? Skip to step 3.** For basic speech you only need two Windows files, one for setup and one for playing. Leave the precache and casting tools alone for now.
+
+### 1. Get set up once
+
+- [Download Voices](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XIVoices-0.6.2-dev.zip), right-click the ZIP and choose **Extract All**. Copy the extracted `xivoices` folder into `Ashita\addons`. In the complete package, look inside `addons` for that folder. Make sure you have `Ashita\addons\xivoices\xivoices.lua`. If you see two xivoices folders nested inside each other, move the inner one up.
+- You can keep Python 3.14. This setup also needs **64-bit Python 3.11**. To check, press Windows + R, type `cmd`, press Enter and paste this line.
+
+```bat
+py -3.11 -c "import sys; print(sys.version.split()[0], sys.maxsize.bit_length()+1, 'bit')"
+```
+
+If it prints a version starting with `3.11.` followed by `64 bit`, you're ready for Git. If it fails or shows 32 bit, download the [Python 3.11.9 Windows installer (64-bit)](https://www.python.org/ftp/python/3.11.9/python-3.11.9-amd64.exe). Run the .exe, keep the Python launcher enabled if offered, and choose Install Now. Open a fresh Command Prompt and repeat the check.
+
+- Install [Git for Windows](https://git-scm.com/download/win) using the defaults. Open a new Command Prompt and run `git --version`. You should see a version number.
+- If you already have a working voice library or want custom storage, read the optional setup below before running any scripts. Allow several GB of free space and an internet connection for the first downloads. Leave XISpeaks disabled to avoid hearing lines twice.
+
+### 2. Run setup once
+
+Setup creates a separate Python environment and downloads the speech software and reference audio. It leaves your game and XISpeaks files alone.
+
+Open the xivoices folder in File Explorer. Double-click **SETUP-VOICES.cmd**. Windows may hide the .cmd ending. Press Y to approve the downloads. Wait for **Reference setup complete**. If setup fails, keep the first error message and fix that before continuing.
+
+### 3. Start the voice window each time you play
+
+Double-click **START-VOICES-Q4-LATENCY.cmd** in that same folder. Only open one copy.
+
+On the first run, type Y and press Enter to approve the Q4 model and runtime downloads. The model is about 500 MB. Allow at least 2 GB free on the add-on drive. Listen to both samples. If both play correctly, type Y and press Enter again. Just pressing Enter means no.
+
+Wait for **READY - Q4 Nano CPU LATENCY MODE**. “Q4 files ready” is an earlier step. Leave the window open while you play. You can minimize it.
+
+### 4. Test in FFXI
+
+Once logged in, type each line separately into game chat. Skip the first line if your launcher already loaded Voices.
+
+```text
+/addon load xivoices
+/xiv backend nano
+/xiv on
+/xiv test
+```
+
+You should hear “Welcome to Vana'diel. Our adventure begins here.” Now talk to an NPC. New lines can take a moment.
+
+### If you hear nothing
+
+If the add-on mentions Pocket, ignore that old startup tip. Stick with Nano for this setup. If you hear nothing, check the desktop window for READY or errors, check Windows volume and output, then use `/xiv status` and retry `/xiv test`. “Test sent” only means the add-on sent the request.
+
+When you're done, press Ctrl+C in the voice window. Next session, start at step 3.
+
+If setup says Python or Git is missing, repeat **both** checks in step 1 in a newly opened Command Prompt. The setup file uses the same error message for both. A plain `python --version` can still show 3.14 even when 3.11 is installed correctly.
+
+This is a development preview. The public setup still needs fresh Windows testing.
+
+## Optional precaching and existing installations
+
+For precaching, close the Q4 companion, then run `START-VOICES-PRECACHE.cmd`. It needs the approved Q4 installation. Test `/xiv test` again. Use `START-VOICES-COMPRESSED-ONLY.cmd` if you do not want idle scanning/generation.
 
 Existing installations: set `XI_VOICE_ASSETS` to your existing Nano assets folder (the directory containing `.venv`, `available.json`, and `references/`). It may be inside XISpeaks from an older setup; XISpeaks itself is not required for Q4 speech. If available, existing confirmed NPC association data is read from the old catalog; alternatively place a lawfully obtained compatible `npc_associations.json` in `xivoices`. No original cast files are included. Pocket mode requires a separately installed compatible companion and is not bundled.
 

@@ -18,6 +18,10 @@ I originally made these add-ons for myself and figured other people might enjoy 
 - [Aether 0.6.3 + Echo 0.3.34 for Forever](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Aether-0.6.3-Echo-0.3.34-dev.zip) if you're updating. This has the cumulative XIRML fix, theme, templates, portrait tools and rollback script. Skip the old patches.
 - [Echo 0.3.34 alone](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Echo-0.3.34-dev.zip) if you just want chat and notification changes. Copy the extracted `echo` folder into `Ashita/addons`. [Other individual downloads](https://github.com/mneloff-cloud/XI-Reimagined/releases).
 
+**[Download Voices alone](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XIVoices-0.6.2-dev.zip) · [Windows setup and first voice test](addons/xivoices/README.md#start-here-on-windows)**
+
+Run `SETUP-VOICES.cmd` once. Each time you play, open `START-VOICES-Q4-LATENCY.cmd` and leave it running when you see **READY**. In game, load Voices and type `/xiv test`. Ignore the old Pocket startup message when using Q4.
+
 **For Aether, start with the [Forever installation guide](AETHER-FOREVER-INSTALL.md).** You'll need an existing compatible XIRML installation. Copying the Lua folder alone won't fix the menus.
 
 ## Add-ons
@@ -77,7 +81,7 @@ The Forever menu contract fix finally got the core menus working for me. I've in
 
 **Aether and Echo together:** Close the game and Ashita, back up Ashita, and extract the full or paired ZIP outside your installation. Run the [compatibility check](AETHER-FOREVER-INSTALL.md) before applying anything. Keep the backup path for rollback. The installer includes Echo. Follow the guide for portraits, startup and recovery. With XIRML, use `/xirml chat off` so Echo can receive native text. Check `/aether status` and `/xecho diagnose` after loading.
 
-**Other add-ons:** Windows / Ashita v4; developed around FFXI Forever Offline. These are client-side add-ons, not an offline server, game client or replacement launcher. Other setups have not been verified. Download this repository as ZIP, extract, and copy the desired standalone folders from `addons/` into your own `Ashita/addons/` directory. Keep a backup of your previous versions and local settings. Voices needs additional setup; read its guide before starting. Enable in your launcher or load in game:
+**Other add-ons:** Windows / Ashita v4; developed around FFXI Forever Offline. These are client-side add-ons, not an offline server, game client or replacement launcher. Other setups have not been verified. Download this repository as ZIP, extract, and copy the desired standalone folders from `addons/` into your own `Ashita/addons/` directory. Keep a backup of your previous versions and local settings. For Voices, [set up the Windows companion first](addons/xivoices/README.md#start-here-on-windows). Enable in your launcher or load in game:
 
 ```text
 /addon load xivoices
