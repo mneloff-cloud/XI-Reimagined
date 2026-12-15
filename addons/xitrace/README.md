@@ -2,10 +2,17 @@
 
 When a reward doesn't show up in Echo, my first question is what the client actually received. I made Trace so I could look at the message around the time it happened. I use the same approach when Impact misses a combat event or Chronicle skips a line.
 
-For a bug report, load Trace last, reproduce the problem, then unload it. Note what you expected to see and when it happened. Look through the log and share only the relevant lines after removing names and private text. You can leave Trace off the rest of the time.
+## Start here on Windows
 
-```text
-/addon load xitrace
-/addon unload xitrace
-```
-Load after Echo. Logs are in `Ashita/addons/xitrace/XI-Trace.log`; rotation creates `XI-Trace.log.previous` at 8 MiB. Review logs before sharing. Ordinary chat is skipped, but captured names and system/NPC text may still be private. No events are modified. See [full capture notes](README.txt).
+Use this only while troubleshooting. Leave it off during normal play.
+
+1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XITrace-0.1.2-dev.zip), right-click it and choose **Extract All**. In the complete package, open the extracted `addons` folder instead.
+2. Open the Ashita v4 folder your Forever launcher uses. Back up any existing `xitrace` folder outside Ashita. Copy the whole `xitrace` folder into `Ashita\addons`. Check for `Ashita\addons\xitrace\xitrace.lua` with only one `xitrace` folder.
+3. **When you play:** Load last, after Echo if you use it. After logging in, type `/addon load xitrace` in game chat and press Enter. Skip this command if your launcher already loads it.
+4. **Check it:** Reproduce the issue once, then type `/addon unload xitrace`. Open `XI-Trace.log` in the xitrace folder with Notepad. Look for the time you loaded Trace and the messages around the problem.
+
+If there’s no log, check that Ashita loaded Trace and that you can save files in its folder. Remove names and private text before sharing a short excerpt.
+
+To stop it, type `/addon unload xitrace`. If your launcher loads it automatically, disable that entry before your next session.
+
+Logs are in `Ashita/addons/xitrace/XI-Trace.log`; rotation creates `XI-Trace.log.previous` at 8 MiB. Review logs before sharing. Ordinary chat is skipped, but captured names and system/NPC text may still be private. No events are modified. See [full capture notes](README.txt).

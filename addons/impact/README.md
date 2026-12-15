@@ -2,17 +2,31 @@
 
 I wanted to feel the difference between a regular swing and landing a big weapon skill, even from across the room. A flash or a change in how a number moves tells me what happened while I'm still watching the fight.
 
+## Start here on Windows
+
+You can use this on its own. No Python or XIRML setup is needed.
+
+1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Impact-0.4.20-dev.zip), right-click it and choose **Extract All**. In the complete package, open the extracted `addons` folder instead.
+2. Open the Ashita v4 folder your Forever launcher uses. Back up any existing `impact` folder outside Ashita. Copy the whole `impact` folder into `Ashita\addons`. Check for `Ashita\addons\impact\impact.lua` with only one `impact` folder.
+3. **When you play:** After logging in, type `/addon load impact` in game chat and press Enter. Skip this command if your launcher already loads it.
+4. **Check it:** Enter `/impact test shock`. Look for sample damage numbers. Try `/impact settings` to change the size. Once real hits show up, you can set the game’s Damage Display to Log to avoid double numbers.
+
+If you see nothing, try `/impact on` and repeat the test. Party damage is optional. The latest effects were checked with a simulated renderer and still need in-game testing.
+
+To stop it, type `/addon unload impact`. If your launcher loads it automatically, disable that entry before your next session.
+
 After loading Impact, try `/impact test shock` and open `/impact settings`. Start with size and position so you can see the numbers without covering the enemy. If a busy fight gets hard to follow, shorten the display time, dial back the effects, or turn individual animations off. You can keep incoming damage and healing visible and decide separately whether to show party damage.
 
 Combat should feel satisfying without filling the screen with a damage meter. Personal hits, criticals, weapon skills, magic bursts, skillchains, ranged hits, healing and defensive results get differentiated text and animation. Shock adds short impulses rather than camera shake or new layers. See [current test notes](README.txt).
-
-Copy `impact` into `Ashita/addons`, `/addon load impact`, and `/impact test shock`. Once confirmed, set native damage display to Log if desired. Party damage can be enabled separately. Latest visuals have simulated renderer tests, not a live game performance guarantee.
 
 [![Impact · Attack effects](../../docs/screenshots/06-impact-attack-effects.png)](../../docs/screenshots/06-impact-attack-effects.png)
 
 Damage numbers stay above the action while a reward notice tells me there’s a treasure chest. [View all nine screenshots](../../docs/screenshots/README.md)
 
 ## Commands
+
+Enter one command at a time in game chat. Pick one option where you see `|`. Leave out the brackets around optional choices. The numbers are examples.
+
 ```text
 /impact settings
 /impact test [miss|defense|effects|shock]

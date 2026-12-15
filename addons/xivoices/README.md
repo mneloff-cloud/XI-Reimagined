@@ -73,6 +73,14 @@ Existing installations: set `XI_VOICE_ASSETS` to your existing Nano assets folde
 
 ## Paths and storage
 
+**Happy with the defaults? Skip this section.** To change the cache location or size, close the companion first. In File Explorer, turn on file name extensions. Make a copy of `VOICE-PATHS.local.example.cmd` named `VOICE-PATHS.local.cmd`. Right-click the copy and open it in Notepad. Remove the leading `rem ` only on the lines you want to use. For example, to allow up to 20 GB of compressed speech, replace the entire limit line with:
+
+```bat
+set "XI_VOICE_LIMIT_GB=20"
+```
+
+Save the file, check it didn't gain a .txt extension and restart the companion. Leave the other lines commented out to keep the defaults. The sample file contains example paths and sizes.
+
 Default assets: `xivoices/voice-assets/`. Default compressed library: `%LOCALAPPDATA%/XI-Reimagined/Voices`. Default game root: three levels above the addon folder (usual Forever layout); scanner also checks known subfolders and registry locations. To override any path, copy `VOICE-PATHS.local.example.cmd` to `VOICE-PATHS.local.cmd`, uncomment/edit the relevant entries. For DAT scanning choose the folder containing `FTABLE.DAT`, `VTABLE.DAT`, and `ROM` or a parent containing it. No drive letters required. No fallback to a different drive if the configured drive is absent.
 
 Public default cap: 10 GB compressed audio, with 10 GB free-space reserve; both adjustable in the local file. These values are intentionally more conservative than the original personal build (100/30 GB). CPU defaults: six inference threads, eight decoder threads, 4x limited playback gain; lower threads/gain if necessary. Q4 runtime and its ordinary cache remain inside xivoices. Compressed library contains `audio/`, `queue.sqlite3`, `scan-report.json`, `precache.log`, `temp/` and `imports/`. It may still need space for temporary live audio. No prebuilt cache or game dialogue is included.
@@ -93,6 +101,8 @@ Public default cap: 10 GB compressed audio, with 10 GB free-space reserve; both 
 
 ## Companion controls
 
+For everyday speech, stick to `START-VOICES-Q4-LATENCY.cmd`. If you want to try saving generated lines, close that window first with Ctrl+C, then pick **one** of the other launchers listed below. To run an example with extra options, open the xivoices folder, type `cmd` in File Explorer's address bar and press Enter. Type the example in that window. Commands starting with a slash belong in game chat.
+
 | Script | What it does |
 |---|---|
 | SETUP-VOICES.cmd | Prepares dependencies/reference audio without patching the game |
@@ -109,6 +119,8 @@ Public default cap: 10 GB compressed audio, with 10 GB free-space reserve; both 
 Ctrl+C closes the companion; completed queue work remains. `START-VOICES-PRECACHE.cmd --idle-gap 5` adjusts the idle gap. Other CLI flags are documented by `xi_precache.py --help` and `nano_q4_latency.py --help` in the configured Python environment. Scan-only can operate without loading Q4; existing reference setup is still required by the launcher. Use only permitted local dialogue CSV imports (`speaker,text` columns in library `imports/`). Optional `dat-ranges.txt` accepts known dialogue, entity, event file IDs (event optional). Never redistribute extracted game dialogue.
 
 ## Casting and limitations
+
+To change an NPC’s assigned voice, close the companion. Double-click `CORRECT-NPC-VOICE.cmd`, enter the NPC’s name, choose M or F and confirm with Y. Restart your usual companion and talk to the NPC again.
 
 Automatic assignments are stable, with some main characters reserving voices. Unknown NPC gender is not guaranteed. Use correction helper or edit `casting-overrides.json` (NPC name to `male`, `female` or existing reference ID) with the companion closed. Do not publish personal casting files. New dialogue supersedes pending speech; latency, pauses, missed cutscenes and incomplete static DAT parsing are possible. Background generation uses a single model and prioritizes live dialogue, but may still use CPU. No guarantee of complete coverage, voice quality, or zero lag. Public launcher paths and installation need Windows testing.
 

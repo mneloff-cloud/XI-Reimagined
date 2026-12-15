@@ -1,3 +1,7 @@
+START HERE: Open README.md in this folder with Notepad for the current setup steps.
+Or read them online at https://github.com/mneloff-cloud/XI-Reimagined/blob/main/addons/impact/README.md
+The notes below include earlier development instructions. Follow the current guide for installation.
+
 XI: Impact 0.4.20 - Shock
 Install: /addon unload impact, extract into Ashita\addons, overwrite impact, /addon load impact.
 Based directly on 0.4.19 Surge. Adds a short, deterministic hit-text impulse to all 16 existing personal animation profiles: low/normal damage snap, stronger critical shake, weapon skill wind-up/slam/rebound, double-beat skillchain, ranged kick, defensive slips and softer healing.

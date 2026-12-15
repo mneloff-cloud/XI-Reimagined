@@ -1,62 +1,133 @@
-# Aether + Echo — Forever Offline installation
+# Aether 0.6.3 Serenity + Echo 0.3.34 on Forever Offline
 
-This is a cumulative public development update: Aether 0.6.3 Serenity and Echo 0.3.34, plus the exact menu-contract changes and theme/templates needed for the recovered Forever setup. It is not a new XIRML DLL, not a game DAT patch, and not a clean installation of Forever. **No personal drive paths, settings.ini overwrite, or private caches are supplied.**
+I had to work through a lot of menu fixes to get this running. I put them together in [one ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Aether-0.6.3-Echo-0.3.34-dev.zip). If you have the full XI: Reimagined package, you already have everything in that ZIP. Skip the older patches.
 
-## 1. Prerequisites
+**Already installed?** [Jump to starting the game](#each-time-you-play). **Only want Echo?** [Install Echo alone](addons/echo/README.md) and skip this guide.
 
-- Windows, FFXI Forever Offline, Ashita v4, compatible XIRML installed with its normal `config/xirml` resources (https://github.com/sruon/xirml). Use the compatible plugin/build you already have; exact upstream release not established by the recovered files. XIris 1.0.12 was referenced in the original private checkpoint but is a separate external dependency, not a replacement for XIRML.
-- Python 3.9+ (the installer uses only the standard library). Portrait conversion also uses Pillow, or the existing Forever launcher Python environment.
-- Close FFXI and Ashita. Back up your current Ashita folder and local settings. Disable competing HUD overlays (HXUI was disabled in the working setup). Do not delete the game or overwrite the DAT.
+XIRML is the Ashita v4 plugin that draws the menus. Aether supplies the party display and changes how those menus look. Forever’s menu data differs from some other versions of XI. That’s why copying just the Aether folder won’t work.
 
-## 2. Apply the Forever fix and Aether together
+The core fix worked on my setup. I haven't verified a clean Windows install or the latest Serenity layout and Echo changes in game. The exact XIRML release I used is unknown. The nation/rank profile and a small coordinate readout are still unresolved.
 
-Extract this package to a clean temporary folder outside Ashita. Keep it for rollback. Do NOT copy the whole ZIP into `Ashita/addons`. In that extracted folder open a Command Prompt. Run the check with your actual Ashita path (example only):
+## 1. Find Ashita and back it up
+
+1. Close FFXI and Ashita. Open your Forever installation in Windows File Explorer. Find the Ashita folder used by your launcher. Inside it you should see `addons`, `config` and `plugins`.
+2. Copy that whole Ashita folder somewhere safe **before installing XIRML**. The later installer backup only covers the files Aether changes.
+3. In File Explorer, turn on **View → Show → File name extensions** if available. That makes it easier to tell .cmd, .ini and .py files apart.
+4. Disable overlapping HUDs such as HXUI while testing. Leave your game data alone.
+
+## 2. Check XIRML first
+
+If you already use XIRML, keep it and check the files below first. You don't need to update a working plugin just to try Aether.
+
+If you don't have XIRML yet:
+
+1. Check your Ashita version in the launcher or Ashita startup messages. Open [XIRML releases by sruon](https://github.com/sruon/xirml/releases). Under **Assets**, choose the XIRML ZIP marked for your Ashita version. Skip GitHub’s automatic “Source code” downloads. If you can't find a match, stop here. “Latest” alone doesn't establish compatibility with Forever.
+2. Right-click the ZIP, choose **Extract All**, and open the extracted folder. Copy the contents containing the plugin and configuration folders into your Ashita folder, keeping the folders together. Check that the files landed under the existing `plugins` and `config` folders. Avoid an extra nested Ashita folder.
+3. Launch the game and type `/load xirml` in game chat if it isn't already loaded. Type `/xirml` to open settings. If the plugin fails to load, check the [upstream instructions](https://github.com/sruon/xirml#install) and your Ashita version first. Close FFXI and Ashita before continuing.
+
+Look for these inside Ashita:
+
+- `config\xirml\settings.ini`
+- `config\xirml\data\contracts\en-US.json` (the menu layout file, also called a contract)
+- `config\xirml\ui\templates` with the original XIRML templates
+
+If any are missing, check that you extracted the complete plugin package to the right place. Keep the stock resources. Don't rename another language file or copy `settings.reference.ini` over your own settings. The Aether package doesn't include the plugin, a complete contract or game data. XIris 1.0.12 appeared in the earlier setup and is separate from XIRML.
+
+## 3. Open Command Prompt in the right place
+
+Extract the Aether + Echo ZIP or full package to a **new folder outside Ashita**. Keep it for rollback. Find the folder containing `INSTALL-AETHER.py`, `RESTORE-AETHER.py`, `addons`, `config` and `compatibility`.
+
+Click the File Explorer address bar in **that folder**, type `cmd` and press Enter. A Command Prompt opens. Enter each command below separately in that window. Keep it open through step 4.
 
 ```bat
-py -3 INSTALL-AETHER.py --ashita "D:\Games\FFXI Forever Offline\Ashita"
+py -3 --version
 ```
 
-If it cannot locate your DAT, supply `--dat "D:\...\ROM\119\51.DAT"`. The installer checks the known Forever DAT fingerprint (SHA256 `df44e6c084723258fd8dc952f6289b39b6b6a39285f2ac1ad4f6d968569e523b`, 4,315,296 bytes) and the exact compatible stock/corrected contract content. If either differs, it **stops without writing anything**. Other versions or DAT mods need their own verified compatibility work; never simply change the hash or copy a game DAT from someone else.
+Aether needs Python 3.9 or newer. If you see a suitable version, continue. If Windows can't find `py`, install [Python 3.11.9 for 64-bit Windows](https://www.python.org/ftp/python/3.11.9/python-3.11.9-amd64.exe) with the launcher enabled, then open a fresh Command Prompt as above. This version also works for the Voices setup requirement. You can keep other Python versions installed.
 
-If the check passes, repeat it with `--apply`. Keep your own paths and any `--dat` option.
+## 4. Check first, then install
+
+In File Explorer, open your actual Ashita folder and copy its full address. Replace the example path below with yours. Keep the quotes. This sets a shortcut for this Command Prompt window only.
 
 ```bat
-py -3 INSTALL-AETHER.py --ashita "D:\Games\FFXI Forever Offline\Ashita" --apply
+set "ASHITA=D:\Games\FFXI Forever Offline\Ashita"
 ```
 
-The installer creates a timestamped backup beside Ashita, patches the local contract, merges necessary XIRML settings (does not replace the entire settings file), installs the Aether/Echo Lua, eight templates, xi-aether theme and portrait scripts. Keep the backup path it prints. The reference INI in `compatibility/xirml` is documentation, not a file to overwrite manually.
+Run the check. This command won't install anything.
 
-What the fix changes: corrects two Status artwork indices from 843/844 to 845/846, updates the known DAT fingerprint, and points `menuwind`, `socialme`, and `playermo` at Aether's templates. Other contract fields are preserved. XIRML uses `replace = all`, `theme = xi-aether`, custom panel templates, and native chat exclusions (`chat = off`) so Echo can receive ordinary native text. The supplied patch is a compatibility delta rather than a redistributed full contract.
+```bat
+py -3 INSTALL-AETHER.py --ashita "%ASHITA%"
+```
 
-## 3. Start and test
+- **Compatibility checks passed** — You can proceed to the install command below.
+- **Can't open INSTALL-AETHER.py** — Reopen Command Prompt in the extracted package folder and repeat the path step.
+- **Missing settings, contract or templates** — Check the Ashita path and step 2.
+- **Cannot find the local DAT** — Locate your own game's `ROM\119\51.DAT`. Replace the second path in this example and repeat the check. Keep the same `--dat` option when you apply.
+- **DAT mismatch or unrecognized contract** — Stop. The menu files differ from the versions this fix supports. Don't change the checks, force the patch or replace the DAT. Share the error and your Ashita and XIRML versions after removing personal paths.
 
-For a fresh install only, run `AETHER-PREPARE-PORTRAITS.cmd` from your Ashita folder while the game is closed. It converts your existing local Forever faces into 40x48 RGB cache files; no downloaded artwork. Optional `AETHER-PORTRAIT-HD.cmd` makes a separate 44x52 cache without deleting the fallback. If already working, do not rebuild. If conversion fails, Aether attempts its built-in decoder or job portrait; run `AETHER-PORTRAIT-CHECK.cmd` and `/aether status` for diagnostics.
+```bat
+py -3 INSTALL-AETHER.py --ashita "%ASHITA%" --dat "D:\Games\FINAL FANTASY XI\ROM\119\51.DAT"
+```
 
-Launch Forever with XIRML enabled. If needed:
+**Only after a successful check**, repeat the exact command that passed with a space and `--apply` at the end. If the automatic DAT check worked, use:
+
+```bat
+py -3 INSTALL-AETHER.py --ashita "%ASHITA%" --apply
+```
+
+Save the **Backup** folder path printed in the window. Wait for **Installed**. If installation stops after printing the backup path, keep the game closed and see [rollback](#rollback).
+
+This installs Aether and Echo, eight templates, the xi-aether theme and the portrait tools. It updates your local contract and merges XIRML settings. It never writes to the DAT. You don't need to copy Echo separately or repeat the installer every time you play.
+
+## 5. Prepare portraits once
+
+For a fresh install, with the game closed, open the **Ashita folder** and double-click `AETHER-PREPARE-PORTRAITS.cmd`. It uses your existing Forever face images. Skip this if portraits already work.
+
+- The standard cache is 40 × 48. Optional `AETHER-PORTRAIT-HD.cmd` makes a 44 × 52 version alongside it.
+- If Python reports a missing PIL module, run `py -3 -m pip install Pillow` in Command Prompt and retry. The scripts can also use Forever’s launcher environment.
+- If faces are missing, double-click `AETHER-PORTRAIT-CHECK.cmd` in Ashita. Check for your Forever installation’s `assets\faces` folder. In game try `/aether portraits`, then `/aether status`. Aether can fall back to its own decoder or a job portrait.
+
+## Each time you play
+
+Launch Forever and log in. Type these in **game chat**, one at a time. Skip any load command your launcher already ran. If you use Voices or Chronicle, load those before Echo.
 
 ```text
 /load xirml
-/xirml reload
-/xirml theme xi-aether
 /xirml chat off
 /addon load aether
 /addon load echo
 /xecho on
-/xecho test
-/xecho diagnose
-/aether status
 ```
 
-Load Voices before Chronicle, Echo after ordinary text listeners, and Trace last only if diagnosing. If Echo was already loaded, unload it before reloading the updated file. Test main menu, action menu, inventory, equipment, Magic, Gil, Status, party selection, NPC choices, slash input, combat/target HUD, portrait rendering, and Echo notices during and after menus. `/aether preview` is useful for the overlay alone; it is not a native menu compatibility test. `/xirml edit` can help tune placement; `/aether width 72` adjusts the party panel. The old native chat must remain available, with XIRML chat replacement off. For the old log to collapse, enable Reactive Window Sizing, Minimum Lines 0, Resize Time 3.
+Turning XIRML chat off leaves the game's own chat and slash commands available to Echo. Aether also requests this automatically. Leave Trace off unless diagnosing a problem.
 
-## 4. Recovery and limitations
+## First checks and common problems
 
-If chat is missing, `/xecho off` or `/addon unload echo`; `/aether off` or `/addon unload aether` disables the overlay. Restore the previous XIRML settings and contracts too if menus are broken. With the game closed, return to the extracted package folder. First run the following command without `--apply` and review the paths. Then run it with `--apply`:
+1. Enter `/aether status` and open the main menu. Look for the party panel. Check equipment, inventory, Magic, Gil, Status and party selection. Try an NPC choice and make sure you can still type in chat. Check the target and battle displays during normal play.
+2. Close the menus. Enter `/xecho test` and look for sample notices. Try `/xecho diagnose` for counters and the last fault. Some messages wait until menus close. If you see the old chat box, try Reactive Window Sizing On, Minimum Lines 0 and Resize Time 3.
+3. If the theme is missing, try `/xirml reload`, then `/xirml theme xi-aether`, then `/xirml chat off`. A working `/aether preview` only checks the overlay. Open real menus too. Use `/xirml edit` to position panels and `/aether width 72` to adjust party width.
+4. If chat goes missing, type `/xecho off` or `/addon unload echo`. For overlay problems try `/aether off` or `/addon unload aether`. If menus remain broken, restore the previous files below.
+
+## Rollback
+
+Close FFXI and Ashita. Save a copy of any changes you’ve made since installing. Open Command Prompt beside `RESTORE-AETHER.py` as in step 3. Replace **both** example paths below. Use the exact backup printed during your installation.
 
 ```bat
-py -3 RESTORE-AETHER.py --ashita "D:\Games\FFXI Forever Offline\Ashita" --backup "D:\Games\FFXI Forever Offline\XI-Aether-backup-..." --apply
+set "ASHITA=D:\Games\FFXI Forever Offline\Ashita"
+set "BACKUP=D:\Games\FFXI Forever Offline\XI-Aether-backup-REPLACE-ME"
+py -3 RESTORE-AETHER.py --ashita "%ASHITA%" --backup "%BACKUP%"
 ```
 
-Use the actual backup directory printed by the installer. Without `--apply`, restore is a dry run. This restores existing files and removes only recorded newly installed files; local generated portraits/cache files are not removed. Back up again if you changed things since installation. An upstream XIRML or Forever update may replace contracts/settings; recheck compatibility before applying again.
+Review the list. If the locations are correct, run:
 
-The original contract fix was confirmed working for core menus in the developer's setup, except the native nation/rank profile. Later Serenity layout, empty command strip, notification placement and this public installer still need real Windows/in-game testing. The tiny coordinate readout is unresolved. Do not claim that every menu or every Forever build works. See the per-addon READMEs and patch history for detail.
+```bat
+py -3 RESTORE-AETHER.py --ashita "%ASHITA%" --backup "%BACKUP%" --apply
+```
+
+Wait for **Restored**. This puts back the original files and removes new files recorded by the installer. Generated portrait caches stay in place. Disable any startup entries you added. If you also need to undo a separate XIRML installation, use the full backup from step 1.
+
+## Compatibility details
+
+The installer checks the local DAT (4,315,296 bytes, SHA256 `df44e6c084723258fd8dc952f6289b39b6b6a39285f2ac1ad4f6d968569e523b`) and known contract fingerprints. It corrects Status artwork indices 843/844 to 845/846, updates the contract’s DAT fingerprint and directs `menuwind`, `socialme` and `playermo` to Aether templates. It sets `replace = all`, `theme = xi-aether`, panel templates and native chat exclusions. Passing this check doesn't test the plugin binary or guarantee every screen works. Recheck after Forever or XIRML updates.
+
+[Commands](addons/aether/README.md) · [Echo](addons/echo/README.md) · [Credits and licensing](compatibility/xirml/CREDITS.md) · [Historical patch notes](AETHER-ECHO-CHANGELOG.md)

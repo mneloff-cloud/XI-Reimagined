@@ -2,6 +2,19 @@
 
 I used to finish a fight and scroll back through a wall of combat text just to find out what dropped. I'd like to get through most of a session without needing that window.
 
+## Start here on Windows
+
+If you ran the Aether installer, it already installed Echo. Skip to step 3. For Echo alone you can skip XIRML, Python and Aether.
+
+1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Echo-0.3.34-dev.zip), right-click it and choose **Extract All**. In the complete package, open the extracted `addons` folder instead.
+2. Open the Ashita v4 folder your Forever launcher uses. Back up any existing `echo` folder outside Ashita. Copy the whole `echo` folder into `Ashita\addons`. Check for `Ashita\addons\echo\echo.lua` with only one `echo` folder.
+3. **When you play:** Load after Voices and other dialogue listeners. If XIRML is running, type `/xirml chat off` before loading Echo. After logging in, type `/addon load echo` in game chat and press Enter. Skip this command if your launcher already loads it.
+4. **Check it:** Close any menus, enter `/xecho test` and look for sample messages. Try `/xecho history` to review the session.
+
+If chat disappears, use `/xecho off` immediately. Disable competing chat filters. Try `/xecho on`, then `/xecho diagnose` to see counts and the last fault. To help the old log collapse, set Reactive Window Sizing to On, Minimum Lines to 0 and Resize Time to 3.
+
+To stop it, type `/addon unload echo`. If your launcher loads it automatically, disable that entry before your next session.
+
 I use Chronicle for NPC dialogue and Impact for the hits themselves. Echo gives player and party conversations, combat and status alerts, and important system notices room of their own. I want to spot XP, a newly learned spell or ability, or an item reward at a glance. At a shop, I want to know whether a purchase went through or my inventory is full.
 
 Try `/xecho settings` to adjust the display. If you missed a message, check `/xecho history` for this session. If something isn't getting through, type `/xecho off` to restore normal chat routing. Native slash commands are still available.
@@ -10,13 +23,14 @@ With 0.3.34, a notice can wait while I'm in a menu. When I close it, combat acti
 
 Preserves native slash commands, choices and unrecognized text where possible. See [version notes](README.txt) and [patch history](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/AETHER-ECHO-CHANGELOG.md).
 
-Copy `echo` into `Ashita/addons` and `/addon load echo` after other normal message listeners. Native reactive window sizing ON, minimum displayed lines 0, resize time 3 helps the old log collapse; this does not permanently remove the native renderer. Avoid running conflicting chat filters. Use `/xecho off` immediately if necessary.
-
 [![Echo · Victory and rewards](../../docs/screenshots/07-echo-victory-rewards.png)](../../docs/screenshots/07-echo-victory-rewards.png)
 
 I can see who won the fight and what dropped. This time it was 129 gil, hare meat and a rabbit hide. [View all nine screenshots](../../docs/screenshots/README.md)
 
 ## Commands
+
+Enter one command at a time in game chat. Pick one option where you see `|`. Leave out the brackets around optional choices. The numbers are examples.
+
 ```text
 /xecho settings
 /xecho test

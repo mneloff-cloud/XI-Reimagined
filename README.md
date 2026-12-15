@@ -14,6 +14,12 @@ I originally made these add-ons for myself and figured other people might enjoy 
 
 ## Downloads
 
+If you’re reading this on Windows, you can open any README.md file with Notepad. On GitHub, use the named ZIP links below. The automatic Source code links on release pages include the entire repository.
+
+**First time here?** I’d start with one add-on, check it works, then add the next one. I use Windows, FFXI Forever Offline and Ashita v4. You’ll need a working game first. These downloads don’t include a game client, server or launcher.
+
+[Jump to installation](#installation) · [Aether and XIRML walkthrough](AETHER-FOREVER-INSTALL.md) · [Voices walkthrough](addons/xivoices/README.md#start-here-on-windows)
+
 - [All seven add-ons](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Serenity-dev.zip) for a fresh setup. Install only the ones you want.
 - [Aether 0.6.3 + Echo 0.3.34 for Forever](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Aether-0.6.3-Echo-0.3.34-dev.zip) if you're updating. This has the cumulative XIRML fix, theme, templates, portrait tools and rollback script. Skip the old patches.
 - [Echo 0.3.34 alone](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Echo-0.3.34-dev.zip) if you just want chat and notification changes. Copy the extracted `echo` folder into `Ashita/addons`. [Other individual downloads](https://github.com/mneloff-cloud/XI-Reimagined/releases).
@@ -79,20 +85,33 @@ The Forever menu contract fix finally got the core menus working for me. I've in
 
 ## Installation
 
-**Aether and Echo together:** Close the game and Ashita, back up Ashita, and extract the full or paired ZIP outside your installation. Run the [compatibility check](AETHER-FOREVER-INSTALL.md) before applying anything. Keep the backup path for rollback. The installer includes Echo. Follow the guide for portraits, startup and recovery. With XIRML, use `/xirml chat off` so Echo can receive native text. Check `/aether status` and `/xecho diagnose` after loading.
+### Choose your setup
 
-**Other add-ons:** Windows / Ashita v4; developed around FFXI Forever Offline. These are client-side add-ons, not an offline server, game client or replacement launcher. Other setups have not been verified. Download this repository as ZIP, extract, and copy the desired standalone folders from `addons/` into your own `Ashita/addons/` directory. Keep a backup of your previous versions and local settings. For Voices, [set up the Windows companion first](addons/xivoices/README.md#start-here-on-windows). Enable in your launcher or load in game:
+- **Aether and Echo together** — [Follow the Forever guide](AETHER-FOREVER-INSTALL.md). You need the XIRML plugin and Python. The installer handles both add-ons. Skip the manual folder copy for these two.
+- **Voices** — [Follow the Windows guide](addons/xivoices/README.md#start-here-on-windows). You need 64-bit Python 3.11, Git for Windows and a separate voice window running while you play.
+- **Chronicle, Impact, Engage, standalone Echo or Trace** — Use the steps below. You can skip Python and XIRML for these.
 
-```text
-/addon load xivoices
-/addon load chronicle
-/addon load impact
-/addon load engage
-/addon load echo
-/addon load xitrace
-```
+### Once on your computer
 
-Load Voices before other dialogue listeners where possible; Echo after ordinary text listeners; Trace last, only when diagnosing. Disable conflicting overlays. You don't need every add-on. If chat disappears, `/xecho off` or `/addon unload echo`. Use `/addon unload <folder>` for other add-ons. Keep native menu choices and slash input available. After Impact is working, you may set native Damage Display to Log to avoid duplicate floating numbers.
+1. Close FFXI and Ashita. Open the Ashita folder your launcher uses. Look for `addons`, `config` and `plugins`. Back up existing add-ons and settings outside that folder.
+2. Right-click the downloaded ZIP and choose **Extract All**. Open the extracted folder. In the full package, open `addons`. In an individual download, the add-on folder is already there.
+3. Copy just the folder you want into `Ashita\addons`. For example, Impact should end up at `Ashita\addons\impact\impact.lua`. If you see `impact\impact\impact.lua`, move the inner folder up one level.
+
+### Each time you play
+
+Launch Forever and log in. Type **one command at a time in game chat**, pressing Enter after each. Only load what you installed. Skip a load command if your launcher already ran it. If you use XIRML, run `/load xirml` first if needed, then `/xirml chat off`.
+
+| Download | Load in this order | First check |
+|---|---|---|
+| [Voices](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XIVoices-0.6.2-dev.zip) | `/addon load xivoices` | Wait for READY in Windows, then try `/xiv test` |
+| [Aether + Echo](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Aether-0.6.3-Echo-0.3.34-dev.zip) | `/addon load aether` | `/aether status`, then open the party menu |
+| [Chronicle](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Chronicle-0.6.5-dev.zip) | `/addon load chronicle` | `/chronicle test` shows sample dialogue |
+| [Impact](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Impact-0.4.20-dev.zip) | `/addon load impact` | `/impact test shock` shows sample hits |
+| [Engage](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Engage-0.2.0-dev.zip) | `/addon load engage` | `/engage scan` checks nearby targets without attacking |
+| [Echo alone](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Echo-0.3.34-dev.zip) | `/addon load echo` | `/xecho test` shows sample notifications |
+| [Trace](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XITrace-0.1.2-dev.zip) | `/addon load xitrace` | Only for troubleshooting. Reproduce the problem, then `/addon unload xitrace` and check XI-Trace.log |
+
+If Ashita can’t find an add-on, check the folder depth and spelling. If two overlays compete, unload one at a time, for example `/addon unload impact`. If chat disappears, use `/xecho off` or `/addon unload echo`. Keep native choices and slash input available. To undo a manual update, close the game and restore the folder you backed up. For Aether, [restore the installer backup](AETHER-FOREVER-INSTALL.md#rollback) as well.
 
 ## Development status
 

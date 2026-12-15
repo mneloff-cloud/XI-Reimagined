@@ -2,6 +2,19 @@
 
 I got tired of cycling through enemies with a controller every time I wanted to start a fight. I made Engage so I could put Attack on tCrossBar and press it when I'm ready. I still choose when to fight and which action to use.
 
+## Start here on Windows
+
+You can try this in chat before setting up any tCrossBar buttons.
+
+1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Engage-0.2.0-dev.zip), right-click it and choose **Extract All**. In the complete package, open the extracted `addons` folder instead.
+2. Open the Ashita v4 folder your Forever launcher uses. Back up any existing `engage` folder outside Ashita. Copy the whole `engage` folder into `Ashita\addons`. Check for `Ashita\addons\engage\engage.lua` with only one `engage` folder.
+3. **When you play:** After logging in, type `/addon load engage` in game chat and press Enter. Skip this command if your launcher already loads it.
+4. **Check it:** Enter `/engage scan`. Look in chat for your selected target and nearest candidate. The scan does not attack. Seeing no candidate is normal when nothing eligible is nearby.
+
+If the scan works but a menu action does nothing, try the tCrossBar macro below. Use `/engage status` to check settings and `/engage cancel` to cancel a pending request.
+
+To stop it, type `/addon unload engage`. If your launcher loads it automatically, disable that entry before your next session.
+
 [![Targeting](../../docs/screenshots/04-engage-combat-targeting.png)](../../docs/screenshots/04-engage-combat-targeting.png)
 
 The Wild Rabbit is 10.8 yalms away. Its health and distance appear above the action, with my own stats in the bottom corner. [View all nine screenshots](../../docs/screenshots/README.md)
@@ -31,13 +44,14 @@ Use one line per button. You can ask for the action directly without pressing At
 
 Engage handles targeting and engagement where appropriate. You still need the usual TP, ammunition, and available recasts. Heals, buffs, and self-targeted actions keep their normal behavior. Engage won't choose your next action or pull another enemy after a kill. Native menu actions that never send a slash command may bypass it.
 
-## Installation and reference
+## How targeting works
 
 Uses native actions and targeting rules; no server changes or recast bypass. See [original detailed instructions](README.txt).
 
-Copy `engage` into `Ashita/addons`, load with `/addon load engage` and inspect using `/engage scan`.
-
 ## Commands
+
+Enter one command at a time in game chat. Pick one option where you see `|`. Leave out the brackets around optional choices. The numbers are examples.
+
 ```text
 /engage on|off
 /engage status

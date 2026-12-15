@@ -1,3 +1,7 @@
+START HERE: Open README.md in this folder with Notepad for the current setup steps.
+Or read them online at https://github.com/mneloff-cloud/XI-Reimagined/blob/main/addons/chronicle/README.md
+The notes below include earlier development instructions. Follow the current guide for installation.
+
 XI: CHRONICLE 0.6.1 — extra-large TV dialogue
 Minzara & Asher | Ashita v4 / XI: Forever Offline
 
