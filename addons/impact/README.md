@@ -19,9 +19,9 @@ After loading Impact, try `/impact test shock` and open `/impact settings`. Star
 
 Combat should feel satisfying without filling the screen with a damage meter. Personal hits, criticals, weapon skills, magic bursts, skillchains, ranged hits, healing and defensive results get differentiated text and animation. Shock adds short impulses rather than camera shake or new layers. See [current test notes](README.txt).
 
-[![Impact · Attack effects](../../docs/screenshots/06-impact-attack-effects.png)](../../docs/screenshots/06-impact-attack-effects.png)
+[![Gold critical-hit feedback](../../docs/screenshots/impact/02-critical-hit.png)](../../docs/screenshots/impact/02-critical-hit.png)
 
-Damage numbers stay above the action while a reward notice tells me there’s a treasure chest. [View all nine screenshots](../../docs/screenshots/README.md)
+A critical hit stands out in gold so I can spot it during the fight. [View all 24 screenshots](../../docs/screenshots/README.md)
 
 ## Commands
 

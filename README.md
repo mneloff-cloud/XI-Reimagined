@@ -2,9 +2,9 @@
 
 *Preserve the world. Reimagine the experience.*
 
-[![Aether · Party menu](docs/screenshots/01-aether-full-party.png)](docs/screenshots/01-aether-full-party.png)
+[![Adventure dashboard — six-member party, portraits, jobs, resources and buffs](docs/screenshots/aether/01-adventure-party.png)](docs/screenshots/aether/01-adventure-party.png)
 
-Aether party menu from the Harmony build. [View all nine screenshots](docs/screenshots/README.md)
+I can check all six party members, their jobs and their buffs from the main menu. [View all 24 screenshots](docs/screenshots/README.md)
 
 I love Final Fantasy XI. I want to keep Vana'diel, its story, and the way combat works. What I want to change is how it feels to play from the couch.
 

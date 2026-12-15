@@ -15,9 +15,9 @@ If the scan works but a menu action does nothing, try the tCrossBar macro below.
 
 To stop it, type `/addon unload engage`. If your launcher loads it automatically, disable that entry before your next session.
 
-[![Targeting](../../docs/screenshots/04-engage-combat-targeting.png)](../../docs/screenshots/04-engage-combat-targeting.png)
+[![Combat targeting and command menu](../../docs/screenshots/combined/03-combat-target.png)](../../docs/screenshots/combined/03-combat-target.png)
 
-The Wild Rabbit is 10.8 yalms away. Its health and distance appear above the action, with my own stats in the bottom corner. [View all nine screenshots](../../docs/screenshots/README.md)
+Here’s the selected target and command menu during a fight. Try the macro below to see how Engage picks a target. [View all 24 screenshots](../../docs/screenshots/README.md)
 
 ## Try one button first
 

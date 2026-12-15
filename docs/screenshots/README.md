@@ -1,57 +1,119 @@
-# XI: Reimagined in West Ronfaure
+# XI: Reimagined — Gameplay gallery
 
-These are screenshots from my own game. The party menu shows Harmony, an earlier build of Aether. Some details have changed since then. Select any screenshot to open it at full size.
+I took these screenshots in Forever Offline on December 15, 2026. Some fixes came later, so your menus may look a little different. Select any image to see it at full size.
 
-## Menus
+[Aether](#aether) · [Echo](#echo) · [Impact](#impact) · [XIRML](#xirml) · [Combined gameplay](#combined-gameplay)
 
-### Aether · Party menu
+## Aether
 
-[![Aether · Party menu](01-aether-full-party.png)](01-aether-full-party.png)
+**Adventure dashboard — six-member party, portraits, jobs, resources and buffs**
 
-I can check all six party members’ jobs, HP, MP, TP and EXP while I’m choosing my next command.
-### XIRML · Equipment
+[![Adventure dashboard — six-member party, portraits, jobs, resources and buffs](aether/01-adventure-party.png)](aether/01-adventure-party.png)
 
-[![XIRML · Equipment](02-xirml-equipment.png)](02-xirml-equipment.png)
+**Solo adventure dashboard**
 
-My stats, current gear and inventory sit side by side so I can compare items without switching screens.
-### XIRML · Inventory
+[![Solo adventure dashboard](aether/02-solo-adventure.png)](aether/02-solo-adventure.png)
 
-[![XIRML · Inventory](03-xirml-inventory.png)](03-xirml-inventory.png)
+**Squad roster and selected member**
 
-I can see how much hare meat I’m carrying and read the item description with the sorting options open.
+[![Squad roster and selected member](aether/03-squad-roster.png)](aether/03-squad-roster.png)
 
-## A fight with a Wild Rabbit
+**Squad member commands for equipment, Gambits, settings and jobs**
 
-### Targeting
+[![Squad member commands for equipment, Gambits, settings and jobs](aether/04-member-commands.png)](aether/04-member-commands.png)
 
-[![Targeting](04-engage-combat-targeting.png)](04-engage-combat-targeting.png)
+**Squad equipment slots**
 
-The Wild Rabbit is 10.8 yalms away. Its health and distance appear above the action, with my own stats in the bottom corner.
-### Impact and Echo
+[![Squad equipment slots](aether/05-squad-equipment.png)](aether/05-squad-equipment.png)
 
-[![Impact and Echo](05-impact-combat-damage.png)](05-impact-combat-damage.png)
+**Choose equipment for a squad member**
 
-Two hits land for 27 and 22. The out-of-range notice has its own spot below the fight.
-### Impact · Attack effects
+[![Choose equipment for a squad member](aether/06-equipment-selection.png)](aether/06-equipment-selection.png)
 
-[![Impact · Attack effects](06-impact-attack-effects.png)](06-impact-attack-effects.png)
+**Saved Gambit rule sets and assignments**
 
-Damage numbers stay above the action while a reward notice tells me there’s a treasure chest.
-### Echo · Victory and rewards
+[![Saved Gambit rule sets and assignments](aether/07-gambit-presets.png)](aether/07-gambit-presets.png)
 
-[![Echo · Victory and rewards](07-echo-victory-rewards.png)](07-echo-victory-rewards.png)
+**Edit or assign a saved Gambit set**
 
-I can see who won the fight and what dropped. This time it was 129 gil, hare meat and a rabbit hide.
-### Treasure Casket
+[![Edit or assign a saved Gambit set](aether/08-gambit-set-actions.png)](aether/08-gambit-set-actions.png)
 
-[![Treasure Casket](08-treasure-casket.png)](08-treasure-casket.png)
+**Healing and revival Gambit rules**
 
-The target display follows the casket as I open it.
+[![Healing and revival Gambit rules](aether/09-gambit-healing-rules.png)](aether/09-gambit-healing-rules.png)
 
-## Out in the field
+**Status-removal Gambit rules**
 
-### Party HUD and magic
+[![Status-removal Gambit rules](aether/10-gambit-status-rules.png)](aether/10-gambit-status-rules.png)
 
-[![Party HUD and magic](09-party-hud-magic.png)](09-party-hud-magic.png)
 
-Nehri’s message, Vekku’s Aquaveil cast and the six-member party panel are visible together. The notice below is a Squad configuration warning.
+## Echo
+
+**Party dialogue overlay during combat**
+
+[![Party dialogue overlay during combat](echo/01-party-conversation.png)](echo/01-party-conversation.png)
+
+**Victory and adventure rewards with party chatter**
+
+[![Victory and adventure rewards with party chatter](echo/02-victory-and-rewards.png)](echo/02-victory-and-rewards.png)
+
+**Adventure reward summary and victory banner**
+
+[![Adventure reward summary and victory banner](echo/03-loot-summary.png)](echo/03-loot-summary.png)
+
+
+## Impact
+
+**Floating damage and victory feedback**
+
+[![Floating damage and victory feedback](impact/01-hit-and-victory.png)](impact/01-hit-and-victory.png)
+
+**Gold critical-hit feedback**
+
+[![Gold critical-hit feedback](impact/02-critical-hit.png)](impact/02-critical-hit.png)
+
+**Critical damage alongside Echo victory and rewards**
+
+[![Critical damage alongside Echo victory and rewards](impact/03-critical-and-victory.png)](impact/03-critical-and-victory.png)
+
+
+## XIRML
+
+**Themed equipment and inventory interface**
+
+[![Themed equipment and inventory interface](xirml/01-equipment-and-inventory.png)](xirml/01-equipment-and-inventory.png)
+
+**Themed status and job-level navigation**
+
+[![Themed status and job-level navigation](xirml/02-status-menu.png)](xirml/02-status-menu.png)
+
+**Themed magic list and spell selection**
+
+[![Themed magic list and spell selection](xirml/03-magic-list.png)](xirml/03-magic-list.png)
+
+**Themed inventory and item details**
+
+[![Themed inventory and item details](xirml/04-inventory.png)](xirml/04-inventory.png)
+
+**Themed ability and trait list**
+
+[![Themed ability and trait list](xirml/05-abilities.png)](xirml/05-abilities.png)
+
+
+## Combined gameplay
+
+**Full party HUD, Echo dialogue and in-game spell effects**
+
+[![Full party HUD, Echo dialogue and in-game spell effects](combined/01-party-in-battle.png)](combined/01-party-in-battle.png)
+
+**Party spell effects with victory and reward notices**
+
+[![Party spell effects with victory and reward notices](combined/02-battle-victory.png)](combined/02-battle-victory.png)
+
+**Combat targeting and command menu**
+
+[![Combat targeting and command menu](combined/03-combat-target.png)](combined/03-combat-target.png)
+
+The last image shows the selected target and command menu. A still image can’t show how Engage selected the target.
+
+[Back to XI: Reimagined](../../README.md)

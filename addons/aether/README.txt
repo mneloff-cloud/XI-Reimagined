@@ -9,9 +9,9 @@ I wanted the main menu to feel like a real single-player Final Fantasy party scr
 3. **Each session:** [Start XIRML and Aether, then Echo if installed](../../AETHER-FOREVER-INSTALL.md#each-time-you-play). Disable HXUI if you see overlapping displays. Use `/aether status` and open the main menu to check the party panel. Other clients, resolutions and plugin revisions are unverified.
 4. **If something goes wrong:** Try `/aether off` for the overlay or `/xecho off` for chat. If menus still fail, close the game and [restore the installer backup](../../AETHER-FOREVER-INSTALL.md#rollback).
 
-[![Aether · Party menu](../../docs/screenshots/01-aether-full-party.png)](../../docs/screenshots/01-aether-full-party.png)
+[![Adventure dashboard — six-member party, portraits, jobs, resources and buffs](../../docs/screenshots/aether/01-adventure-party.png)](../../docs/screenshots/aether/01-adventure-party.png)
 
-Aether party menu from the Harmony build. [View all nine screenshots](../../docs/screenshots/README.md)
+I can check all six party members, their jobs and their buffs from the main menu. [View all 24 screenshots](../../docs/screenshots/README.md)
 
 ## Command Deck and Gambits
 

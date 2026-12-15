@@ -23,9 +23,9 @@ This keeps the 0.3.34 fixes. A notice can wait while I'm in a menu. When I close
 
 Preserves native slash commands, choices and unrecognized text where possible. See [version notes](README.txt) and [patch history](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/AETHER-ECHO-CHANGELOG.md).
 
-[![Echo · Victory and rewards](../../docs/screenshots/07-echo-victory-rewards.png)](../../docs/screenshots/07-echo-victory-rewards.png)
+[![Victory and adventure rewards with party chatter](../../docs/screenshots/echo/02-victory-and-rewards.png)](../../docs/screenshots/echo/02-victory-and-rewards.png)
 
-I can see who won the fight and what dropped. This time it was 129 gil, hare meat and a rabbit hide. [View all nine screenshots](../../docs/screenshots/README.md)
+The victory banner, party conversation and rewards each have their own space. [View all 24 screenshots](../../docs/screenshots/README.md)
 
 ## What's new in 0.3.35
 
