@@ -1,6 +1,6 @@
--- XI: Aether 0.7.3 - Crystal / Command Deck | Minzara & Asher
+-- XI: Aether 0.7.7 - Sovereign / Wayfinder | Minzara & Asher
 -- XIRML party companion; optional controller management module. No packet injection or memory writes.
-addon.name='aether'; addon.author='Minzara and Asher'; addon.version='0.7.3';
+addon.name='aether'; addon.author='Minzara and Asher'; addon.version='0.7.7';
 addon.desc='Single-player party menu presentation for XI Forever.';
 require('common');
 local imgui=require('imgui'); local bit=require('bit'); local settings=require('settings');
@@ -13,7 +13,7 @@ local jobs={'WAR','MNK','WHM','BLM','RDM','THF','PLD','DRK','BST','BRD','RNG','S
 local jobnames={'Warrior','Monk','White Mage','Black Mage','Red Mage','Thief','Paladin','Dark Knight','Beastmaster','Bard','Ranger','Samurai','Ninja','Dragoon','Summoner','Blue Mage','Corsair','Puppetmaster','Dancer','Scholar','Geomancer','Rune Fencer'};
 local roles={ [1]='steel',[2]='ember',[3]='ivory',[4]='violet',[5]='ember',[6]='leaf',[7]='steel',[8]='violet',[9]='leaf',[10]='gold',[11]='leaf',[12]='ember',[13]='violet',[14]='steel',[15]='aqua',[16]='steel',[17]='gold',[18]='gold',[19]='ember',[20]='ivory',[21]='leaf',[22]='aqua' };
 local palette={steel={.39,.59,.81,1},ember={.76,.35,.28,1},ivory={.81,.79,.65,1},violet={.54,.40,.73,1},leaf={.32,.63,.47,1},gold={.78,.60,.29,1},aqua={.30,.70,.69,1}};
-local C={bg={.025,.035,.050,1},panel={.045,.065,.088,1},card={.075,.100,.128,1},line={.23,.37,.43,1},gold={.89,.78,.55,1},teal={.37,.92,.80,1},text={.94,.95,.91,1},dim={.65,.75,.80,1},hp={.42,.79,.57,1},mp={.41,.65,.91,1},tp={.88,.69,.34,1},track={.16,.23,.29,1},red={.91,.38,.33,1}};
+local C={bg={.025,.035,.050,1},panel={.045,.065,.088,1},card={.078,.115,.145,1},line={.25,.40,.45,1},gold={.89,.78,.55,1},teal={.37,.92,.80,1},text={.94,.95,.91,1},dim={.65,.75,.80,1},hp={.42,.79,.57,1},mp={.41,.65,.91,1},tp={.88,.69,.34,1},track={.16,.23,.29,1},red={.91,.38,.33,1}};
 local function say(s) print('[Aether] '..tostring(s)) end
 local function menuLog(message,reset)
     pcall(function()
@@ -51,6 +51,11 @@ local function isaction(s)
     return actionMenus[s:lower():match('(%S+)%s*$')] == true
 end
 local coveredMenus={inventor=true,bank=true,equip=true,inspect=true,persona=true,profile=true,joblevel=true,masterle=true,level=true,btlskill=true,mgcskill=true,trdskill=true,statcom2=true,shop=true,money=true,evitem=true,merit1=true,configwi=true,searchma=true,region=true,mogcont=true,cmbmenu=true,trade=true,handover=true};
+-- Native storage and sorting dialogs need their own unobstructed space.
+local storageMenus={mogcont=true,storage=true,mogpost=true,bank=true,inventor=true,itmsortw=true,itmsort2=true,sortyn=true,itemctrl=true};
+local function isStorageMenu(s)
+    return type(s)=='string' and storageMenus[s:lower():match('(%S+)%s*$')]==true
+end
 local function covered(s)
     return ismain(s) or (type(s)=='string' and coveredMenus[s:lower():match('(%S+)%s*$')]==true);
 end
@@ -504,7 +509,7 @@ local function renderer(sw,sh,mode,people)
                 text(x+13,yy+4,name,math.min(22,258/(math.max(5,#name)*.56)),C.text);
                 if t.hp then
                     text(x+w-73,yy+4,tostring(math.floor(t.hp))..'%',21,C.gold);
-                    rect(x+13,yy+32,w-26,9,C.track,3); rect(x+13,yy+32,(w-26)*clamp(t.hp/100,0,1),9,col,3);
+                    rect(x+13,yy+32,w-26,9,C.track,3); rect(x+13,yy+32,(w-26)*clamp(t.hp/100,0,1),9,col,3); rect(x+14,yy+33,math.max(0,(w-26)*clamp(t.hp/100,0,1)-2),1,{.85,.95,.90,.28},1);
                 else text(x+13,yy+27,'HP UNAVAILABLE',13,C.dim) end
                 local info=t.enemy and 'ENEMY' or 'TARGET';
                 local member=nil; for _,m in ipairs(people) do if t.sid and m.sid==t.sid then member=m; break end end
@@ -528,7 +533,7 @@ local function renderer(sw,sh,mode,people)
             for i,m in ipairs(people) do
                 local yy=y+30+(i-1)*rowh; local xx=x+10;
                 local chosen=selectedSid and m.sid==selectedSid;
-                rect(xx,yy,w-20,rowh-3,chosen and {.13,.26,.28,1} or (i%2==0 and {.070,.10,.13,1} or {.045,.070,.095,1}),4);
+                rect(xx,yy,w-20,rowh-3,chosen and {.13,.26,.28,1} or (i%2==0 and {.070,.10,.13,1} or {.045,.070,.095,1}),4); line(xx+4,yy+1,w-28,chosen and C.gold or C.line); line(xx+4,yy+rowh-4,w-28,{.13,.22,.27,1});
                 if chosen then rect(xx,yy,3,rowh-3,C.gold,1) end
                 local namesize=math.min(23,(m.effects and #m.effects>0 and 151 or 200)/(math.max(5,#m.name)*.58));
                 text(xx+7,yy+1,m.name,namesize,C.text);
@@ -593,7 +598,7 @@ local function renderer(sw,sh,mode,people)
             if alpha>0 then rect(width,3,ww-width,math.min(dock,hh-3)-3,{.025,.035,.05,alpha}) end
             rect(width,3,4,hh-6,C.line,1);
             -- Integrated command-rail cap and footer. Keep the actual command/control area untouched.
-            rect(width+4,3,ww-width-7,21,{.035,.055,.075,1});
+            rect(width+4,3,ww-width-7,21,{.055,.085,.106,1});
             line(width+9,22,ww-width-19,C.gold);
             text(rail+8,4,'HOME NATION',15,C.gold);
             -- The left half of the status strip is empty on the current Forever layout.
@@ -647,7 +652,7 @@ local function renderer(sw,sh,mode,people)
         -- Inlaid gold keyline, faceted corners and understated ornament across the header.
         if width>720 then
             local mx=width*.43; local mw=width*.35;
-            rect(mx,25,mw,52,{.040,.079,.104,1},5); rect(mx+1,25,mw-2,1,C.gold); rect(mx+1,75,mw-2,1,C.line);
+            rect(mx,25,mw,52,{.040,.079,.104,1},5); rect(mx+1,25,mw-2,1,C.gold); rect(mx+1,75,mw-2,1,C.line); rect(mx+2,28,2,45,C.teal); corner(mx+mw-4,29,-1,1,8,C.gold);
             local readyCount=0; for _,m in ipairs(people) do if m.tp and m.tp>=1000 then readyCount=readyCount+1 end end
             diamond(mx+16,40,6,C.teal,C.gold);
             local hpText=partyHP and ('PARTY HEALTH  '..partyHP..'%') or 'PARTY HEALTH  —';
@@ -670,7 +675,7 @@ local function renderer(sw,sh,mode,people)
         local x0=28; local y0=129; local gap=10; local cw=(width-56-gap)/2; local ch=math.min(158,(hh-184-gap*2)/3);
         for k=1,6 do
             local col=(k-1)%2; local row=math.floor((k-1)/2); local x=x0+col*(cw+gap); local y=y0+row*(ch+gap); local m=people[k];
-            rect(x,y,cw,ch,{.038,.065,.093,1},6); for k=0,11 do local t=k/11; rect(x+4,y+4+k*(ch-8)/12,cw-8,(ch-8)/12,{.105-.06*t,.16-.085*t,.19-.085*t,1}); end; rect(x+3,y+3,cw-6,39,{.087,.125,.155,1},4); rect(x+4,y+1,cw-8,1,C.line); rect(x+4,y+ch-2,cw-8,1,{.12,.20,.25,1}); rect(x,y,3,ch,m and (m.slot==0 and C.gold or C.teal) or C.line,1);
+            rect(x,y,cw,ch,{.038,.065,.093,1},6); for k=0,11 do local t=k/11; rect(x+4,y+4+k*(ch-8)/12,cw-8,(ch-8)/12,{.105-.06*t,.16-.085*t,.19-.085*t,1}); end; rect(x+3,y+3,cw-6,39,{.095,.145,.176,1},4); rect(x+4,y+41,cw-8,1,{.19,.31,.36,.8}); rect(x+4,y+1,cw-8,1,C.line); rect(x+4,y+ch-2,cw-8,1,{.12,.20,.25,1}); rect(x,y,3,ch,m and (m.slot==0 and C.gold or C.teal) or C.line,1);
             if m then
                 -- Card-wide accent inlays keep the visual hierarchy around the real portraits.
                 local accent=palette[roles[m.job] or 'steel'];
@@ -787,7 +792,7 @@ local function renderer(sw,sh,mode,people)
     if not ok then error(err) end
 end
 ashita.events.register('load','aether_load',function()
-    cfg=settings.load(cfg); if cfg.layoutVersion~=7 then cfg.width=.725; cfg.dock=100; cfg.dim=0; cfg.auto=true; cfg.enabled=true; cfg.battle=true; cfg.layoutVersion=7; save(); end; init(); bridgeInit(); echoCompatAt=now()+2; echoCompatDone=false; menuLog('Command Deck 0.7.3 signature='..tostring(sig),true); say('Command Deck 0.7.3 loaded. Y/Triangle in the main menu opens Squad.');
+    cfg=settings.load(cfg); if cfg.layoutVersion~=7 then cfg.width=.725; cfg.dock=100; cfg.dim=0; cfg.auto=true; cfg.enabled=true; cfg.battle=true; cfg.layoutVersion=7; save(); end; init(); bridgeInit(); echoCompatAt=now()+2; echoCompatDone=false; menuLog('Command Deck 0.7.7 signature='..tostring(sig),true); say('Command Deck 0.7.7 loaded. Y/Triangle in the main menu opens Squad.');
     if sig==0 then say('Main-menu signature unavailable. Use /aether open or /aether preview.'); end
 end);
 ashita.events.register('unload','aether_unload',function() releaseTextures(); if gdip and gdipToken then pcall(function() gdip.GdiplusShutdown(gdipToken[0]) end); gdipToken=nil; gdip=nil end; save() end);
@@ -807,6 +812,7 @@ ashita.events.register('d3d_present','aether_render',function()
         local full=live or (cfg.auto and not suppressed and ismain(menu));
         local mode=preview and 'preview' or (full and #roster>0 and 'party') or ((not full) and cfg.battle and inbattle and #roster>0 and 'battle') or ((not full) and #roster>0 and (isaction(menu) or t<actionUntil or subtarget) and 'field') or ((not full) and cfg.target~=false and targetInfo and 'target');
         if bridge and bridge.active then bridgeSafe('tick') end
+        if isStorageMenu(menu) and not preview then actionUntil=0; return end
         if mode=='party' and not (bridge and bridge.active) then squadTick(t) end
         if not mode then return end; local ds=imgui.GetIO().DisplaySize; if ds.x<640 or ds.y<420 then return end
         renderer(ds.x,ds.y,mode,mode=='preview' and sample() or roster);

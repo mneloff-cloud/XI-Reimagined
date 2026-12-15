@@ -1,5 +1,19 @@
 # Aether, Echo and Forever compatibility — recovered development notes
 
+## Aether 0.7.7 Wayfinder
+
+- Guided weapon skill setup, up to six preferred skills where supported, active rules first, and session drafts. Saving normalizes short rules to the 16-field condition format, including `SC_AVAILABLE.E`. A failed save keeps the draft. Refresh before retrying.
+- Back works during pending requests. The Sovereign theme updates panel details and text. Aether yields to known Mog House, storage and sorting windows.
+- [Four-file upgrade for working Crystal or Sovereign installations](AETHER-FOREVER-INSTALL.md#update-a-working-installation). The personal setup was reported stable. Earlier development checks simulated rule saving and rejection, navigation and drawing. Live Windows testing of the public package is still pending.
+
+## Echo 0.3.37 Sovereign
+
+Updated notifications, typography, history and settings. Keeps Quiet Ledger filtering. Public rendering still needs in-game testing.
+
+## Echo 0.3.36 Quiet Ledger
+
+Filters recognized internal Forever Squad and Gambit records while preserving player notices and native menu choices.
+
 ## Aether 0.7.3 Crystal
 
 The new controller bridge opens Squad Management from the main menu. Crystal improves the shortcut layout, item names and Gambit condition descriptions. Echo now installs separately. The optional experimental companion accepts one additional DAT fingerprint. Live Windows and controller checks are pending.

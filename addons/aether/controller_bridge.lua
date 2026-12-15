@@ -8,6 +8,14 @@ local JOB={'WAR','MNK','WHM','BLM','RDM','THF','PLD','DRK','BST','BRD','RNG','SA
 local validJob={}; for _,v in ipairs(JOB) do validJob[v]=true end
 local function split(s) local a={}; for v in (s..'|'):gmatch('(.-)|') do a[#a+1]=v end; return a end
 local function csv(s) local a={}; for v in (s..','):gmatch('(.-),') do a[#a+1]=v end; return a end
+local function normalizeWire(wire)
+    local f=csv(wire); local extended=false
+    for _,i in ipairs({3,5,12,14}) do
+        if (f[i] or ''):match('^%u[%u%d_]*%.[SETP]?O?$') then extended=true end
+    end
+    if extended and #f<16 then while #f<16 do f[#f+1]='' end end
+    return table.concat(f,',')
+end
 local function pretty(s) return tostring(s or ''):gsub('_',' ') end
 -- Display-only labels: never transform the server's item IDs or Gambit wire strings.
 local function displayName(s)
@@ -20,18 +28,20 @@ end
 local function conditionLabel(key,arg)
     key=tostring(key or ''); arg=tostring(arg or '');
     local base,suffix=key:match('^([A-Z][A-Z0-9_]*)%.([SETP]?O?)$'); base=base or key;
-    local subject={S='Self: ',E='Enemy: ',T='Target: ',P='Party: '};
-    local prefix=suffix and (subject[suffix:sub(1,1)] or '') or '';
+    local subject={S='Self: ',E='Enemy: ',T='Enemy target: ',P='Pet: '};
+    local prefix=suffix and (subject[suffix:sub(1,1)] or '') or ''; if key=='' then return 'Not set (optional)' end
     local stat,cmp=base:match('^([HMT]P[P]?)_([LG]TE?)$');
     local names={HPP='HP',MPP='MP',TP='TP'}; local ops={LT='below',LTE='at or below',GT='above',GTE='at or above'};
     if names[stat] and ops[cmp] and tonumber(arg) then return prefix..names[stat]..' '..ops[cmp]..' '..arg..(stat=='TP' and '' or '%') end
     if base=='MOD_LT' then local mod,num=arg:match('^(%u+)%.(%d+)$'); if mod=='UTSUSEMI' or mod=='BLINK' then return prefix..(mod=='UTSUSEMI' and 'Utsusemi shadows' or 'Blink images')..' below '..num end end
-    local labels={ALWAYS='Always',NOT_HAS_TOP_ENMITY='Not highest enmity',HAS_TOP_ENMITY='Has highest enmity',STATUS='Has effect',NOT_STATUS='Missing effect',ERASABLE='Has erasable effect',NOT_IN_MELEE_REACH='Outside melee range'};
+    local labels={SC_AVAILABLE='Skillchain open',NOT_SC_AVAILABLE='No open skillchain',SC_PARTNER_READY='Skillchain partner ready',MB_AVAILABLE='Magic burst available',ALWAYS='Always',NOT_HAS_TOP_ENMITY='Not highest enmity',HAS_TOP_ENMITY='Has highest enmity',STATUS='Has effect',NOT_STATUS='Missing effect',ERASABLE='Has erasable effect',NOT_IN_MELEE_REACH='Outside melee range'};
     return prefix..(labels[base] or displayName(base))..(arg~='' and (' '..displayName(arg)) or '');
 end
 local function integer(s,lo,hi) local n=tonumber(s); if n and n%1==0 and n>=lo and n<=hi then return n end end
 local function same(a,b) return type(a)=='string' and type(b)=='string' and a:lower()==b:lower() end
 local function clean(s) return tostring(s or ''):gsub('[%c]',''):sub(1,120) end
+local WS_MODES={'Open','Close','Open + Close','Independent'}
+local WS_TPS={1000,1500,2000,3000}
 local function memberKey(m) return m and (tostring(m.id)..':'..m.name) end
 function M.new(ctx)
     local B={active=false,page='members',selected=1,scroll=1,mates={},owner=nil,request=nil,queued=nil,lastSend=-1000,lastChat=-1000,nonce=0,down={},captured={},enabled=true,swap=false,notice='',pending=nil,section=nil,sheet=nil,items=nil,sets=nil,confirm=nil,mate=nil,eq=nil}
@@ -40,8 +50,46 @@ function M.new(ctx)
     local function say(s) B.notice=s; log(s) end
     local function view(page) B.page=page; B.selected=1; B.scroll=1; B.confirm=nil end
     local function cancelRequests() B.request=nil; B.queued=nil; B.pending=nil end
-    local function dirty() return B.draft and B.draft.dirty end
-    function B:close() self.active=false; self.confirm=nil; cancelRequests(); self.mate=nil; self.sheet=nil; self.items=nil; self.sets=nil; self.draft=nil; self.options=nil; self.editIndex=nil end
+    local function abandonRequests()
+        local q=B.request or B.queued
+        local sent=B.request~=nil or (q and q.kind=='save' and q.meta and (q.meta.idx or 1)>1) or B.pending~=nil
+        local writing=q and ({save=true,delete=true,wss=true,wsa=true,wps=true,change=true})[q.kind]
+        if sent and writing and B.draft and (q.kind=='save' or q.kind=='delete') then B.draft.uncertain=true end
+        local verify=sent and (writing or B.pending~=nil)
+        cancelRequests()
+        if verify then say('Left a server change before verification. Refresh before retrying.') end
+        return verify
+    end
+    -- Park local drafts, never send on navigation. Owner + member + job scope prevents cross-character edits.
+    B.parked={}
+    local function matching(entry,m)
+        return m and entry.owner==B.owner and entry.draft.key==memberKey(m) and entry.draft.job==m.job
+    end
+    local function parkedCount(m)
+        local n=0; for _,entry in ipairs(B.parked) do if matching(entry,m) then n=n+1 end end; return n
+    end
+    local function dirty() return (B.draft and B.draft.dirty) or (B.ws and B.ws.dirty) end
+    local function parkDraft()
+        local d=B.draft
+        if d and (d.dirty or d.uncertain or d.pendingName~=nil) then
+            B.parked[#B.parked+1]={owner=B.owner,draft=d,choice=B.setChoice,origin=B.rulesOrigin}
+        end
+        B.draft=nil; B.catalog=nil; B.nameDraft=nil; B.editIndex=nil; B.copyRequested=nil
+    end
+    local function resumeDraft(entry,origin)
+        for i,v in ipairs(B.parked) do if v==entry then table.remove(B.parked,i); break end end
+        B.draft=entry.draft; B.setChoice=entry.choice; B.catalog=nil; B.rulesOrigin=origin or entry.origin or 'gambits'; B.copyRequested=nil
+        view('rules'); say(B.draft.uncertain and 'Save outcome unknown. Verify or discard and reload before saving.' or 'Draft resumed. Changes remain local until Save.')
+    end
+    local function savedDraft(m,num)
+        for _,entry in ipairs(B.parked) do if matching(entry,m) and entry.draft.num==num then return entry end end
+    end
+    function B:close()
+        -- A forced close during a transmitted write must not silently encourage retrying it.
+        abandonRequests()
+        if self.page=='name' and self.draft and self.nameDraft~=self.draft.name then self.draft.pendingName=self.nameDraft end
+        parkDraft(); self.active=false; self.confirm=nil; cancelRequests(); self.mate=nil; self.sheet=nil; self.items=nil; self.sets=nil; self.setChoice=nil; self.options=nil; self.ws=nil; self.pref=nil; self.rulesOrigin=nil; self.quickWS=nil; self.quickReturn=nil; self.quickAfterLoad=nil
+    end
     local function request(kind,command,meta)
         if B.request or B.queued then say('Still waiting for the server.'); return false end
         B.queued={kind=kind,cmd=command,meta=meta or {},created=t()}; return true
@@ -61,7 +109,25 @@ function M.new(ctx)
     local function askGear(m,eq) B.items=nil; return request('gear','/say !squad gearlist '..m.slot..' '..eq,{slot=m.slot,eq=eq,rows={},seen={}}) end
     local function askSets(m) B.sets=nil; if validJob[m.job] then return gsq('sets','list',m.job,{job=m.job,key=memberKey(m)}) end; say('This job is not available from the server.') end
     local function askRuleSet(m,num) return gsq('rules','get',tostring(num),{key=memberKey(m),job=m.job,num=num,parts={}}) end
-    local function askCatalog(m) B.catalog=nil; return gsq('catalog','catm',m.slot..' jmfs',{key=memberKey(m),job=m.job,lines={}}) end
+    local function askCatalog(m) B.catalog=nil; return gsq('catalog','catm',m.slot..' jmfsohg',{key=memberKey(m),job=m.job,lines={}}) end
+    local function askWS(m,verb,edit)
+        local tail=tostring(m.slot)
+        if edit then tail=tail..' '..edit.control..' '..edit.mode..' '..edit.tp..' '..edit.ws end
+        return gsq(verb,verb,tail,{slot=m.slot,key=memberKey(m),job=m.job,items={},expected=edit and {control=edit.control,mode=edit.mode,tp=edit.tp,ws=edit.ws} or nil})
+    end
+    local function wsDirty(w)
+        local d,e=w.data,w.edit
+        w.dirty=d.control~=e.control or d.mode~=e.mode or d.tp~=e.tp or d.ws~=e.ws
+    end
+    local function setWS(field,value)
+        local w=B.ws; if not w or not w.edit then return end
+        w.edit[field]=value; wsDirty(w); say('Weapon skill draft changed. Save to store.')
+    end
+    local function askPref(m,ids)
+        local tail=tostring(m.slot); local verb='wpg'
+        if ids then verb='wps'; tail=tail..' '..(#ids>0 and table.concat(ids,'.') or '-') end
+        return gsq(verb,verb,tail,{key=memberKey(m),job=m.job,slot=m.slot,items={},expected=ids})
+    end
     local function askOptions(m) B.options=nil; return request('options','/say !squad panel '..m.slot,{slot=m.slot,key=memberKey(m),name=m.name,job=m.job,values={},caps={}}) end
     local function busy() return B.request~=nil or B.queued~=nil or B.pending~=nil end
     local function liveMate() if B.mate then for _,m in ipairs(B.mates) do if memberKey(m)==memberKey(B.mate) and m.slot==B.mate.slot then return m end end end end
@@ -96,27 +162,91 @@ function M.new(ctx)
         if request('change',c.cmd,{pending=p}) then say('Queued: '..c.label) end
     end
     local function editable(d)
-        if not d or d.flags~='o' or not d.rev or d.rev=='' or d.rev=='-' then return false end
-        if #d.rules<1 or #d.rules>32 then return false end
+        if not d or d.flags~='o' or (d.num~=0 and (not d.rev or d.rev=='' or d.rev=='-')) then return false end
+        if #d.rules>32 then return false end
         for _,r in ipairs(d.rules) do local f=csv(r); if not r:match('^[%w_%.%-,]+$') or (f[1]~='1' and f[1]~='0') or (#f<8 or (#f>11 and #f~=16 and #f~=17)) then return false end end
         return true
     end
+    local function newDraft(m,name,rules)
+        B.draft={num=0,rev='-',job=m.job,flags='o',name=name,key=memberKey(m),rules=rules or {},dirty=true}
+        B.catalog=nil; B.setChoice=nil; if B.page=='gambits' or B.page=='wsmodern' or B.page=='set' then B.rulesOrigin=B.page=='set' and 'gambits' or B.page end; view('rules')
+        say('New unsaved rule set. Add rules, choose a name, then save.')
+    end
+    local function addRule()
+        local d=B.draft
+        if busy() or not editable(d) or #d.rules>=32 then return end
+        -- Empty action is a deliberate draft placeholder. Save rejects it until configured.
+        d.rules[#d.rules+1]='0,PARTY,HPP_LT,50,,,f,,'; d.dirty=true
+        B.editIndex=#d.rules; view('rule'); say('Choose an action, target and conditions. Enable the rule when ready.')
+    end
+    local function addWSRules(mode)
+        local d=B.draft; if busy() or not editable(d) then return end
+        local rows={}
+        if mode=='chain' or mode=='close' then rows[#rows+1]='1,SELF,TP_GTE,1000,SC_AVAILABLE.E,,w,BEST,' end
+        if mode=='chain' or mode=='open' then rows[#rows+1]='1,SELF,TP_GTE,1000,NOT_SC_AVAILABLE.E,,w,BEST,,,,SC_PARTNER_READY,,,,' end
+        if mode=='chain' then rows[#rows+1]='1,SELF,TP_GTE,1500,,,w,BEST,'
+        elseif mode=='plain' then rows[#rows+1]='1,SELF,TP_GTE,1000,,,w,BEST,' end
+        if #d.rules+#rows>32 then say('Not enough room: maximum 32 rules.'); return end
+        -- Append, so existing priorities do not change unexpectedly.
+        local first=#d.rules+1; for _,r in ipairs(rows) do d.rules[#d.rules+1]=normalizeWire(r) end
+        d.dirty=true; B.editIndex=first; view('rules'); B.selected=1; say('Weapon skill rules added to draft. Edit, Save, then Assign and Apply.')
+    end
+    local function quickStart(origin)
+        local d=B.draft; if busy() or not editable(d) or d.uncertain then say('Load an editable rule set first.'); return end
+        B.quickWS={mode='chain',tp=1000,fallback=1500,skill='BEST',replace=false,source=d}
+        B.quickReturn=origin or 'rules'; view('wsquick')
+    end
+    local function quickRows(q)
+        local function ws(tp,c2,c3)
+            local fields={'1','SELF','TP_GTE',tostring(tp),c2 or '','','w',q.skill,''}
+            if c2 or c3 then while #fields<16 do fields[#fields+1]='' end; fields[12]=c3 or '' end
+            return normalizeWire(table.concat(fields,','))
+        end
+        local rows={}
+        if q.mode=='chain' or q.mode=='close' then rows[#rows+1]=ws(q.tp,'SC_AVAILABLE.E') end
+        if q.mode=='chain' or q.mode=='open' then rows[#rows+1]=ws(q.tp,'NOT_SC_AVAILABLE.E','SC_PARTNER_READY') end
+        if q.mode=='chain' then rows[#rows+1]=ws(q.fallback) elseif q.mode=='plain' then rows[#rows+1]=ws(q.tp) end
+        return rows
+    end
+    local function simpleWS(v)
+        local f=csv(v); if f[7]~='w' or f[2]~='SELF' or f[3]~='TP_GTE' or not tonumber(f[4]) then return false end
+        if f[5]~='' and f[5]~='SC_AVAILABLE.E' and f[5]~='NOT_SC_AVAILABLE.E' then return false end
+        if (f[6] or '')~='' or (f[9] or '')~='' or (f[10] or '')~='' or (f[13] or '')~='' or (f[14] or '')~='' or (f[15] or '')~='' or (f[16] or '')~='' or (f[17] or '')~='' then return false end
+        if (f[12] or '')~='' and not (f[5]=='NOT_SC_AVAILABLE.E' and f[12]=='SC_PARTNER_READY') then return false end
+        return true
+    end
+    local function quickCommit()
+        local q,d=B.quickWS,B.draft; if busy() or not q or q.source~=d or not editable(d) or d.uncertain then return end
+        local generated=quickRows(q); local kept,at={},nil
+        for _,v in ipairs(d.rules) do if q.replace and simpleWS(v) then at=at or (#kept+1) else kept[#kept+1]=v end end
+        if #kept+#generated>32 then say('Not enough room: maximum 32 rules.'); return end
+        at=at or (#kept+1); for i=#generated,1,-1 do table.insert(kept,at,generated[i]) end
+        d.rules=kept; d.dirty=true; B.quickWS=nil; view('rules'); say('Weapon skill rules ready. Review, then Save. Other rules kept.')
+    end
     local function editRule(i,fn)
         local d=B.draft; if busy() or not editable(d) or not d.rules[i] then return end
-        local f=csv(d.rules[i]); fn(f); d.rules[i]=table.concat(f,','); d.dirty=true; say('Draft changed. Save explicitly to commit.')
+        local f=csv(d.rules[i]); fn(f); d.rules[i]=normalizeWire(table.concat(f,',')); d.dirty=true; say('Draft changed. Save explicitly to commit.')
     end
     local function startSave()
-        local d=B.draft; local m=liveMate(); if d and d.uncertain then say('Previous save outcome unknown. Reload before saving again.'); return end; if busy() or not editable(d) or not dirty() or not m or memberKey(m)~=d.key or m.job~=d.job then return end
-        local on=false; for _,r in ipairs(d.rules) do if r:sub(1,1)=='1' then on=true end end
+        local d=B.draft; local m=liveMate(); if d and d.uncertain then say('Previous save outcome unknown. Reload before saving again.'); return end; if busy() or not editable(d) or not d.dirty or not m or memberKey(m)~=d.key or m.job~=d.job then return end
+        if not d.name:match('^[%w %-]+$') or #d.name>24 or not d.name:match('%w') then say('Name must be 1-24 letters, digits, spaces or hyphens.'); return end
+        local on=false; local named={s=true,j=true,f=true,c=true,p=true,i=true,t=true,w=true,a=true,z=true,x=true,k=true}; local unnamed={r=true,n=true,b=true,g=true,e=true,h=true}
+        for i,r in ipairs(d.rules) do
+            local f=csv(r); if f[1]=='1' then on=true end
+            if (f[12] and f[12]~='' and f[5]=='') or (f[14] and f[14]~='' and (not f[12] or f[12]=='')) then say('Rule '..i..' has a gap between conditions.'); return end
+            if (f[7]=='w' and f[2]~='SELF' and f[2]~='TARGET') or (f[7]=='k' and f[2]~='SELF') then say('Rule '..i..' weapon skill requires Self or Enemy (SATA requires Self).'); return end
+            if f[2]=='' or f[3]=='' or (not named[f[7]] and not unnamed[f[7]]) or (named[f[7]] and f[8]=='') or (unnamed[f[7]] and f[8]~='') then B.confirm=nil; B.editIndex=i; view('rule'); say('Rule '..i..' is incomplete. Choose a valid action, target and condition.'); return end
+        end
         if not on then say('Keep at least one rule enabled.'); return end
-        local header=table.concat({d.num,d.rev,d.job,#d.rules,(d.name:gsub(' ','_'))},','); local stream=header..';'..table.concat(d.rules,';')
+        local wire={}; for i,v in ipairs(d.rules) do wire[i]=normalizeWire(v) end
+        local header=table.concat({d.num,d.rev,d.job,#wire,(d.name:gsub(' ','_'))},','); local stream=header..';'..table.concat(wire,';')
         if #stream>6144 or not stream:match('^[%w_%.%,;%-]+$') then say('Unsupported data; use the original editor. Draft retained.'); return end
         local token=tokenNext(); local chunkSize=120-#('/say !gsq x '..token..' 64 64 '); local chunks={}
         for i=1,#stream,chunkSize do chunks[#chunks+1]=stream:sub(i,i+chunkSize-1) end
         if #chunks>64 then say('Ruleset is too large to send safely.'); return end
         local meta={token=token,idx=1,chunks=chunks,key=d.key,num=d.num,job=d.job}; B.confirm=nil
         request('save','/say !gsq x '..token..' 1 '..#chunks..' '..chunks[1],meta)
-        say('Saving draft. Do not leave the menu until the server replies.')
+        say('Saving draft. You can leave; verify server state if interrupted.')
     end
     function B:open()
         if not self.enabled or not ctx.ready() then return false end
@@ -126,7 +256,13 @@ function M.new(ctx)
         if not self.active then return end
         if not ctx.ready() or self.owner~=ctx.owner() then self:close(); return end
         local now=t()
-        if self.request and now-self.request.sent>15 then if self.request.kind=='save' and self.draft then self.draft.uncertain=true end; self.request=nil; self.pending=nil; say('No complete server reply. Choose Refresh to retry.') end
+        if self.request and now-self.request.sent>15 then
+            local kind=self.request.kind
+            if (kind=='save' or kind=='delete') and self.draft then self.draft.uncertain=true end
+            if kind=='wss' or kind=='wsa' then self.ws=nil end
+            if kind=='wps' then self.pref=nil end
+            self.request=nil; self.pending=nil; say('No complete server reply. Refresh / verify saved state before retrying.')
+        end
         if self.queued and now-self.queued.created>25 then if self.queued.kind=='save' and self.draft then self.draft.uncertain=true end; self.queued=nil; self.pending=nil; say('Command expired before sending. Try again.') end
         if self.pending and not self.request and not self.queued and now>=self.pending.due then
             if self.pending.read=='mates' then askMates() elseif self.pending.read=='sheet' then local m=liveMate(); if m then askSheet(m) else self.pending=nil; say('Member no longer available.') end elseif self.pending.read=='options' then local m=liveMate(); if m then askOptions(m) else self.pending=nil end end
@@ -159,9 +295,56 @@ function M.new(ctx)
                     if meta.idx>=#meta.chunks then if self.draft then self.draft.uncertain=true end; say('Save not confirmed. Reload the set in the original editor before retrying.'); return end
                     meta.idx=meta.idx+1; request('save','/say !gsq x '..meta.token..' '..meta.idx..' '..#meta.chunks..' '..meta.chunks[meta.idx],meta); return
                 end
-                if f[3]=='ok' and tonumber(f[4])==meta.num and meta.idx==#meta.chunks and self.draft and self.draft.num==meta.num then
-                    self.request=nil; self.draft.rev=f[5]; self.draft.dirty=false; say('Saved (server confirmed). Apply configuration to use the new rules.'); return
+                if f[3]=='ok' and meta.idx==#meta.chunks and self.draft and self.draft.num==meta.num then
+                    local num=integer(f[4],1,1000000); local m=liveMate()
+                    self.request=nil
+                    if not num or (meta.num~=0 and num~=meta.num) or not f[5] or f[5]=='' or f[5]=='-' or not m or memberKey(m)~=meta.key or m.job~=meta.job then self.draft.uncertain=true; say('Save outcome unknown. Check the original editor before retrying.'); return end
+                    self.draft.num=num; self.draft.rev=f[5]; self.draft.id=f[6]; self.draft.dirty=false; for i,v in ipairs(self.draft.rules) do self.draft.rules[i]=normalizeWire(v) end
+                    self.setChoice={num=num,name=self.draft.name,rules=#self.draft.rules}; askSets(m); say('Saved (server confirmed). Assign and Apply to use the new rules.'); return
                 end
+                return
+            end
+            if q.kind=='wpg' or q.kind=='wps' then
+                if f[3]=='err' then self.request=nil; say('Preferred skills: '..clean(f[5] or f[4])); return end
+                if f[3]~='end' then meta.items[#meta.items+1]=f; return end
+                self.request=nil; local m=liveMate(); local z=meta.items[1]
+                if not m or memberKey(m)~=meta.key or m.job~=meta.job or tonumber(f[4])~=1 or #meta.items~=1 or not z or z[3]~='wp' or #z<9 or tonumber(z[4])~=m.slot or z[5]~=m.job then say('Preferred list not verified. Refresh.'); return end
+                local ids,names={},{}; if z[6]~='-' then for _,entry in ipairs(csv(z[6])) do local id,name=entry:match('^(%d+):([%w_]+)$'); id=integer(id,1,65535); if not id or names[id] or #ids>=6 then say('Invalid preferred list. Refresh.'); return end; ids[#ids+1]=id; names[id]=name end end
+                self.pref={ids=ids,names=names,key=meta.key,job=meta.job,out=z[7]=='1',engine=z[8]=='1'}
+                if meta.expected and table.concat(meta.expected,'.')~=table.concat(ids,'.') then say('Server returned a different preference list. Review it.') else say(q.kind=='wps' and 'Preferred skills saved (server confirmed).' or 'Preferred skills loaded.') end
+                return
+            end
+            if q.kind=='wsg' or q.kind=='wss' or q.kind=='wsa' or q.kind=='wsl' then
+                if f[3]=='err' then self.request=nil; say('Weapon skills: '..clean(f[5] or f[4])); return end
+                if f[3]~='end' then meta.items[#meta.items+1]=f; return end
+                self.request=nil; local m=liveMate()
+                if not m or memberKey(m)~=meta.key or m.job~=meta.job or tonumber(f[4])~=#meta.items then say('Incomplete weapon skill response. Refresh.'); return end
+                if q.kind=='wsl' then
+                    local list,seen={},{}
+                    for _,line in ipairs(meta.items) do
+                        if line[3]~='wsl' then say('Invalid weapon skill list. Refresh.'); return end
+                        for _,entry in ipairs(csv(line[4] or '')) do
+                            local id,name=entry:match('^(%d+):([%w_]+)$'); id=integer(id,1,65535)
+                            if not id or seen[id] then say('Invalid weapon skill list. Refresh.'); return end
+                            seen[id]=true; list[#list+1]={id=id,name=displayName(name),code=name:upper()}
+                        end
+                    end
+                    self.ws=self.ws or {}; self.ws.list=list; self.ws.key=meta.key; self.ws.job=meta.job; say('Available weapon skills loaded.'); return
+                end
+                local z=meta.items[1]
+                if #meta.items~=1 or not z or z[3]~='ws' or #z<16 or tonumber(z[4])~=m.slot or z[5]~=m.job or not ({c=true,d=true,l=true})[z[6]] then say('Invalid weapon skill settings. Refresh.'); return end
+                local d={control=z[6]=='c' and 1 or 0,mode=integer(z[8],1,4),tp=integer(z[9],0,3000),ws=integer(z[10],0,65535),out=z[13]=='1',usable=z[14],applied=z[15],engine=z[16]=='1'}
+                if not d.mode or not d.tp or not d.ws then say('Invalid weapon skill settings. Refresh.'); return end
+                local list=self.ws and self.ws.list
+                self.ws={data=d,edit={control=d.control,mode=d.mode,tp=d.tp,ws=d.ws},list=list,dirty=false}
+                if q.kind=='wsg' then if d.out then askWS(m,'wsl') end; say('Weapon skill settings received.')
+                elseif q.kind=='wss' then local e=meta.expected; if e and d.control==e.control and (e.control==0 or (d.mode==e.mode and d.tp==e.tp and d.ws==e.ws)) then say('Weapon skill settings saved. '..(d.applied=='1' and 'In use.' or 'Apply or summon to use them.')) else say('Server returned different saved settings. Review before applying.') end
+                else say(d.applied=='1' and 'Weapon skills applied (server confirmed).' or 'Apply not confirmed; refresh.') end
+                return
+            end
+            if q.kind=='delete' then
+                if f[3]=='err' then self.request=nil; say('Delete refused: '..clean(f[5] or f[4])); return end
+                if f[3]=='ok' then self.request=nil; local m=liveMate(); self.draft=nil; self.setChoice=nil; view('gambits'); if m and memberKey(m)==meta.key then askSets(m) end; say('Set deleted (server confirmed).'); return end
                 return
             end
             if q.kind=='catalog' then
@@ -192,7 +375,15 @@ function M.new(ctx)
                     self.request=nil; local h=meta.hdr; local count=integer(f[4],0,32); local m=liveMate()
                     if meta.bad or not h or not count or h.num~=meta.num or h.job~=meta.job or not m or memberKey(m)~=meta.key then say('Incomplete ruleset; refresh.'); return end
                     h.rules={}; for i=1,count do local r=meta.parts[i]; if not r then say('Missing rule; refresh.'); return end; for n=1,r.n do if not r.p[n] then say('Missing rule segment; refresh.'); return end end; h.rules[i]=table.concat(r.p) end
-                    self.draft=h; say(editable(h) and 'Rules loaded. Changes stay in draft until Save.' or 'Read-only or unsupported set. Use original editor to copy or edit.'); return
+                    h.name=pretty(h.name)
+                    if self.copyRequested then
+                        self.copyRequested=nil
+                        local copy={num=0,rev='-',job=h.job,flags='o',name=('Copy of '..h.name):sub(1,24),key=h.key,rules={},dirty=true}
+                        for i,r in ipairs(h.rules) do local q=csv(r); if #q>=11 then q[11]='' end; copy.rules[i]=table.concat(q,',') end
+                        if not editable(copy) then self.draft=nil; say('Unsupported rules in source set. Copy in the original editor.'); return end
+                        newDraft(m,copy.name,copy.rules); return
+                    end
+                    self.draft=h; if self.quickAfterLoad then self.quickAfterLoad=nil; quickStart('rules'); return end; say(editable(h) and 'Rules loaded. Changes stay in draft until Save.' or 'Read-only or unsupported set. Use original editor to copy or edit.'); return
                 end
                 return
             end
@@ -219,7 +410,7 @@ function M.new(ctx)
                 end
             elseif f[3]=='set' and q.kind=='sets' then
                 meta.count=(meta.count or 0)+1
-                local num=integer(f[4],1,1000000); if num and f[5]==meta.job and not meta.seen[num] then meta.seen[num]=true; meta.rows[#meta.rows+1]={num=num,name=clean(f[10]),rules=tonumber(f[6])} end
+                local num=integer(f[4],1,1000000); if num and f[5]==meta.job and not meta.seen[num] then meta.seen[num]=true; meta.rows[#meta.rows+1]={num=num,name=pretty(clean(f[10])),rules=tonumber(f[6])} end
             end
             return
         end
@@ -267,27 +458,46 @@ function M.new(ctx)
         end
     end
     local function row(a,label,detail,action) a[#a+1]={label=label,detail=detail or '',action=action} end
+    local function openSet(m,set,origin,quick)
+        if busy() then return end
+        local parked=savedDraft(m,set.num)
+        if parked then resumeDraft(parked,origin); if quick then quickStart('rules') end; return end
+        B.setChoice=set; B.draft=nil; B.catalog=nil; B.copyRequested=nil; B.rulesOrigin=origin; B.quickAfterLoad=quick and true or nil; view('rules'); askRuleSet(m,set.num)
+    end
     function B:rows()
         local a={}; local m=liveMate(); local d=self.sheet
+        local function draftRows(origin)
+            for _,entry in ipairs(self.parked) do
+                if matching(entry,m) then local e=entry; local draft=e.draft
+                    row(a,'Resume: '..draft.name,(draft.uncertain and 'VERIFY SAVE / ' or 'UNSAVED / ')..#draft.rules..' rules',function() if not busy() then resumeDraft(e,origin) end end)
+                end
+            end
+        end
         if self.confirm then
             row(a,'Cancel','Nothing will be changed.',function() self.confirm=nil; self.selected=1 end)
             row(a,'Confirm change',self.confirm.label,function()
                 local c=self.confirm
-                if c.save then startSave()
-                elseif c.discard then self.confirm=nil; self.draft=nil; askRuleSet(m,self.setChoice.num)
+                if c.quick then self.confirm=nil; quickCommit()
+                elseif c.save then startSave()
+                elseif c.discard then self.confirm=nil; local num=self.draft and self.draft.num; self.draft=nil; self.nameDraft=nil; if num and num>0 and self.setChoice then askRuleSet(m,num) else self.setChoice=nil; view(self.rulesOrigin=='wsmodern' and 'wsmodern' or 'gambits'); askSets(m) end; say('Draft discarded.')
+                elseif c.delete then self.confirm=nil; local d=self.draft; if not busy() and d and editable(d) and d.num>0 and not d.dirty and not d.uncertain and m and d.key==memberKey(m) then gsq('delete','del',d.num..' '..d.rev,{key=d.key}) end
+                elseif c.pref then self.confirm=nil; if not busy() and m then view('wspref'); askPref(m,c.pref) end
+                elseif c.ws then self.confirm=nil; local w=self.ws; if not busy() and m and w and w.edit then askWS(m,c.ws,c.ws=='wss' and w.edit or nil) end
+                elseif c.wsdiscard then self.confirm=nil; self.ws=nil; view('member')
                 elseif c.remove then self.confirm=nil; table.remove(self.draft.rules,c.remove); self.draft.dirty=true; view('rules')
                 else confirmChange() end
             end); return a
         end
         if self.page=='members' then
-            for _,v in ipairs(self.mates) do local mate=v; row(a,mate.name,(mate.job or '?')..' Lv.'..tostring(mate.level or '?')..(mate.out and '   /   In party' or '   /   Away'),function() self.mate=mate; view('member') end) end
+            for _,v in ipairs(self.mates) do local mate=v; row(a,mate.name,(mate.job or '?')..' Lv.'..tostring(mate.level or '?')..(mate.out and '   /   In party' or '   /   Away'),function() if busy() then abandonRequests() end; self.mate=mate; self.sheet=nil; self.items=nil; self.options=nil; self.sets=nil; self.setChoice=nil; self.catalog=nil; self.ws=nil; self.pref=nil; self.quickWS=nil; view('member') end) end
             row(a,'Refresh squad','Read the roster from Forever.',function() if not busy() then askMates() end end)
             row(a,'Return to adventure menu','Native game commands',function() self:close() end)
         elseif not m then row(a,'Return to squad','Member unavailable',function() view('members') end)
         elseif self.page=='member' then
+            row(a,'Gambits','Active rules, create new, edit or assign'..(parkedCount(m)>0 and (' / '..parkedCount(m)..' parked') or ''),function() if not busy() then view('gambits'); askSets(m) end end)
+            row(a,'Weapon skills','Quick setup, custom rules and skill preferences',function() if not busy() then self.ws=nil; self.pref=nil; view('wsmodern'); askSets(m) end end)
+            row(a,'Settings','Combat behavior: attack, position, distance and rest',function() view('settings'); if not busy() then askOptions(m) end end)
             row(a,'Equipment','View equipped pieces and choose gear',function() view('equipment'); if not busy() then askSheet(m) end end)
-            row(a,'Gambits','Edit or assign saved rulesets',function() view('gambits'); if not busy() then askSets(m) end end)
-            row(a,'Settings','Attack, combat position and rest behavior',function() view('settings'); if not busy() then askOptions(m) end end)
             row(a,'Jobs','Choose an unlocked main or support job',function() view('jobs'); if not busy() then askSheet(m) end end)
             row(a,m.out and 'Dismiss member' or 'Call member',m.out and 'Send this member away' or 'Summon this member',function() beginChange((m.out and 'Dismiss ' or 'Call ')..m.name,'/say !squad '..(m.out and 'dismiss ' or 'call ')..m.slot,{read='mates',field='out',want=not m.out}) end)
             row(a,'Apply configuration','Reapply saved settings to this member (may recall)',function() if m.out then beginChange('Apply settings to '..m.name,'/say !squad reapply '..m.slot,{read='mates',field='apply'}) else say('Call the member to apply saved settings.') end end)
@@ -302,59 +512,197 @@ function M.new(ctx)
                 row(a,'Remove equipment','Leave this slot empty',function() beginChange('Remove '..SLOT_LABEL[eq+1]..' from '..m.name,'/say !squad unequip '..m.slot..' '..SLOT_KEY[eq+1],{read='sheet',eq=eq,want=0}) end)
             end
             row(a,'Refresh choices','Request gear allowed for this slot',function() if not busy() then askGear(m,eq) end end)
+        elseif self.page=='wsmodern' then
+            if self.sets then
+                local active; for _,v in ipairs(self.sets) do if m.chosen==v.num then active=v; break end end
+                if active then local set=active; row(a,'Quick setup: '..set.name,'Edit weapon skills in the assigned set; other rules stay intact',function() openSet(m,set,'wsmodern',true) end)
+                elseif m.chosen==0 then row(a,'Using default job rules','Choose a saved set or open the full editor to copy a stock set',function() if not busy() then self:close(); if ctx.external then ctx.external('/gambits show '..m.slot) end end end) end
+            end
+            draftRows('wsmodern')
+            row(a,'Create weapon skill rule set','Advanced: new set with only weapon skills; add other job rules before assigning',function() if not busy() then newDraft(m,m.job..' weapon skills'); quickStart('rules') end end)
+            for _,v in ipairs(self.sets or {}) do local set=v; row(a,'Edit: '..set.name,(m.chosen==set.num and 'ASSIGNED / ' or '')..tostring(set.rules or '?')..' rules',function() if not busy() then local parked=savedDraft(m,set.num); if parked then resumeDraft(parked,'wsmodern') else self.setChoice=set; self.draft=nil; self.catalog=nil; self.rulesOrigin='wsmodern'; view('rules'); askRuleSet(m,set.num) end end end) end
+            row(a,'Preferred weapon skills','Ordered list for Best available (up to six)',function() if not busy() then self.pref=nil; view('wspref'); askPref(m) end end)
+            row(a,'Refresh rule sets','Read saved rules for this job',function() if not busy() then askSets(m) end end)
+            row(a,'Advanced: full Gambits editor','Original editor: gear sets, roles and more',function() if not busy() then self:close(); ctx.external('/gambits show '..m.slot) end end)
+        elseif self.page=='wsquick' then
+            local q=self.quickWS
+            if q and q.source==self.draft then
+                local modes={chain='Open & close with fallback',plain='Use whenever TP is ready',open='Open skillchains only',close='Close skillchains only'}
+                row(a,'Combat strategy',modes[q.mode],function() view('wsquickmode') end)
+                row(a,'Weapon skill',q.skill=='BEST' and 'Best available' or displayName(q.skill),function() if not busy() then view('wsquickskill'); if not self.ws or not self.ws.list or self.ws.key~=memberKey(m) or self.ws.job~=m.job then self.ws={}; askWS(m,'wsl') end end end)
+                row(a,'Minimum TP',tostring(q.tp)..' TP',function() self.quickTP='tp'; view('wsquicktp') end)
+                if q.mode=='chain' then row(a,'Fallback TP',tostring(q.fallback)..' TP (when no chain is ready)',function() self.quickTP='fallback'; view('wsquicktp') end) end
+                row(a,'Existing weapon skill rules',q.replace and 'Replace simple TP / chain rules only' or 'Keep all existing rules; add new ones',function() q.replace=not q.replace end)
+                row(a,'Review & add rules',tostring(#quickRows(q))..' new rules; no server change yet',function() if not busy() then self.confirm={quick=true,label=q.replace and 'Replace simple weapon skill rules? Other and advanced rules stay.' or 'Add these weapon skill rules to the draft?'}; self.selected=1 end end)
+            end
+        elseif self.page=='wsquickmode' then
+            local q=self.quickWS; if q then for _,v in ipairs({{'chain','Open & close','Coordinate chains; fallback spends TP without a partner'},{'plain','Independent','Use selected skill whenever enough TP'},{'open','Opener','Wait for a ready skillchain partner'},{'close','Closer','Wait for an open skillchain'}}) do local mode,label,detail=v[1],v[2],v[3]; row(a,label,detail,function() q.mode=mode; view('wsquick') end) end end
+        elseif self.page=='wsquicktp' then
+            local q=self.quickWS; if q then local field=self.quickTP or 'tp'; for n=1000,3000,250 do local tp=n; if field~='fallback' or tp>=q.tp then row(a,tp..' TP',q[field]==tp and 'CURRENT' or 'Choose this threshold',function() q[field]=tp; if q.fallback<q.tp then q.fallback=q.tp end; view('wsquick') end) end end end
+        elseif self.page=='wsquickskill' then
+            local q=self.quickWS; if q then local function choose(code) q.skill=code; view('wsquick') end
+                row(a,'Best available','Let Forever choose the skill',function() if not busy() then choose('BEST') end end)
+                for _,v in ipairs(self.ws and self.ws.list or {}) do local code=v.code; row(a,v.name,'Use this learned weapon skill',function() if not busy() then choose(code) end end) end
+                row(a,'Refresh available skills','Call the member if their skills are unavailable',function() if not busy() then self.ws={}; askWS(m,'wsl') end end)
+            end
+        elseif self.page=='wstemplate' then
+            row(a,'Open + close + fallback','Close at 1000, open with partner, spend at 1500',function() addWSRules('chain') end)
+            row(a,'Independent weapon skill','Best available at 1000 TP',function() addWSRules('plain') end)
+            row(a,'Close skillchain','Wait for an open chain at 1000 TP',function() addWSRules('close') end)
+            row(a,'Open skillchain','Wait for a ready partner at 1000 TP',function() addWSRules('open') end)
+        elseif self.page=='wspref' or self.page=='wpadd' or self.page=='wpedit' then
+            local p=self.pref; local w=self.ws
+            if p and p.key==memberKey(m) and p.job==m.job then
+                local function change(ids) if not busy() then self.confirm={pref=ids,label='Save ordered preferred weapon skills?'}; self.selected=1 end end
+                local function copy() local a={}; for i,v in ipairs(p.ids) do a[i]=v end; return a end
+                if self.page=='wspref' then
+                    for i,id in ipairs(p.ids) do local n=i; row(a,string.format('%02d  %s',i,displayName(p.names[id])),'Edit priority or remove',function() self.prefIndex=n; view('wpedit') end) end
+                    if #p.ids<6 then row(a,'Add preferred weapon skill','Choose from skills the member can use',function() if not busy() then view('wpadd'); self.ws={}; askWS(m,'wsl') end end) end
+                    row(a,'Refresh preferred list',p.engine and 'Server stored list' or 'Server engine reports disabled',function() if not busy() then askPref(m) end end)
+                    if #p.ids>0 then row(a,'Clear preference list','Best may choose any usable weapon skill',function() change({}) end) end
+                elseif self.page=='wpadd' then
+                    local seen={}; for _,id in ipairs(p.ids) do seen[id]=true end
+                    for _,v in ipairs(w and w.list or {}) do local id=v.id; if not seen[id] then row(a,v.name,'Append to preference list',function() local ids=copy(); ids[#ids+1]=id; change(ids) end) end end
+                    row(a,'Refresh available skills','Summon member if no skills are returned',function() if not busy() then askWS(m,'wsl') end end)
+                elseif self.page=='wpedit' then
+                    local i=self.prefIndex; if p.ids[i] then
+                        if i>1 then row(a,'Move earlier','Higher preference',function() local ids=copy(); ids[i],ids[i-1]=ids[i-1],ids[i]; change(ids) end) end
+                        if i<#p.ids then row(a,'Move later','Lower preference',function() local ids=copy(); ids[i],ids[i+1]=ids[i+1],ids[i]; change(ids) end) end
+                        row(a,'Remove preferred skill',displayName(p.names[p.ids[i]]),function() local ids=copy(); table.remove(ids,i); change(ids) end)
+                    end
+                end
+            else row(a,'Refresh preferred list','Read list from Forever',function() if not busy() then askPref(m) end end) end
         elseif self.page=='gambits' then
+            if self.sets then for _,v in ipairs(self.sets) do if m.chosen==v.num then local set=v; row(a,'Edit active rules: '..set.name,'Currently assigned to this member',function() openSet(m,set,'gambits',false) end); break end end end
+            draftRows('gambits')
+            row(a,'Create rule set','Start a new set for '..m.job,function() if not busy() then newDraft(m,'New '..m.job..' set') end end)
             if self.sets then
                 for _,v in ipairs(self.sets) do local set=v; row(a,set.name~='' and set.name or ('Rule Set '..set.num),(m.chosen==set.num and 'ASSIGNED   /   ' or '')..tostring(set.rules or '?')..' rules',function() if not busy() then self.setChoice=set; view('set'); end end) end
                 row(a,'Default / stock job rules',m.chosen==0 and 'ASSIGNED' or 'Remove custom assignment',function() beginChange('Restore default rules for '..m.name,'/say !squad ruleset '..m.slot..' off',{read='mates',field='chosen',want=0}) end)
             end
             row(a,'Refresh saved rulesets','Reads saved sets only; drafts stay in Gambits',function() if not busy() then askSets(m) end end)
-            row(a,'Full Gambits editor','Existing editor; mouse/keyboard for rule construction',function() if not busy() then self:close(); ctx.external('/gambits show '..m.slot) end end)
+            row(a,'Advanced: full Gambits editor','Original editor: all native rule options',function() if not busy() then self:close(); ctx.external('/gambits show '..m.slot) end end)
+        elseif self.page=='rulepreset' then
+            local d=self.draft; local c=self.catalog
+            if editable(d) and not d.uncertain and #d.rules<32 then
+                local function insert(wire) if not busy() then d.rules[#d.rules+1]=wire; d.dirty=true; self.editIndex=#d.rules; view('rule'); say('Rule added to draft. Adjust it, then save the set.') end end
+                local function has(kind,name) for _,v in ipairs(c and c[kind] or {}) do if v==name or v:match('^([^:]+):')==name then return true end end end
+                row(a,'Weapon skills','Guided TP and skillchain setup',function() quickStart('rulepreset') end)
+                if c and c.key==memberKey(m) and c.job==m.job then
+                    if has('f','CURE') then row(a,'Heal lowest HP ally','Cure when ally HP falls below 50%',function() insert('1,PARTY_LOWEST_HPP,HPP_LT,50,,,f,CURE,') end) end
+                    if has('j','PROVOKE') then row(a,'Provoke enemy','Use Provoke when not highest enmity',function() insert('1,TARGET,NOT_HAS_TOP_ENMITY,,,,j,PROVOKE,') end) end
+                else row(a,'Load job actions','Show relevant presets for this member',function() if not busy() then askCatalog(m) end end) end
+                row(a,'Custom rule','Choose action, target and conditions yourself',addRule)
+            end
         elseif self.page=='set' then
             local set=self.setChoice
             if set then
-                row(a,'Edit rules', 'Open a controller-editable draft',function() if not busy() then self.draft=nil; self.catalog=nil; view('rules'); askRuleSet(m,set.num) end end)
+                row(a,savedDraft(m,set.num) and 'Resume unsaved rules' or 'Edit rules', 'Open a controller-editable draft',function() if not busy() then local parked=savedDraft(m,set.num); if parked then resumeDraft(parked,'set') else self.copyRequested=nil; self.draft=nil; self.catalog=nil; self.rulesOrigin='set'; view('rules'); askRuleSet(m,set.num) end end end)
+                row(a,'Quick weapon skill setup','Add or revise TP and skillchain rules',function() openSet(m,set,'set',true) end)
+                row(a,'Copy rule set','Create a separate unsaved copy',function() if not busy() then self.copyRequested=true; self.draft=nil; self.catalog=nil; self.rulesOrigin='gambits'; view('rules'); askRuleSet(m,set.num) end end)
                 row(a,'Assign to '..m.name,'Use this saved ruleset',function() beginChange('Assign saved set '..set.name..' to '..m.name,'/say !squad ruleset '..m.slot..' '..set.num,{read='mates',field='chosen',want=set.num}) end)
+                if m.chosen==set.num and m.out then row(a,'Apply assigned set','Reapply the saved configuration to this member',function() beginChange('Apply settings to '..m.name,'/say !squad reapply '..m.slot,{read='mates',field='apply'}) end) end
             end
         elseif self.page=='rules' then
             local d=self.draft
             if d then
-                for i,v in ipairs(d.rules) do local index=i; local f=csv(v); row(a,string.format('%02d  %s  %s',i,f[1]=='1' and 'ON' or 'OFF',pretty(f[8]~='' and f[8] or f[7])),pretty(f[2])..' / '..pretty(f[3])..' '..(f[4] or ''),function() self.editIndex=index; view('rule') end) end
                 if editable(d) then
-                    row(a,'Save changes',d.dirty and 'Commit the draft to Forever' or 'No unsaved changes',function() if dirty() and not busy() then self.confirm={save=true,label='Save changes to '..d.name..' (shared by all users of this set)'}; self.selected=1 end end)
+                    if d.dirty then row(a,d.num==0 and 'Save new rule set' or 'Save changes','Store draft on Forever; assignment is separate',function() if not busy() and not d.uncertain then self.confirm={save=true,label=d.num==0 and ('Create '..d.name) or ('Save '..d.name..' (affects all users of this set)')}; self.selected=1 end end)
+                    elseif d.num>0 and not d.uncertain then
+                        row(a,'Assign to '..m.name,m.chosen==d.num and 'Already assigned' or 'Choose this saved set for the member',function() if m.chosen~=d.num then beginChange('Assign '..d.name..' to '..m.name,'/say !squad ruleset '..m.slot..' '..d.num,{read='mates',field='chosen',want=d.num}) else say('Already assigned. Apply if needed.') end end)
+                        if m.chosen==d.num and m.out then row(a,'Apply assigned set','Use these saved rules in gameplay',function() beginChange('Apply settings to '..m.name,'/say !squad reapply '..m.slot,{read='mates',field='apply'}) end) end
+                    end
+                    if #d.rules<32 then row(a,'Add rule: quick setup','Guided actions or a custom rule',function() if not busy() then view('rulepreset') end end) end
+                    row(a,'Quick weapon skill setup','Choose strategy, skill and TP together',function() quickStart('rules') end)
+                end
+                for i,v in ipairs(d.rules) do local index=i; local f=csv(v); row(a,string.format('%02d  %s  %s',i,f[1]=='1' and 'ON' or 'OFF',pretty(f[8]~='' and f[8] or f[7])),pretty(f[2])..' / '..pretty(f[3])..' '..(f[4] or ''),function() self.editIndex=index; view('rule') end); a[#a].ruleIndex=index end
+                if editable(d) then
+                    if #d.rules<32 then row(a,'Add rule','Create a new disabled rule',addRule); row(a,'Add weapon skill rules','TP threshold and skillchain presets',function() if not busy() then view('wstemplate') end end) end
+                    row(a,'Name / rename',d.name,function() if not busy() then self.nameDraft=d.pendingName or d.name; view('name') end end)
+                    if d.num>0 and not d.dirty and not d.uncertain then row(a,'Delete saved rule set','Members using this set return to job rules',function() if not busy() then self.confirm={delete=true,label='Permanently delete '..d.name..'?'}; self.selected=1 end end) end
                     row(a,'Discard draft','Return to saved rules',function() if not busy() then self.confirm={discard=true,label='Discard unsaved changes?'}; self.selected=1 end end)
                 end
             elseif self.setChoice then row(a,'Retry loading','Read saved rules again',function() if not busy() then askRuleSet(m,self.setChoice.num) end end) end
+        elseif self.page=='name' then
+            local n=self.nameDraft or ''
+            row(a,'Confirm name',n,function() if not busy() and n:match('%w') and n:match('^[%w %-]+$') and #n<=24 then self.draft.name=n; self.draft.dirty=true; self.draft.pendingName=nil; self.nameDraft=nil; view('rules') else say('Enter 1-24 letters, digits, spaces or hyphens.') end end)
+            row(a,'Erase last character',n,function() self.nameDraft=n:sub(1,-2) end)
+            row(a,'Clear name',n,function() self.nameDraft='' end)
+            if #n<24 then for ch in ('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 -'):gmatch('.') do local c=ch; row(a,c==' ' and '[Space]' or c,'Append to: '..n,function() self.nameDraft=n..c end) end end
+        elseif self.page=='ws' or self.page=='wsmode' or self.page=='wstp' or self.page=='wschoice' then
+            local w=self.ws; local e=w and w.edit; local d=w and w.data
+            local function wsName(id) if id==0 then return 'Best available' end; for _,v in ipairs(w.list or {}) do if v.id==id then return v.name end end; return 'Weapon skill #'..id end
+            if self.page=='ws' then
+                if e and d then
+                    row(a,'Control',e.control==1 and 'Custom' or 'Squad default',function() if not busy() then if e.control==1 or d.engine then setWS('control',1-e.control) else say('Server does not support custom weapon skill settings.') end end end)
+                    if e.control==1 then
+                        row(a,'Skillchain mode',WS_MODES[e.mode],function() if not busy() then view('wsmode') end end)
+                        if e.mode~=2 then row(a,'TP threshold',tostring(e.tp)..' TP',function() if not busy() then view('wstp') end end) end
+                        row(a,'Preferred weapon skill',wsName(e.ws),function() if not busy() then view('wschoice'); if d.out and not w.list then askWS(m,'wsl') end end end)
+                    end
+                    row(a,'Save weapon skill settings',w.dirty and 'Unsaved changes' or 'Store current choices',function() if not busy() then self.confirm={ws='wss',label='Save weapon skill settings for '..m.name..'?'}; self.selected=1 end end)
+                    row(a,'Apply weapon skill settings',d.out and 'Use the saved settings now' or 'Summon member first',function() if not busy() and d.out and not w.dirty then self.confirm={ws='wsa',label='Apply saved weapon skills to '..m.name..'?'}; self.selected=1 elseif w.dirty then say('Save the draft first.') end end)
+                    row(a,'Reset to squad default','Draft change; save to commit',function() if not busy() then setWS('control',0) end end)
+                    if d.usable=='0' then row(a,'Saved weapon skill unavailable','Server uses best available until usable',function() end) end
+                end
+                row(a,'Refresh weapon skills','Read saved settings from server',function() if not busy() and not (w and w.dirty) then self.ws=nil; askWS(m,'wsg') else say('Save or discard draft before refreshing.') end end)
+                row(a,'Discard weapon skill draft','Return to member commands',function() if not busy() then self.confirm={wsdiscard=true,label='Discard weapon skill changes?'}; self.selected=1 end end)
+            elseif e and d and self.page=='wsmode' then
+                for i,v in ipairs(WS_MODES) do local mode=i; row(a,v,({'Start chains when a closer is ready','Close an open chain from 1000 TP','Close or open depending on chain state','Use at your TP threshold'})[i],function() if not busy() then setWS('mode',mode); view('ws') end end) end
+            elseif e and d and self.page=='wstp' then
+                for _,v in ipairs(WS_TPS) do local tp=v; row(a,tp..' TP',e.tp==tp and 'SELECTED' or 'Set threshold',function() if not busy() then setWS('tp',tp); view('ws') end end) end
+            elseif e and d and self.page=='wschoice' then
+                row(a,'Best available','Let the server choose',function() if not busy() then setWS('ws',0); view('ws') end end)
+                for _,v in ipairs(w.list or {}) do local item=v; row(a,item.name,e.ws==item.id and 'SELECTED' or 'Available weapon skill',function() if not busy() then setWS('ws',item.id); view('ws') end end) end
+                if not d.out then row(a,'Summon member to load skills','Saved choice is retained',function() end) end
+            end
         elseif self.page=='rule' then
             local d=self.draft; local i=self.editIndex; local r=d and d.rules[i]; local f=r and csv(r) or {}
             if r then
                 row(a,'Action: '..pretty(f[8]~='' and f[8] or f[7]),'Target: '..pretty(f[2]),function() end)
                 if editable(d) then
-                    row(a,f[1]=='1' and 'Disable rule' or 'Enable rule','Toggle without deleting',function() editRule(i,function(q) q[1]=q[1]=='1' and '0' or '1' end) end)
-                    row(a,'Move earlier','Higher priority',function() if not busy() and i>1 then d.rules[i],d.rules[i-1]=d.rules[i-1],d.rules[i]; self.editIndex=i-1; d.dirty=true end end)
-                    row(a,'Move later','Lower priority',function() if not busy() and i<#d.rules then d.rules[i],d.rules[i+1]=d.rules[i+1],d.rules[i]; self.editIndex=i+1; d.dirty=true end end)
+                    row(a,'Change action',pretty(f[8]),function() if not busy() then view('actiontype') end end)
+                    row(a,'Change target',pretty(f[2]),function() if not busy() then view('target'); if not self.catalog then askCatalog(m) end end end)
+                    if f[7]=='w' or f[7]=='k' then row(a,'Choose weapon skill',displayName(f[8]),function() if not busy() then self.actionKind=f[7]; self.wsRuleReturn='rule'; view('wsrulechoice'); self.ws={}; askWS(m,'wsl') end end) end
+                    for _,pos in ipairs(#f>=16 and {3,5,12,14} or {3,5}) do local k=pos; local ordinal=({[3]=1,[5]=2,[12]=3,[14]=4})[k]; row(a,'Condition '..ordinal,conditionLabel(f[k],f[k+1]),function() if not busy() then self.conditionField=k; view('condition'); if not self.catalog then askCatalog(m) end end end) end
                     for _,k in ipairs({4,6,13,15}) do local pos=k; local cond=f[pos-1] or ''; if cond:match('^[HM]PP_[LG][TE]') or cond:match('^TP_[LG][TE]') then
                         if tonumber(f[pos]) then row(a,'Threshold: '..pretty(cond),'Current: '..f[pos],function() self.numberField=pos; self.numberMin=0; self.numberStep=cond:match('^TP') and 100 or 5; self.numberMax=cond:match('^TP') and 3000 or 100; view('number') end) end
                     end end
-                    row(a,'Change target',pretty(f[2]),function() if not busy() then view('target'); if not self.catalog then askCatalog(m) end end end)
-                    row(a,'Change action',pretty(f[8]),function() if not busy() then view('actiontype'); if not self.catalog then askCatalog(m) end end end)
-                    row(a,'Change first condition',pretty(f[3]),function() if not busy() then view('condition'); if not self.catalog then askCatalog(m) end end end)
+                    row(a,f[1]=='1' and 'Disable rule' or 'Enable rule','Toggle without deleting',function() editRule(i,function(q) q[1]=q[1]=='1' and '0' or '1' end) end)
+                    if #f<16 then row(a,'Add advanced conditions','Unlock conditions 3 and 4 in this draft',function() editRule(i,function(q) while #q<16 do q[#q+1]='' end end) end) end
+                    row(a,'Move earlier','Higher priority',function() if not busy() and i>1 then d.rules[i],d.rules[i-1]=d.rules[i-1],d.rules[i]; self.editIndex=i-1; d.dirty=true end end)
+                    row(a,'Move later','Lower priority',function() if not busy() and i<#d.rules then d.rules[i],d.rules[i+1]=d.rules[i+1],d.rules[i]; self.editIndex=i+1; d.dirty=true end end)
                     row(a,'Duplicate rule','New disabled copy, with a fresh identity',function() if not busy() and #d.rules<32 then local q=csv(d.rules[i]); q[1]='0'; if #q>=11 then q[11]='' end; table.insert(d.rules,i+1,table.concat(q,',')); d.dirty=true; self.editIndex=i+1; say('New draft rule created; edit and enable it.') end end)
                     row(a,'Retry delay' , (f[9] or '')~='' and f[9]..' seconds' or 'Default',function() self.numberField=9; self.numberMin=0; self.numberStep=5; self.numberMax=3600; view('number') end)
                     if #f>=10 then row(a,'Minimum level', (f[10] or '')~='' and f[10] or 'Any',function() self.numberField=10; self.numberMin=0; self.numberStep=1; self.numberMax=75; view('number') end) end
                     if #f>=16 then for _,flag in ipairs({{'w','Wake to act'},{'o','Out of combat'},{'e','Refresh early'}}) do local code,label=flag[1],flag[2]; row(a,label,(f[16] or ''):find(code,1,true) and 'Enabled' or 'Disabled',function() editRule(i,function(q) local old=q[16] or ''; local v=''; for c in ('woe'):gmatch('.') do if (c==code)~=(old:find(c,1,true)~=nil) then v=v..c end end; q[16]=v end) end) end end
-                    row(a,'Remove rule','Delete from draft only',function() if #d.rules>1 and not busy() then self.confirm={remove=i,label='Remove rule '..i..' from draft?'}; self.selected=1 else say('A set must contain at least one rule.') end end)
+                    row(a,'Remove rule','Delete from draft only',function() if not busy() then self.confirm={remove=i,label='Remove rule '..i..' from draft?'}; self.selected=1 end end)
                 end
             end
+        elseif self.page=='wsrulechoice' then
+            local function choose(code) editRule(self.editIndex,function(q) if q[7]=='f' and q[8]=='' and q[2]=='PARTY' and q[3]=='HPP_LT' and q[4]=='50' then q[3]='TP_GTE'; q[4]='1000' end; q[7]=self.actionKind or 'w'; q[8]=code; if q[2]~='SELF' and q[2]~='TARGET' then q[2]='SELF' end; if q[7]=='k' then q[2]='SELF' end end); view('rule') end
+            row(a,'Best available','Use the best skill for the current chain',function() if not busy() then choose('BEST') end end)
+            for _,v in ipairs(self.ws and self.ws.list or {}) do local code=v.code; row(a,v.name,'Use this specific weapon skill',function() if not busy() then choose(code) end end) end
+            row(a,'Refresh available skills','Summon member first if list is empty',function() if not busy() then askWS(m,'wsl') end end)
         elseif self.page=='target' or self.page=='condition' or self.page=='actiontype' or self.page=='actionlist' then
             local cat=self.catalog; local idx=self.editIndex
-            if cat and cat.key==memberKey(m) and cat.job==m.job then
+            if self.page=='actiontype' then
+                row(a,'Weapon skill','Best or a specific learned skill',function() if not busy() then self.actionKind='w'; self.wsRuleReturn='actiontype'; view('wsrulechoice'); self.ws={}; askWS(m,'wsl') end end)
+                if m.job=='THF' or m.sub=='THF' then row(a,'Sneak + Trick Attack, then WS','Combined weapon skill action',function() if not busy() then self.actionKind='k'; self.wsRuleReturn='actiontype'; view('wsrulechoice'); self.ws={}; askWS(m,'wsl') end end) end
+                if cat and cat.key==memberKey(m) and cat.job==m.job then
+                    for _,v in ipairs({{'s','Spells'},{'j','Job abilities'},{'f','Spell families'}}) do local kind,label=v[1],v[2]; row(a,label,'Choose from available actions',function() self.actionKind=kind; view('actionlist') end) end
+                else row(a,'Load spell and ability choices','Read the server catalog',function() if not busy() then askCatalog(m) end end) end
+            elseif cat and cat.key==memberKey(m) and cat.job==m.job then
                 if self.page=='target' then for _,v in ipairs(cat.t) do local target=v; row(a,pretty(target),'Use this server-provided target',function() editRule(idx,function(q) q[2]=target end); view('rule') end) end
-                elseif self.page=='condition' then for _,v in ipairs(cat.c) do local key,kind,lo,hi=v:match('^([^:]+):([^:]+):?(%d*):?(%d*)$'); if key and (kind=='n' or kind=='r') then local k=key; local n=kind=='r' and tonumber(lo) or nil; row(a,pretty(k),kind=='n' and 'No argument' or ('Adjust numeric value after selection'),function() editRule(idx,function(q) q[3]=k; q[4]=n and tostring(n) or '' end); if n then self.numberField=4; self.numberMin=n; self.numberMax=tonumber(hi) or n; self.numberStep=1; view('number') else view('rule') end end) end end
-                elseif self.page=='actiontype' then for _,v in ipairs({{'s','Spells'},{'j','Job abilities'},{'f','Spell families'}}) do local kind,label=v[1],v[2]; row(a,label,'Choose from available actions',function() self.actionKind=kind; view('actionlist') end) end
+                elseif self.page=='condition' then
+                    local pos=self.conditionField or 3
+                    if pos~=3 then row(a,'Remove this and following conditions','Earlier conditions stay unchanged',function() editRule(idx,function(q) for _,k in ipairs({5,12,14}) do if k>=pos and #q>=k+1 then q[k]=''; q[k+1]='' end end end); view('rule') end) end
+                    for _,v in ipairs(cat.c) do local key,kind,lo,hi=v:match('^([^:]+):([^:]+):?(%d*):?(%d*)$'); if key and (kind=='n' or kind=='r') then local k=key; local n=kind=='r' and tonumber(lo) or nil; row(a,displayName(k),kind=='n' and 'No argument' or 'Adjust numeric value after selection',function() editRule(idx,function(q) local suffix=(q[pos] or ''):match('(%.[SETP]?O?)$'); q[pos]=k..(suffix or ''); q[pos+1]=n and tostring(n) or '' end); if n then self.numberField=pos+1; self.numberMin=n; self.numberMax=tonumber(hi) or n; self.numberStep=1; view('number') else view('rule') end end) end end
                 elseif self.page=='actionlist' then local k=self.actionKind; for _,v in ipairs(cat[k] or {}) do local name,level=v:match('^([%w_]+):?(%d*)s?$'); if name then row(a,pretty(name),level~='' and ('Lv.'..level) or 'Spell family',function() editRule(idx,function(q) q[7]=k; q[8]=name end); view('rule') end) end end end
             else row(a,'Load choices','Ask Forever for supported targets, conditions and actions',function() if not busy() then askCatalog(m) end end) end
         elseif self.page=='number' then
             local d=self.draft; local i=self.editIndex; local f=d and d.rules[i] and csv(d.rules[i]) or {}; local k=self.numberField; local v=tonumber(f[k]) or 0
+            row(a,'Done', 'Keep '..tostring(v)..' and return to the rule',function() view('rule') end)
             for _,delta in ipairs({-self.numberStep*10,-self.numberStep,self.numberStep,self.numberStep*10}) do local step=delta; local n=math.max(self.numberMin or 0,math.min(self.numberMax,v+step)); row(a,(step>0 and '+' or '')..step..'  ->  '..n,'Current value: '..v,function() editRule(i,function(q) while #q<k do q[#q+1]='' end; q[k]=tostring(n) end) end) end
         elseif self.page=='settings' then
             local o=self.options
@@ -384,14 +732,23 @@ function M.new(ctx)
     function B:back()
         if self.confirm then self.confirm=nil; self.selected=1; return end
         if self.page=='members' then self:close(); return end
-        if (self.request and self.request.kind=='save') or (self.queued and self.queued.kind=='save') then say('Saving; wait for reply.'); return end
-        if self.page=='rules' and dirty() then say('Save or discard the draft before leaving.'); return end
-        if self.pending or (self.queued and self.queued.kind=='change') then say('Change pending. Wait for readback, or use /aether close to leave.'); return end
-        cancelRequests()
-        if self.page=='actionlist' then view('actiontype')
+        local unverified=abandonRequests()
+        self.copyRequested=nil; self.quickAfterLoad=nil
+        if self.page=='wsquickmode' or self.page=='wsquicktp' or self.page=='wsquickskill' then view('wsquick')
+        elseif self.page=='wsquick' then self.quickWS=nil; view(self.quickReturn or 'rules')
+        elseif self.page=='rulepreset' then view('rules')
+        elseif self.page=='wstemplate' then view('rules')
+        elseif self.page=='wsrulechoice' then view(self.wsRuleReturn or 'rule')
+        elseif self.page=='wpadd' or self.page=='wpedit' then view('wspref')
+        elseif self.page=='wspref' then view('wsmodern')
+        elseif self.page=='wsmodern' then view('member')
+        elseif self.page=='name' then if self.draft then self.draft.pendingName=self.nameDraft~=self.draft.name and self.nameDraft or nil end; self.nameDraft=nil; view('rules'); say('Name entry kept locally; confirm it when ready.')
+        elseif self.page=='wsmode' or self.page=='wstp' or self.page=='wschoice' then view('ws')
+        elseif self.page=='ws' then view('member')
+        elseif self.page=='actionlist' then view('actiontype')
         elseif self.page=='target' or self.page=='condition' or self.page=='actiontype' or self.page=='number' then view('rule')
         elseif self.page=='rule' then view('rules')
-        elseif self.page=='rules' then self.draft=nil; view('set')
+        elseif self.page=='rules' then local origin=self.rulesOrigin or (self.setChoice and 'set' or 'gambits'); if origin=='set' and not self.setChoice then origin='gambits' end; local keep=self.draft and (self.draft.dirty or self.draft.uncertain or self.draft.pendingName~=nil); parkDraft(); view(origin); if keep then say(unverified and 'Draft parked; verify interrupted server change before retrying.' or 'Draft parked. Resume anytime this session.') end
         elseif self.page=='set' then view('gambits')
         elseif self.page=='setting' then view('settings')
         elseif self.page=='gear' then view('equipment')
@@ -401,7 +758,8 @@ function M.new(ctx)
     end
     function B:input(action)
         if not self.active then if action=='open' then return self:open() end; return false end
-        if action=='back' or action=='open' then self:back(); return true end
+        if action=='open' then self:close(); return true end
+        if action=='back' then self:back(); return true end
         local rows=self:rows(); if #rows==0 then return true end
         if action=='up' then self.selected=((self.selected-2)%#rows)+1
         elseif action=='down' then self.selected=(self.selected%#rows)+1
@@ -459,11 +817,11 @@ function M.new(ctx)
         corner(19,19,1,1,20,C.gold); corner(width-20,hh-20,-1,-1,20,C.gold)
         diamond(39,39,15,C.teal,C.gold)
         bound(63,21,"VANA'DIEL  /  SQUAD",width-245,30,17,C.gold)
-        local state=dirty() and 'UNSAVED DRAFT' or 'ADVENTURE MENU'; bound(width-177,30,state,150,17,12,dirty() and C.gold or C.teal)
-        local title=({members='Squad roster',member='Member commands',equipment='Equipment',gear='Choose equipment',gambits='Gambits / Saved rule sets',jobs='Job selection',mainjob='Main job',subjob='Support job',set='Saved Gambit set',rules='Gambit rules',rule='Edit rule',number='Adjust value',settings='Character settings',setting='Choose setting',target='Select target',condition='Select condition',actiontype='Select action type',actionlist='Select action'})[self.page] or self.page
+        local count=0; for _,entry in ipairs(self.parked) do if entry.owner==self.owner then count=count+1 end end; local state=dirty() and 'UNSAVED DRAFT' or (count>0 and (count..' PARKED DRAFT'..(count==1 and '' or 'S')) or 'ADVENTURE MENU'); rect(width-188,24,161,43,{.035,.075,.095,1},4); rect(width-188,24,2,43,dirty() and C.gold or C.teal); bound(width-177,30,state,150,17,12,dirty() and C.gold or C.teal)
+        local title=({members='Squad roster',member='Member commands',equipment='Equipment',gear='Choose equipment',gambits='Gambits / Rule sets',rulepreset='Add a rule',wsquick='Weapon skill setup',wsquickmode='Combat strategy',wsquicktp='Choose TP threshold',wsquickskill='Choose weapon skill',jobs='Job selection',mainjob='Main job',subjob='Support job',set='Saved Gambit set',rules='Gambit rules',rule='Edit rule',number='Adjust value',settings='Character settings',setting='Choose setting',target='Select target',condition='Select condition',actiontype='Select action type',actionlist='Select action',name='Name rule set',wsmodern='Weapon skill rules',wstemplate='Weapon skill presets',wspref='Preferred weapon skills',wpadd='Add preferred skill',wpedit='Change skill priority',wsrulechoice='Choose weapon skill',ws='Weapon skill settings',wsmode='Skillchain mode',wstp='TP threshold',wschoice='Select weapon skill'})[self.page] or self.page
         local selected=current; if self.page=='members' and self.selected<=#self.mates then selected=self.mates[self.selected] end
         local x=27; local rw=width-54; local hy=66; local headerH=98
-        rect(x,hy,rw,headerH,C.card,5); rect(x,hy,2,headerH,C.teal); rect(x+2,hy,rw-4,1,C.gold)
+        rect(x,hy,rw,headerH,C.card,5); for j=0,9 do local v=j/9; rect(x+3,hy+3+j*9,rw-6,9,{.09-.035*v,.15-.06*v,.18-.065*v,1}) end; rect(x,hy,3,headerH,C.teal); rect(x+3,hy,rw-6,1,C.gold); rect(x+5,hy+headerH-2,rw-10,1,C.line)
         local live; if selected then for _,p in ipairs(g.people) do if same(p.name,selected.name) then live=p; break end end end
         local tx=x+14
         if live then portrait(x+8,hy+5,70,87,live); corner(x+8,hy+5,1,1,12,C.gold); corner(x+78,hy+92,-1,-1,12,C.gold); tx=x+90 end
@@ -479,19 +837,19 @@ function M.new(ctx)
                 local ex=live.exp; if ex and ex.needed and ex.needed>0 then bound(ix,hy+66,'EXP '..ex.cur..' / '..ex.needed,infoW-10,21,14,C.gold) end
             elseif self.page=='gambits' then bound(ix,hy+42,'Set '..(selected.chosen==0 and 'Default' or ('#'..selected.chosen)),infoW-10,21,14,C.gold) end
         else bound(tx,hy+49,'Choose an adventurer',rw-25,24,17,C.text) end
-        local y=hy+headerH+8; local rh=80; local footer=hh-88; local visible=math.max(1,math.floor((footer-y-8)/rh)); self.visibleRows=visible
+        local y=hy+headerH+12; local rh=74; local footer=hh-88; local visible=math.max(1,math.floor((footer-y-8)/rh)); self.visibleRows=visible
         if self.selected<self.scroll then self.scroll=self.selected elseif self.selected>=self.scroll+visible then self.scroll=self.selected-visible+1 end
         self.scroll=math.max(1,math.min(self.scroll,math.max(1,#rows-visible+1)))
         for i=self.scroll,math.min(#rows,self.scroll+visible-1) do
             local r=rows[i]; local yy=y+(i-self.scroll)*rh; local sel=i==self.selected
             rect(x,yy,rw,rh-4,sel and {.12,.27,.30,1} or (i%2==0 and C.card or {.06,.085,.113,1}),4)
-            rect(x+3,yy+rh-5,rw-6,1,sel and C.gold or C.line)
+            for j=0,4 do local v=j/4; rect(x+5,yy+2+j*13,rw-10,13,sel and {.15-.05*v,.32-.09*v,.34-.08*v,1} or {.080-.022*v,.115-.027*v,.145-.025*v,1}) end; rect(x+5,yy+rh-6,rw-10,1,sel and C.gold or C.line); if not sel then rect(x+5,yy+1,rw-10,1,{.16,.24,.28,1}) end
             if sel then rect(x,yy,4,rh-4,C.teal); rect(x+4,yy+1,rw-8,1,C.gold); diamond(x+16,yy+16,7,C.teal,C.gold); corner(x+rw-4,yy+4,-1,1,10,C.gold) end
             local label,detail=r.label,r.detail
             -- Presentation only: keep the rule wire data and action callbacks untouched.
-            if self.page=='rules' and not self.confirm and self.draft and self.draft.rules[i] then
-                local f=csv(self.draft.rules[i]);
-                label=string.format('%02d  %s  %s',i,f[1]=='1' and 'ON' or 'OFF',displayName(f[8]~='' and f[8] or f[7]));
+            if self.page=='rules' and not self.confirm and self.draft and r.ruleIndex and self.draft.rules[r.ruleIndex] then
+                local f=csv(self.draft.rules[r.ruleIndex]);
+                local action=(f[7]=='w' and 'WS: ' or f[7]=='k' and 'SATA + WS: ' or '')..(f[8]=='BEST' and 'Best available' or displayName(f[8]~='' and f[8] or f[7])); label=string.format('%02d  %s  %s',r.ruleIndex,f[1]=='1' and 'ON' or 'OFF',action);
                 local targetNames={SELF='Self',TARGET='Enemy',PARTY='Party',PARTY_LOWEST_HPP='Lowest HP ally',ENEMY_ADD='Additional enemy'};
                 detail=(targetNames[f[2]] or displayName(f[2]))..'  /  '..conditionLabel(f[3],f[4]);
                 local extra=0; for _,k in ipairs({5,12,14}) do if f[k] and f[k]~='' then extra=extra+1 end end
@@ -503,9 +861,9 @@ function M.new(ctx)
             elseif not self.confirm and self.page=='gear' and self.items and self.items[i] then
                 label=displayName(label);
             end
-            bound(x+29,yy+2,label,rw-48,30,20,sel and C.gold or C.text)
-            local detailSize=(self.page=='equipment' and not self.confirm) and 24 or 22; local parts=wrapped(detail,rw-48,detailSize)
-            for j,v in ipairs(parts) do bound(x+29,yy+30+(j-1)*22,v,rw-48,detailSize,17,sel and C.text or C.dim) end
+            if sel then diamond(x+rw-18,yy+17,5,C.teal,C.gold) end; bound(x+29,yy+3,label,rw-62,29,20,sel and C.gold or C.text)
+            local detailSize=(self.page=='equipment' and not self.confirm) and 22 or 20; local parts=wrapped(detail,rw-48,detailSize)
+            for j,v in ipairs(parts) do bound(x+29,yy+30+(j-1)*19,v,rw-48,detailSize,16,sel and C.text or C.dim) end
         end
         -- Page position and scroll track keep long gear/rule lists oriented.
         if #rows>visible then
@@ -513,11 +871,11 @@ function M.new(ctx)
             rect(width-21,y,3,th,C.track,1); rect(width-21,y+offset,3,h,C.teal,1)
         end
         bound(width-177,47,string.format('%d / %d',#rows>0 and self.selected or 0,#rows),150,16,12,C.dim)
-        rect(x,footer,width-54,74,{.035,.060,.082,1},4); rect(x,footer,width-54,1,C.gold)
+        rect(x,footer,width-54,74,{.035,.060,.082,1},4); rect(x,footer,width-54,1,C.gold); rect(x+5,footer+44,rw-10,1,C.line); rect(x+5,footer+49,3,19,C.teal)
         local msg=(self.request or self.queued) and 'Awaiting reply from the server...' or self.notice
         if self.confirm then msg='Review the change above, then confirm or cancel.' end
         if msg and msg~='' then local lines=wrapped(msg,rw-22,20); for j,v in ipairs(lines) do bound(x+10,footer+4+(j-1)*19,v,rw-22,20,15,C.gold) end end
-        local hint=self.swap and 'D-PAD Move / Page     A / Circle Select     B / Cross Back' or 'D-PAD Move / Page     A / Cross Select     B / Circle Back'
+        local hint=self.swap and 'D-PAD Move  /  Circle Select  /  Cross Back  /  Menu Close' or 'D-PAD Move  /  A Select  /  B Back  /  Menu Close'
         bound(x+10,footer+48,hint,rw-20,23,15,C.teal)
     end
     return B

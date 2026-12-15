@@ -3,29 +3,29 @@
 .shell .glass, .shell .chat-glass, .shell .chat-glass.input {
     decorator: none;
     background-color: #111a25;
-    decorator: linear-gradient(180deg, #1a2938, #0b111b 66%, #0b151d);
-    border: 1dp #607b82;
+    decorator: linear-gradient(180deg, #223747, #101c29 52%, #0c1720);
+    border: 1dp #6a8589;
     border-radius: 5dp;
-    box-shadow: #000000b0 0 3dp 10dp 0, #b0d2d41f 0 0 0 1dp inset;
+    box-shadow: #000000b0 0 3dp 10dp 0, #b0d2d435 0 0 0 1dp inset;
     overflow: hidden;
 }
 .shell .glass .sheen { decorator: linear-gradient(180deg, #61d9c6a0 0dp, #61d9c600 2dp); }
 .glass .header .panel-title { position: relative; top: 0; left: 0; right: auto; text-align: left; font-family: Noto Sans JP; font-style: normal; font-weight: 600; font-size: 13dp; letter-spacing: 1dp; color: #e3c88e; font-effect: none; }
-.glass .header { background-color: #172532; }
-.glass .rule { decorator: none; background-color: #38525d; }
-.glass .card { decorator: none; background-color: #182633; border: 1dp #324a54; }
+.glass .header { background-color: #1c303e; }
+.glass .rule { decorator: none; background-color: #52727a; }
+.glass .card { decorator: none; background-color: #1b2c39; border: 1dp #425d66; }
 .glass .card-title { color: #f4e9d6; }
 .glass .desc { color: #e0e5e7; }
-.glass .screen-slot.role-heading { background-color: #172532; }
+.glass .screen-slot.role-heading { background-color: #1c303e; }
 .glass .screen-field.role-title { font-family: Noto Sans JP; font-style: normal; color: #e3c88e; }
 /* Live worded command rows, including the lower-left action menu WHEN a contract is accepted. */
 body.contract.menu-column .glass .screen-slot.role-row.action {
-    background-color: #192a37; decorator: linear-gradient(90deg, #243c48, #17232e); border-bottom: 1dp #39555d; border-radius: 3dp; min-height: 27dp; padding: 1dp 5dp;
+    background-color: #192a37; decorator: linear-gradient(90deg, #2c4553, #1a2935); border-bottom: 1dp #45616a; border-radius: 3dp; min-height: 27dp; padding: 1dp 5dp;
 }
 body.contract.menu-column .glass .screen-slot.role-row.action .screen-field { font-family: Noto Sans JP; font-weight: 600; font-size: 16dp; line-height: 21dp; color: #f1eee4; }
-body.contract.menu-column .glass .screen-slot.role-row.action.selected { background-color: #23504f; decorator: linear-gradient(90deg, #38756e, #203a44); border-bottom: 1dp #79e8d1; }
+body.contract.menu-column .glass .screen-slot.role-row.action.selected { background-color: #23504f; decorator: linear-gradient(90deg, #3b8178, #244753); border-bottom: 1dp #9af3de; }
 body.contract.menu-column .glass .screen-slot.role-row.action.selected .screen-field { color: #b8ffed; }
-body.contract.menu-column .glass .screen-slot.disabled .screen-field { color: #7e8a91; }
+body.contract.menu-column .glass .screen-slot.disabled .screen-field { color: #89979d; }
 /* Compact RPG-style party rows: name + HP/MP/TP, no redundant secondary job badge. */
 .glass .member { height: 27dp; padding: 1dp 5dp 0 6dp; margin: 0 3dp; border-bottom: 1dp #30454f; }
 .glass .member-head { height: 12dp; }
@@ -43,3 +43,18 @@ body.contract.menu-column .glass .screen-slot.disabled .screen-field { color: #7
 
 /* Keep the real party selector visible only while a member selection cursor is active. */
 .aether-party-idle { opacity: 0; pointer-events: none; }
+
+/* Sovereign: common native panels, without changing layout or input bindings. */
+.glass .header { decorator: linear-gradient(90deg, #263f4b, #162632); }
+.glass .rule { decorator: linear-gradient(90deg, #d2ba80, #4c777b 38%, #354b56); }
+.glass .card { decorator: linear-gradient(180deg, #263d49, #162430); }
+.glass .sheet-row { border-bottom-color: #3a535b; }
+
+/* Wayfinder: keep generic native command-list rows inside their native window
+   bounds. Large custom Aether dashboard rows are in a separate renderer. */
+body.contract.menu-column .glass .screen-slot.role-row.action {
+    min-height: 16dp; padding: 0dp 3dp; border-radius: 2dp;
+}
+body.contract.menu-column .glass .screen-slot.role-row.action .screen-field {
+    font-size: 13dp; line-height: 16dp;
+}

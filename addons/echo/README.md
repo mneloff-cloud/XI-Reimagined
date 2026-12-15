@@ -1,12 +1,12 @@
-# XI: Echo 0.3.35 — Vana'diel
+# XI: Echo 0.3.37 — Sovereign
 
 I used to finish a fight and scroll back through a wall of combat text just to find out what dropped. I'd like to get through most of a session without needing that window.
 
 ## Start here on Windows
 
-Install Echo separately even if you just installed Crystal. If you had Echo 0.3.34 with Serenity, follow steps 1 and 2 to update it. For Echo alone you can skip XIRML, Python and Aether.
+Install Echo separately even if you just installed Wayfinder. If you have an older Echo version, follow steps 1 and 2 to update it. For Echo alone you can skip XIRML, Python and Aether.
 
-1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Echo-0.3.35-Vanadiel-Public.zip), right-click it and choose **Extract All**. In the complete package, open the extracted `addons` folder instead.
+1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Echo-0.3.37-Sovereign-Public.zip), right-click it and choose **Extract All**. In the complete package, open the extracted `addons` folder instead.
 2. Open the Ashita v4 folder your Forever launcher uses. Back up any existing `echo` folder outside Ashita. Copy the whole `echo` folder into `Ashita\addons`. Check for `Ashita\addons\echo\echo.lua` with only one `echo` folder.
 3. **When you play:** Load after Voices and other dialogue listeners. If XIRML is running, type `/xirml chat off` before loading Echo. After logging in, type `/addon load echo` in game chat and press Enter. Skip this command if your launcher already loads it.
 4. **Check it:** Close any menus, enter `/xecho test` and look for sample messages. Try `/xecho history` to review the session.
@@ -23,7 +23,13 @@ This keeps the 0.3.34 fixes. A notice can wait while I'm in a menu. When I close
 
 Preserves native slash commands, choices and unrecognized text where possible. See [version notes](README.txt) and [patch history](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/AETHER-ECHO-CHANGELOG.md).
 
-## What's new in 0.3.35
+## What's new in 0.3.37
+
+Sovereign updates notification lettering, history and settings to match Aether. You can still use Echo on its own. Try `/xecho test`, then open `/xecho history` and `/xecho settings` to see the changes.
+
+The Quiet Ledger changes from 0.3.36 filter recognized background records that Forever sends through chat for Squads and Gambits. Actual warnings, player conversations and native choices should still come through. If something goes missing, use `/xecho off` and compare the original chat. The screenshots below show earlier gameplay.
+
+### Earlier Vana’diel styling
 
 Matching dark teal party dialogue, crystal/gold trim, simpler speech headings, and context-aware `SPOILS OF BATTLE` / `ADVENTURE REWARDS` titles. The 0.3.34 notification routing and filters are retained: menu-deferred notices, separate banner/combat lanes and stale combat-action expiry. Aether is optional. The standalone ZIP contains only Echo.
 
@@ -73,4 +79,4 @@ Enter one command at a time in game chat. Pick one option where you see `|`. Lea
 `/xecho strict` now directs users to `/chronicle npcquiet on|off`. Native `/echo` remains unchanged. Numeric examples are adjustable settings, not promised defaults. Some inventory patterns and new notifications need actual-game verification. Trace mode is for diagnostics only.
 
 ## Aether / XIRML compatibility
-Echo works independently; Aether is optional. If using XIRML, `/xirml chat off` is necessary to keep native chat and slash input available to Echo. The Aether installer also sets this and excludes native chat windows from replacement. Do not run competing chat filters. Echo 0.3.29/0.3.30 fixed unload recovery and added diagnostics; 0.3.31/0.3.32 adjusted decoration; 0.3.33 defers notices behind menus and groups loot; 0.3.34 separates banner and combat lanes and expires deferred combat actions older than eight seconds. Original session history remains (600 entries). `/xecho diagnose` prints event/block/draw counts and the last fault. Actual 0.3.35 rendering is not confirmed. Real squad weapon skill configuration warnings are not interface bugs.
+Echo works independently; Aether is optional. If using XIRML, `/xirml chat off` is necessary to keep native chat and slash input available to Echo. The Aether installer also sets this and excludes native chat windows from replacement. Do not run competing chat filters. Echo 0.3.29/0.3.30 fixed unload recovery and added diagnostics; 0.3.31/0.3.32 adjusted decoration; 0.3.33 defers notices behind menus and groups loot; 0.3.34 separates banner and combat lanes and expires deferred combat actions older than eight seconds. Original session history remains (600 entries). `/xecho diagnose` prints event/block/draw counts and the last fault. Actual 0.3.37 rendering is not confirmed. Real squad weapon skill configuration warnings are not interface bugs.

@@ -1,4 +1,4 @@
-/* XI: Aether Vanguard 0.5.2. Echo 0.3.28 and Chronicle 0.6.5 inspired. Native layout and bindings retained. */
+/* XI: Aether Sovereign 0.7.5 / Echo 0.3.37. Native layout and bindings retained. */
 body {
     --ink: #fafaf5;
     --ink-soft: #f0e8d8;
@@ -18,12 +18,12 @@ body {
     --green: #c7e6a1;
     --blue: #b2d9f0;
     --violet: #e0abf2;
-    --glass-top: #111a25;
-    --glass-bottom: #0a111b;
-    --glass-border: #49666f;
+    --glass-top: #162736;
+    --glass-bottom: #0b141f;
+    --glass-border: #597982;
     --glass-shadow: #00000090 0 0 0 1dp, #00000080 0 3dp 9dp 0, #ffffff0e 0 1dp 0 0 inset;
     --glass-tint: #5ef2d10f;
-    --glass-sheen: #ffffff06;
+    --glass-sheen: #ffffff0b;
     --glass-edge: #5ef2d16b;
     --font-body: Noto Sans JP;
     --font-title: Cinzel;
@@ -46,11 +46,11 @@ body {
     --glow-text: glow(0dp 2dp 0dp 0dp #63e5cd35);
     --glow-selected: glow(0dp 3dp 0dp 0dp #63e5cd55);
     --control-off: #a9c3d017;
-    --control-hover: #63e5cd25;
-    --control-on: #63e5cd47;
-    --control-line: #a9c3d039;
-    --cursor-fill: #63e5cd35;
-    --cursor-fill-end: #63e5cd08;
+    --control-hover: #63e5cd30;
+    --control-on: #63e5cd50;
+    --control-line: #a9c3d045;
+    --cursor-fill: #63e5cd43;
+    --cursor-fill-end: #63e5cd12;
     --cursor-pointer: none;
     --hp-start: #347d5c;
     --hp-end: #b5f0a8;

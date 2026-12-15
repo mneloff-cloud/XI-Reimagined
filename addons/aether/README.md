@@ -1,11 +1,15 @@
-# XI: Aether 0.7.3 — Crystal (development preview)
+# XI: Aether 0.7.7 — Wayfinder (development preview)
 
 I wanted the main menu to feel like a real single-player Final Fantasy party screen, not another tiny MMO window. Aether adds a large, TV-readable party and character presentation over native XIRML menus, with HP/MP/TP/EXP, portraits, status effects, a compact battle HUD, and a selected-target display. I still want the original commands and controller navigation to work. It integrates with existing Gambits and Forever squad information; it does not replace their logic or change combat rules.
 
 ## Start here on Windows
 
+**Updating from a working Crystal or Sovereign setup?** [Copy just four files](../../AETHER-FOREVER-INSTALL.md#update-a-working-installation). For a fresh install, follow the steps below.
+
+Wayfinder brings the Sovereign styling to the dashboard, HUDs, Command Deck and XIRML menus. The screenshots show earlier gameplay. You may notice different borders, fonts, highlights and menu spacing.
+
 1. **Before installing:** Back up Ashita. [XIRML](https://github.com/sruon/xirml/releases) draws the menu panels. If it's already working, keep it. Otherwise follow [the plugin walkthrough](../../AETHER-FOREVER-INSTALL.md#2-check-xirml-first) to match it to Ashita v4. I can't confirm a specific release for every Forever setup.
-2. **Once:** [Get Aether Crystal](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.3-Crystal-Public.zip) or use the full package. Extract outside Ashita. Follow the [installation and rollback guide](../../AETHER-FOREVER-INSTALL.md) to check Python, verify your menu files and run the installer. Copying just the Lua folder misses the fixes. Stop on a mismatch. Save your backup path and skip the older patches.
+2. **Once:** [Get Aether Wayfinder](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.7-Wayfinder-Public.zip) or use the full package. Extract outside Ashita. Follow the [installation and rollback guide](../../AETHER-FOREVER-INSTALL.md) to check Python, verify your menu files and run the installer. Copying just the Lua folder misses the fixes. Stop on a mismatch. Save your backup path and skip the older patches.
 3. **Each session:** [Start XIRML and Aether, then Echo if installed](../../AETHER-FOREVER-INSTALL.md#each-time-you-play). Disable HXUI if you see overlapping displays. Use `/aether status` and open the main menu to check the party panel. Other clients, resolutions and plugin revisions are unverified.
 4. **If something goes wrong:** Try `/aether off` for the overlay or `/xecho off` for chat. If menus still fail, close the game and [restore the installer backup](../../AETHER-FOREVER-INSTALL.md#rollback).
 
@@ -53,9 +57,20 @@ Edit, duplicate or reorder a rule. Review the conditions, then choose **Save**. 
 |---|---|
 | [![Healing and revival Gambit rules](../../docs/screenshots/aether/09-gambit-healing-rules.png)](../../docs/screenshots/aether/09-gambit-healing-rules.png) | [![Status-removal Gambit rules](../../docs/screenshots/aether/10-gambit-status-rules.png)](../../docs/screenshots/aether/10-gambit-status-rules.png) |
 
+### Quick weapon skill setup
+
+1. Summon the member so the game can report learned skills. Open the main menu outside combat, press Y/Triangle, and choose the member.
+2. Choose **Gambits**, open the assigned set and select **Edit rules**. Look for **Quick weapon skill setup**. You can also start from the **Weapon skills** shortcut.
+3. Choose a strategy, a learned skill or **Best** where available, then set minimum TP and fallback TP. Review the rule list before choosing **Save**. Replacing simple weapon skill rules requires confirmation. The quick setup keeps advanced rules and other types of rules. A new set with only weapon skills still needs the rest of the job’s rules.
+4. Where supported, **Preferred weapon skills** lets you order up to six learned skills for Best. Confirm your choice and wait for the server reply.
+
+Active rules appear first. Use **Add a rule** for individual changes. You can edit, duplicate, reorder or delete a rule. Check the set before using **Save**, **Assign** or **Apply**.
+
+**If the server takes a while**, Back still works and the management toggle closes the Deck. A failed save keeps the draft in the current session. Refresh before retrying an interrupted save because the server may have processed it. Reloading the add-on discards unsaved drafts.
+
 Use `/aether deck off` to disable the experimental controller bridge for the session. The normal menu still works.
 
-**Echo is separate.** Crystal defaults to native chat for Echo compatibility. For XIRML chat without Echo, enter `/aether echo off` and then select your XIRML chat settings. For the optional experimental menu file profile, see the [alternate DAT notes](../../ALTERNATE-DAT-TEST.txt).
+**Echo is separate.** Wayfinder defaults to native chat for Echo compatibility. For XIRML chat without Echo, enter `/aether echo off` and then select your XIRML chat settings. For the optional experimental menu file profile, see the [alternate DAT notes](../../ALTERNATE-DAT-TEST.txt).
 
 ## Commands
 
@@ -90,4 +105,4 @@ Type one command at a time in game chat. For example, type `/aether battle off` 
 
 ## Limitations / support
 
-The original core menu contract worked in the developer's setup. Crystal and this public package still need real Windows/Ashita/controller testing. Previous Crystal development notes report Lua parsing and simulated controller/editor/geometry checks passing. Native nation/rank profile and tiny coordinate readout remain unresolved. Portraits use local Forever assets with fallback; squad data is shown only when available. Other server protocols are not guaranteed compatible. See the optional alternate DAT test notes for one additional fingerprint; it is not the default installer and has not been live-tested. No general support promise. Credits and GPL notices for XIRML adaptations are in `compatibility/xirml` at the package root.
+The original core menu contract worked in the developer's setup. Wayfinder and this public package still need real Windows/Ashita/controller testing. Previous Wayfinder development notes report Lua parsing and simulated controller/editor/geometry checks passing. Native nation/rank profile and tiny coordinate readout remain unresolved. Portraits use local Forever assets with fallback; squad data is shown only when available. Other server protocols are not guaranteed compatible. See the optional alternate DAT test notes for one additional fingerprint; it is not the default installer and has not been live-tested. No general support promise. Credits and GPL notices for XIRML adaptations are in `compatibility/xirml` at the package root.

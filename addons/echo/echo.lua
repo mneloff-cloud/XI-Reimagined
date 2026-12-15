@@ -1,5 +1,5 @@
 -- XI: Echo - transient chat and notifications; no command or packet injection.
-addon.name='echo'; addon.author='Matt and Asher'; addon.version='0.3.35';
+addon.name='echo'; addon.author='Matt and Asher'; addon.version='0.3.37';
 addon.desc='TV-friendly speech bubbles, notices and hidden chat history.';
 require('common'); local imgui=require('imgui'); local settings=require('settings'); local bit=require('bit');
 local defaults=T{enabled=true,hide=true,world=true,font=36,seconds=5,opacity=.96,combat=false,strict=false,height=1.8,system=false,status=false,emotes=false,compact=true,battlex=35,battley=48};
@@ -51,7 +51,26 @@ local function clean(s)
 end
 local channels={[1]='say',[9]='say',[2]='shout',[3]='shout',[10]='shout',[11]='shout',[4]='tell',[12]='tell',[5]='party',[13]='party',[6]='linkshell',[14]='linkshell',[213]='linkshell',[214]='linkshell',[7]='emote',[15]='emote',[210]='party',[211]='unity',[212]='unity'};
 local colors={xp={1,.83,.38},learn={.70,.92,1},say={.83,.87,.90},party={.37,.95,.82},shout={1,.78,.31},tell={.88,.67,.95},linkshell={.65,.86,.68},unity={.75,.86,.65},emote={.80,.75,.89},reward={.78,.90,.63},level={.98,.82,.46},quest={.83,.78,.98},error={.98,.57,.52},status={.70,.85,.94},system={.86,.85,.78},combat={.76,.80,.83},story={.85,.76,.59},defeat={.98,.78,.40},ranged={.56,.93,1}};
+-- Forever sends machine-readable squad records through the chat event. They are
+-- not player-facing quest notices, even if their payload mentions a mission.
+-- Do not change e.blocked for these records: the owning addons still consume them.
+local forever_prefixes={squadsheet=true,squadpanel=true,squadexp=true,squadpup=true,squadfood=true,squadskills=true,squadreward=true};
+local function forever_wire(s)
+    if type(s)~='string' then return false end
+    local l=s:lower():gsub('^%s+','');
+    l=l:gsub('^[%-= ]*systemmessage[%-= ]*','',1);
+    local tag,payload=l:match('^([%a]+)%s*:%s*(.+)$');
+    if tag and forever_prefixes[tag] then
+        -- The sheet ends with a bare end; most other records are pipe-delimited.
+        if payload:find('|',1,true) or payload=='end' then return true end
+    end
+    if l:match('^gsq|%d+|[%w_]+') then return true end
+    -- Only the machine-command form, not casual mentions of Gambits in chat.
+    if l:match('^!gsq%s+[%w_]+%s+%d+%f[%D]') or l:match('^!gsq%s+[%w_]+%s+%d+$') then return true end
+    return false;
+end
 local function internal(s)
+    if forever_wire(s) then return true end
     local l=s:lower();
     return l:match('^%s*!hcicons%s*$') or l:match('^%s*!hcicons%s+')
         or l:match(':%s*!hcicons%s*$') or l:match(':%s*!hcicons%s+')
@@ -366,6 +385,14 @@ end
 local function on_text(e)
     if not cfg.enabled or fault or type(e.message)~='string' then return end
     local mode=bit.band(tonumber(e.mode) or 0,255); local s=clean(e.message); if s=='' then return end
+    -- Check before classification/queuing, including when another addon already
+    -- marked the event blocked. Do not consume or rewrite the server response.
+    local _,body=speaker(s);
+    if forever_wire(s) or forever_wire(body) then return end
+    if type(e.message_modified)=='string' and e.message_modified~=e.message then
+        local modified=clean(e.message_modified); local _,m_body=speaker(modified);
+        if forever_wire(modified) or forever_wire(m_body) then return end
+    end
     local st=player_status();
     -- A chain result is two consecutive chat lines. Merge only an immediately
     -- following damage line (within two seconds), never an unrelated later hit.
@@ -802,13 +829,13 @@ local function draw(a,sw,sh,slot)
     local fade=clamp((a.duration-(now()-a.time))/.7,0,1); local c=colors[a.kind] or (a.kind=='skill' and colors.reward) or (l=='battle' and colors.status) or colors.system;
     local flags=bit.bor(ImGuiWindowFlags_NoTitleBar,ImGuiWindowFlags_NoResize,ImGuiWindowFlags_NoMove,ImGuiWindowFlags_NoSavedSettings,ImGuiWindowFlags_NoFocusOnAppearing,ImGuiWindowFlags_NoInputs,ImGuiWindowFlags_AlwaysAutoResize,ImGuiWindowFlags_NoCollapse,ImGuiWindowFlags_NoScrollbar);
     imgui.SetNextWindowPos({x,y},ImGuiCond_Always,pivot); imgui.SetNextWindowSize({w,0},ImGuiCond_Always);
-    imgui.PushStyleVar(ImGuiStyleVar_WindowPadding,{(small and 8 or (l=='party' or a.kind=='shout') and 13 or 18)*sc,(small and 4 or (l=='party' or a.kind=='shout') and 8 or 12)*sc}); imgui.PushStyleVar(ImGuiStyleVar_WindowRounding,(a.kind=='shout' and 1 or l=='party' and 3 or 7)*sc); imgui.PushStyleVar(ImGuiStyleVar_WindowBorderSize,(l=='party' or a.kind=='shout') and 2.5*sc or 1.5*sc);
-    local bg=l=='party' and {.025,.105,.115,cfg.opacity*fade} or a.kind=='shout' and {.19,.105,.025,cfg.opacity*fade} or {.035,.055,.09,cfg.opacity*fade};
+    imgui.PushStyleVar(ImGuiStyleVar_WindowPadding,{(small and 12 or (l=='party' or a.kind=='shout') and 16 or 20)*sc,(small and 6 or (l=='party' or a.kind=='shout') and 10 or 13)*sc}); imgui.PushStyleVar(ImGuiStyleVar_WindowRounding,(a.kind=='shout' and 3 or l=='party' and 5 or 6)*sc); imgui.PushStyleVar(ImGuiStyleVar_WindowBorderSize,(l=='party' or a.kind=='shout') and 2.5*sc or 1.5*sc);
+    local bg=l=='party' and {.035,.093,.115,cfg.opacity*fade} or a.kind=='shout' and {.135,.085,.042,cfg.opacity*fade} or {.033,.059,.085,cfg.opacity*fade};
     imgui.PushStyleColor(ImGuiCol_WindowBg,bg); imgui.PushStyleColor(ImGuiCol_Border,rgba(c,fade*.75));
     if imgui.Begin('##echo_'..a.id,nil,flags) then
         local p=font(px*.78,true); imgui.PushStyleColor(ImGuiCol_Text,rgba(c,fade));
         local heading=l=='party' and ('PARTY  /  '..(a.name or 'Member')) or a.kind=='shout' and ('SHOUT  /  '..(a.name or 'Announcement')) or a.name and (a.name..'  |  '..a.kind:upper()) or a.kind:upper();
-        local labeled=not small or a.kind=='reward' or a.kind=='error' or a.kind=='defeat'; if a.kind=='reward' then local rewardText=tostring(a.text or ''):lower(); heading=(rewardText:find('treasure pool',1,true) or rewardText:find('monster was concealing',1,true)) and 'SPOILS OF BATTLE' or 'ADVENTURE REWARDS' elseif a.kind=='defeat' then heading='VICTORY' elseif a.kind=='error' then heading='NOTICE' elseif l=='speech' and a.name then heading=a.name end; if labeled then wrap(heading) end; imgui.PopStyleColor(); unfont(p); if labeled then imgui.Separator() end;
+        local labeled=not small or a.kind=='reward' or a.kind=='error' or a.kind=='defeat'; if a.kind=='reward' then local rewardText=tostring(a.text or ''):lower(); heading=(rewardText:find('treasure pool',1,true) or rewardText:find('monster was concealing',1,true)) and 'SPOILS OF BATTLE' or 'ADVENTURE REWARDS' elseif a.kind=='defeat' then heading='VICTORY' elseif a.kind=='error' then heading='NOTICE' elseif l=='speech' and a.name then heading=a.name end; if labeled then wrap(heading) end; imgui.PopStyleColor(); unfont(p); if labeled then if ImGuiCol_Separator then imgui.PushStyleColor(ImGuiCol_Separator,{c[1],c[2],c[3],fade*.45}); imgui.Separator(); imgui.PopStyleColor() else imgui.Separator() end end;
         p=font(px); imgui.PushStyleColor(ImGuiCol_Text,l=='xp' and rgba(c,fade) or {.98,.98,.96,fade}); local display=a.display or a.text; if #display>220 then local n=220; while n>1 and display:byte(n+1) and display:byte(n+1)>=128 and display:byte(n+1)<192 do n=n-1 end; display=display:sub(1,n)..' ...' end; wrap(display); imgui.PopStyleColor(); unfont(p);
         if ax and ay and pivot[2]==1 and l=='speech' then local q=font(20*sc); imgui.PushStyleColor(ImGuiCol_Text,rgba(c,fade)); imgui.TextUnformatted('▼'); imgui.PopStyleColor(); unfont(q) end
         -- Optional decoration only. No changes to routing, filtering, timing or text layout.
@@ -820,7 +847,7 @@ local function draw(a,sw,sh,slot)
             if not lx or not ly or not lw or not lh or lw<32 or lh<12 then return end
             local function stroke(x1,y1,x2,y2,col) dl:AddRectFilled({x1,y1},{x2,y2},real_imgui.GetColorU32(col),0) end
             local k=math.max(1,sc); local accent=rgba(c,fade*.85);
-            stroke(lx+2*k,ly+5*k,lx+4*k,ly+lh-5*k,accent);
+            stroke(lx+2*k,ly+5*k,lx+5*k,ly+lh-5*k,accent); stroke(lx+6*k,ly+5*k,lx+7*k,ly+lh-5*k,rgba(c,fade*.24)); stroke(lx+8*k,ly+lh-2*k,lx+lw-8*k,ly+lh-1*k,{.89,.78,.55,fade*.27});
             stroke(lx+8*k,ly+2*k,lx+math.min(lw*.25,60*k),ly+3*k,rgba(c,fade*.60));
             stroke(lx+lw-19*k,ly+lh-3*k,lx+lw-6*k,ly+lh-2*k,rgba(c,fade*.52));
             -- Quiet JRPG-style double keyline and corner inlays, contained inside the existing bubble padding.
@@ -868,10 +895,10 @@ local function render()
     if cfg.enabled and s.x>100 and s.y>100 and player_status()==0 and not history_open[1] and not options_open[1] then flush_conquest() end; for i=#active,1,-1 do if t-active[i].time>=active[i].duration then table.remove(active,i) end end
     if cfg.enabled and not quiet and s.x>100 and s.y>100 and (not event_status() or now()<testUntil) and not history_open[1] and not options_open[1] then local counts={top=0,speech=0,party=0,notice=0,battle=0,squad=0,xp=0}; for _,a in ipairs(active) do local l=lane(a.kind); counts[l]=counts[l]+1; draw(a,s.x,s.y,counts[l]); diag.drawn=diag.drawn+1 end end
     if history_open[1] then imgui.SetNextWindowSize({s.x*.80,s.y*.75},ImGuiCond_FirstUseEver); if imgui.Begin('XI: Echo - session history',history_open) then
-        local p=font(cfg.font*clamp(s.y/1080,.65,2)*.75); if imgui.Button('Close') then history_open[1]=false end; imgui.SameLine(); if imgui.Button('Clear') then history={} end; imgui.Separator();
-        for i=#history,1,-1 do local a=history[i]; wrap(a.stamp..'  ['..a.kind:upper()..'] '..a.raw); imgui.Separator() end; unfont(p) end; imgui.End() end
+        local p=font(cfg.font*clamp(s.y/1080,.65,2)*.75); imgui.PushStyleColor(ImGuiCol_Text,{.89,.78,.55,1}); wrap('VANA\'DIEL  /  SESSION LEDGER'); imgui.PopStyleColor(); wrap(tostring(#history)..' recorded messages'); if imgui.Button('Close') then history_open[1]=false end; imgui.SameLine(); if imgui.Button('Clear') then history={} end; imgui.Separator();
+        for i=#history,1,-1 do local a=history[i]; local c=colors[a.kind] or colors.system; imgui.PushStyleColor(ImGuiCol_Text,{c[1],c[2],c[3],1}); wrap(a.stamp..'  /  '..a.kind:upper()); imgui.PopStyleColor(); wrap(a.raw); imgui.Separator() end; unfont(p) end; imgui.End() end
     if options_open[1] then imgui.SetNextWindowSize({s.x*.46,s.y*.62},ImGuiCond_FirstUseEver); if imgui.Begin('XI: Echo - settings',options_open) then
-        local p=font(cfg.font*clamp(s.y/1080,.65,2)*.75); for _,k in ipairs({'enabled','hide','world','combat','compact','system','status','emotes'}) do if imgui.Button(k..': '..(cfg[k] and 'ON' or 'OFF')) then cfg[k]=not cfg[k]; save() end end
+        local p=font(cfg.font*clamp(s.y/1080,.65,2)*.75); imgui.PushStyleColor(ImGuiCol_Text,{.89,.78,.55,1}); wrap('ECHO  /  NOTIFICATION PREFERENCES'); imgui.PopStyleColor(); imgui.Separator(); local labels={enabled='Echo enabled',hide='Hide routed native chat',world='World messages',combat='Combat notices',compact='Compact layout',system='System messages',status='Status effects',emotes='Emotes'}; for _,k in ipairs({'enabled','hide','world','combat','compact','system','status','emotes'}) do imgui.PushStyleColor(ImGuiCol_Text,cfg[k] and {.37,.92,.80,1} or {.68,.74,.78,1}); if imgui.Button(labels[k]..'  /  '..(cfg[k] and 'ON' or 'OFF')..'##'..k) then cfg[k]=not cfg[k]; save() end; imgui.PopStyleColor() end; imgui.Separator(); imgui.PushStyleColor(ImGuiCol_Text,{.89,.78,.55,1}); wrap('DISPLAY  /  SIZE AND POSITION'); imgui.PopStyleColor();
         wrap('NPC dialogue is managed by Chronicle; unknown chat stays native.'); for _,v in ipairs({{'font',4},{'seconds',1},{'height',.2},{'battlex',3},{'battley',3}}) do local k=v[1]; imgui.TextUnformatted(k..': '..string.format('%.1f',cfg[k])); imgui.SameLine(); if imgui.Button('-##'..k) then cfg[k]=cfg[k]-v[2]; save() end; imgui.SameLine(); if imgui.Button('+##'..k) then cfg[k]=cfg[k]+v[2]; save() end end
         if imgui.Button('Close') then options_open[1]=false end; unfont(p) end; imgui.End() end
 end
@@ -887,7 +914,7 @@ ashita.events.register('command','echo_command',function(e)
     if not ({settings=true,history=true,test=true,clear=true,on=true,off=true,hide=true,world=true,combat=true,compact=true,strict=true,system=true,status=true,emotes=true,font=true,seconds=true,opacity=true,height=true,battlex=true,battley=true,reset=true,trace=true,diagnose=true,help=true})[k] then return end
     e.blocked=true;
     if k=='diagnose' then
-        local ok,st=pcall(player_status); local msg=('[Echo] v0.3.35 enabled=%s hide=%s ready=%s status=%s events=%d blocked=%d preblocked=%d frames=%d draws=%d fault=%s'):format(tostring(cfg.enabled),tostring(cfg.hide),tostring(render_ready),tostring(ok and st or 'unknown'),diag.events,diag.blocked,diag.preblocked,diag.render,diag.drawn,tostring(lastFault or 'none'));
+        local ok,st=pcall(player_status); local msg=('[Echo] v0.3.37 enabled=%s hide=%s ready=%s status=%s events=%d blocked=%d preblocked=%d frames=%d draws=%d fault=%s'):format(tostring(cfg.enabled),tostring(cfg.hide),tostring(render_ready),tostring(ok and st or 'unknown'),diag.events,diag.blocked,diag.preblocked,diag.render,diag.drawn,tostring(lastFault or 'none'));
         print(msg); pcall(function() local f=io.open(addon.path..'\\Echo-Diagnostics.log','w'); if f then f:write(msg..'\n'); f:close() end end); return
     end
     if k=='trace' then trace_known=v=='on'; print('[Echo] Known-notice trace '..(trace_known and 'ON' or 'OFF')); return end
