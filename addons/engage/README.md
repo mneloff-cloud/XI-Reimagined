@@ -15,10 +15,6 @@ If the scan works but a menu action does nothing, try the tCrossBar macro below.
 
 To stop it, type `/addon unload engage`. If your launcher loads it automatically, disable that entry before your next session.
 
-[![Combat targeting and command menu](../../docs/screenshots/combined/03-combat-target.png)](../../docs/screenshots/combined/03-combat-target.png)
-
-Here’s the selected target and command menu during a fight. Try the macro below to see how Engage picks a target. [View all 24 screenshots](../../docs/screenshots/README.md)
-
 ## Try one button first
 
 Once you've loaded Engage, make a tCrossBar button called **Attack**. The whole macro is `/attack`. You can also bind `/engage attack` directly. Try `/engage scan` in a safe area first to see what's nearby.
@@ -30,6 +26,10 @@ With the default settings, here's what happens when you press Attack.
 3. If that doesn't work, it looks for the nearest eligible living monster within 24 yalms, either unclaimed or claimed by your party. It checks the selected enemy's ID before attacking.
 
 In a crowd, pick the enemy yourself first. If you only want to assist on the party's battle target, an explicit `<bt>` prevents the nearest-enemy fallback. You can also turn that fallback off with `/engage nearest off`.
+
+[![Combat targeting and command menu](../../docs/screenshots/combined/03-combat-target.png)](../../docs/screenshots/combined/03-combat-target.png)
+
+Here’s the selected target and command menu during a fight. Try the macro above to see how Engage picks a target. [View all 24 screenshots](../../docs/screenshots/README.md)
 
 ## Put other actions on tCrossBar
 

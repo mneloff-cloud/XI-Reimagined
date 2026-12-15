@@ -6,6 +6,8 @@
 
 I can check all six party members, their jobs and their buffs from the main menu. [View all 24 screenshots](docs/screenshots/README.md)
 
+*These captures are from my own Forever setup. Some screens have changed since I recorded them.*
+
 I love Final Fantasy XI. I want to keep Vana'diel, its story, and the way combat works. What I want to change is how it feels to play from the couch.
 
 I play FFXI Forever Offline on a TV with a controller. When I press Attack, I want to get into the fight without cycling through targets. When someone in town tells me where to go next, I want to see their name, read what they're saying from across the room, and hear them speak. That's my idea of playing XI like a single-player Final Fantasy RPG.
@@ -63,11 +65,25 @@ Each of these can go on its own button, too.
 
 I choose the action. Engage helps with targeting and drawing my weapon where appropriate. TP, recasts, ammunition, and normal combat restrictions still apply. It leaves heals, buffs, and self-targeted actions alone and won't pick another enemy after a kill.
 
+[![Combat targeting and command menu](docs/screenshots/combined/03-combat-target.png)](docs/screenshots/combined/03-combat-target.png)
+
+*The target display and command menu during a fight.*
+
 ### Seeing what happened
 
 When Combo lands, I want it to look different from an ordinary hit. [Impact](addons/impact/README.md) gives critical hits, weapon skills, magic bursts, and skillchains their own colors and motion. Try `/impact test shock`, then use `/impact settings` to tone down anything that gets in the way.
 
+| Impact · Regular hit | Impact · Critical hit |
+|---|---|
+| [![Floating damage and victory feedback](docs/screenshots/impact/01-hit-and-victory.png)](docs/screenshots/impact/01-hit-and-victory.png) | [![Gold critical-hit feedback](docs/screenshots/impact/02-critical-hit.png)](docs/screenshots/impact/02-critical-hit.png) |
+
 After the fight, I want to see what I earned without digging through damage messages. [Echo](addons/echo/README.md) separates conversation, combat alerts, and status changes from things like XP, learned spells and abilities, loot, purchases, inventory updates, and system notices. My goal is to rarely need the chat log. I can still type slash commands, adjust `/xecho settings`, or check `/xecho history`. If messages go missing, `/xecho off` restores normal chat routing.
+
+Echo 0.3.35 gives party dialogue a dark teal panel and uses **Spoils of Battle** or **Adventure Rewards** to help me tell where rewards came from.
+
+| Echo · Party conversation | Echo · Victory and rewards |
+|---|---|
+| [![Party dialogue overlay during combat](docs/screenshots/echo/01-party-conversation.png)](docs/screenshots/echo/01-party-conversation.png) | [![Victory and adventure rewards with party chatter](docs/screenshots/echo/02-victory-and-rewards.png)](docs/screenshots/echo/02-victory-and-rewards.png) |
 
 ### Following the story
 
@@ -83,9 +99,21 @@ If I get an item but never see the notification, I use [Trace](addons/xitrace/RE
 
 I wanted opening the menu to feel like pulling up a party screen in a single-player Final Fantasy. With [Aether 0.7.3 Crystal](addons/aether/README.md), I can see faces, HP, MP, TP and available EXP from the couch while still using the game's menu controls. In combat there's a compact party HUD and a target display. `/aether exp` refreshes available squad information and `/aether gambits` opens the existing editor.
 
+| Aether · Solo menu | Party display in combat |
+|---|---|
+| [![Solo adventure dashboard](docs/screenshots/aether/02-solo-adventure.png)](docs/screenshots/aether/02-solo-adventure.png) | [![Full party HUD, Echo dialogue and in-game spell effects](docs/screenshots/combined/01-party-in-battle.png)](docs/screenshots/combined/01-party-in-battle.png) |
+
 I can now open the main menu out of combat and press **Y/Triangle** or type `/aether manage` to check a squad member’s gear or edit a saved Gambit rule. Choose **Save** to keep a draft. [Command Deck controls](addons/aether/README.md#command-deck-and-gambits) rely on Forever’s existing Squads and Gambits features.
 
-Echo 0.3.35 gives party dialogue a dark teal panel and uses **Spoils of Battle** or **Adventure Rewards** to help me tell where rewards came from.
+| Squad roster | Saved Gambit sets |
+|---|---|
+| [![Squad roster and selected member](docs/screenshots/aether/03-squad-roster.png)](docs/screenshots/aether/03-squad-roster.png) | [![Saved Gambit rule sets and assignments](docs/screenshots/aether/07-gambit-presets.png)](docs/screenshots/aether/07-gambit-presets.png) |
+
+### Browsing the XIRML menus
+
+| Equipment and inventory | Magic and spell selection |
+|---|---|
+| [![Themed equipment and inventory interface](docs/screenshots/xirml/01-equipment-and-inventory.png)](docs/screenshots/xirml/01-equipment-and-inventory.png) | [![Themed magic list and spell selection](docs/screenshots/xirml/03-magic-list.png)](docs/screenshots/xirml/03-magic-list.png) |
 
 The Forever menu contract fix finally got the core menus working for me. I've included it with the preview so you can apply it in one go. The latest Crystal layout, Echo rendering and public installer still need live testing. The nation/rank profile and a small coordinate readout remain unresolved.
 

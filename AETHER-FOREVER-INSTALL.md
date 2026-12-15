@@ -111,9 +111,29 @@ Turning XIRML chat off leaves the game's own chat and slash commands available t
 3. If the theme is missing, try `/xirml reload`, then `/xirml theme xi-aether`, then `/xirml chat off`. A working `/aether preview` only checks the overlay. Open real menus too. Use `/xirml edit` to position panels and `/aether width 72` to adjust party width.
 4. If chat goes missing, type `/xecho off` or `/addon unload echo`. For overlay problems try `/aether off` or `/addon unload aether`. If menus remain broken, restore the previous files below.
 
+### Compare your menus
+
+Open these screens in game and check that you can move the cursor, read each panel and back out. These captures show my setup before some later fixes. Select an image to see it full size.
+
+| Equipment and inventory | Status and job levels |
+|---|---|
+| [![Themed equipment and inventory interface](docs/screenshots/xirml/01-equipment-and-inventory.png)](docs/screenshots/xirml/01-equipment-and-inventory.png) | [![Themed status and job-level navigation](docs/screenshots/xirml/02-status-menu.png)](docs/screenshots/xirml/02-status-menu.png) |
+
+| Magic and spell selection | Items and descriptions |
+|---|---|
+| [![Themed magic list and spell selection](docs/screenshots/xirml/03-magic-list.png)](docs/screenshots/xirml/03-magic-list.png) | [![Themed inventory and item details](docs/screenshots/xirml/04-inventory.png)](docs/screenshots/xirml/04-inventory.png) |
+
+| Abilities and traits | Main menu with a full party |
+|---|---|
+| [![Themed ability and trait list](docs/screenshots/xirml/05-abilities.png)](docs/screenshots/xirml/05-abilities.png) | [![Adventure dashboard — six-member party, portraits, jobs, resources and buffs](docs/screenshots/aether/01-adventure-party.png)](docs/screenshots/aether/01-adventure-party.png) |
+
 ## Try the Command Deck
 
 With Forever’s Squads and Gambits available, open the native main menu outside combat. Press Y/Triangle or enter `/aether manage`. Check the roster and view gear first. Use A/Cross to confirm and B/Circle to return. Changes to a draft rule require **Save**. Refresh if a reply is missing. Try `/aether deck off` to disable the experimental controller bridge for this session. [All controls](addons/aether/README.md#command-deck-and-gambits). Crystal still needs live controller testing.
+
+| Choose a squad member | Open their commands |
+|---|---|
+| [![Squad roster and selected member](docs/screenshots/aether/03-squad-roster.png)](docs/screenshots/aether/03-squad-roster.png) | [![Squad member commands for equipment, Gambits, settings and jobs](docs/screenshots/aether/04-member-commands.png)](docs/screenshots/aether/04-member-commands.png) |
 
 ## Rollback
 

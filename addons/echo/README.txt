@@ -23,13 +23,23 @@ This keeps the 0.3.34 fixes. A notice can wait while I'm in a menu. When I close
 
 Preserves native slash commands, choices and unrecognized text where possible. See [version notes](README.txt) and [patch history](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/AETHER-ECHO-CHANGELOG.md).
 
-[![Victory and adventure rewards with party chatter](../../docs/screenshots/echo/02-victory-and-rewards.png)](../../docs/screenshots/echo/02-victory-and-rewards.png)
-
-The victory banner, party conversation and rewards each have their own space. [View all 24 screenshots](../../docs/screenshots/README.md)
-
 ## What's new in 0.3.35
 
 Matching dark teal party dialogue, crystal/gold trim, simpler speech headings, and context-aware `SPOILS OF BATTLE` / `ADVENTURE REWARDS` titles. The 0.3.34 notification routing and filters are retained: menu-deferred notices, separate banner/combat lanes and stale combat-action expiry. Aether is optional. The standalone ZIP contains only Echo.
+
+| Party chat during combat | Victory and party chatter |
+|---|---|
+| [![Party dialogue overlay during combat](../../docs/screenshots/echo/01-party-conversation.png)](../../docs/screenshots/echo/01-party-conversation.png) | [![Victory and adventure rewards with party chatter](../../docs/screenshots/echo/02-victory-and-rewards.png)](../../docs/screenshots/echo/02-victory-and-rewards.png) |
+
+### After the fight
+
+I can see the reward summary below the victory banner while the action finishes.
+
+| Loot summary | Rewards during spell effects |
+|---|---|
+| [![Adventure reward summary and victory banner](../../docs/screenshots/echo/03-loot-summary.png)](../../docs/screenshots/echo/03-loot-summary.png) | [![Party spell effects with victory and reward notices](../../docs/screenshots/combined/02-battle-victory.png)](../../docs/screenshots/combined/02-battle-victory.png) |
+
+[View all 24 screenshots](../../docs/screenshots/README.md)
 
 ## Commands
 

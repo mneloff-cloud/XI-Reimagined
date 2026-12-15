@@ -9,18 +9,51 @@ I wanted the main menu to feel like a real single-player Final Fantasy party scr
 3. **Each session:** [Start XIRML and Aether, then Echo if installed](../../AETHER-FOREVER-INSTALL.md#each-time-you-play). Disable HXUI if you see overlapping displays. Use `/aether status` and open the main menu to check the party panel. Other clients, resolutions and plugin revisions are unverified.
 4. **If something goes wrong:** Try `/aether off` for the overlay or `/xecho off` for chat. If menus still fail, close the game and [restore the installer backup](../../AETHER-FOREVER-INSTALL.md#rollback).
 
-[![Adventure dashboard — six-member party, portraits, jobs, resources and buffs](../../docs/screenshots/aether/01-adventure-party.png)](../../docs/screenshots/aether/01-adventure-party.png)
+### Checking your party
 
-I can check all six party members, their jobs and their buffs from the main menu. [View all 24 screenshots](../../docs/screenshots/README.md)
+| Full party | Solo |
+|---|---|
+| [![Adventure dashboard — six-member party, portraits, jobs, resources and buffs](../../docs/screenshots/aether/01-adventure-party.png)](../../docs/screenshots/aether/01-adventure-party.png) | [![Solo adventure dashboard](../../docs/screenshots/aether/02-solo-adventure.png)](../../docs/screenshots/aether/02-solo-adventure.png) |
+
+[View all 24 screenshots](../../docs/screenshots/README.md)
 
 ## Command Deck and Gambits
 
 The Deck uses Forever’s existing Squads and Gambits commands. It needs those features on your server. The original editors stay available.
 
-1. Open the native main menu out of combat. I use Start. Press **Y/Triangle** or enter `/aether manage`. Try viewing a member’s gear first.
-2. Use Up/Down to move through the five visible rows and wrap around. Left/Right jump pages. Use A/Cross to confirm and B/Circle to go back. Controller mappings can differ. Try `/aether deck swap` if DirectInput confirm and cancel are reversed.
-3. Choose a member and category. You can manage supported gear, jobs, character and combat settings, and saved Gambit sets. Edit, duplicate or reorder a rule, review it, then choose **Save**. Refresh before retrying if the server doesn't reply. For advanced rule creation use the original editor via `/aether gambits`.
-4. Use `/aether deck off` to disable the experimental controller bridge for the session. The normal menu still works.
+### Choose a squad member
+
+Open the native main menu out of combat. I use Start. Press **Y/Triangle** or enter `/aether manage`. Try viewing a member’s gear first.
+
+Use Up/Down to move through the five visible rows and wrap around. Left/Right jump pages. Use A/Cross to confirm and B/Circle to go back. Controller mappings can differ. Try `/aether deck swap` if DirectInput confirm and cancel are reversed.
+
+| Select a member | Choose a command |
+|---|---|
+| [![Squad roster and selected member](../../docs/screenshots/aether/03-squad-roster.png)](../../docs/screenshots/aether/03-squad-roster.png) | [![Squad member commands for equipment, Gambits, settings and jobs](../../docs/screenshots/aether/04-member-commands.png)](../../docs/screenshots/aether/04-member-commands.png) |
+
+### Check their equipment
+
+Choose Equipment, select a slot and review the available items. You can also manage supported jobs and character or combat settings from the member menu.
+
+| Equipment slots | Available items |
+|---|---|
+| [![Squad equipment slots](../../docs/screenshots/aether/05-squad-equipment.png)](../../docs/screenshots/aether/05-squad-equipment.png) | [![Choose equipment for a squad member](../../docs/screenshots/aether/06-equipment-selection.png)](../../docs/screenshots/aether/06-equipment-selection.png) |
+
+### Work with saved Gambits
+
+Choose Gambits, pick a saved set and decide whether to edit it or assign it to a member.
+
+| Saved sets and assignments | Actions for the selected set |
+|---|---|
+| [![Saved Gambit rule sets and assignments](../../docs/screenshots/aether/07-gambit-presets.png)](../../docs/screenshots/aether/07-gambit-presets.png) | [![Edit or assign a saved Gambit set](../../docs/screenshots/aether/08-gambit-set-actions.png)](../../docs/screenshots/aether/08-gambit-set-actions.png) |
+
+Edit, duplicate or reorder a rule. Review the conditions, then choose **Save**. Refresh before retrying if the server doesn’t reply. For advanced rule creation, open the original editor with `/aether gambits`.
+
+| Healing and revival rules | Status removal rules |
+|---|---|
+| [![Healing and revival Gambit rules](../../docs/screenshots/aether/09-gambit-healing-rules.png)](../../docs/screenshots/aether/09-gambit-healing-rules.png) | [![Status-removal Gambit rules](../../docs/screenshots/aether/10-gambit-status-rules.png)](../../docs/screenshots/aether/10-gambit-status-rules.png) |
+
+Use `/aether deck off` to disable the experimental controller bridge for the session. The normal menu still works.
 
 **Echo is separate.** Crystal defaults to native chat for Echo compatibility. For XIRML chat without Echo, enter `/aether echo off` and then select your XIRML chat settings. For the optional experimental menu file profile, see the [alternate DAT notes](../../ALTERNATE-DAT-TEST.txt).
 

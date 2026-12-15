@@ -19,9 +19,17 @@ After loading Impact, try `/impact test shock` and open `/impact settings`. Star
 
 Combat should feel satisfying without filling the screen with a damage meter. Personal hits, criticals, weapon skills, magic bursts, skillchains, ranged hits, healing and defensive results get differentiated text and animation. Shock adds short impulses rather than camera shake or new layers. See [current test notes](README.txt).
 
-[![Gold critical-hit feedback](../../docs/screenshots/impact/02-critical-hit.png)](../../docs/screenshots/impact/02-critical-hit.png)
+### Reading a hit
 
-A critical hit stands out in gold so I can spot it during the fight. [View all 24 screenshots](../../docs/screenshots/README.md)
+| Regular damage in white | Critical damage in gold |
+|---|---|
+| [![Floating damage and victory feedback](../../docs/screenshots/impact/01-hit-and-victory.png)](../../docs/screenshots/impact/01-hit-and-victory.png) | [![Gold critical-hit feedback](../../docs/screenshots/impact/02-critical-hit.png)](../../docs/screenshots/impact/02-critical-hit.png) |
+
+When a critical hit ends a fight, I can still see the damage above Echo’s victory and reward messages.
+
+[![Critical damage alongside Echo victory and rewards](../../docs/screenshots/impact/03-critical-and-victory.png)](../../docs/screenshots/impact/03-critical-and-victory.png)
+
+[View all 24 screenshots](../../docs/screenshots/README.md)
 
 ## Commands
 
