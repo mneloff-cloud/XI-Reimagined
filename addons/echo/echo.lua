@@ -1,5 +1,5 @@
 -- XI: Echo - transient chat and notifications; no command or packet injection.
-addon.name='echo'; addon.author='Matt and Asher'; addon.version='0.3.34';
+addon.name='echo'; addon.author='Matt and Asher'; addon.version='0.3.35';
 addon.desc='TV-friendly speech bubbles, notices and hidden chat history.';
 require('common'); local imgui=require('imgui'); local settings=require('settings'); local bit=require('bit');
 local defaults=T{enabled=true,hide=true,world=true,font=36,seconds=5,opacity=.96,combat=false,strict=false,height=1.8,system=false,status=false,emotes=false,compact=true,battlex=35,battley=48};
@@ -803,12 +803,12 @@ local function draw(a,sw,sh,slot)
     local flags=bit.bor(ImGuiWindowFlags_NoTitleBar,ImGuiWindowFlags_NoResize,ImGuiWindowFlags_NoMove,ImGuiWindowFlags_NoSavedSettings,ImGuiWindowFlags_NoFocusOnAppearing,ImGuiWindowFlags_NoInputs,ImGuiWindowFlags_AlwaysAutoResize,ImGuiWindowFlags_NoCollapse,ImGuiWindowFlags_NoScrollbar);
     imgui.SetNextWindowPos({x,y},ImGuiCond_Always,pivot); imgui.SetNextWindowSize({w,0},ImGuiCond_Always);
     imgui.PushStyleVar(ImGuiStyleVar_WindowPadding,{(small and 8 or (l=='party' or a.kind=='shout') and 13 or 18)*sc,(small and 4 or (l=='party' or a.kind=='shout') and 8 or 12)*sc}); imgui.PushStyleVar(ImGuiStyleVar_WindowRounding,(a.kind=='shout' and 1 or l=='party' and 3 or 7)*sc); imgui.PushStyleVar(ImGuiStyleVar_WindowBorderSize,(l=='party' or a.kind=='shout') and 2.5*sc or 1.5*sc);
-    local bg=l=='party' and {.025,.15,.14,cfg.opacity*fade} or a.kind=='shout' and {.19,.105,.025,cfg.opacity*fade} or {.035,.055,.09,cfg.opacity*fade};
+    local bg=l=='party' and {.025,.105,.115,cfg.opacity*fade} or a.kind=='shout' and {.19,.105,.025,cfg.opacity*fade} or {.035,.055,.09,cfg.opacity*fade};
     imgui.PushStyleColor(ImGuiCol_WindowBg,bg); imgui.PushStyleColor(ImGuiCol_Border,rgba(c,fade*.75));
     if imgui.Begin('##echo_'..a.id,nil,flags) then
         local p=font(px*.78,true); imgui.PushStyleColor(ImGuiCol_Text,rgba(c,fade));
         local heading=l=='party' and ('PARTY  /  '..(a.name or 'Member')) or a.kind=='shout' and ('SHOUT  /  '..(a.name or 'Announcement')) or a.name and (a.name..'  |  '..a.kind:upper()) or a.kind:upper();
-        local labeled=not small or a.kind=='reward' or a.kind=='error' or a.kind=='defeat'; if a.kind=='reward' then heading='REWARDS' elseif a.kind=='defeat' then heading='VICTORY' elseif a.kind=='error' then heading='NOTICE' end; if labeled then wrap(heading) end; imgui.PopStyleColor(); unfont(p); if labeled then imgui.Separator() end;
+        local labeled=not small or a.kind=='reward' or a.kind=='error' or a.kind=='defeat'; if a.kind=='reward' then local rewardText=tostring(a.text or ''):lower(); heading=(rewardText:find('treasure pool',1,true) or rewardText:find('monster was concealing',1,true)) and 'SPOILS OF BATTLE' or 'ADVENTURE REWARDS' elseif a.kind=='defeat' then heading='VICTORY' elseif a.kind=='error' then heading='NOTICE' elseif l=='speech' and a.name then heading=a.name end; if labeled then wrap(heading) end; imgui.PopStyleColor(); unfont(p); if labeled then imgui.Separator() end;
         p=font(px); imgui.PushStyleColor(ImGuiCol_Text,l=='xp' and rgba(c,fade) or {.98,.98,.96,fade}); local display=a.display or a.text; if #display>220 then local n=220; while n>1 and display:byte(n+1) and display:byte(n+1)>=128 and display:byte(n+1)<192 do n=n-1 end; display=display:sub(1,n)..' ...' end; wrap(display); imgui.PopStyleColor(); unfont(p);
         if ax and ay and pivot[2]==1 and l=='speech' then local q=font(20*sc); imgui.PushStyleColor(ImGuiCol_Text,rgba(c,fade)); imgui.TextUnformatted('▼'); imgui.PopStyleColor(); unfont(q) end
         -- Optional decoration only. No changes to routing, filtering, timing or text layout.
@@ -839,6 +839,8 @@ local function draw(a,sw,sh,slot)
             end
             if not small and dl.AddTriangleFilled then
                 local dx,dy=lx+lw-9*k,ly+9*k;
+                stroke(lx+lw-30*k,ly+3*k,lx+lw-12*k,ly+4*k,{.89,.78,.55,fade*.62});
+                stroke(lx+lw-5*k,ly+12*k,lx+lw-4*k,ly+21*k,{.89,.78,.55,fade*.46});
                 dl:AddTriangleFilled({dx,dy-3*k},{dx-2*k,dy},{dx,dy+3*k},real_imgui.GetColorU32(accent));
                 dl:AddTriangleFilled({dx,dy-3*k},{dx+2*k,dy},{dx,dy+3*k},real_imgui.GetColorU32({.89,.78,.55,fade*.8}));
             end
@@ -885,7 +887,7 @@ ashita.events.register('command','echo_command',function(e)
     if not ({settings=true,history=true,test=true,clear=true,on=true,off=true,hide=true,world=true,combat=true,compact=true,strict=true,system=true,status=true,emotes=true,font=true,seconds=true,opacity=true,height=true,battlex=true,battley=true,reset=true,trace=true,diagnose=true,help=true})[k] then return end
     e.blocked=true;
     if k=='diagnose' then
-        local ok,st=pcall(player_status); local msg=('[Echo] v0.3.34 enabled=%s hide=%s ready=%s status=%s events=%d blocked=%d preblocked=%d frames=%d draws=%d fault=%s'):format(tostring(cfg.enabled),tostring(cfg.hide),tostring(render_ready),tostring(ok and st or 'unknown'),diag.events,diag.blocked,diag.preblocked,diag.render,diag.drawn,tostring(lastFault or 'none'));
+        local ok,st=pcall(player_status); local msg=('[Echo] v0.3.35 enabled=%s hide=%s ready=%s status=%s events=%d blocked=%d preblocked=%d frames=%d draws=%d fault=%s'):format(tostring(cfg.enabled),tostring(cfg.hide),tostring(render_ready),tostring(ok and st or 'unknown'),diag.events,diag.blocked,diag.preblocked,diag.render,diag.drawn,tostring(lastFault or 'none'));
         print(msg); pcall(function() local f=io.open(addon.path..'\\Echo-Diagnostics.log','w'); if f then f:write(msg..'\n'); f:close() end end); return
     end
     if k=='trace' then trace_known=v=='on'; print('[Echo] Known-notice trace '..(trace_known and 'ON' or 'OFF')); return end

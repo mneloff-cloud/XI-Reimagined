@@ -1,6 +1,6 @@
--- XI: Aether 0.6.3 - Serenity | Minzara & Asher
--- Passive party companion for XIRML. No input hooks, packet injection or memory writes.
-addon.name='aether'; addon.author='Minzara and Asher'; addon.version='0.6.3';
+-- XI: Aether 0.7.3 - Crystal / Command Deck | Minzara & Asher
+-- XIRML party companion; optional controller management module. No packet injection or memory writes.
+addon.name='aether'; addon.author='Minzara and Asher'; addon.version='0.7.3';
 addon.desc='Single-player party menu presentation for XI Forever.';
 require('common');
 local imgui=require('imgui'); local bit=require('bit'); local settings=require('settings');
@@ -391,6 +391,29 @@ local function portraitPixels(m)
 end
 local function releaseTextures() pixels={}; pixelErrors={} end
 local function u(c) return imgui.GetColorU32(c) end
+local bridge;
+local function bridgeReady()
+    if not cfg.enabled or suppressed or inbattle or not sq.owner or #roster==0 then return false end
+    return ismain(readmenu())
+end
+local function bridgeInit()
+    local ok,result=pcall(function()
+        local module=assert(loadfile(addon.path..'\\controller_bridge.lua'))();
+        return module.new({now=now,owner=function() return sq.owner end,ready=bridgeReady,log=menuLog,
+            typing=function()
+                local chat=AshitaCore:GetChatManager(); local v=get(chat,'IsInputOpen');
+                return v==true or (tonumber(v) or 0)~=0 or now()-sq.lastChat<3 or now()-sq.lastSend<3
+            end,
+            send=function(cmd) sq.lastSend=now(); sq.lastCommand=cmd; AshitaCore:GetChatManager():QueueCommand(1,cmd) end,
+            external=function(cmd) suppressed=true; live=false; AshitaCore:GetChatManager():QueueCommand(-1,cmd) end});
+    end);
+    if ok then bridge=result else menuLog('Command Deck unavailable: '..tostring(result)); say('Command Deck unavailable; normal menu unchanged.') end
+end
+local function bridgeSafe(method,...)
+    if not bridge then return end
+    local ok,err=pcall(bridge[method],bridge,...);
+    if not ok then pcall(bridge.close,bridge); bridge.enabled=false; menuLog('Command Deck error: '..tostring(err)); say('Command Deck disabled safely; normal menu unchanged.') end
+end
 local function renderer(sw,sh,mode,people)
     local flags=bit.bor(ImGuiWindowFlags_NoTitleBar,ImGuiWindowFlags_NoResize,ImGuiWindowFlags_NoMove,ImGuiWindowFlags_NoSavedSettings,ImGuiWindowFlags_NoFocusOnAppearing,ImGuiWindowFlags_NoInputs,ImGuiWindowFlags_NoCollapse,ImGuiWindowFlags_NoScrollbar,ImGuiWindowFlags_NoBackground);
     imgui.SetNextWindowPos({0,0},ImGuiCond_Always); imgui.SetNextWindowSize({sw,sh},ImGuiCond_Always);
@@ -613,23 +636,23 @@ local function renderer(sw,sh,mode,people)
                 if bottom-dock>64 then text(rail+14,dock+20,'VANA’DIEL',22,C.gold); text(rail+14,dock+48,'PARTY MANAGEMENT',15,C.dim); end
             end
         end
+        if mode=='party' and bridge and bridge.active then
+            local good,why=pcall(bridge.draw,bridge,{rect=rect,text=text,fit=fit,diamond=diamond,corner=corner,portrait=portrait,C=C,width=ww*clamp(tonumber(cfg.width) or .725,.52,.84),hh=hh,people=people});
+            if good then return end
+            bridgeSafe('close'); bridge.enabled=false; menuLog('Command Deck drawing failed: '..tostring(why));
+        end
         rect(pad,top,width-pad*2,2,C.gold,1); rect(pad,top,3,bottom-top,C.teal,1);
         local cx=47; local cy=48; poly({cx,cy-25},{cx-13,cy},{cx,cy+24},{.17,.55,.57,1}); poly({cx,cy-25},{cx+13,cy},{cx,cy+24},{.58,.89,.84,1});
-        text(70,18,'A E T H E R',39,C.gold); text(72,64,'V A N A D I E L   /   A D V E N T U R E',16,C.teal);
+        text(70,18,'ADVENTURE',36,C.gold); text(72,64,"VANA'DIEL  /  PARTY",18,C.teal);
         -- Inlaid gold keyline, faceted corners and understated ornament across the header.
-        local ornamentX=width*.50;
         if width>720 then
-            line(ornamentX-62,46,49,{.30,.45,.46,1}); line(ornamentX+13,46,49,{.30,.45,.46,1});
-            poly({ornamentX,34},{ornamentX-9,46},{ornamentX,58},C.teal);
-            poly({ornamentX,34},{ornamentX+9,46},{ornamentX,58},C.gold);
-            for _,dir in ipairs({-1,1}) do
-                for i=1,3 do
-                    local xx=ornamentX+dir*(18+i*13);
-                    diamond(xx,46,math.max(2,5-i),{.31,.48,.49,1},C.gold);
-                end
-                line(ornamentX+dir*76-(dir<0 and 32 or 0),46,32,{.38,.48,.44,1});
-            end
-            -- Ornament only; the roster heading below already describes the party.
+            local mx=width*.43; local mw=width*.35;
+            rect(mx,25,mw,52,{.040,.079,.104,1},5); rect(mx+1,25,mw-2,1,C.gold); rect(mx+1,75,mw-2,1,C.line);
+            local readyCount=0; for _,m in ipairs(people) do if m.tp and m.tp>=1000 then readyCount=readyCount+1 end end
+            diamond(mx+16,40,6,C.teal,C.gold);
+            local hpText=partyHP and ('PARTY HEALTH  '..partyHP..'%') or 'PARTY HEALTH  —';
+            text(mx+30,31,hpText,fit(hpText,mw-36,20,12),C.gold);
+            text(mx+30,54,'WEAPON SKILL READY  '..readyCount,fit('WEAPON SKILL READY  '..readyCount,mw-36,17,11),C.teal);
         end
         -- Inset frame corners and fine secondary keylines.
         for _,xx in ipairs({pad+6,width-pad-24}) do
@@ -725,34 +748,51 @@ local function renderer(sw,sh,mode,people)
                 end
             else local cx=x+cw*.5; local cy=y+ch*.5; poly({cx,cy-19},{cx-12,cy},{cx,cy+19},{.12,.22,.27,1}); poly({cx,cy-19},{cx+12,cy},{cx,cy+19},{.18,.30,.33,1}); text(x+18,y+ch-31,'OPEN PARTY SLOT  /  0'..k,14,C.dim) end
         end
-        local endcards=y0+3*ch+2*gap; local fy=hh-43;
+        local endcards=y0+3*ch+2*gap; local fy=bottom-39;
         if fy-endcards>27 then
-            local bandh=math.min(30,fy-endcards-12); rect(28,endcards+8,width-56,bandh,{.065,.10,.125,1},4);
-            local stats=(profile.attack and profile.defense) and ('PLAYER ATK '..profile.attack..'  /  DEF '..profile.defense) or 'PLAYER STATS / NO DATA';
-            text(40,endcards+12,stats,fit(stats,width*.42,17,11),C.gold);
-            if width>=720 then
-                local rp=profile.rankpoints and ('Rank points: '..tostring(profile.rankpoints)) or 'Rank points unavailable';
-                text(width*.46,endcards+12,rp,fit(rp,width*.25,17,10),C.gold);
-                text(width*.74,endcards+12,'Gambits: /gambits',fit('Gambits: /gambits',width*.22,16,10),C.teal);
+            local sx=28; local bandw=width-56; local bandh=math.min(37,fy-endcards-7); local by=endcards+3;
+            rect(sx,by,bandw,bandh,{.065,.10,.125,1},4); line(sx+2,by,bandw-4,C.line);
+            local seg=bandw/3;
+            local vals={
+                (profile.attack and profile.defense) and ('ATK '..profile.attack..'   DEF '..profile.defense) or 'Unavailable',
+                profile.rankpoints and tostring(profile.rankpoints) or 'Unavailable',
+                (profile.xp and profile.needed and profile.needed>0) and (tostring(math.max(0,profile.needed-profile.xp))..' EXP') or 'Unavailable'
+            };
+            local labels={'COMBAT STATS','RANK POINTS','TO NEXT LEVEL'};
+            for i=1,3 do local xx=sx+(i-1)*seg+10;
+                if i>1 then rect(xx-10,by+5,1,bandh-10,C.line) end
+                text(xx,by+2,labels[i],fit(labels[i],seg-20,15,11),C.dim);
+                text(xx,by+15,vals[i],fit(vals[i],seg-20,22,12),C.gold);
             end
         end
-        line(28,fy-5,width-56,C.line); text(28,fy,'XI REIMAGINED  /  SERENITY',18,C.gold);
-        if mode=='preview' then text(width-220,fy,'SAMPLE PARTY',16,C.dim)
-        elseif profile.xp and profile.needed and profile.needed>0 and width>=720 then
-            local lead='Next level: '..tostring(math.max(0,profile.needed-profile.xp))..' EXP left';
-            text(width-280,fy,lead,fit(lead,246,19,12),C.gold);
+        -- Inset the shortcut beyond both outer corner ornaments. It is a footer action,
+        -- not another frame; keep the bottom gold keyline and native rail unobstructed.
+        local bx=pad+30; local bw=width-2*bx; local bh=27;
+        if bw>100 then
+            rect(bx,fy,bw,bh,{.075,.14,.18,1},3);
+            rect(bx+1,fy,bw-2,1,{.42,.56,.54,1});
+            rect(bx+1,fy+bh-1,bw-2,1,C.line);
+            if bridge and bridge.enabled then
+                local kw=math.min(161,bw*.30);
+                rect(bx+5,fy+3,kw,bh-6,{.12,.25,.28,1},3);
+                text(bx+11,fy+3,'Y / TRIANGLE',fit('Y / TRIANGLE',kw-12,20,12),C.teal);
+                diamond(bx+kw+17,fy+bh*.5,5,C.teal,C.gold);
+                local hint='Squad Management';
+                text(bx+kw+29,fy+1,hint,fit(hint,bw-kw-39,25,15),C.text);
+            else text(bx+10,fy+2,'Gambits: /gambits',22,C.text) end
         end
+
     end);
     imgui.End(); imgui.PopStyleVar(2);
     if not ok then error(err) end
 end
 ashita.events.register('load','aether_load',function()
-    cfg=settings.load(cfg); if cfg.layoutVersion~=7 then cfg.width=.725; cfg.dock=100; cfg.dim=0; cfg.auto=true; cfg.enabled=true; cfg.battle=true; cfg.layoutVersion=7; save(); end; init(); echoCompatAt=now()+2; echoCompatDone=false; menuLog('Serenity 0.6.3 signature='..tostring(sig),true); say('Serenity 0.6.3 loaded. /aether preview or /aether help.');
+    cfg=settings.load(cfg); if cfg.layoutVersion~=7 then cfg.width=.725; cfg.dock=100; cfg.dim=0; cfg.auto=true; cfg.enabled=true; cfg.battle=true; cfg.layoutVersion=7; save(); end; init(); bridgeInit(); echoCompatAt=now()+2; echoCompatDone=false; menuLog('Command Deck 0.7.3 signature='..tostring(sig),true); say('Command Deck 0.7.3 loaded. Y/Triangle in the main menu opens Squad.');
     if sig==0 then say('Main-menu signature unavailable. Use /aether open or /aether preview.'); end
 end);
 ashita.events.register('unload','aether_unload',function() releaseTextures(); if gdip and gdipToken then pcall(function() gdip.GdiplusShutdown(gdipToken[0]) end); gdipToken=nil; gdip=nil end; save() end);
 ashita.events.register('d3d_present','aether_render',function()
-    if not cfg.enabled then return end
+    if not cfg.enabled then bridgeSafe('close'); return end
     local ok,err=pcall(function()
         local t=now();
         if not echoCompatDone and echoCompatAt and t>=echoCompatAt then
@@ -766,20 +806,29 @@ ashita.events.register('d3d_present','aether_render',function()
         if preview and t>=previewUntil then preview=false end
         local full=live or (cfg.auto and not suppressed and ismain(menu));
         local mode=preview and 'preview' or (full and #roster>0 and 'party') or ((not full) and cfg.battle and inbattle and #roster>0 and 'battle') or ((not full) and #roster>0 and (isaction(menu) or t<actionUntil or subtarget) and 'field') or ((not full) and cfg.target~=false and targetInfo and 'target');
-        if mode=='party' then squadTick(t) end
+        if bridge and bridge.active then bridgeSafe('tick') end
+        if mode=='party' and not (bridge and bridge.active) then squadTick(t) end
         if not mode then return end; local ds=imgui.GetIO().DisplaySize; if ds.x<640 or ds.y<420 then return end
         renderer(ds.x,ds.y,mode,mode=='preview' and sample() or roster);
     end);
     if not ok and not err_once then err_once=true; cfg.enabled=false; say('Overlay disabled safely: '..tostring(err)..' | /aether on to retry.'); end
 end);
-ashita.events.register('text_in','aether_squad_xp',squadText);
+ashita.events.register('text_in','aether_squad_xp',function(e) bridgeSafe('text',e); squadText(e) end);
+ashita.events.register('xinput_button','aether_deck_xinput',function(e) bridgeSafe('button','x',e) end);
+ashita.events.register('dinput_button','aether_deck_dinput',function(e) bridgeSafe('button','d',e) end);
 ashita.events.register('command','aether_command',function(e)
+    bridgeSafe('chat',e.command);
     if type(e.command)=='string' and e.command:lower():match('^/say%s') then sq.lastChat=now() end
     local a=e.command:args(); if not a[1] or a[1]:lower()~='/aether' then return end; e.blocked=true;
     local c=(a[2] or 'help'):lower(); local v=(a[3] or ''):lower();
-    if c=='preview' then preview=not preview; previewUntil=now()+20; live=false; cfg.enabled=true; err_once=false;
+    if c=='manage' then
+        if bridge then if bridge.active then bridgeSafe('close') elseif bridgeReady() then bridgeSafe('open') else say('Open your native main menu while out of combat first.') end else say('Command Deck module unavailable.') end
+    elseif c=='deck' then
+        if bridge then if v=='off' then bridgeSafe('close'); bridge.enabled=false elseif v=='on' then bridge.enabled=true elseif v=='swap' then bridge.swap=not bridge.swap; say('DirectInput confirm/cancel swapped: '..tostring(bridge.swap)) end end
+    elseif c=='nav' then if bridge and bridge.active and ({up=true,down=true,left=true,right=true,ok=true,back=true})[v] then bridgeSafe('input',v) end
+    elseif c=='preview' then preview=not preview; previewUntil=now()+20; live=false; cfg.enabled=true; err_once=false;
     elseif c=='open' then live=true; suppressed=false; preview=false; cfg.enabled=true; err_once=false;
-    elseif c=='close' then preview=false; live=false; suppressed=true;
+    elseif c=='close' then bridgeSafe('close'); preview=false; live=false; suppressed=true;
     elseif c=='on' or c=='off' then cfg.enabled=c=='on'; preview=false; live=false; err_once=false; save();
     elseif c=='auto' or c=='trace' or c=='battle' or c=='target' then if v=='on' or v=='off' then cfg[c]=v=='on'; save(); say(c..': '..v); else say(c..': '..tostring(cfg[c])); end
     elseif c=='width' then local w=tonumber(v); if w then cfg.width=clamp(w/100,.52,.84); save() end; say('Width: '..math.floor(cfg.width*100)..'%');
@@ -801,5 +850,5 @@ ashita.events.register('command','aether_command',function(e)
         local ok=pcall(function() AshitaCore:GetChatManager():QueueCommand(-1,'/gambits') end);
         if not ok then say('Open the existing editor with /gambits.') end
     elseif c=='squad' then say('Use the existing Squads menu for management. !squad calls your mates; Aether does not issue that command automatically.');
-    else say('/aether preview | open | close | on | off | auto on/off | width 52-84 | dock 50-100 | dim 0-35 | trace on/off | portraits | face | echo on/off | status | battle on/off | target on/off | exp | gambits | squad'); end
+    else say('/aether manage | deck on/off/swap | nav up/down/left/right/ok/back | preview | open | close | on | off | auto on/off | width 52-84 | dock 50-100 | dim 0-35 | trace on/off | portraits | face | echo on/off | status | battle on/off | target on/off | exp | gambits | squad'); end
 end);

@@ -20,9 +20,11 @@ If you’re reading this on Windows, you can open any README.md file with Notepa
 
 [Jump to installation](#installation) · [Aether and XIRML walkthrough](AETHER-FOREVER-INSTALL.md) · [Voices walkthrough](addons/xivoices/README.md#start-here-on-windows)
 
-- [All seven add-ons](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Serenity-dev.zip) for a fresh setup. Install only the ones you want.
-- [Aether 0.6.3 + Echo 0.3.34 for Forever](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Aether-0.6.3-Echo-0.3.34-dev.zip) if you're updating. This has the cumulative XIRML fix, theme, templates, portrait tools and rollback script. Skip the old patches.
-- [Echo 0.3.34 alone](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Echo-0.3.34-dev.zip) if you just want chat and notification changes. Copy the extracted `echo` folder into `Ashita/addons`. [Other individual downloads](https://github.com/mneloff-cloud/XI-Reimagined/releases).
+- [All seven add-ons](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Crystal-dev.zip) for a fresh setup. Install only the ones you want.
+- [Aether 0.7.3 Crystal for Forever](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.3-Crystal-Public.zip) with the Command Deck for Squads and Gambits. Install Echo separately. This has the cumulative XIRML fix, theme, templates, portrait tools and rollback script. Skip the old patches.
+- [Echo 0.3.35 Vana’diel](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Echo-0.3.35-Vanadiel-Public.zip) if you just want chat and notification changes. Copy the extracted `echo` folder into `Ashita/addons`. [Other individual downloads](https://github.com/mneloff-cloud/XI-Reimagined/releases).
+
+- [Experimental alternate DAT test](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.3-Alternate-DAT-Experimental.zip) for the specific 4,283,184-byte menu file only. [Read the test instructions](ALTERNATE-DAT-TEST.txt) before trying it. The regular Crystal package also includes this optional tool.
 
 **[Download Voices alone](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XIVoices-0.6.2-dev.zip) · [Windows setup and first voice test](addons/xivoices/README.md#start-here-on-windows)**
 
@@ -34,10 +36,10 @@ Run `SETUP-VOICES.cmd` once. Each time you play, open `START-VOICES-Q4-LATENCY.c
 
 | Add-on | Current development version | Purpose |
 |---|---|---|
-| [Aether](addons/aether/README.md) | 0.6.3 Serenity | Party menus and combat HUD for compatible Forever XIRML setups |
+| [Aether](addons/aether/README.md) | 0.7.3 Crystal | Squad Management, Gambits, party menus and combat HUD for compatible Forever XIRML setups |
 | [Chronicle](addons/chronicle/README.md) | 0.6.5 | Large JRPG-style dialogue and cinematic presentation |
 | [Impact](addons/impact/README.md) | 0.4.20 Shock | Modern animated damage, weapon skills, and combat feedback |
-| [Echo](addons/echo/README.md) | 0.3.34 | Cleaner chat, combat, progression and system notifications |
+| [Echo](addons/echo/README.md) | 0.3.35 | Cleaner chat, combat, progression and system notifications |
 | [Engage](addons/engage/README.md) | 0.2.0 | Attack or use an offensive action without manually cycling targets |
 | [Voices](addons/xivoices/README.md) | Lua 0.5.0 / Q4 0.6.2 / Precache 0.1.0 | Local NPC voices, stable casting, compressed audio and background precaching |
 | [Trace](addons/xitrace/README.md) | 0.1.2 | Optional diagnostics for development and bug reports |
@@ -79,15 +81,19 @@ If I get an item but never see the notification, I use [Trace](addons/xitrace/RE
 
 ### Checking the party with Aether
 
-I wanted opening the menu to feel like pulling up a party screen in a single-player Final Fantasy. With [Aether 0.6.3 Serenity](addons/aether/README.md), I can see faces, HP, MP, TP and available EXP from the couch while still using the game's menu controls. In combat there's a compact party HUD and a target display. `/aether exp` refreshes available squad information and `/aether gambits` opens the existing editor.
+I wanted opening the menu to feel like pulling up a party screen in a single-player Final Fantasy. With [Aether 0.7.3 Crystal](addons/aether/README.md), I can see faces, HP, MP, TP and available EXP from the couch while still using the game's menu controls. In combat there's a compact party HUD and a target display. `/aether exp` refreshes available squad information and `/aether gambits` opens the existing editor.
 
-The Forever menu contract fix finally got the core menus working for me. I've included it with the preview so you can apply it in one go. The latest Serenity layout, Echo rendering and public installer still need live testing. The nation/rank profile and a small coordinate readout remain unresolved.
+I can now open the main menu out of combat and press **Y/Triangle** or type `/aether manage` to check a squad member’s gear or edit a saved Gambit rule. Choose **Save** to keep a draft. [Command Deck controls](addons/aether/README.md#command-deck-and-gambits) rely on Forever’s existing Squads and Gambits features.
+
+Echo 0.3.35 gives party dialogue a dark teal panel and uses **Spoils of Battle** or **Adventure Rewards** to help me tell where rewards came from.
+
+The Forever menu contract fix finally got the core menus working for me. I've included it with the preview so you can apply it in one go. The latest Crystal layout, Echo rendering and public installer still need live testing. The nation/rank profile and a small coordinate readout remain unresolved.
 
 ## Installation
 
 ### Choose your setup
 
-- **Aether and Echo together** — [Follow the Forever guide](AETHER-FOREVER-INSTALL.md). You need the XIRML plugin and Python. The installer handles both add-ons. Skip the manual folder copy for these two.
+- **Aether Crystal** — [Follow the Forever guide](AETHER-FOREVER-INSTALL.md). You need the XIRML plugin and Python. The installer only handles Aether. To update Echo too, copy its folder separately using the steps below.
 - **Voices** — [Follow the Windows guide](addons/xivoices/README.md#start-here-on-windows). You need 64-bit Python 3.11, Git for Windows and a separate voice window running while you play.
 - **Chronicle, Impact, Engage, standalone Echo or Trace** — Use the steps below. You can skip Python and XIRML for these.
 
@@ -104,11 +110,11 @@ Launch Forever and log in. Type **one command at a time in game chat**, pressing
 | Download | Load in this order | First check |
 |---|---|---|
 | [Voices](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XIVoices-0.6.2-dev.zip) | `/addon load xivoices` | Wait for READY in Windows, then try `/xiv test` |
-| [Aether + Echo](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Aether-0.6.3-Echo-0.3.34-dev.zip) | `/addon load aether` | `/aether status`, then open the party menu |
+| [Aether Crystal](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.3-Crystal-Public.zip) | `/addon load aether` | `/aether status`, then open the party menu |
 | [Chronicle](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Chronicle-0.6.5-dev.zip) | `/addon load chronicle` | `/chronicle test` shows sample dialogue |
 | [Impact](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Impact-0.4.20-dev.zip) | `/addon load impact` | `/impact test shock` shows sample hits |
 | [Engage](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Engage-0.2.0-dev.zip) | `/addon load engage` | `/engage scan` checks nearby targets without attacking |
-| [Echo alone](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Echo-0.3.34-dev.zip) | `/addon load echo` | `/xecho test` shows sample notifications |
+| [Echo alone](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Echo-0.3.35-Vanadiel-Public.zip) | `/addon load echo` | `/xecho test` shows sample notifications |
 | [Trace](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XITrace-0.1.2-dev.zip) | `/addon load xitrace` | Only for troubleshooting. Reproduce the problem, then `/addon unload xitrace` and check XI-Trace.log |
 
 If Ashita can’t find an add-on, check the folder depth and spelling. If two overlays compete, unload one at a time, for example `/addon unload impact`. If chat disappears, use `/xecho off` or `/addon unload echo`. Keep native choices and slash input available. To undo a manual update, close the game and restore the folder you backed up. For Aether, [restore the installer backup](AETHER-FOREVER-INSTALL.md#rollback) as well.

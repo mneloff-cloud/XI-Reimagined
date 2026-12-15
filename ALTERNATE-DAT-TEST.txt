@@ -1,0 +1,31 @@
+XI: Reimagined - alternate native menu DAT compatibility test
+Optional, experimental compatibility companion for this Crystal public package. The original compatibility patch and its accepted source fingerprints are unchanged.
+
+1. Use the included INSTALL-AETHER-COMPAT.py alongside INSTALL-AETHER.py. Do not copy it into Ashita.
+2. Open Command Prompt in that extracted release folder. Close FFXI and Ashita.
+3. Run the following check (adjust the Ashita path if needed):
+
+   py -3 INSTALL-AETHER-COMPAT.py --ashita "D:\XI Forever Offline\Ashita"
+
+4. Only if the check passes, run:
+
+   py -3 INSTALL-AETHER-COMPAT.py --ashita "D:\XI Forever Offline\Ashita" --apply
+
+5. Keep the backup path printed by the original installer. Start FFXI and check
+   main menu pages, Status, Equipment, Magic, party HUD and Echo (if installed). Follow the
+   original release README for addon loading, portrait preparation and rollback.
+   If any menu appears broken, close the game, use the original rollback
+   procedure and report the symptoms. Do not manually replace the game DAT.
+
+Pivot: if a Pivot overlay also contains ROM/119/51.DAT, the runtime DAT may differ
+from the base file checked by the installer. Temporarily disable that specific
+replacement for the first test (or temporarily disable Pivot if needed); leave
+all original files in place. Re-enable and test texture packs separately.
+
+The companion supports the original 4,315,296-byte DAT without changing its
+installer path, plus the submitted 4,283,184-byte DAT (SHA256
+2bfefb950832b786c00a2a1cae94d478ba0a0fe049949a6f1cca8f991a3203ee).
+Other DAT fingerprints and unknown XIRML contracts are rejected. It delegates
+preflight checks, backup and file installation to the original installer.
+No game DAT is included or written. No changes to existing installs
+are made by extracting this ZIP. Native runtime compatibility has not yet been tested.

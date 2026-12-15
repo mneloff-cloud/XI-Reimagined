@@ -1,5 +1,15 @@
 # Aether, Echo and Forever compatibility — recovered development notes
 
+## Aether 0.7.3 Crystal
+
+The new controller bridge opens Squad Management from the main menu. Crystal improves the shortcut layout, item names and Gambit condition descriptions. Echo now installs separately. The optional experimental companion accepts one additional DAT fingerprint. Live Windows and controller checks are pending.
+
+## Echo 0.3.35 Vana'diel
+
+New party dialogue styling and reward headings retain 0.3.34 routing, menu deferral and stale action expiry. Rendering still needs in-game testing.
+
+## Earlier builds
+
 Historical incremental notes, for context only. **Install the cumulative public package, not each old patch.** Rollback paths mentioned in older notes refer to the original private archives and are not included; use your installer backup instead. The original contract worked in the developer’s setup; later changes were not all live tested.
 
 ## XIRML_Forever_Contract_Test_Ready

@@ -52,7 +52,7 @@ def main():
         raise ValueError(f'Local DAT does not match the known Forever fix (SHA256 {actual}, {len(raw)} bytes). No files changed. Do not force or replace the DAT.')
     new=patched_contract(json.loads(cp.read_text(encoding='utf-8-sig')))
     conf=merged_settings(ini.read_text(encoding='utf-8-sig'))
-    for rel in ('addons/aether/aether.lua','addons/echo/echo.lua',
+    for rel in ('addons/aether/aether.lua','addons/aether/controller_bridge.lua',
                 'config/xirml/ui/templates/aether-action.rml',
                 'config/xirml/ui/templates/aether-equipment.rml',
                 'config/xirml/ui/templates/aether-main.rml',
@@ -69,12 +69,12 @@ def main():
                 'AETHER-PORTRAIT-HD.py','AETHER-PORTRAIT-CHECK.cmd','RESTORE-AETHER.py'):
         if not (ROOT/rel).is_file(): raise ValueError('Incomplete package. Extract the entire ZIP. Missing '+rel)
     planned={cp:json.dumps(new,ensure_ascii=False,indent=2)+'\n',ini:conf}
-    for rel in ('addons/aether','addons/echo','config/xirml/ui'):
+    for rel in ('addons/aether','config/xirml/ui'):
         for f in (ROOT/rel).rglob('*'):
             if f.is_file() and f.suffix.lower() in ('.lua','.md','.txt','.rml','.rcss','.json') and 'portrait-cache' not in f.parts:
                 planned[root/f.relative_to(ROOT)]=f.read_bytes()
     for f in ROOT.glob('AETHER-*'):
-        if f.is_file() and f.suffix.lower() in ('.py','.cmd','.md'): planned[root/f.name]=f.read_bytes()
+        if f.is_file() and f.suffix.lower() in ('.py','.cmd'): planned[root/f.name]=f.read_bytes()
     for f in planned:
         if not f.resolve().is_relative_to(root): raise ValueError('Destination outside Ashita: '+str(f))
     print(f'Compatibility checks passed for {root}; {len(planned)} files planned.')
