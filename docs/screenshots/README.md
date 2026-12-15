@@ -55,8 +55,3 @@ The target display follows the casket as I open it.
 [![Party HUD and magic](09-party-hud-magic.png)](09-party-hud-magic.png)
 
 Nehri’s message, Vekku’s Aquaveil cast and the six-member party panel are visible together. The notice below is a Squad configuration warning.
-### Rank up
-
-[![Rank up](10-rank-up.png)](10-rank-up.png)
-
-The Hunter rank notification shows 310 points.

@@ -4,7 +4,7 @@ I got tired of cycling through enemies with a controller every time I wanted to 
 
 [![Targeting](../../docs/screenshots/04-engage-combat-targeting.png)](../../docs/screenshots/04-engage-combat-targeting.png)
 
-The Wild Rabbit is 10.8 yalms away. Its health and distance appear above the action, with my own stats in the bottom corner. [View all ten screenshots](../../docs/screenshots/README.md)
+The Wild Rabbit is 10.8 yalms away. Its health and distance appear above the action, with my own stats in the bottom corner. [View all nine screenshots](../../docs/screenshots/README.md)
 
 ## Try one button first
 

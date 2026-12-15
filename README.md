@@ -4,7 +4,7 @@
 
 [![Aether · Party menu](docs/screenshots/01-aether-full-party.png)](docs/screenshots/01-aether-full-party.png)
 
-Aether party menu from the Harmony build. [View all ten screenshots](docs/screenshots/README.md)
+Aether party menu from the Harmony build. [View all nine screenshots](docs/screenshots/README.md)
 
 I love Final Fantasy XI. I want to keep Vana'diel, its story, and the way combat works. What I want to change is how it feels to play from the couch.
 

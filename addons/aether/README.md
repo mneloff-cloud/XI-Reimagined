@@ -4,7 +4,7 @@ I wanted the main menu to feel like a real single-player Final Fantasy party scr
 
 [![Aether · Party menu](../../docs/screenshots/01-aether-full-party.png)](../../docs/screenshots/01-aether-full-party.png)
 
-Aether party menu from the Harmony build. [View all ten screenshots](../../docs/screenshots/README.md)
+Aether party menu from the Harmony build. [View all nine screenshots](../../docs/screenshots/README.md)
 
 ## Required setup — read this first
 

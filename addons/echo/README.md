@@ -14,7 +14,7 @@ Copy `echo` into `Ashita/addons` and `/addon load echo` after other normal messa
 
 [![Echo · Victory and rewards](../../docs/screenshots/07-echo-victory-rewards.png)](../../docs/screenshots/07-echo-victory-rewards.png)
 
-I can see who won the fight and what dropped. This time it was 129 gil, hare meat and a rabbit hide. [View all ten screenshots](../../docs/screenshots/README.md)
+I can see who won the fight and what dropped. This time it was 129 gil, hare meat and a rabbit hide. [View all nine screenshots](../../docs/screenshots/README.md)
 
 ## Commands
 ```text
