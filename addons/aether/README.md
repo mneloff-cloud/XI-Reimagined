@@ -4,7 +4,7 @@ I wanted the main menu to feel like a real single-player Final Fantasy party scr
 
 ## Start here on Windows
 
-**Updating from a working Crystal or Sovereign setup?** [Copy just four files](../../AETHER-FOREVER-INSTALL.md#update-a-working-installation). For a fresh install, follow the steps below.
+**Already have Aether and the modern XIRML menus working?** [Update your existing installation](../../AETHER-FOREVER-INSTALL.md#update-a-working-installation). Crystal and Sovereign were names of earlier Aether versions, not required add-ons. For a first-time installation or broken XIRML setup, follow the steps below.
 
 Wayfinder brings the Sovereign styling to the dashboard, HUDs, Command Deck and XIRML menus. The screenshots show earlier gameplay. You may notice different borders, fonts, highlights and menu spacing.
 
