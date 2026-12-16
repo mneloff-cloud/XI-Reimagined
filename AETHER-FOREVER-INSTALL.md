@@ -1,9 +1,9 @@
-# Aether 0.7.12 on Forever Offline
+# Aether 0.7.14 on Forever Offline
 
-[Get Aether 0.7.12](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.12.zip) · [Commands and controller guide](addons/aether/README.md) · [Rollback](#rollback)
+[Get Aether 0.7.14](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.14.zip) · [Commands and controller guide](addons/aether/README.md) · [Rollback](#rollback)
 
 - **First installation or missing menus** — [Start with step 1](#1-find-ashita-and-back-it-up). Use the latest ZIP only. Aether includes the XIRML theme and templates. You supply the compatible plugin.
-- **Working Aether installation** — Use the five-file update below. Earlier build names are versions of Aether. No patch chain is required.
+- **Working Aether installation** — Choose the two-file or five-file update below. Earlier build names are versions of Aether. No patch chain is required.
 - **Already updated** — [Start the game](#each-time-you-play). Echo is [installed separately](https://github.com/mneloff-cloud/XI-Reimagined/tree/main/addons/echo).
 
 ## Update a working installation
@@ -11,8 +11,8 @@
 If Aether and the modern xi-aether menus work, leave XIRML installed. You can skip Python, the installer, contract patching and portrait conversion for this update.
 
 1. Save your Gambit drafts. Close FFXI and Ashita. Extract the ZIP outside Ashita.
-2. Back up these five files from Ashita to a safe folder. Keep the folder structure. If one is new, note that so you can remove it during rollback.
-3. Copy the five matching files from the ZIP into the same locations inside Ashita. **Include the party template** even if you updated only four files last time.
+2. **Aether 0.7.12 or 0.7.13 with current menus** — Use only the first two files below. **Older or unsure** — Use all five, including the party template. Back up the files you will replace from Ashita to a safe folder. Keep the folder structure. If one is new, note that so you can remove it during rollback.
+3. Copy the selected files from the ZIP into the same locations inside Ashita.
 
 ```text
 addons/aether/aether.lua
@@ -22,7 +22,7 @@ config/xirml/ui/themes/xi-aether/theme.rcss
 config/xirml/ui/themes/xi-aether/components.rcss
 ```
 
-Keep settings.ini, your contract, portrait caches, macros and saved settings. [Start the game](#each-time-you-play). Check the selected party member, then open Camp and Party roles without saving any changes. If needed, close the game and restore your five backups. This manual route doesn't create an installer backup.
+Keep settings.ini, your contract, portrait caches, macros and saved settings. [Start the game](#each-time-you-play). Check the selected party member, then open Camp and Party roles without saving any changes. If needed, close the game and restore the files you backed up. This manual route doesn't create an installer backup.
 
 ## Fresh installation
 
@@ -99,7 +99,7 @@ py -3 INSTALL-AETHER.py --ashita "%ASHITA%" --apply
 
 Save the **Backup** folder path printed in the window. Wait for **Installed**. If installation stops after printing the backup path, keep the game closed and see [rollback](#rollback).
 
-This installs Aether and its controller bridge, eight templates, the xi-aether theme and the portrait tools. It updates your local contract and merges XIRML settings. It never writes to the DAT. **Echo is optional and installed separately.** [Update Echo separately](https://github.com/mneloff-cloud/XI-Reimagined/tree/main/addons/echo) for 0.3.39. The Aether installer leaves your Echo folder alone.
+This installs Aether and its controller bridge, eight templates, the xi-aether theme and the portrait tools. It updates your local contract and merges XIRML settings. It never writes to the DAT. **Echo is optional and installed separately.** [Update Echo separately](https://github.com/mneloff-cloud/XI-Reimagined/tree/main/addons/echo) for 0.3.40. The Aether installer leaves your Echo folder alone.
 
 ## 5. Prepare portraits once
 
@@ -157,7 +157,7 @@ Open these screens in game and check that you can move the cursor, read each pan
 
 ## Try the Command Deck
 
-With Forever’s Squads and Gambits available, open the native main menu outside combat. Press Y/Triangle or enter `/aether manage`. Check the roster and view gear first. Use A/Cross to confirm and B/Circle to return. Changes to a draft rule require **Save**. Refresh if a reply is missing. Try `/aether deck off` to disable the experimental controller bridge for this session. [All controls](addons/aether/README.md#command-deck-and-gambits). Aether still needs live controller testing.
+With Forever’s Squads and Gambits available, open the native main menu outside combat. Press Y/Triangle or enter `/aether manage`. Choose **Squad members** and view gear first. Back at the main menu, X/Square calls `/journal` if Journal is loaded. Use A/Cross to confirm and B/Circle to return. Changes to a draft rule require **Save**. Refresh if a reply is missing. Try `/aether deck off` to disable the experimental controller bridge for this session. [All controls](addons/aether/README.md#command-deck-and-gambits). Aether still needs live controller testing.
 
 | Choose a squad member | Open their commands |
 |---|---|
@@ -180,7 +180,7 @@ Keep the printed **XI-Trade-backup** folder. Check the eight quantity positions 
 
 ## Rollback
 
-**Manual five-file update:** restore those five files from your own backup and remove only files you added. For a trade test, use its backup first. For an installer run, use the corresponding installer backup. The procedure below is for backups containing `manifest.json`.
+**Manual update:** restore the two or five files you replaced from your own backup and remove only files you added. For a trade test, use its backup first. For an installer run, use the corresponding installer backup. The procedure below is for backups containing `manifest.json`.
 
 Close FFXI and Ashita. Save a copy of any changes you’ve made since installing. Open Command Prompt beside `RESTORE-AETHER.py` as in step 3. Replace **both** example paths below. Use the exact backup printed during your installation.
 

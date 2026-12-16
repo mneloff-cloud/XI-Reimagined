@@ -1,10 +1,10 @@
-# XI: Echo 0.3.39
+# XI: Echo 0.3.40
 
 I used to finish a fight and scroll back through a wall of combat text just to find out what dropped. I'd like to get through most of a session without needing that window.
 
 ## Start here on Windows
 
-**Updating?** If you have Echo 0.3.39, skip the file copy. Otherwise close FFXI and Ashita, save a backup of the echo folder outside Ashita and replace only `Ashita\addons\echo\echo.lua` with the file from the extracted ZIP. Keep your settings. Continue at step 3.
+**Updating?** If you have Echo 0.3.40, skip the file copy. Otherwise close FFXI and Ashita, save a backup of the echo folder outside Ashita and replace only `Ashita\addons\echo\echo.lua` with the file from the extracted ZIP. Keep your settings. Continue at step 3.
 
 **Rollback:** Close the game and restore the saved Lua file and any settings you changed. On a first install, disable automatic loading and move the new folder out of Ashita.
 
@@ -12,7 +12,7 @@ I used to finish a fight and scroll back through a wall of combat text just to f
 
 Echo works on its own. Skip Python and XIRML if you only want Echo.
 
-1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Echo-0.3.39.zip), right-click it and choose **Extract All**. In the complete package, open the extracted `addons` folder instead.
+1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Echo-0.3.40.zip), right-click it and choose **Extract All**. In the complete package, open the extracted `addons` folder instead.
 2. Open the Ashita v4 folder your Forever launcher uses. Back up any existing `echo` folder outside Ashita. Copy the whole `echo` folder into `Ashita\addons`. Check for `Ashita\addons\echo\echo.lua` with only one `echo` folder.
 3. **When you play:** Load after Voices and other dialogue listeners. If XIRML is running, type `/xirml chat off` before loading Echo. After logging in, type `/addon load echo` in game chat and press Enter. Skip this command if your launcher already loads it.
 4. **Check it:** Close any menus, enter `/xecho test` and look for sample messages. Try `/xecho history` to review the session.
@@ -31,7 +31,7 @@ Preserves native slash commands, choices and unrecognized text where possible. S
 
 ## Where messages appear
 
-In 0.3.39 I moved notices to the side to keep the middle of the screen clear. Try `/xecho placement side`, then `/xecho test`. Use `/xecho placement legacy` for the earlier layout. Battle X and Y adjustments apply to legacy placement.
+In 0.3.40 I left space for the character, target and lower-right party HUD. When the side columns fill up, extra notices wait for room. I still need to check the spacing in live play at different resolutions. Try `/xecho placement side`, then `/xecho test`. Use `/xecho placement legacy` for the earlier layout. Battle X and Y adjustments apply to legacy placement.
 
 Echo filters recognized internal Forever records and routes rewards separately. Important squad warnings can still appear. If something seems missing, try `/xecho off` and compare the original chat. The screenshots show an earlier layout.
 

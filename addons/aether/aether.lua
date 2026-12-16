@@ -1,6 +1,6 @@
--- XI: Aether 0.7.12 | Minzara & Asher
+-- XI: Aether 0.7.14 - Adventure Hub | Minzara & Asher
 -- XIRML party companion; optional controller management module. No packet injection or memory writes.
-addon.name='aether'; addon.author='Minzara and Asher'; addon.version='0.7.12';
+addon.name='aether'; addon.author='Minzara and Asher'; addon.version='0.7.14';
 addon.desc='Single-player party menu presentation for XI Forever.';
 require('common');
 local imgui=require('imgui'); local bit=require('bit'); local settings=require('settings');
@@ -779,12 +779,17 @@ local function renderer(sw,sh,mode,people)
             rect(bx+1,fy,bw-2,1,{.42,.56,.54,1});
             rect(bx+1,fy+bh-1,bw-2,1,C.line);
             if bridge and bridge.enabled then
-                local kw=math.min(161,bw*.30);
-                rect(bx+5,fy+3,kw,bh-6,{.12,.25,.28,1},3);
-                text(bx+11,fy+3,'Y / TRIANGLE',fit('Y / TRIANGLE',kw-12,20,12),C.teal);
-                diamond(bx+kw+17,fy+bh*.5,5,C.teal,C.gold);
-                local hint='Squad & Camp';
-                text(bx+kw+29,fy+1,hint,fit(hint,bw-kw-39,25,15),C.text);
+                local gap=9; local half=(bw-gap)/2;
+                local function shortcut(xx,ww,key,label)
+                    local kw=math.min(145,ww*.39);
+                    rect(xx+5,fy+3,kw,bh-6,{.12,.25,.28,1},3);
+                    text(xx+11,fy+3,key,fit(key,kw-12,19,10),C.teal);
+                    diamond(xx+kw+15,fy+bh*.5,4,C.teal,C.gold);
+                    text(xx+kw+25,fy+2,label,fit(label,ww-kw-30,23,12),C.text);
+                end
+                shortcut(bx,half,'Y / TRIANGLE','Squads');
+                rect(bx+half+gap/2,fy+4,1,bh-8,C.line);
+                shortcut(bx+half+gap,half,'X / SQUARE','Journal');
             else text(bx+10,fy+2,'Gambits: /gambits',22,C.text) end
         end
 
@@ -793,7 +798,7 @@ local function renderer(sw,sh,mode,people)
     if not ok then error(err) end
 end
 ashita.events.register('load','aether_load',function()
-    cfg=settings.load(cfg); init(); bridgeInit(); echoCompatAt=now()+2; echoCompatDone=false; menuLog('Command Deck 0.7.12 signature='..tostring(sig),true); say('Command Deck 0.7.12 loaded. Y/Triangle in the main menu opens Squad.');
+    cfg=settings.load(cfg); init(); bridgeInit(); echoCompatAt=now()+2; echoCompatDone=false; menuLog('Command Deck 0.7.14 signature='..tostring(sig),true); say('Command Deck 0.7.14 loaded. Y/Triangle opens Squads; X/Square opens Journal.');
     if sig==0 then say('Main-menu signature unavailable. Use /aether open or /aether preview.'); end
 end);
 ashita.events.register('unload','aether_unload',function() releaseTextures(); if gdip and gdipToken then pcall(function() gdip.GdiplusShutdown(gdipToken[0]) end); gdipToken=nil; gdip=nil end; save() end);
@@ -830,6 +835,8 @@ ashita.events.register('command','aether_command',function(e)
     local c=(a[2] or 'help'):lower(); local v=(a[3] or ''):lower();
     if c=='manage' then
         if bridge then if bridge.active then bridgeSafe('close') elseif bridgeReady() then bridgeSafe('open') else say('Open your native main menu while out of combat first.') end else say('Command Deck module unavailable.') end
+    elseif c=='journal' then
+        if bridgeReady() and bridge and not bridge.active then bridgeSafe('input','journal') else say('Open the adventure menu first, or use /journal directly.') end
     elseif c=='deck' then
         if bridge then if v=='off' then bridgeSafe('close'); bridge.enabled=false elseif v=='on' then bridge.enabled=true elseif v=='swap' then bridge.swap=not bridge.swap; say('DirectInput confirm/cancel swapped: '..tostring(bridge.swap)) end end
     elseif c=='nav' then if bridge and bridge.active and ({up=true,down=true,left=true,right=true,ok=true,back=true})[v] then bridgeSafe('input',v) end
@@ -857,5 +864,5 @@ ashita.events.register('command','aether_command',function(e)
         local ok=pcall(function() AshitaCore:GetChatManager():QueueCommand(-1,'/gambits') end);
         if not ok then say('Open the existing editor with /gambits.') end
     elseif c=='squad' then say('Use the existing Squads menu for management. !squad calls your mates; Aether does not issue that command automatically.');
-    else say('/aether manage | deck on/off/swap | nav up/down/left/right/ok/back | preview | open | close | on | off | auto on/off | width 52-84 | dock 50-100 | dim 0-35 | trace on/off | portraits | face | echo on/off | status | battle on/off | target on/off | exp | gambits | squad'); end
+    else say('/aether manage | journal | deck on/off/swap | nav up/down/left/right/ok/back | preview | open | close | on | off | auto on/off | width 52-84 | dock 50-100 | dim 0-35 | trace on/off | portraits | face | echo on/off | status | battle on/off | target on/off | exp | gambits | squad'); end
 end);

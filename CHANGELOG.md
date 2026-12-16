@@ -1,5 +1,12 @@
 # XI: Reimagined update history
 
+## Aether 0.7.14, Echo 0.3.40 and optional Journal Controller V2
+
+- Squad Management now groups members, Camp, Party Roles, group commands and presets. Y/Triangle opens Squads. X/Square calls Journal. Camp supports multiple enemies and members can hold multiple roles.
+- Echo reserves space around the character and party HUD, deferring overflow. Live placement needs checking.
+- The optional Journal patch adds objective selection, scrolling, pinning, compass control and mission/quest switching. V2 accepts layouts without the toolbar legend. Offline checks covered installation, mismatch refusal, repeat installation and rollback. Controller handoff needs in-game testing.
+- [Update Aether](AETHER-FOREVER-INSTALL.md#update-a-working-installation) and replace Echo’s echo.lua separately. All other add-ons, tCrossBar TV V2 and XIRML assets carry over. Trade remains experimental and optional.
+
 ## December 15, 2026 public preview
 
 All current downloads are cumulative. [Choose a download](README.md#downloads) or [update an existing installation](README.md#update-an-existing-installation).

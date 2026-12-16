@@ -1,5 +1,5 @@
 -- XI: Echo - transient chat and notifications; no command or packet injection.
-addon.name='echo'; addon.author='Matt and Asher'; addon.version='0.3.39';
+addon.name='echo'; addon.author='Matt and Asher'; addon.version='0.3.40';
 addon.desc='TV-friendly speech bubbles, notices and hidden chat history.';
 require('common'); local imgui=require('imgui'); local settings=require('settings'); local bit=require('bit');
 local defaults=T{enabled=true,hide=true,world=true,font=36,seconds=5,opacity=.96,combat=false,strict=false,height=1.8,system=false,status=false,emotes=false,compact=true,battlex=35,battley=48,placement="side"};
@@ -221,7 +221,7 @@ end
 local function lane(k) if k=='xp' then return 'xp' elseif k=='squad' then return 'squad' elseif k=='action' or k=='battle' then return 'battle' elseif k=='shout' or k=='level' or k=='defeat' then return 'top' elseif k=='party' then return 'party' elseif k=='say' or k=='emote' then return 'speech' else return 'notice' end end
 -- Same read-only menu signature used by Aether; no dependence on shared Lua globals.
 local menuSig=0; local menuNext=0; local menuCovered=false; local deferred={};
-local quietMenus={menuwind=true,socialme=true,inventor=true,bank=true,equip=true,inspect=true,persona=true,profile=true,joblevel=true,masterle=true,level=true,btlskill=true,mgcskill=true,trdskill=true,statcom2=true,shop=true,money=true,evitem=true,merit1=true,configwi=true,searchma=true,region=true,mogcont=true,cmbmenu=true,trade=true,handover=true,moneyctr=true,iteminfo=true,bankmenu=true,mnstorag=true,storage=true,mogpost=true,itmsortw=true,itmsort2=true,sortyn=true,itemctrl=true,auclist=true,auc3=true,aucyn=true};
+local quietMenus={playermo=true,magic=true,ability=true,abimenu=true,abiselec=true,mgcmenu=true,magselec=true,commenu=true,comgenre=true,iuse=true,muse=true,ause=true,ut_menu=true,subwindo=true,menuwind=true,socialme=true,inventor=true,bank=true,equip=true,inspect=true,persona=true,profile=true,joblevel=true,masterle=true,level=true,btlskill=true,mgcskill=true,trdskill=true,statcom2=true,shop=true,money=true,evitem=true,merit1=true,configwi=true,searchma=true,region=true,mogcont=true,cmbmenu=true,trade=true,handover=true,moneyctr=true,iteminfo=true,bankmenu=true,mnstorag=true,storage=true,mogpost=true,itmsortw=true,itmsort2=true,sortyn=true,itemctrl=true,auclist=true,auc3=true,aucyn=true};
 local function initMenu()
     local ok,v=pcall(function() return ashita.memory.find('FFXiMain.dll',0,'8B480C85C974??8B510885D274??3B05',16,0) end);
     menuSig=ok and tonumber(v) or 0; menuSig=menuSig or 0;
@@ -860,6 +860,9 @@ local function draw(a,sw,sh,slot,placement)
     local fade=clamp((a.duration-(now()-a.time))/.7,0,1); local c=colors[a.kind] or (a.kind=='skill' and colors.reward) or (l=='battle' and colors.status) or colors.system;
     local flags=bit.bor(ImGuiWindowFlags_NoTitleBar,ImGuiWindowFlags_NoResize,ImGuiWindowFlags_NoMove,ImGuiWindowFlags_NoSavedSettings,ImGuiWindowFlags_NoFocusOnAppearing,ImGuiWindowFlags_NoInputs,ImGuiWindowFlags_AlwaysAutoResize,ImGuiWindowFlags_NoCollapse,ImGuiWindowFlags_NoScrollbar);
     imgui.SetNextWindowPos({x,y},ImGuiCond_Always,pivot); imgui.SetNextWindowSize({w,0},ImGuiCond_Always);
+    if placement and placement.maxHeight and real_imgui.SetNextWindowSizeConstraints then
+        pcall(real_imgui.SetNextWindowSizeConstraints,{w,0},{w,placement.maxHeight})
+    end
     imgui.PushStyleVar(ImGuiStyleVar_WindowPadding,{(small and 12 or (l=='party' or a.kind=='shout') and 16 or 20)*sc,(small and 6 or (l=='party' or a.kind=='shout') and 10 or 13)*sc}); imgui.PushStyleVar(ImGuiStyleVar_WindowRounding,(a.kind=='shout' and 3 or l=='party' and 5 or 6)*sc); imgui.PushStyleVar(ImGuiStyleVar_WindowBorderSize,(l=='party' or a.kind=='shout') and 2.5*sc or 1.5*sc);
     local bg=l=='party' and {.035,.093,.115,cfg.opacity*fade} or a.kind=='shout' and {.135,.085,.042,cfg.opacity*fade} or {.033,.059,.085,cfg.opacity*fade};
     imgui.PushStyleColor(ImGuiCol_WindowBg,bg); imgui.PushStyleColor(ImGuiCol_Border,rgba(c,fade*.75));
@@ -906,7 +909,7 @@ local function draw(a,sw,sh,slot,placement)
         pcall(function() local a,b=real_imgui.GetWindowSize(); local h=type(a)=='number' and b or (a.y or a[2]); measured=tonumber(h) or 0 end)
     end; imgui.End(); imgui.PopStyleColor(2); imgui.PopStyleVar(3); return measured
 end
-local function test() testUntil=now()+12; push('party','Adventurer: I will take this one!',5); push('shout','Adventurer: Anyone heading to Valkurm Dunes?',2); push('xp','+240 XP',131); push('learn','Player learns Blade: Rin!',131); push('action','The Seeker Bats use Sonic Boom.',20) end
+local function test() testUntil=now()+12; push('party','Party member: I will take this one!',5); push('shout','Adventurer: Anyone heading to Valkurm Dunes?',2); push('xp','+240 XP',131); push('learn','Adventurer learns Blade: Rin!',131); push('action','The Seeker Bats use Sonic Boom.',20) end
 local help='Commands: test, settings, history, clear, on/off, hide on/off, world on/off, combat on/off, compact on/off, system/status/emotes on/off, font 24-64, seconds 3-20, opacity .6-1, height .3-4, battlex 35-99, battley 6-65, placement side/legacy, reset, trace on/off, diagnose, help.';
 ashita.events.register('load','echo_load',function() initMenu(); cfg=settings.load(defaults); norm(); load_fonts(); settings.register('settings','echo_settings',function(s) if s then cfg=s; norm() end end); push('system','Echo ready. /xecho help or /xecho history.',0) end);
 ashita.events.register('unload','echo_unload',function() local lines=conquest_pending; conquest_pending={}; for _,line in ipairs(lines) do print(line) end; settings.save() end);
@@ -928,19 +931,34 @@ local function render()
     if cfg.enabled and not quiet and s.x>100 and s.y>100 and (not event_status() or now()<testUntil) and not history_open[1] and not options_open[1] then
         if cfg.placement=='legacy' then for _,a in ipairs(active) do draw(a,s.x,s.y,1); diag.drawn=diag.drawn+1 end
         else
-            -- Reserve the middle 40% of the screen; keep both columns below the upper HUD.
-            local y={left=s.y*.23,right=s.y*.35}; local used={left=0,right=0}; local w=s.x*.28; local bottom=s.y*.92; local gap=math.max(6,s.y*.012); local overflow={}; local sc=clamp(s.y/1080,.65,2)
+            -- Aether battle HUD uses a 1280x720 reference, scaled to the smaller axis.
+            -- Reserve its entire six-person footprint even when the party is hidden.
+            -- Also reserve upper target/minimap/EXP space and the center character area.
+            local scale=math.min(s.x/1280,s.y/720); local gap=math.max(8,10*scale)
+            local partyX=s.x-336*scale-gap; local partyY=s.y-344*scale-gap
+            local sc=clamp(s.y/1080,.65,2); local overflow={}
+            local zones={
+                left={x=s.x*.025,y=s.y*.29,w=s.x*.27,bottom=s.y*.79},
+                bottom={x=s.x*.30,y=s.y*.81,w=math.max(0,math.min(s.x*.40,partyX-s.x*.30-gap)),bottom=s.y*.97},
+                right={x=partyX+gap,y=s.y*.31,w=s.x-partyX-2*gap,bottom=partyY-gap},
+                upper={x=s.x*.025,y=s.y*.16,w=s.x*.27,bottom=s.y*.28},
+            }
             for _,a in ipairs(active) do
-                local side=sideLane(a); local px=math.min(cfg.font*sc*(size_by_kind[a.kind] or 1),s.y*.037); local text=tostring(a.display or a.text or ''):sub(1,220)
-                local capacity=math.max(8,math.floor((w-42*sc)/(math.max(12,px)*.66))); local lines=0
-                for line in (text..'\n'):gmatch('(.-)\n') do lines=lines+math.max(1,math.ceil(#line/capacity)) end
-                local estimate=(lines+2)*math.max(18,px)*1.26+26*sc
-                if used[side]>0 and y[side]+estimate>bottom then overflow[#overflow+1]=a
-                else
-                    local maxFont=math.min(s.y*.037, math.max(12,(bottom-y[side]-24*sc)/math.max(3,lines+2)/1.3));
-                    local h=draw(a,s.x,s.y,1,{x=side=='left' and s.x*.018 or s.x*.982,y=y[side],w=w,pivot={side=='left' and 0 or 1,0},maxFont=maxFont});
-                    y[side]=y[side]+math.max(estimate,h or 0)+gap; used[side]=used[side]+1; a.sideQueuedAt=nil; diag.drawn=diag.drawn+1
+                local preferred=sideLane(a)=='left' and {'left','bottom','right','upper'} or {'bottom','right','left','upper'}
+                local placed=false; local txt=tostring(a.display or a.text or ''):sub(1,220)
+                for _,key in ipairs(preferred) do
+                    local z=zones[key]
+                    local px=math.min(cfg.font*sc*(size_by_kind[a.kind] or 1),s.y*.035)
+                    local capacity=math.max(8,math.floor((z.w-42*sc)/(math.max(12,px)*.72))); local lines=0
+                    for ln in (txt..'\n'):gmatch('(.-)\n') do lines=lines+math.max(1,math.ceil(#ln/capacity)) end
+                    -- Include heading, separator, padding, and a conservative wrap margin.
+                    local estimate=(lines+1)*math.max(18,px)*1.35+28*sc
+                    if z.w>=s.x*.17 and z.y+estimate<=z.bottom then
+                        local h=draw(a,s.x,s.y,1,{x=z.x,y=z.y,w=z.w,pivot={0,0},maxFont=px,maxHeight=z.bottom-z.y});
+                        z.y=z.y+math.max(estimate,h or 0)+gap; placed=true; a.sideQueuedAt=nil; diag.drawn=diag.drawn+1; break
+                    end
                 end
+                if not placed then overflow[#overflow+1]=a end
             end
             for _,a in ipairs(overflow) do for i=#active,1,-1 do if active[i]==a then table.remove(active,i); break end end; a.sideQueuedAt=a.sideQueuedAt or t; if t-a.sideQueuedAt<20 then queueNotice(a) end end
         end
@@ -965,7 +983,7 @@ ashita.events.register('command','echo_command',function(e)
     if not ({settings=true,history=true,test=true,clear=true,on=true,off=true,hide=true,world=true,combat=true,compact=true,strict=true,system=true,status=true,emotes=true,font=true,seconds=true,opacity=true,height=true,battlex=true,battley=true,placement=true,reset=true,trace=true,diagnose=true,help=true})[k] then return end
     e.blocked=true;
     if k=='diagnose' then
-        local ok,st=pcall(player_status); local msg=('[Echo] v0.3.39 enabled=%s hide=%s ready=%s status=%s events=%d blocked=%d preblocked=%d frames=%d draws=%d fault=%s'):format(tostring(cfg.enabled),tostring(cfg.hide),tostring(render_ready),tostring(ok and st or 'unknown'),diag.events,diag.blocked,diag.preblocked,diag.render,diag.drawn,tostring(lastFault or 'none'));
+        local ok,st=pcall(player_status); local msg=('[Echo] v0.3.40 enabled=%s hide=%s ready=%s status=%s events=%d blocked=%d preblocked=%d frames=%d draws=%d fault=%s'):format(tostring(cfg.enabled),tostring(cfg.hide),tostring(render_ready),tostring(ok and st or 'unknown'),diag.events,diag.blocked,diag.preblocked,diag.render,diag.drawn,tostring(lastFault or 'none'));
         print(msg); pcall(function() local f=io.open(addon.path..'\\Echo-Diagnostics.log','w'); if f then f:write(msg..'\n'); f:close() end end); return
     end
     if k=='trace' then trace_known=v=='on'; print('[Echo] Known-notice trace '..(trace_known and 'ON' or 'OFF')); return end

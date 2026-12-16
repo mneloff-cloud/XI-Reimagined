@@ -1,15 +1,15 @@
-# XI: Aether 0.7.12 (development preview)
+# XI: Aether 0.7.14 (development preview)
 
 I wanted the main menu to feel like a real single-player Final Fantasy party screen, not another tiny MMO window. Aether adds a large, TV-readable party and character presentation over native XIRML menus, with HP/MP/TP/EXP, portraits, status effects, a compact battle HUD, and a selected-target display. I still want the original commands and controller navigation to work. It integrates with existing Gambits and Forever squad information; it does not replace their logic or change combat rules.
 
 ## Start here on Windows
 
-**Already using Aether with working XIRML menus?** [Back up and replace five files](../../AETHER-FOREVER-INSTALL.md#update-a-working-installation). Keep your settings, portraits and menu contract. To roll back, close the game and restore those files. No earlier releases are required.
+**Already using Aether with working XIRML menus?** [Replace two Lua files from 0.7.12 or 0.7.13, or five files from older builds](../../AETHER-FOREVER-INSTALL.md#update-a-working-installation). Keep your settings, portraits and menu contract. To roll back, close the game and restore those files. No earlier releases are required.
 
 ### Fresh installation
 
 1. **Before installing:** Back up Ashita. [XIRML](https://github.com/sruon/xirml/releases) draws the menu panels. If it's already working, keep it. Otherwise follow [the plugin walkthrough](../../AETHER-FOREVER-INSTALL.md#2-check-xirml-first) to match it to Ashita v4. I can't confirm a specific release for every Forever setup.
-2. **Once:** [Get Aether](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.12.zip) or use the full package. Extract outside Ashita. Follow the [installation and rollback guide](../../AETHER-FOREVER-INSTALL.md) to check Python, verify your menu files and run the installer. Copying just the Lua folder misses the fixes. Stop on a mismatch. Save your backup path and skip the older patches.
+2. **Once:** [Get Aether](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.14.zip) or use the full package. Extract outside Ashita. Follow the [installation and rollback guide](../../AETHER-FOREVER-INSTALL.md) to check Python, verify your menu files and run the installer. Copying just the Lua folder misses the fixes. Stop on a mismatch. Save your backup path and skip the older patches.
 3. **Each session:** [Start XIRML and Aether, then Echo if installed](../../AETHER-FOREVER-INSTALL.md#each-time-you-play). Disable HXUI if you see overlapping displays. Use `/aether status` and open the main menu to check the party panel. Other clients, resolutions and plugin revisions are unverified.
 4. **If something goes wrong:** Try `/aether off` for the overlay or `/xecho off` for chat. If menus still fail, close the game and [restore the installer backup](../../AETHER-FOREVER-INSTALL.md#rollback).
 
@@ -27,16 +27,19 @@ The Deck uses Forever’s existing Squads and Gambits commands. It needs those f
 
 ### Camp and party roles
 
-Open the native main menu outside combat. Press **Y/Triangle** or enter `/aether manage` to open **Squad & Camp**. I’d start by checking the roster. The current party selection is highlighted in the panel. The older screenshots below may show a separate pointer.
+Open the native main menu outside combat. Press **Y/Triangle** or enter `/aether manage` to open **Squad Management**. I’d start by checking the roster. The current party selection is highlighted in the panel. The older screenshots below may show a separate pointer.
 
-- **Camp management** lets you review the server’s options, set or move camp, choose the puller and enemies, and adjust available thresholds and openers. Some choices send a command immediately. Check the current state before starting or resuming pulls.
+- **Squad members** opens a character’s gear, jobs, Gambits, weapon skills and settings.
+- **Squad commands** includes Call All, Dismiss All, combat orders and behavior. Check the confirmation carefully. Party capacity can limit calls.
+- **Party presets** saves or recalls a lineup where supported. Rename it in the original editor.
+- **Camp management** lets you review the server’s options, set or move camp, choose the puller and multiple enemies, and adjust available thresholds and openers. Some choices send a command immediately. Check the current state before starting or resuming pulls.
 - **Party roles** lets you choose a member, use automatic job-based roles or select multiple supported roles, then choose **Save roles**. Other players may be read-only. Refresh to check the server’s response.
 
 These features require compatible Forever server commands. Changing local files won’t undo saved server changes.
 
 ### Choose a squad member
 
-Open the native main menu out of combat. I use Start. Press **Y/Triangle** or enter `/aether manage`. Try viewing a member’s gear first.
+Open the native main menu out of combat. I use Start. Press **Y/Triangle** or enter `/aether manage`. Choose **Squad members**. Try viewing a member’s gear first.
 
 Use Up/Down to move through the five visible rows and wrap around. Left/Right jump pages. Use A/Cross to confirm and B/Circle to go back. Controller mappings can differ. Try `/aether deck swap` if DirectInput confirm and cancel are reversed.
 
@@ -68,7 +71,7 @@ Edit, duplicate or reorder a rule. Review the conditions, then choose **Save**. 
 
 ### Quick weapon skill setup
 
-1. Summon the member so the game can report learned skills. Open the main menu outside combat, press Y/Triangle, and choose the member.
+1. Summon the member so the game can report learned skills. Open the main menu outside combat, press Y/Triangle, choose **Squad members**, then choose the member.
 2. Choose **Gambits**, open the assigned set and select **Edit rules**. Look for **Quick weapon skill setup**. You can also start from the **Weapon skills** shortcut.
 3. Choose a strategy, a learned skill or **Best** where available, then set minimum TP and fallback TP. Review the rule list before choosing **Save**. Replacing simple weapon skill rules requires confirmation. The quick setup keeps advanced rules and other types of rules. A new set with only weapon skills still needs the rest of the job’s rules.
 4. Where supported, **Preferred weapon skills** lets you order up to six learned skills for Best. Confirm your choice and wait for the server reply.
@@ -107,6 +110,7 @@ Type one command at a time in game chat. For example, type `/aether battle off` 
 | `/aether gambits` | Open existing Gambits editor |
 | `/aether squad` | Explain existing squad management; no automatic squad call |
 | `/addon unload aether` | Unload overlay |
+| `/aether journal` | X/Square at the main menu hands input to an existing loaded Journal via `/journal`. The optional V2 patch adds controls inside Journal. Live handoff needs testing. |
 | `/aether manage` | Open/close Squad Management when native main menu is open out of combat |
 | `/aether deck on` / `off` | Enable/disable controller bridge for this session |
 | `/aether deck swap` | Swap DirectInput confirm and cancel |

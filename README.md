@@ -16,7 +16,7 @@ I originally made these add-ons for myself and figured other people might enjoy 
 
 ## Downloads
 
-**[Download all seven add-ons and the optional TV upgrade](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-2026-12-15.zip)** · [What changed](CHANGELOG.md)
+**[Download all seven add-ons and both optional patches](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Aether-0.7.14.zip)** · [What changed](CHANGELOG.md)
 
 I use Windows, FFXI Forever Offline and Ashita v4. Start with a working game. Every ZIP is cumulative. Pick the complete package or just the add-ons you want. Earlier release nicknames are labels for old versions. **You can skip every earlier patch.**
 
@@ -26,18 +26,19 @@ I use Windows, FFXI Forever Offline and Ashita v4. Start with a working game. Ev
 
 | Download ZIP | Version | What it does | Instructions |
 |---|---|---|---|
-| [Aether](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.12.zip) | 0.7.12 | Party menus, Camp, roles and Gambits. Requires compatible XIRML | [Guide](addons/aether/README.md) |
-| [Echo](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Echo-0.3.39.zip) | 0.3.39 | Party chat, side notifications and rewards | [Guide](addons/echo/README.md) |
+| [Aether](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.14.zip) | 0.7.14 | Party menus, Camp, roles and Gambits. Requires compatible XIRML | [Guide](addons/aether/README.md) |
+| [Echo](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Echo-0.3.40.zip) | 0.3.40 | Side notices that leave room for your character and party HUD | [Guide](addons/echo/README.md) |
 | [Chronicle](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Chronicle-0.7.3.zip) | 0.7.3 | Large NPC dialogue and history | [Guide](addons/chronicle/README.md) |
 | [Impact](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Impact-0.4.22.zip) | 0.4.22 | Animated damage, healing and defensive feedback | [Guide](addons/impact/README.md) |
 | [Engage](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Engage-0.2.0.zip) | 0.2.0 | Controller-friendly targeting | [Guide](addons/engage/README.md) |
 | [Trace](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Trace-0.1.2.zip) | 0.1.2 | Optional troubleshooting log | [Guide](addons/xitrace/README.md) |
 | [Voices](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Voices-0.6.2.zip) | Lua 0.5.0 / Q4 0.6.2 / Precache 0.1.0 | Local NPC speech with a separate Windows companion | [Guide](addons/xivoices/README.md) |
+| [Journal Controller](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Journal-Controller-V2.zip) | V2 | Optional navigation for Kxteel’s Journal | [Guide](optional/Journal-Controller/README.md) |
 | [tCrossBar TV](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/tCrossBar-2.21-TV-V2.zip) | V2 for 2.21 | Optional larger binding editor | [Guide](optional/tCrossBar-TV/README.md) |
 
 **Aether and Echo install separately.** For Aether use the [Forever guide](AETHER-FOREVER-INSTALL.md). For Voices, [start the Windows companion](addons/xivoices/README.md#start-here-on-windows) before loading the add-on. Both optional XIRML experiments are in the Aether ZIP and off by default. [Trade counts](AETHER-FOREVER-INSTALL.md#experimental-trade-counts) and the [alternate DAT test](ALTERNATE-DAT-TEST.txt) are separate and cannot be combined.
 
-[Alternate DAT companion only](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.12-Alternate-DAT-Experimental.zip) · [All releases](https://github.com/mneloff-cloud/XI-Reimagined/releases)
+[Alternate DAT companion only](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.14-Alternate-DAT-Experimental.zip) · [All releases](https://github.com/mneloff-cloud/XI-Reimagined/releases)
 
 ## Installation
 
@@ -64,26 +65,34 @@ Launch Forever and log in. Type **one command at a time in game chat**, pressing
 | Download | Load in this order | First check |
 |---|---|---|
 | [Voices](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Voices-0.6.2.zip) | `/addon load xivoices` | Wait for READY in Windows, then try `/xiv test` |
-| [Aether](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.12.zip) | `/addon load aether` | `/aether status`, then open the party menu |
+| [Aether](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.14.zip) | `/addon load aether` | `/aether status`, then open the party menu |
 | [Chronicle](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Chronicle-0.7.3.zip) | `/addon load chronicle` | `/chronicle test` shows sample dialogue |
 | [Impact](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Impact-0.4.22.zip) | `/addon load impact` | `/impact test thunder` shows sample hits |
 | [Engage](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Engage-0.2.0.zip) | `/addon load engage` | `/engage scan` checks nearby targets without attacking |
-| [Echo alone](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Echo-0.3.39.zip) | `/addon load echo` | `/xecho test` shows sample notifications |
+| [Echo alone](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Echo-0.3.40.zip) | `/addon load echo` | `/xecho test` shows sample notifications |
 | [Trace](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Trace-0.1.2.zip) | `/addon load xitrace` | Only for troubleshooting. Reproduce the problem, then `/addon unload xitrace` and check XI-Trace.log |
 
 If Ashita can’t find an add-on, check the folder depth and spelling. If two overlays compete, unload one at a time, for example `/addon unload impact`. If chat disappears, use `/xecho off` or `/addon unload echo`. Keep native choices and slash input available. To undo a manual update, close the game and restore the folder you backed up. For Aether, [use the rollback method for your install](AETHER-FOREVER-INSTALL.md#rollback).
 
 ## Update an existing installation
 
+**Coming from the previous package?** Only Aether and Echo changed among the seven add-ons. Replace both Aether Lua files and `echo.lua` if you use both. Skip Chronicle 0.7.3, Impact 0.4.22 and tCrossBar TV V2 if already installed. No contract change is needed.
+
 1. Save your Gambit drafts. Close FFXI, Ashita and any voice window. Back up your Ashita folder outside your installation, including settings, macros and portraits. Extract the new ZIP into an empty folder outside Ashita.
-2. **Already have Aether and the modern menus working?** [Copy these five files](AETHER-FOREVER-INSTALL.md#update-a-working-installation). Keep your XIRML plugin, settings, contract and portrait caches.
+2. **Already have Aether and the modern menus working?** [Copy two Lua files from 0.7.12 or 0.7.13, or five files from older builds](AETHER-FOREVER-INSTALL.md#update-a-working-installation). Keep your XIRML plugin, settings, contract and portrait caches.
 3. **Echo, Chronicle or Impact** — Copy just the matching Lua file into its existing folder. For example, copy `echo.lua` into `Ashita\addons\echo`. Use the same pattern for `chronicle.lua` and `impact.lua`. Update one at a time and try the checks under [Each time you play](#each-time-you-play).
 4. **Engage, Trace and Voices** have unchanged code. Skip them if already installed. Leave voice assets, casting overrides and local paths in place. For the optional [TV patch](optional/tCrossBar-TV/README.md), use its own installer.
 5. Never drag the whole package over Ashita. Leave your local configuration, macro folders and game files in place. Screenshots show my earlier setup and may differ from this preview.
 
+## Optional patches
+
+- **Journal** — X/Square in the main menu opens a loaded Journal. [Controller V2](optional/Journal-Controller/README.md) adds objective selection, scrolling and tracking. Skip it if your controls already work.
+- **tCrossBar** — [TV V2](optional/tCrossBar-TV/README.md) enlarges the binding editor on 2.21. Keep your macros. Skip it if you already installed V2.
+- **Trade correction** — Experimental and off by default. It keeps the modern trade window. Skip it during normal updates.
+
 ## Rollback
 
-Close the game. For a manual update, put back the files you backed up, including any settings you changed. For an installer update, use [Aether’s backup procedure](AETHER-FOREVER-INSTALL.md#rollback) or [the TV patch backups](optional/tCrossBar-TV/README.md#rollback). If you tried the optional trade change, undo that first. Local backups cannot undo changes saved on the server.
+Close the game. For Journal, [restore its saved ui.lua](optional/Journal-Controller/README.md#rollback). For a manual update, put back the files you backed up, including any settings you changed. For an installer update, use [Aether’s backup procedure](AETHER-FOREVER-INSTALL.md#rollback) or [the TV patch backups](optional/tCrossBar-TV/README.md#rollback). If you tried the optional trade change, undo that first. Local backups cannot undo changes saved on the server.
 
 ## How I use them together
 
@@ -136,11 +145,13 @@ If I get an item but never see the notification, I use [Trace](addons/xitrace/RE
 
 ### Checking the party with Aether
 
-I wanted opening the menu to feel like pulling up a party screen in a single-player Final Fantasy. With [Aether 0.7.12](addons/aether/README.md), I can see faces, HP, MP, TP and available EXP from the couch while still using the game's menu controls. In combat there's a compact party HUD and a target display. `/aether exp` refreshes available squad information and `/aether gambits` opens the existing editor.
+I wanted opening the menu to feel like pulling up a party screen in a single-player Final Fantasy. With [Aether 0.7.14](addons/aether/README.md), I can see faces, HP, MP, TP and available EXP from the couch while still using the game's menu controls. In combat there's a compact party HUD and a target display. `/aether exp` refreshes available squad information and `/aether gambits` opens the existing editor.
 
 | Aether · Solo menu | Party display in combat |
 |---|---|
 | [![Solo adventure dashboard](docs/screenshots/aether/02-solo-adventure.png)](docs/screenshots/aether/02-solo-adventure.png) | [![Full party HUD, Echo dialogue and in-game spell effects](docs/screenshots/combined/01-party-in-battle.png)](docs/screenshots/combined/01-party-in-battle.png) |
+
+**Y/Triangle** opens Squad Management. Choose **Squad members** for one character, **Squad commands** for Call All, Dismiss All and group orders, or **Party presets** to save or recall a lineup. Rename presets in the original editor. **X/Square** opens Journal if loaded.
 
 I use [Camp and Party roles](addons/aether/README.md#camp-and-party-roles) to check my squad’s setup. I can open the main menu out of combat and press **Y/Triangle** or type `/aether manage` to check a squad member’s gear or edit a saved Gambit rule. The setup guide walks me through choosing a weapon skill and TP thresholds. [Review and save the rules](addons/aether/README.md#quick-weapon-skill-setup) before reloading the add-on. [Command Deck controls](addons/aether/README.md#command-deck-and-gambits) rely on Forever’s existing Squads and Gambits features.
 
