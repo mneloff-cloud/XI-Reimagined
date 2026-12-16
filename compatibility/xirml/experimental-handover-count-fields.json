@@ -1,0 +1,132 @@
+{
+  "dat": {
+    "path": "ROM/119/51.DAT",
+    "sha256": "df44e6c084723258fd8dc952f6289b39b6b6a39285f2ac1ad4f6d968569e523b",
+    "fnv1a64": "bad9bd62337089fd",
+    "bytes": 4315296
+  },
+  "screen": "handover",
+  "fields": [
+    {
+      "button": 1,
+      "count_field": {
+        "source": "text",
+        "area": [
+          7,
+          42,
+          52,
+          70
+        ],
+        "role": "count",
+        "maximum": 4,
+        "optional": true
+      }
+    },
+    {
+      "button": 2,
+      "count_field": {
+        "source": "text",
+        "area": [
+          52,
+          42,
+          86,
+          70
+        ],
+        "role": "count",
+        "maximum": 4,
+        "optional": true
+      }
+    },
+    {
+      "button": 3,
+      "count_field": {
+        "source": "text",
+        "area": [
+          86,
+          42,
+          120,
+          70
+        ],
+        "role": "count",
+        "maximum": 4,
+        "optional": true
+      }
+    },
+    {
+      "button": 4,
+      "count_field": {
+        "source": "text",
+        "area": [
+          120,
+          42,
+          154,
+          70
+        ],
+        "role": "count",
+        "maximum": 4,
+        "optional": true
+      }
+    },
+    {
+      "button": 5,
+      "count_field": {
+        "source": "text",
+        "area": [
+          7,
+          76,
+          52,
+          104
+        ],
+        "role": "count",
+        "maximum": 4,
+        "optional": true
+      }
+    },
+    {
+      "button": 6,
+      "count_field": {
+        "source": "text",
+        "area": [
+          52,
+          76,
+          86,
+          104
+        ],
+        "role": "count",
+        "maximum": 4,
+        "optional": true
+      }
+    },
+    {
+      "button": 7,
+      "count_field": {
+        "source": "text",
+        "area": [
+          86,
+          76,
+          120,
+          104
+        ],
+        "role": "count",
+        "maximum": 4,
+        "optional": true
+      }
+    },
+    {
+      "button": 8,
+      "count_field": {
+        "source": "text",
+        "area": [
+          120,
+          76,
+          154,
+          104
+        ],
+        "role": "count",
+        "maximum": 4,
+        "optional": true
+      }
+    }
+  ],
+  "note": "Experimental only; live trade failure was not confirmed fixed. Integrate via guarded contract patch, never replace unrelated local contracts."
+}

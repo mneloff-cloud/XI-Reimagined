@@ -1,5 +1,5 @@
 XI: Reimagined - alternate native menu DAT compatibility test
-Optional, experimental compatibility companion for this Wayfinder public package. The original compatibility patch and its accepted source fingerprints are unchanged.
+Optional, experimental compatibility companion for this Aether 0.7.12 public package. The original compatibility patch and its accepted source fingerprints are unchanged.
 
 1. Use the included INSTALL-AETHER-COMPAT.py alongside INSTALL-AETHER.py. Do not copy it into Ashita.
 2. Open Command Prompt in that extracted release folder. Close FFXI and Ashita.
@@ -27,5 +27,4 @@ installer path, plus the submitted 4,283,184-byte DAT (SHA256
 2bfefb950832b786c00a2a1cae94d478ba0a0fe049949a6f1cca8f991a3203ee).
 Other DAT fingerprints and unknown XIRML contracts are rejected. It delegates
 preflight checks, backup and file installation to the original installer.
-No game DAT is included or written. No changes to GitHub or existing installs
-are made by this ZIP. Compatibility checks are not proof of correct native runtime behavior; test menus on your own setup.
+No game DAT is included or written. This is an unverified experimental profile. Do not combine it with TEST-TRADE.py.

@@ -1,29 +1,32 @@
-# Aether 0.7.7 Wayfinder on Forever Offline
+# Aether 0.7.12 on Forever Offline
 
-I had to work through a lot of menu fixes to get this running. I put them together in [one ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.7-Wayfinder-Public.zip). If you have the full XI: Reimagined package, you already have everything in that ZIP. Skip the older patches.
+[Get Aether 0.7.12](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.12.zip) · [Commands and controller guide](addons/aether/README.md) · [Rollback](#rollback)
 
-**Upgrading from Serenity?** Use a fresh extraction and repeat the checks below. Keep your old backups. **Already installed Wayfinder?** [Jump to starting the game](#each-time-you-play). **Only want Echo?** [Install Echo alone](https://github.com/mneloff-cloud/XI-Reimagined/tree/main/addons/echo) and skip this guide.
-
-XIRML is the Ashita v4 plugin that draws the menus. Aether supplies the party display and changes how those menus look. Forever’s menu data differs from some other versions of XI. That’s why copying just the Aether folder won’t work.
-
-The core fix worked on my setup. I haven't verified a clean Windows install or the latest Wayfinder layout and Echo changes in game. The exact XIRML release I used is unknown. The nation/rank profile and a small coordinate readout are still unresolved.
+- **First installation or missing menus** — [Start with step 1](#1-find-ashita-and-back-it-up). Use the latest ZIP only. Aether includes the XIRML theme and templates. You supply the compatible plugin.
+- **Working Aether installation** — Use the five-file update below. Earlier build names are versions of Aether. No patch chain is required.
+- **Already updated** — [Start the game](#each-time-you-play). Echo is [installed separately](https://github.com/mneloff-cloud/XI-Reimagined/tree/main/addons/echo).
 
 ## Update a working installation
 
-If Aether and the `xi-aether` XIRML theme already work, use this shortcut for the published 0.7.7 update. You do not need to identify your install by a codename: Crystal means Aether 0.7.3, Sovereign means Aether 0.7.5, and Wayfinder means Aether 0.7.7. They are versions of the same add-on, not separate dependencies. If you already run 0.7.7, skip this update. For a fresh install or broken XIRML integration, continue to step 1 below. Do not reinstall or replace your working contract merely to update an add-on.
+If Aether and the modern xi-aether menus work, leave XIRML installed. You can skip Python, the installer, contract patching and portrait conversion for this update.
 
-1. Save any Gambit drafts first. Close FFXI and Ashita. Extract the new Wayfinder ZIP outside Ashita.
-2. Back up these four files from your Ashita folder to a separate folder, keeping their folder names. Copy the matching files from the new ZIP into the same locations in Ashita.
+1. Save your Gambit drafts. Close FFXI and Ashita. Extract the ZIP outside Ashita.
+2. Back up these five files from Ashita to a safe folder. Keep the folder structure. If one is new, note that so you can remove it during rollback.
+3. Copy the five matching files from the ZIP into the same locations inside Ashita. **Include the party template** even if you updated only four files last time.
 
 ```text
 addons/aether/aether.lua
 addons/aether/controller_bridge.lua
+config/xirml/ui/templates/aether-party.rml
 config/xirml/ui/themes/xi-aether/theme.rcss
 config/xirml/ui/themes/xi-aether/components.rcss
 ```
 
-3. Leave portraits, settings and the working menu contract alone. [Start the game](#each-time-you-play) and check the party menu and Command Deck. If the update causes problems, close the game and restore your four copies. This shortcut creates no installer backup. Server-side edits need to be undone in game.
-4. If you use Echo, [update it separately](https://github.com/mneloff-cloud/XI-Reimagined/tree/main/addons/echo).
+Keep settings.ini, your contract, portrait caches, macros and saved settings. [Start the game](#each-time-you-play). Check the selected party member, then open Camp and Party roles without saving any changes. If needed, close the game and restore your five backups. This manual route doesn't create an installer backup.
+
+## Fresh installation
+
+Forever’s menu files differ between builds. The original core fix worked on my system. The exact XIRML release is unknown. This public update needs Windows and in-game testing. The nation/rank profile and small coordinate readout are still unresolved.
 
 ## 1. Find Ashita and back it up
 
@@ -96,7 +99,7 @@ py -3 INSTALL-AETHER.py --ashita "%ASHITA%" --apply
 
 Save the **Backup** folder path printed in the window. Wait for **Installed**. If installation stops after printing the backup path, keep the game closed and see [rollback](#rollback).
 
-This installs Aether and its controller bridge, eight templates, the xi-aether theme and the portrait tools. It updates your local contract and merges XIRML settings. It never writes to the DAT. **Echo is optional and installed separately.** Even if you had Echo with Serenity, [update Echo separately](https://github.com/mneloff-cloud/XI-Reimagined/tree/main/addons/echo) for 0.3.37. The Aether installer leaves your Echo folder alone.
+This installs Aether and its controller bridge, eight templates, the xi-aether theme and the portrait tools. It updates your local contract and merges XIRML settings. It never writes to the DAT. **Echo is optional and installed separately.** [Update Echo separately](https://github.com/mneloff-cloud/XI-Reimagined/tree/main/addons/echo) for 0.3.39. The Aether installer leaves your Echo folder alone.
 
 ## 5. Prepare portraits once
 
@@ -128,7 +131,7 @@ Turning XIRML chat off leaves the game's own chat and slash commands available t
 3. If the theme is missing, try `/xirml reload`, then `/xirml theme xi-aether`, then `/xirml chat off`. A working `/aether preview` only checks the overlay. Open real menus too. Use `/xirml edit` to position panels and `/aether width 72` to adjust party width.
 4. If chat goes missing, type `/xecho off` or `/addon unload echo`. For overlay problems try `/aether off` or `/addon unload aether`. If menus remain broken, restore the previous files below.
 
-Wayfinder yields to known Mog House and storage menus. If a sorting window still overlaps, try the matching command in chat, one at a time. Each command toggles that window, so repeat it to undo the change.
+Aether yields to known Mog House and storage menus. If a sorting window still overlaps, try the matching command in chat, one at a time. Each command toggles that window, so repeat it to undo the change.
 
 ```text
 /xirml native itmsortw
@@ -154,7 +157,7 @@ Open these screens in game and check that you can move the cursor, read each pan
 
 ## Try the Command Deck
 
-With Forever’s Squads and Gambits available, open the native main menu outside combat. Press Y/Triangle or enter `/aether manage`. Check the roster and view gear first. Use A/Cross to confirm and B/Circle to return. Changes to a draft rule require **Save**. Refresh if a reply is missing. Try `/aether deck off` to disable the experimental controller bridge for this session. [All controls](addons/aether/README.md#command-deck-and-gambits). Wayfinder still needs live controller testing.
+With Forever’s Squads and Gambits available, open the native main menu outside combat. Press Y/Triangle or enter `/aether manage`. Check the roster and view gear first. Use A/Cross to confirm and B/Circle to return. Changes to a draft rule require **Save**. Refresh if a reply is missing. Try `/aether deck off` to disable the experimental controller bridge for this session. [All controls](addons/aether/README.md#command-deck-and-gambits). Aether still needs live controller testing.
 
 | Choose a squad member | Open their commands |
 |---|---|
@@ -162,7 +165,22 @@ With Forever’s Squads and Gambits available, open the native main menu outside
 
 [Try guided weapon skill setup](addons/aether/README.md#quick-weapon-skill-setup). Unsaved drafts last only for this session.
 
+## Experimental trade counts
+
+**Skip this unless you are testing incorrect quantities in the modern trade screen.** It is unverified and separate from the normal update. It only accepts the standard patched Aether contract and the 4,315,296-byte DAT with its expected hash. It leaves the modern XIRML screen enabled. Do not use it with the alternate DAT profile.
+
+Close the game. Open Command Prompt in the extracted package as in step 3. Set `ASHITA` as in step 4 in this same window. Run the first line alone. If the check passes and you want to test it, run the second. If you used `--dat` earlier, append the same option and quoted path to both commands.
+
+```bat
+py -3 TEST-TRADE.py --ashita "%ASHITA%"
+py -3 TEST-TRADE.py --ashita "%ASHITA%" --apply
+```
+
+Keep the printed **XI-Trade-backup** folder. Check the eight quantity positions with expendable items and cancel before confirming a trade. If anything looks wrong, close the game and use the rollback steps with the **trade** backup. Restore that backup before running the regular installer again. No DAT or chat settings are changed.
+
 ## Rollback
+
+**Manual five-file update:** restore those five files from your own backup and remove only files you added. For a trade test, use its backup first. For an installer run, use the corresponding installer backup. The procedure below is for backups containing `manifest.json`.
 
 Close FFXI and Ashita. Save a copy of any changes you’ve made since installing. Open Command Prompt beside `RESTORE-AETHER.py` as in step 3. Replace **both** example paths below. Use the exact backup printed during your installation.
 

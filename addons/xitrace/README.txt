@@ -1,6 +1,4 @@
-START HERE: Open README.md in this folder with Notepad for the current setup steps.
-Or read them online at https://github.com/mneloff-cloud/XI-Reimagined/blob/main/addons/xitrace/README.md
-The notes below include earlier development instructions. Follow the current guide for installation.
+Trace 0.1.2 — For fresh setup, updates and rollback, open README.md first.
 
 XI: Trace 0.1.2 - expanded passive diagnostic logger for Ashita v4
 

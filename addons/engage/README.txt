@@ -1,6 +1,4 @@
-START HERE: Open README.md in this folder with Notepad for the current setup steps.
-Or read them online at https://github.com/mneloff-cloud/XI-Reimagined/blob/main/addons/engage/README.md
-The notes below include earlier development instructions. Follow the current guide for installation.
+Engage 0.2.0 — For fresh setup, updates and rollback, open README.md first.
 
 XI: Engage 0.2.0 — Minzara and Asher
 Experimental Ashita v4 addon for FFXI Forever Offline.

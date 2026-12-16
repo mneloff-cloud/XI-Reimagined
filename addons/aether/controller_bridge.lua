@@ -42,6 +42,16 @@ local function same(a,b) return type(a)=='string' and type(b)=='string' and a:lo
 local function clean(s) return tostring(s or ''):gsub('[%c]',''):sub(1,120) end
 local WS_MODES={'Open','Close','Open + Close','Independent'}
 local WS_TPS={1000,1500,2000,3000}
+local roleNames={'Tank','Melee','Mage','Ranged','Healer'}
+local roleLetters={'T','M','C','R','H'}
+local function roleMask(v) if v>16 then return v-16 elseif v>0 then return 2^(v-1) end; return 0 end
+local function roleValue(mask) for i=1,5 do if mask==2^(i-1) then return i end end; return mask>0 and mask+16 or 0 end
+local function roleHas(mask,i) return math.floor(mask/2^(i-1))%2==1 end
+local function roleWords(v,auto)
+    local a={}; for i,n in ipairs(roleNames) do if (v==0 and (auto or ''):find(roleLetters[i],1,true)) or (v~=0 and roleHas(roleMask(v),i)) then a[#a+1]=n end end
+    return (v==0 and 'Auto: ' or '')..(#a>0 and table.concat(a,' + ') or 'None')
+end
+local function validRole(v) return integer(v,0,5) or integer(v,17,47) end
 local function memberKey(m) return m and (tostring(m.id)..':'..m.name) end
 function M.new(ctx)
     local B={active=false,page='members',selected=1,scroll=1,mates={},owner=nil,request=nil,queued=nil,lastSend=-1000,lastChat=-1000,nonce=0,down={},captured={},enabled=true,swap=false,notice='',pending=nil,section=nil,sheet=nil,items=nil,sets=nil,confirm=nil,mate=nil,eq=nil}
@@ -53,7 +63,7 @@ function M.new(ctx)
     local function abandonRequests()
         local q=B.request or B.queued
         local sent=B.request~=nil or (q and q.kind=='save' and q.meta and (q.meta.idx or 1)>1) or B.pending~=nil
-        local writing=q and ({save=true,delete=true,wss=true,wsa=true,wps=true,change=true})[q.kind]
+        local writing=q and ({save=true,delete=true,wss=true,wsa=true,wps=true,prs=true,change=true})[q.kind]
         if sent and writing and B.draft and (q.kind=='save' or q.kind=='delete') then B.draft.uncertain=true end
         local verify=sent and (writing or B.pending~=nil)
         cancelRequests()
@@ -104,6 +114,7 @@ function M.new(ctx)
         meta=meta or {}; meta.token=token; meta.rows={}; meta.seen={}
         return request(kind,'/say !gsq '..verb..' '..token..(tail and (' '..tail) or ''),meta)
     end
+    local function askRoles() B.roleData=nil; return gsq('prl','prl',nil,{items={}}) end
     local function askMates() return gsq('mates','mates',nil,{}) end
     local function askSheet(m) if not m then return end; B.sheet=nil; return request('sheet','/say !squad sheet '..m.slot,{slot=m.slot,name=m.name,key=memberKey(m)}) end
     local function askGear(m,eq) B.items=nil; return request('gear','/say !squad gearlist '..m.slot..' '..eq,{slot=m.slot,eq=eq,rows={},seen={}}) end
@@ -248,9 +259,28 @@ function M.new(ctx)
         request('save','/say !gsq x '..token..' 1 '..#chunks..' '..chunks[1],meta)
         say('Saving draft. You can leave; verify server state if interrupted.')
     end
+    local function askCamp()
+        return request('camp','/say !squad panel',{camp={kinds={},wants={},bots={},spells={},caps={}}})
+    end
+    local function campCommand(command)
+        if busy() then say('Wait for the current camp refresh.'); return end
+        if request('campwrite','/say !squad '..command,{}) then say('Sending camp change; refreshing server values...') end
+    end
+    local function parseCamp(f,d)
+        local k=f[1]
+        if k=='camp' and (f[2]=='0' or f[2]=='1') and tonumber(f[3]) and (f[4]=='0' or f[4]=='1') then d.on=f[2]=='1'; d.puller=tonumber(f[3]); d.paused=f[4]=='1'; d.pulls=tonumber(f[5]); d.valid=true
+        elseif k=='campst' then d.state=f[4]; d.pullAt=tonumber(f[6]); d.healerMp=tonumber(f[7]); d.on=f[2]=='1'; d.paused=f[3]=='1'; d.pulls=tonumber(f[5])
+        elseif k=='campbots' then for n in (f[2] or ''):gmatch('[^,]+') do if n:match('^[%w_]+$') and n~='-' then d.bots[#d.bots+1]=n end end; d.botPuller=f[3]~='-' and f[3] or nil
+        elseif k=='campwant' then d.wants={}; for n in (f[2] or ''):gmatch('[^,]+') do if n~='-' then d.wants[n:lower():gsub('_',' ')]=true end end
+        elseif k=='campmob' then if f[2] and f[2]:match("^[%w _%-'%.]+$") and tonumber(f[3]) and tonumber(f[4]) and tonumber(f[5]) then d.kinds[#d.kinds+1]={name=f[2],lo=f[3],hi=f[4],count=f[5],fits=f[6]=='1'} end
+        elseif k=='pullspells' then local part,total=(f[2] or ''):match('^(%d+)/(%d+)$'); part,total=tonumber(part),tonumber(total); if part==1 then d.spellParts={}; d.spellNext=1 end; if d.spellParts and part==d.spellNext then for id,name in (f[3] or ''):gmatch('(%d+)=([^;]+)') do d.spellParts[#d.spellParts+1]={id=tonumber(id),name=name} end; d.spellNext=part+1; if part==total then d.spells=d.spellParts; d.spellParts=nil end end
+        elseif k=='cap' or k=='cap2' or k=='cap3' then for c in (f[2] or ''):gmatch('[%w_]+') do d.caps[c]=true end
+        elseif k=='campwait' then d.wait=f[2]~='-' and f[2] or nil
+        else local fields={camprange='range',campfight='fight',camplinks='links',campreadyhp='readyhp',campothersmp='othersmp',pullopen='opener',pullspell='spell'}; if fields[k] then d[fields[k]]=tonumber(f[2]) end end
+    end
     function B:open()
         if not self.enabled or not ctx.ready() then return false end
-        self.active=true; self.owner=ctx.owner(); self.mates={}; self.mate=nil; self.sheet=nil; self.items=nil; self.sets=nil; self.notice='Reading squad members...'; cancelRequests(); view('members'); askMates(); return true
+        self.active=true; self.owner=ctx.owner(); self.roleData=nil; self.roleDraft=nil; self.camp=nil; self.campRefresh=nil; self.mates={}; self.mate=nil; self.sheet=nil; self.items=nil; self.sets=nil; self.notice='Reading squad members...'; cancelRequests(); view('members'); askMates(); return true
     end
     function B:tick()
         if not self.active then return end
@@ -261,17 +291,20 @@ function M.new(ctx)
             if (kind=='save' or kind=='delete') and self.draft then self.draft.uncertain=true end
             if kind=='wss' or kind=='wsa' then self.ws=nil end
             if kind=='wps' then self.pref=nil end
+            if kind=='prs' then self.roleData=nil; self.roleDraft=nil; view('partyroles') end
             self.request=nil; self.pending=nil; say('No complete server reply. Refresh / verify saved state before retrying.')
         end
         if self.queued and now-self.queued.created>25 then if self.queued.kind=='save' and self.draft then self.draft.uncertain=true end; self.queued=nil; self.pending=nil; say('Command expired before sending. Try again.') end
         if self.pending and not self.request and not self.queued and now>=self.pending.due then
             if self.pending.read=='mates' then askMates() elseif self.pending.read=='sheet' then local m=liveMate(); if m then askSheet(m) else self.pending=nil; say('Member no longer available.') end elseif self.pending.read=='options' then local m=liveMate(); if m then askOptions(m) else self.pending=nil end end
         end
+        if self.campRefresh and now>=self.campRefresh and not busy() then self.campRefresh=nil; if self.page:match('^camp') then askCamp() end end
         local q=self.queued
         if not q or now-self.lastSend<3 or now-self.lastChat<3 or ctx.typing() then return end
         self.queued=nil; self.lastSend=now
         if not ctx.ready() or self.owner~=ctx.owner() then self:close(); return end
-        if q.kind=='change' then
+        if q.kind=='campwrite' then self.campRefresh=now+3.2
+        elseif q.kind=='change' then
             local m=liveMate(); if not m or memberKey(m)~=q.meta.pending.key or m.slot~=q.meta.pending.slot then say('Member changed. Command cancelled.'); return end
             self.pending=q.meta.pending; self.pending.due=now+3.2
         else self.request=q; q.sent=now end
@@ -288,6 +321,30 @@ function M.new(ctx)
         if meta.token then
             local a=v:find('GSQ|'..meta.token..'|',1,true); if not a then return end
             local f=split(v:sub(a)); e.blocked=true
+            if q.kind=='prl' or q.kind=='prs' then
+                if f[3]=='err' then self.request=nil; if q.kind=='prs' then self.roleData=nil; self.roleDraft=nil; view('partyroles') end; say('Party roles: '..clean(f[5] or f[4])..'. Refresh to verify.'); return end
+                if f[3]~='end' then meta.items[#meta.items+1]=f; return end
+                self.request=nil
+                local data={rows={},byWho={},party={}}; local valid=tonumber(f[4])==#meta.items
+                for _,z in ipairs(meta.items) do
+                    if z[3]=='pr' then
+                        local who=integer(z[4],0,1000000000); local level=integer(z[7],0,255); local set=validRole(z[8]); local live=validRole(z[11]);
+                        if #z~=11 or not who or not level or not set or data.byWho[who] or not z[5] or z[5]=='' or not (z[6] or ''):match('^[%u%-]+$') or not (z[9] or ''):match('^[TMCRH]*$') or (z[10]~='0' and z[10]~='1') or (z[11]~='-' and not live) then valid=false; break end
+                        local r={who=who,name=clean(z[5]),job=z[6],level=level,set=set,auto=z[9],out=z[10]=='1',live=live}; data.byWho[who]=r; data.rows[#data.rows+1]=r
+                    elseif z[3]=='pm' and #z==7 and (z[7] or ''):match('^[TMCRH]*$') then data.party[#data.party+1]={name=clean(z[4]),job=clean(z[5]),auto=z[7]}
+                    else valid=false; break end
+                end
+                if q.kind=='prl' then
+                    if not valid or not data.byWho[0] then self.roleData=nil; say('Incomplete party roles reply. Refresh.'); return end
+                    table.sort(data.rows,function(x,y) return x.who<y.who end); self.roleData=data; say('Choose a member to assign roles.')
+                else
+                    local r=data.byWho[meta.who]; local old=self.roleData and self.roleData.byWho[meta.who]
+                    if not valid or #data.rows~=1 or #data.party~=0 or not r or not old or r.name~=old.name or r.job~=old.job then self.roleData=nil; self.roleDraft=nil; view('partyroles'); say('Role change not verified. Refresh before retrying.'); return end
+                    for i,v in ipairs(self.roleData.rows) do if v.who==r.who then self.roleData.rows[i]=r; break end end; self.roleData.byWho[r.who]=r; self.roleDraft=nil; view('partyroles')
+                    say(r.set==meta.expected and ('Saved: '..r.name..' / '..roleWords(r.set,r.auto)..((r.out and r.live==r.set) and ' (active)' or ' (next call)')) or 'Server returned different roles. Review the confirmed values.')
+                end
+                return
+            end
             if q.kind=='save' then
                 if f[3]=='err' then self.request=nil; if self.draft and f[4]=='stale' then self.draft.uncertain=true end; say('Save refused: '..clean(f[5] or f[4])..'. Draft retained.'); return end
                 if f[3]=='ack' and tonumber(f[4])==meta.idx then
@@ -414,7 +471,13 @@ function M.new(ctx)
             end
             return
         end
-        if q.kind=='sheet' then
+        if q.kind=='camp' then
+            local a=v:find('squadpanel:',1,true); if not a then return end
+            local f=split(v:sub(a+11)); local d=meta.camp
+            if f[1]=='page' or f[1]=='dlt' then meta.other=true end
+            if f[1]=='end' then if not meta.other and d.valid then self.request=nil; self.camp=d; say(d.wait or 'Camp settings received from Forever.') else self.request=nil; say('Incomplete camp response. Refresh camp.') end; return end
+            parseCamp(f,d); e.blocked=true; return
+        elseif q.kind=='sheet' then
             local a=v:find('squadsheet:',1,true); if not a then return end
             local f=split(v:sub(a+11)); e.blocked=true
             if f[1]=='slot' then meta.incoming={slot=tonumber(f[2]),eq={},jobs={}}; return end
@@ -488,7 +551,61 @@ function M.new(ctx)
                 else confirmChange() end
             end); return a
         end
-        if self.page=='members' then
+        if self.page=='partyroles' or self.page=='roleedit' then
+            local data=self.roleData; local draft=self.roleDraft
+            if self.page=='roleedit' and data and draft and data.byWho[draft.who] then
+                local r=data.byWho[draft.who]
+                row(a,'Automatic / by job',draft.mask==0 and 'SELECTED / '..roleWords(0,r.auto) or roleWords(0,r.auto),function() if not busy() then draft.mask=0 end end)
+                for i,n in ipairs(roleNames) do local k=i; row(a,n,roleHas(draft.mask,k) and 'SELECTED / Confirm to remove' or 'Confirm to add',function() if not busy() then local bit=2^(k-1); draft.mask=draft.mask+(roleHas(draft.mask,k) and -bit or bit) end end) end
+                row(a,'Save roles',roleWords(roleValue(draft.mask),r.auto),function() if not busy() then local v=roleValue(draft.mask); if v==r.set then self.roleDraft=nil; view('partyroles'); return end; gsq('prs','prs',string.format('%d %d',r.who,v),{items={},who=r.who,expected=v}); say('Saving roles. Waiting for Forever...') end end)
+            elseif data then
+                for _,v in ipairs(data.rows) do local r=v; row(a,r.who==0 and ('You / '..r.name) or r.name,r.job..' / '..roleWords(r.set,r.auto)..(r.live and r.live~=r.set and ' / Next call' or ''),function() if not busy() then self.roleDraft={who=r.who,mask=roleMask(r.set)}; view('roleedit') end end) end
+                for _,r in ipairs(data.party) do row(a,r.name,r.job..' / '..roleWords(0,r.auto)..' / Read only',function() say('This party member is not controlled by your squad.') end) end
+                row(a,'Refresh roles','Read the current server assignments',function() if not busy() then askRoles() end end)
+            else row(a,'Refresh roles','Read party role assignments from Forever',function() if not busy() then self.roleDraft=nil; view('partyroles'); askRoles() end end) end
+            row(a,'Back','Return to previous menu',function() self:back() end)
+        elseif self.page=='camp' or self.page=='camppuller'  or self.page=='campenemy' or self.page=='campvalue' or self.page=='campopener' or self.page=='campspell' then
+            local c=self.camp
+            local function send(word) if not self.campRefresh then campCommand(word) else say('Waiting for camp refresh.') end end
+            local function choice(label,field,verb,values,unit,zero)
+                if c[field]==nil then return end
+                row(a,label,(c[field]==0 and zero or nil) or tostring(c[field])..unit,function() self.campChoice={label=label,field=field,verb=verb,values=values,unit=unit,zero=zero}; view('campvalue') end)
+            end
+            if not c then row(a,'Refresh camp','Read camp options from Forever',function() if not busy() then askCamp() end end)
+            elseif self.page=='camp' then
+                local puller=c.botPuller or (c.puller==0 and 'You' or ('Slot '..c.puller)); for _,m in ipairs(self.mates) do if m.slot==c.puller then puller=m.name end end
+                row(a,c.on and 'Move camp here' or 'Set camp here',c.on and 'Keep party at your current location' or 'Establish a camp at your position',function() send(c.on and c.caps.campmove and 'camp move' or 'camp') end)
+                row(a,'Puller',puller,function() view('camppuller') end)
+                if c.on and (c.puller~=0 or c.botPuller) then row(a,c.paused and ((c.pulls or 0)==0 and 'Start pulling' or 'Resume pulling') or 'Pause pulling',pretty(c.state or '')..' / '..tostring(c.pulls or 0)..' pulls',function() send(c.paused and ((c.pulls or 0)==0 and 'camp start' or 'camp resume') or 'camp pause') end) end
+                if c.on then
+                    row(a,'Choose enemies',next(c.wants) and 'Selected enemy types' or 'Anything suitable',function() view('campenemy') end)
+                    choice('Next pull at','pullAt','pullat',{0,25,40,50,60,75},'%', 'Off'); choice('Healer MP','healerMp','healermp',{0,20,30,40,50,60,80},'%', 'Default'); choice('Other members MP','othersmp','othersmp',{0,10,20,30,40,50,60,70,80},'%', 'No wait'); choice('Ready HP','readyhp','readyhp',{0,30,40,50,60,70,80,90},'%', 'No wait')
+                    if c.opener~=nil and c.puller~=0 then row(a,'Pull opener',({'Auto','Ranged','Spell','Provoke'})[c.opener+1] or 'Unknown',function() view('campopener') end) end
+                    if c.opener==2 and c.spell~=nil then row(a,'Opener spell',c.spell==0 and 'Auto' or ('Spell #'..c.spell),function() view('campspell') end) end
+                    choice('Pull range','range','range',{30,45,60,90,120,200},' yalms'); choice('Fight radius','fight','fight',{5,10,15,20},' yalms'); choice('Avoid links','links','avoidlinks',{0,8,12,16,20,25},' yalms','Off')
+                    row(a,'Camp off','Stop camp and return to following',function() send('camp off') end)
+                end
+                row(a,'Refresh camp','Read current state and nearby enemies',function() if not busy() and not self.campRefresh then askCamp() end end)
+            elseif self.page=='camppuller' then
+                row(a,'You',c.puller==0 and not c.botPuller and 'CURRENT' or 'Pull manually',function() send('pull me') end)
+                for _,v in ipairs(self.mates) do local m=v; if m.out then row(a,m.name,c.puller==m.slot and 'CURRENT' or 'Choose squad puller',function() send('pull '..m.slot) end) end end
+                for _,v in ipairs(c.bots) do local name=v; row(a,name,c.botPuller==name and 'CURRENT' or 'Choose bot puller',function() send('pull '..name) end) end
+            elseif self.page=='campenemy' then
+                row(a,'Anything',not next(c.wants) and 'SELECTED' or 'Clear selected enemy types',function() send('camp want any') end)
+                for _,v in ipairs(c.kinds) do local k=v; if k.fits then local key=k.name:lower():gsub('_',' '); row(a,pretty(k.name),(c.wants[key] and 'SELECTED / ' or '')..'Lv.'..k.lo..'-'..k.hi..' / '..k.count..' available',function() send('camp want '..k.name) end) end end
+                row(a,'Refresh enemy list','Read nearby enemies again',function() if not busy() and not self.campRefresh then askCamp() end end)
+            elseif self.page=='campvalue' then
+                local g=self.campChoice; if g then for _,n in ipairs(g.values) do local val=n; local word=tostring(val); if val==0 then if g.verb=='pullat' or g.verb=='avoidlinks' then word='off' elseif g.verb=='healermp' then word='default' end end; row(a,(val==0 and g.zero or nil) or tostring(val)..g.unit,c[g.field]==val and 'CURRENT' or 'Select value',function() send('camp '..g.verb..' '..word) end) end end
+            elseif self.page=='campopener' then
+                for i,v in ipairs({'auto','ranged','spell','provoke'}) do local n=i-1; local word=v; row(a,displayName(word),c.opener==n and 'CURRENT' or 'Select opener',function() send('camp opener '..word) end) end
+            elseif self.page=='campspell' then
+                row(a,'Auto',c.spell==0 and 'CURRENT' or 'Use default spell',function() send('camp opener spell auto') end)
+                for _,v in ipairs(c.spells) do local spell=v; row(a,displayName(spell.name),c.spell==spell.id and 'CURRENT' or 'Select opener spell',function() send('camp opener spell #'..spell.id) end) end
+            end
+            row(a,'Back','Return to previous menu',function() self:back() end)
+        elseif self.page=='members' then
+            row(a,'Camp management','Puller, enemies, pull settings and camp controls',function() if not busy() then self.camp=nil; view('camp'); askCamp() end end)
+            row(a,'Party roles','Tank, melee, mage, ranged and healer / multi-role',function() if not busy() then self.roleDraft=nil; view('partyroles'); askRoles() end end)
             for _,v in ipairs(self.mates) do local mate=v; row(a,mate.name,(mate.job or '?')..' Lv.'..tostring(mate.level or '?')..(mate.out and '   /   In party' or '   /   Away'),function() if busy() then abandonRequests() end; self.mate=mate; self.sheet=nil; self.items=nil; self.options=nil; self.sets=nil; self.setChoice=nil; self.catalog=nil; self.ws=nil; self.pref=nil; self.quickWS=nil; view('member') end) end
             row(a,'Refresh squad','Read the roster from Forever.',function() if not busy() then askMates() end end)
             row(a,'Return to adventure menu','Native game commands',function() self:close() end)
@@ -734,7 +851,11 @@ function M.new(ctx)
         if self.page=='members' then self:close(); return end
         local unverified=abandonRequests()
         self.copyRequested=nil; self.quickAfterLoad=nil
-        if self.page=='wsquickmode' or self.page=='wsquicktp' or self.page=='wsquickskill' then view('wsquick')
+        if self.page=='partyroles' then self.roleDraft=nil; self.roleData=nil; view('members')
+        elseif self.page=='roleedit' then self.roleDraft=nil; view('partyroles'); if unverified then self.roleData=nil; askRoles() end
+        elseif self.page=='camp' then self.campRefresh=nil; view('members')
+        elseif self.page:match('^camp') then view('camp'); if not self.campRefresh and not self.camp then askCamp() end
+        elseif self.page=='wsquickmode' or self.page=='wsquicktp' or self.page=='wsquickskill' then view('wsquick')
         elseif self.page=='wsquick' then self.quickWS=nil; view(self.quickReturn or 'rules')
         elseif self.page=='rulepreset' then view('rules')
         elseif self.page=='wstemplate' then view('rules')
@@ -818,8 +939,8 @@ function M.new(ctx)
         diamond(39,39,15,C.teal,C.gold)
         bound(63,21,"VANA'DIEL  /  SQUAD",width-245,30,17,C.gold)
         local count=0; for _,entry in ipairs(self.parked) do if entry.owner==self.owner then count=count+1 end end; local state=dirty() and 'UNSAVED DRAFT' or (count>0 and (count..' PARKED DRAFT'..(count==1 and '' or 'S')) or 'ADVENTURE MENU'); rect(width-188,24,161,43,{.035,.075,.095,1},4); rect(width-188,24,2,43,dirty() and C.gold or C.teal); bound(width-177,30,state,150,17,12,dirty() and C.gold or C.teal)
-        local title=({members='Squad roster',member='Member commands',equipment='Equipment',gear='Choose equipment',gambits='Gambits / Rule sets',rulepreset='Add a rule',wsquick='Weapon skill setup',wsquickmode='Combat strategy',wsquicktp='Choose TP threshold',wsquickskill='Choose weapon skill',jobs='Job selection',mainjob='Main job',subjob='Support job',set='Saved Gambit set',rules='Gambit rules',rule='Edit rule',number='Adjust value',settings='Character settings',setting='Choose setting',target='Select target',condition='Select condition',actiontype='Select action type',actionlist='Select action',name='Name rule set',wsmodern='Weapon skill rules',wstemplate='Weapon skill presets',wspref='Preferred weapon skills',wpadd='Add preferred skill',wpedit='Change skill priority',wsrulechoice='Choose weapon skill',ws='Weapon skill settings',wsmode='Skillchain mode',wstp='TP threshold',wschoice='Select weapon skill'})[self.page] or self.page
-        local selected=current; if self.page=='members' and self.selected<=#self.mates then selected=self.mates[self.selected] end
+        local title=({members='Squad & Camp',partyroles='Party roles',roleedit='Assign roles',camp='Camp management',camppuller='Choose puller',campenemy='Choose enemies',campvalue='Adjust camp setting',campopener='Pull opener',campspell='Choose opener spell',member='Member commands',equipment='Equipment',gear='Choose equipment',gambits='Gambits / Rule sets',rulepreset='Add a rule',wsquick='Weapon skill setup',wsquickmode='Combat strategy',wsquicktp='Choose TP threshold',wsquickskill='Choose weapon skill',jobs='Job selection',mainjob='Main job',subjob='Support job',set='Saved Gambit set',rules='Gambit rules',rule='Edit rule',number='Adjust value',settings='Character settings',setting='Choose setting',target='Select target',condition='Select condition',actiontype='Select action type',actionlist='Select action',name='Name rule set',wsmodern='Weapon skill rules',wstemplate='Weapon skill presets',wspref='Preferred weapon skills',wpadd='Add preferred skill',wpedit='Change skill priority',wsrulechoice='Choose weapon skill',ws='Weapon skill settings',wsmode='Skillchain mode',wstp='TP threshold',wschoice='Select weapon skill'})[self.page] or self.page
+        local selected=current; if self.page=='members' and self.selected>2 and self.selected<=#self.mates+2 then selected=self.mates[self.selected-2] end
         local x=27; local rw=width-54; local hy=66; local headerH=98
         rect(x,hy,rw,headerH,C.card,5); for j=0,9 do local v=j/9; rect(x+3,hy+3+j*9,rw-6,9,{.09-.035*v,.15-.06*v,.18-.065*v,1}) end; rect(x,hy,3,headerH,C.teal); rect(x+3,hy,rw-6,1,C.gold); rect(x+5,hy+headerH-2,rw-10,1,C.line)
         local live; if selected then for _,p in ipairs(g.people) do if same(p.name,selected.name) then live=p; break end end end
@@ -836,7 +957,7 @@ function M.new(ctx)
                 bound(ix,hy+38,'HP '..tostring(live.hp or '-')..'   MP '..tostring(live.mp or '-'),infoW-10,23,15,C.text)
                 local ex=live.exp; if ex and ex.needed and ex.needed>0 then bound(ix,hy+66,'EXP '..ex.cur..' / '..ex.needed,infoW-10,21,14,C.gold) end
             elseif self.page=='gambits' then bound(ix,hy+42,'Set '..(selected.chosen==0 and 'Default' or ('#'..selected.chosen)),infoW-10,21,14,C.gold) end
-        else bound(tx,hy+49,'Choose an adventurer',rw-25,24,17,C.text) end
+        else bound(tx,hy+49,(self.page=='roleedit' and self.roleDraft and self.roleData and self.roleData.byWho[self.roleDraft.who] and self.roleData.byWho[self.roleDraft.who].name) or (self.page=='partyroles' and 'Choose a character to configure') or self.page:match('^camp') and (self.camp and (self.camp.on and ('Camp / '..displayName(self.camp.state or 'active')) or 'No active camp') or 'Reading camp settings...') or 'Choose camp or adventurer',rw-25,24,17,C.text) end
         local y=hy+headerH+12; local rh=74; local footer=hh-88; local visible=math.max(1,math.floor((footer-y-8)/rh)); self.visibleRows=visible
         if self.selected<self.scroll then self.scroll=self.selected elseif self.selected>=self.scroll+visible then self.scroll=self.selected-visible+1 end
         self.scroll=math.max(1,math.min(self.scroll,math.max(1,#rows-visible+1)))

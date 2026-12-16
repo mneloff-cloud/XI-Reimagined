@@ -4,9 +4,15 @@ I got tired of cycling through enemies with a controller every time I wanted to 
 
 ## Start here on Windows
 
+**Updating?** If you have Engage 0.2.0, skip the file copy. Otherwise close FFXI and Ashita, save a backup of the engage folder outside Ashita and replace only `Ashita\addons\engage\engage.lua` with the file from the extracted ZIP. Keep your settings. Continue at step 3.
+
+**Rollback:** Close the game and restore the saved Lua file and any settings you changed. On a first install, disable automatic loading and move the new folder out of Ashita.
+
+### Fresh installation
+
 You can try this in chat before setting up any tCrossBar buttons.
 
-1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Engage-0.2.0-dev.zip), right-click it and choose **Extract All**. In the complete package, open the extracted `addons` folder instead.
+1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Engage-0.2.0.zip), right-click it and choose **Extract All**. In the complete package, open the extracted `addons` folder instead.
 2. Open the Ashita v4 folder your Forever launcher uses. Back up any existing `engage` folder outside Ashita. Copy the whole `engage` folder into `Ashita\addons`. Check for `Ashita\addons\engage\engage.lua` with only one `engage` folder.
 3. **When you play:** After logging in, type `/addon load engage` in game chat and press Enter. Skip this command if your launcher already loads it.
 4. **Check it:** Enter `/engage scan`. Look in chat for your selected target and nearest candidate. The scan does not attack. Seeing no candidate is normal when nothing eligible is nearby.

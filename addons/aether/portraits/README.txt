@@ -1,1 +1,1 @@
-Optional custom name.png portraits. Otherwise Aether reads Forever assets/faces locally.
+Keep your existing custom portraits here. Back up this folder before updates. Aether can also read your local Forever faces. See AETHER-FOREVER-INSTALL.md in the extracted package for the optional portrait tools.

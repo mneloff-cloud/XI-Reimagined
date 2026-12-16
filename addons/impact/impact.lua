@@ -1,9 +1,9 @@
 -- XI: Impact. Read-only action packet overlay for Ashita v4.
-addon.name='impact'; addon.author='Matt and Asher'; addon.version='0.4.20';
+addon.name='impact'; addon.author='Matt and Asher'; addon.version='0.4.22';
 addon.desc='JRPG-style floating personal damage, criticals and weapon skills.';
 require('common');
 local imgui=require('imgui'); local settings=require('settings'); local bit=require('bit');
-local defaults=T{enabled=true,party=false,misses=true,pet=true,size=18,seconds=3.4,x=.48,y=.38,delay=.30,opacity=1,party_size=9,incoming=true,healing=true,style="impact",motion=true,flair=true,dazzle=true,pizzazz=true,label_size=18,context=true,show_names=true,compact_v6_applied=false,readable_v7_applied=false,miss_size=21,spark=true,scroll=true,polish=true,finale=true,spacing=true,afterglow=true,status_effects=true,radiance=true,kinetic=true,resonance=true,drift=true,surge=true,shock=true,party_chains=true,tv_v3_applied=true,performance_v1_applied=true,static_v2_applied=true,compact_v3_applied=true,refined_v4_applied=true,pizzazz_v5_applied=true};
+local defaults=T{enabled=true,party=false,misses=true,pet=true,size=11,seconds=3.4,x=.48,y=.38,delay=.30,opacity=1,party_size=6,incoming=true,healing=true,style="impact",motion=true,flair=true,dazzle=true,pizzazz=true,label_size=20,context=true,show_names=true,compact_v6_applied=true,readable_v7_applied=true,miss_size=21,spark=true,scroll=true,polish=true,finale=true,spacing=true,afterglow=true,status_effects=true,radiance=true,kinetic=true,resonance=true,drift=true,surge=true,shock=true,party_chains=true,contrast=true,boom=true,typeface=true,tv_v3_applied=true,performance_v1_applied=true,static_v2_applied=true,compact_v3_applied=true,refined_v4_applied=true,pizzazz_v5_applied=true};
 local recent_chains={}; local status_revision=0; local last_damage_text; local cfg=defaults; local own,others,pending={},{},{}; local settings_open={false}; local debug_mode=false; local last_error=0;
 local now=os.clock;
 pcall(function()
@@ -34,34 +34,15 @@ local function normalize()
     if cfg.surge==nil then cfg.surge=true end
     if cfg.shock==nil then cfg.shock=true end
     if cfg.party_chains==nil then cfg.party_chains=true end
+    if cfg.contrast==nil then cfg.contrast=true end
+    if cfg.boom==nil then cfg.boom=true end
+    if cfg.typeface==nil then cfg.typeface=true end
     cfg.miss_size=clamp(tonumber(cfg.miss_size) or 21,8,60);
     cfg.label_size=clamp(tonumber(cfg.label_size) or 18,8,60);
     cfg.size=clamp(tonumber(cfg.size) or 9,6,220); cfg.seconds=clamp(tonumber(cfg.seconds) or 3.4,1.5,7);
     cfg.x=clamp(tonumber(cfg.x) or .48,.30,.65); cfg.y=clamp(tonumber(cfg.y) or .38,.18,.55);
     cfg.delay=clamp(tonumber(cfg.delay) or .30,0,2); cfg.opacity=clamp(tonumber(cfg.opacity) or 1,.55,1);
     cfg.party_size=clamp(tonumber(cfg.party_size) or 6,6,100);
-end
--- Apply to the loaded character's actual saved size once. Older size migrations
--- are superseded, not compounded. Explicit false is retained in defaults so
--- settings implementations which discard unknown keys preserve the marker.
-local function migrate_direction_size()
-    if cfg.compact_v6_applied then return false end
-    cfg.size=math.max(6,math.floor((tonumber(cfg.size) or 18)*.5+.5));
-    cfg.party_size=math.max(6,math.floor((tonumber(cfg.party_size) or 9)*.5+.5));
-    cfg.compact_v6_applied=true;
-    cfg.tv_v3_applied=true; cfg.performance_v1_applied=true;
-    cfg.static_v2_applied=true; cfg.compact_v3_applied=true;
-    cfg.refined_v4_applied=true; cfg.pizzazz_v5_applied=true;
-    return true;
-end
-local function migrate_readability()
-    local changed=migrate_direction_size();
-    if cfg.readable_v7_applied then return changed end
-    cfg.size=math.floor((tonumber(cfg.size) or 9)*1.20+.5);
-    cfg.label_size=math.floor((tonumber(cfg.label_size) or 18)*1.10+.5);
-    cfg.miss_size=21;
-    cfg.readable_v7_applied=true;
-    return true;
 end
 local function save() normalize(); settings.save() end
 local function clear() own,others,pending={},{},{}; last_damage_text=nil; recent_chains={} end
@@ -251,9 +232,13 @@ local function advance(t)
 end
 local impact_font;
 local heavy_family='Arial';
+local modern_family,modern_heavy='Arial',nil;
 do
     local f=io.open((os.getenv('WINDIR') or 'C:\\Windows')..'\\Fonts\\ariblk.ttf','rb');
     if f then f:close(); heavy_family='Arial Black' end
+    local root=(os.getenv('WINDIR') or 'C:\\Windows')..'\\Fonts\\';
+    local label=io.open(root..'segoeuib.ttf','rb'); if label then label:close(); modern_family='Segoe UI' end
+    local heavy=io.open(root..'seguibl.ttf','rb'); if heavy then heavy:close(); modern_heavy='Segoe UI Black' end
 end
 local function load_font()
     if not imgui.AddFontFromFileTTF or not tostring(IMGUI_VERSION or ''):match('^1%.9[2-9]') then return end
@@ -276,7 +261,14 @@ local function draw_text(text,px,col,alpha,w,top,shadow)
         font_end(pushed); px=math.max(6,px*(w-8)/tw); pushed=font_begin(px); tw=imgui.CalcTextSize(text); if type(tw)~='number' then tw=0 end
     end
     local x=math.max(0,(w-tw)/2); local o=math.max(1,px*(cfg.style=='impact' and .045 or .035));
-    if shadow then
+    if cfg.contrast then
+        local edge=math.max(1,math.floor(px*.075+.5));
+        imgui.PushStyleColor(ImGuiCol_Text,{.018,.024,.034,alpha});
+        for _,d in ipairs({{-1,-1},{0,-1},{1,-1},{-1,0},{1,0},{-1,1},{0,1},{1,1}}) do
+            imgui.SetCursorPosX(x+d[1]*edge); imgui.SetCursorPosY(top+d[2]*edge); imgui.TextUnformatted(text);
+        end
+        imgui.PopStyleColor();
+    elseif shadow then
         imgui.PushStyleColor(ImGuiCol_Text,{.025,.03,.04,alpha*.94});
         imgui.SetCursorPosX(x+o); imgui.SetCursorPosY(top+o); imgui.TextUnformatted(text);
         imgui.PopStyleColor();
@@ -294,6 +286,7 @@ local function hide_native(stale_only)
     for _,entry in pairs(native_fonts) do
         if entry.visible and (not stale_only or entry.epoch~=native_epoch) then
             pcall(set_native,entry,'visible',false);
+            if entry.back_visible then pcall(function() entry.f.background.visible=false end); entry.back_visible=false end;
         end
     end
 end
@@ -306,10 +299,12 @@ end
 local function native_line(key,text,px,col,alpha,x,y,maxw,heavy,lo,hi,outline)
     local size=math.max(6,math.floor(px+.5));
     local entry=native_fonts[key];
+    local family=cfg.typeface and (heavy and (modern_heavy or heavy_family) or modern_family) or (heavy and heavy_family or 'Arial');
     if not entry then
-        local f=require('fonts').new({visible=false,can_focus=false,locked=true,lockedz=true,font_family=heavy and heavy_family or 'Arial',bold=true,font_height=size,padding=0,auto_resize=true,color=0xFFFFFFFF,color_outline=0xFF10131B,background={visible=false}});
-        entry={f=f,visible=false,font_height=size}; native_fonts[key]=entry;
+        local f=require('fonts').new({visible=false,can_focus=false,locked=true,lockedz=true,font_family=family,bold=true,font_height=size,padding=0,auto_resize=true,color=0xFFFFFFFF,color_outline=0xFF10131B,background={visible=false,can_focus=false,locked=true,lockedz=true,color=0x00000000}});
+        entry={f=f,visible=false,font_height=size,font_family=family}; native_fonts[key]=entry;
     end
+    if entry.font_family~=family then set_native(entry,'font_family',family); entry.measured_text=nil end
     if entry.measured_text~=text or entry.requested_size~=size or entry.maxw~=maxw then
         set_native(entry,'text',text); set_native(entry,'font_height',size);
         local w,h=entry.f:get_text_size(); w=tonumber(w) or 0; h=tonumber(h) or size;
@@ -320,10 +315,19 @@ local function native_line(key,text,px,col,alpha,x,y,maxw,heavy,lo,hi,outline)
         end
         entry.measured_text=text; entry.requested_size=size; entry.maxw=maxw; entry.w=w; entry.h=h;
     end
-    set_native(entry,'color',argb(col,alpha)); set_native(entry,'color_outline',argb(outline or {.025,.035,.05},alpha));
+    set_native(entry,'color',argb(col,alpha));
+    -- Keep the outline dark even during the existing colored glints.
+    local edge=outline or {.025,.035,.05};
+    if cfg.contrast then edge={edge[1]*.20,edge[2]*.20,edge[3]*.20} end
+    set_native(entry,'color_outline',argb(edge,alpha));
     local left=x-entry.w/2;
     if lo and hi then left=clamp(left,lo,math.max(lo,hi-entry.w)) end
     set_native(entry,'position_x',math.floor(left)); set_native(entry,'position_y',math.floor(y));
+    -- Never draw a backing plate. Contrast belongs to the glyph outline.
+    -- The background is initialized transparent and remains hidden.
+    if entry.back_visible then
+        pcall(function() entry.f.background.visible=false end); entry.back_visible=false;
+    end
     set_native(entry,'visible',true); entry.epoch=native_epoch;
     return entry.h;
 end
@@ -603,12 +607,33 @@ local function shock_offset(h,t)
     -- original path. Even zero/low damage gets the normal hit impulse.
     return dir*v[1],v[2],cfg.spark and v[3] or 0;
 end
+-- Thunder adds weight to the existing motion without replacing any profiles.
+-- Values are reference pixels; both pulses settle back onto the original path.
+local thunder_profiles={hit={10,12,.24},critical={30,28,.48},ws={34,34,.52},chain={26,30,.48},burst={20,35,.48},truestrike={28,22,.42},magic={9,17,.25},ability={15,18,.30},extra={7,10,.18},incoming={-18,-14,.28},heal={3,7,.12},miss={-9,4,.12},evade={16,8,.16},status={5,8,.12}};
+local function thunder_offset(h,t)
+    if not cfg.boom or not finale_enabled(h) then return 0,0,0 end
+    local v=thunder_profiles[h.kind] or thunder_profiles.hit;
+    local elapsed=scroll_tick(h,t)/scroll_hz;
+    local special=special_kind[h.kind];
+    local a=soft_peak(elapsed/.17);
+    local b=soft_peak((elapsed-.17)/.19);
+    local c=special and soft_peak((elapsed-.39)/.24) or 0;
+    local sign=h.slot==1 and -1 or 1;
+    return sign*v[1]*(a-.60*b+.32*c),v[2]*(a-.85*b-.40*c),cfg.spark and v[3]*(.70*a+.30*b+.45*c) or 0;
+end
 local function draw_hit(h,t,sw,sh)
     local scale=clamp(sh/1080,.55,2); local big=h.who;
     if h.kind=='status' and not cfg.status_effects then return end
     local is_word=h.kind=='miss' or h.kind=='evade' or h.kind=='status';
     local px=(big and cfg.size or cfg.party_size)*scale;
     if is_word then px=math.max(8,cfg.miss_size*scale) end; -- Words sized independently of numbers.
+    if cfg.contrast then
+        local tv=clamp(sh/720,.8,1.8);
+        px=math.max(px*1.15,(big and 14 or 10)*tv);
+    end
+    if cfg.boom and big and cfg.style=='impact' and not is_word then
+        px=px*(h.kind=='ws' and 1.27 or h.kind=='critical' and 1.24 or (h.kind=='chain' or h.kind=='burst' or h.kind=='truestrike') and 1.20 or 1.08);
+    end
     local palette=cfg.style=='impact' and impact_colors or colors;
     local col=(big and palette[h.kind] or palette.party) or palette.hit;
     if cfg.context and big then
@@ -820,8 +845,17 @@ local function draw_hit(h,t,sw,sh)
             if effect then effect_col=tint(effect_col,{1,.92,1},qflash*.36) end
         end
     end
+    local tx,ty,tf=thunder_offset(h,t);
+    x=x+tx*scale; y=y+ty*scale;
+    if label~='' then lx=lx+tx*.38*scale; ly=ly-ty*.10*scale end
+    if tf>0 then
+        value_col=tint(value_col,{1,1,1},tf);
+        outline=tint(outline or {.025,.035,.05},(fstyle and fstyle.accent) or col,tf*.55);
+    end
+    if cfg.boom then y=clamp(y,sh*.16,sh*.72) end
     local defense=(h.kind=='incoming' or h.kind=='heal' or h.kind=='evade');
     local lp=math.max(8,cfg.label_size*(big and (defense and 1.12 or 1) or .83)*scale);
+    if cfg.contrast then lp=math.max(lp*1.10,(big and 12 or 10)*clamp(sh/720,.8,1.8)) end
     if not native_failed then
         local ok=pcall(function()
             local key=(big and 'own' or 'party')..h.slot;
@@ -834,8 +868,8 @@ local function draw_hit(h,t,sw,sh)
         if ok then return end
         native_failed=true; hide_native(false);
     end
-    -- Static fallback; ImGui must draw on each presented frame. No shadow
-    -- pass, size pulse, or per-frame fading in either renderer.
+    -- Static fallback; ImGui must draw on each presented frame. Contrast
+    -- mode uses an outlined glyph pass; the native renderer remains preferred.
     local flags=bit.bor(ImGuiWindowFlags_NoTitleBar,ImGuiWindowFlags_NoResize,ImGuiWindowFlags_NoMove,ImGuiWindowFlags_NoSavedSettings,ImGuiWindowFlags_NoFocusOnAppearing,ImGuiWindowFlags_NoInputs,ImGuiWindowFlags_NoScrollbar,ImGuiWindowFlags_NoBackground,ImGuiWindowFlags_NoCollapse);
     if lo and hi then x=clamp(x,lo+w/2,hi-w/2) end
     imgui.SetNextWindowPos({x,y},ImGuiCond_Always,{.5,.5}); imgui.SetNextWindowSize({w,height},ImGuiCond_Always);
@@ -849,7 +883,7 @@ local function draw_hit(h,t,sw,sh)
 end
 local function demo()
     clear(); local t=now();
-    for i,h in ipairs({{kind='hit',value=64,label='HIT',who=true,name='You',target='Training target'},{kind='critical',value=128,label='CRITICAL',who=true,name='You',target='Training target'},{kind='ws',value=438,label='Iron Tempest',who=true,name='You',target='Training target'},{kind='chain',value=219,label='SKILLCHAIN: Scission',who=true,name='You',target='Training target'},{kind='magic',value=91,label='Fire',who=false,name='Vekku',target='',demo=true},{kind='hit',value=37,label='HIT',who=false,name='Rouvain',target='',demo=true}}) do if h.who or cfg.party then queue(h,t+(i-1)*.85) end end
+    for i,h in ipairs({{kind='hit',value=64,label='HIT',who=true,name='You',target='Training target'},{kind='critical',value=128,label='CRITICAL',who=true,name='You',target='Training target'},{kind='ws',value=438,label='Iron Tempest',who=true,name='You',target='Training target'},{kind='chain',value=219,label='SKILLCHAIN: Scission',who=true,name='You',target='Training target'},{kind='magic',value=91,label='Fire',who=false,name='Party mage',target='',demo=true},{kind='hit',value=37,label='HIT',who=false,name='Party member',target='',demo=true}}) do if h.who or cfg.party then queue(h,t+(i-1)*.85) end end
 end
 local function draw_options()
     if not settings_open[1] then return end
@@ -858,7 +892,7 @@ local function draw_options()
         if imgui.Button(cfg.enabled and 'Enabled' or 'Disabled') then cfg.enabled=not cfg.enabled; clear(); save() end
         imgui.SameLine(); if imgui.Button('Preview') then cfg.enabled=true; demo() end
         if imgui.Button('Style: '..cfg.style) then cfg.style=cfg.style=='impact' and 'classic' or 'impact'; clear(); save() end
-        for _,pair in ipairs({{'motion','Short rise'},{'scroll','Smooth scrolling'},{'polish','Special hit glint'},{'finale','Finale curves and exit'},{'spacing','Keep Echo lane clear'},{'afterglow','Afterglow accents'},{'status_effects','Additional status effects'},{'radiance','Radiance accents'},{'kinetic','Kinetic hit accents'},{'resonance','Resonance motion and glints'},{'drift','Continuous follow-through'},{'surge','Surge impact accents'},{'shock','Shock hit reactions'},{'party_chains','Party skillchain notices'},{'flair','Special hit recoil'},{'dazzle','Enhanced special motion'},{'pizzazz','Extra special motion'},{'spark','Special hit flash'},{'context','Combat context'},{'show_names','Combat names'},{'party','Party damage'},{'pet','Pet damage'},{'misses','Show misses'},{'incoming','Damage taken'},{'healing','Healing'}}) do
+        for _,pair in ipairs({{'motion','Short rise'},{'scroll','Smooth scrolling'},{'polish','Special hit glint'},{'finale','Finale curves and exit'},{'spacing','Keep Echo lane clear'},{'afterglow','Afterglow accents'},{'status_effects','Additional status effects'},{'radiance','Radiance accents'},{'kinetic','Kinetic hit accents'},{'resonance','Resonance motion and glints'},{'drift','Continuous follow-through'},{'surge','Surge impact accents'},{'shock','Shock hit reactions'},{'contrast','Bright area contrast'},{'typeface','Modern typography'},{'boom','Thunder hit accents'},{'party_chains','Party skillchain notices'},{'flair','Special hit recoil'},{'dazzle','Enhanced special motion'},{'pizzazz','Extra special motion'},{'spark','Special hit flash'},{'context','Combat context'},{'show_names','Combat names'},{'party','Party damage'},{'pet','Pet damage'},{'misses','Show misses'},{'incoming','Damage taken'},{'healing','Healing'}}) do
             if imgui.Button(pair[2]..': '..(cfg[pair[1]] and 'ON' or 'OFF')) then cfg[pair[1]]=not cfg[pair[1]]; if pair[1]=='party' then others={} end; save() end
         end
         for _,p in ipairs({{'size','Damage numbers',1},{'label_size','Description font',2},{'miss_size','Miss / evade font',1},{'party_size','Party font',2},{'seconds','Hold seconds',.5},{'x','Horizontal',.03},{'y','Vertical',.03},{'delay','Hit delay',.10}}) do
@@ -869,11 +903,11 @@ local function draw_options()
     end; imgui.End()
 end
 ashita.events.register('load','impact_load',function()
-    cfg=settings.load(defaults); migrate_readability(); normalize(); settings.save(); load_font();
+    cfg=settings.load(defaults); normalize(); settings.save(); load_font();
     settings.register('settings','impact_settings',function(s)
-        if s then cfg=s; local changed=migrate_readability(); normalize(); last_layout=nil; if changed then settings.save() end end
+        if s then cfg=s; normalize(); last_layout=nil; end
     end);
-    say('Loaded 0.4.20. /impact shock on/off, /impact test shock')
+    say('Loaded 0.4.22. /impact test thunder')
 end);
 ashita.events.register('unload','impact_unload',function() clear(); destroy_native(); settings.save() end);
 ashita.events.register('packet_in','impact_packet',function(e)
@@ -955,8 +989,8 @@ ashita.events.register('d3d_present','impact_render',function()
             local l=last_layout; local ma,mb=motion_step(a,t),motion_step(b,t);
             local sa,sb=scroll_tick(a,t),scroll_tick(b,t);
             local ea,eb=exit_step(a,t),exit_step(b,t);
-            if native_failed or not had_active or not l or l.a~=a or l.b~=b or l.c~=c or l.d~=d or l.w~=screen.x or l.h~=screen.y or l.size~=cfg.size or l.ps~=cfg.party_size or l.x~=cfg.x or l.y~=cfg.y or l.opacity~=cfg.opacity or l.style~=cfg.style or l.party~=cfg.party or l.motion~=cfg.motion or l.flair~=cfg.flair or l.dazzle~=cfg.dazzle or l.pizzazz~=cfg.pizzazz or l.label_size~=cfg.label_size or l.miss_size~=cfg.miss_size or l.spark~=cfg.spark or l.context~=cfg.context or l.show_names~=cfg.show_names or l.ma~=ma or l.mb~=mb or l.sa~=sa or l.sb~=sb or l.scroll~=cfg.scroll or l.polish~=cfg.polish or l.finale~=cfg.finale or l.ea~=ea or l.eb~=eb or l.spacing~=cfg.spacing or l.afterglow~=cfg.afterglow or l.status_effects~=cfg.status_effects or l.radiance~=cfg.radiance or l.kinetic~=cfg.kinetic or l.resonance~=cfg.resonance or l.drift~=cfg.drift or l.surge~=cfg.surge or l.shock~=cfg.shock or l.rev~=status_revision then
-                last_layout={a=a,b=b,c=c,d=d,w=screen.x,h=screen.y,size=cfg.size,ps=cfg.party_size,x=cfg.x,y=cfg.y,opacity=cfg.opacity,style=cfg.style,party=cfg.party,motion=cfg.motion,flair=cfg.flair,dazzle=cfg.dazzle,pizzazz=cfg.pizzazz,label_size=cfg.label_size,miss_size=cfg.miss_size,spark=cfg.spark,context=cfg.context,show_names=cfg.show_names,ma=ma,mb=mb,sa=sa,sb=sb,scroll=cfg.scroll,polish=cfg.polish,finale=cfg.finale,ea=ea,eb=eb,spacing=cfg.spacing,afterglow=cfg.afterglow,status_effects=cfg.status_effects,radiance=cfg.radiance,kinetic=cfg.kinetic,resonance=cfg.resonance,drift=cfg.drift,surge=cfg.surge,shock=cfg.shock,rev=status_revision};
+            if native_failed or not had_active or not l or l.a~=a or l.b~=b or l.c~=c or l.d~=d or l.w~=screen.x or l.h~=screen.y or l.size~=cfg.size or l.ps~=cfg.party_size or l.x~=cfg.x or l.y~=cfg.y or l.opacity~=cfg.opacity or l.style~=cfg.style or l.party~=cfg.party or l.motion~=cfg.motion or l.flair~=cfg.flair or l.dazzle~=cfg.dazzle or l.pizzazz~=cfg.pizzazz or l.label_size~=cfg.label_size or l.miss_size~=cfg.miss_size or l.spark~=cfg.spark or l.context~=cfg.context or l.show_names~=cfg.show_names or l.ma~=ma or l.mb~=mb or l.sa~=sa or l.sb~=sb or l.scroll~=cfg.scroll or l.polish~=cfg.polish or l.finale~=cfg.finale or l.ea~=ea or l.eb~=eb or l.spacing~=cfg.spacing or l.afterglow~=cfg.afterglow or l.status_effects~=cfg.status_effects or l.radiance~=cfg.radiance or l.kinetic~=cfg.kinetic or l.resonance~=cfg.resonance or l.drift~=cfg.drift or l.surge~=cfg.surge or l.shock~=cfg.shock or l.contrast~=cfg.contrast or l.boom~=cfg.boom or l.typeface~=cfg.typeface or l.rev~=status_revision then
+                last_layout={a=a,b=b,c=c,d=d,w=screen.x,h=screen.y,size=cfg.size,ps=cfg.party_size,x=cfg.x,y=cfg.y,opacity=cfg.opacity,style=cfg.style,party=cfg.party,motion=cfg.motion,flair=cfg.flair,dazzle=cfg.dazzle,pizzazz=cfg.pizzazz,label_size=cfg.label_size,miss_size=cfg.miss_size,spark=cfg.spark,context=cfg.context,show_names=cfg.show_names,ma=ma,mb=mb,sa=sa,sb=sb,scroll=cfg.scroll,polish=cfg.polish,finale=cfg.finale,ea=ea,eb=eb,spacing=cfg.spacing,afterglow=cfg.afterglow,status_effects=cfg.status_effects,radiance=cfg.radiance,kinetic=cfg.kinetic,resonance=cfg.resonance,drift=cfg.drift,surge=cfg.surge,shock=cfg.shock,contrast=cfg.contrast,boom=cfg.boom,typeface=cfg.typeface,rev=status_revision};
                 native_epoch=native_epoch+1;
                 for _,h in ipairs(others) do if cfg.party or h.demo then draw_hit(h,t,screen.x,screen.y) end end
                 for _,h in ipairs(own) do draw_hit(h,t,screen.x,screen.y) end
@@ -971,7 +1005,7 @@ ashita.events.register('command','impact_command',function(e)
     local a=e.command:args(); if #a==0 or a[1]:lower()~='/impact' then return end; e.blocked=true;
     local c=(a[2] or 'settings'):lower(); local v=(a[3] or ''):lower();
     if c=='settings' then settings_open[1]=not settings_open[1]; return
-    elseif c=='test' then cfg.enabled=true; if v=='shock' then clear(); local t=now();
+    elseif c=='test' then cfg.enabled=true; if v=='shock' or v=='thunder' then clear(); local t=now();
         local samples={{'hit',3,'HIT'},{'critical',128,'CRITICAL HIT'},{'ws',438,'Blade: Rin'},{'evade',0,'EVADE'},{'miss',0,'MISS'},{'hit',64,'RANGED HIT'},{'hit',78,'SQUARE HIT'},{'chain',219,'SKILLCHAIN: Scission'},{'burst',250,'BURST: Fire'}};
         for i,v in ipairs(samples) do queue({kind=v[1],value=v[2],label=v[3],who=true,name='You',target='Training target',source='Training target'},t+(i-1)*1.35) end
     elseif v=='effects' then clear(); local t=now(); queue({kind='hit',value=64,label='RANGED HIT',who=true,name='You',target='Training target',effect_label='+ DEFENSE DOWN'},t); queue({kind='critical',value=168,label='CRITICAL HIT',who=true,name='You',target='Training target',effect_label='+ POISON'},t+.8) elseif v=='defense' then clear(); local t=now(); queue({kind='incoming',value=83,label='DAMAGE TAKEN',who=true,name='You',source='Training target',target='YOU',direction='incoming'},t); queue({kind='heal',value=135,label='HP RECOVERED',who=true,name='You',source='Training healer',target='YOU',direction='incoming'},t+.6); queue({kind='evade',value=0,label='EVADE',who=true,name='You',source='Training target',target='YOU',direction='incoming'},t+1.2) elseif v=='miss' then clear(); local t=now(); queue({kind='miss',value=0,label='MISS',who=true,name='You',target='Training target'},t); queue({kind='evade',value=0,label='EVADE',who=true,name='You',source='Training target',target='YOU',direction='incoming'},t+.6) else demo() end; return
@@ -987,9 +1021,9 @@ ashita.events.register('command','impact_command',function(e)
     elseif c=='debug' then debug_mode=not debug_mode; say('Debug '..tostring(debug_mode)); return
     elseif c=='style' and (v=='impact' or v=='classic') then cfg.style=v; clear()
     elseif c=='on' or c=='off' then cfg.enabled=c=='on'; clear()
-    elseif (c=='motion' or c=='scroll' or c=='polish' or c=='finale' or c=='spacing' or c=='afterglow' or c=='status_effects' or c=='radiance' or c=='kinetic' or c=='resonance' or c=='drift' or c=='surge' or c=='shock' or c=='party_chains' or c=='flair' or c=='dazzle' or c=='pizzazz' or c=='spark' or c=='context' or c=='show_names' or c=='party' or c=='misses' or c=='pet' or c=='incoming' or c=='healing') and (v=='on' or v=='off') then cfg[c]=v=='on'; if c=='party' then others={} end
+    elseif (c=='motion' or c=='scroll' or c=='polish' or c=='finale' or c=='spacing' or c=='afterglow' or c=='status_effects' or c=='radiance' or c=='kinetic' or c=='resonance' or c=='drift' or c=='surge' or c=='shock' or c=='contrast' or c=='typeface' or c=='boom' or c=='party_chains' or c=='flair' or c=='dazzle' or c=='pizzazz' or c=='spark' or c=='context' or c=='show_names' or c=='party' or c=='misses' or c=='pet' or c=='incoming' or c=='healing') and (v=='on' or v=='off') then cfg[c]=v=='on'; if c=='party' then others={} end
     elseif (c=='size' or c=='label_size' or c=='miss_size' or c=='seconds' or c=='x' or c=='y' or c=='delay' or c=='opacity' or c=='party_size') and tonumber(v) then cfg[c]=tonumber(v)
-    elseif c=='reset' then settings.reset(); cfg=settings.load(defaults); migrate_readability(); clear()
-    else say('Commands: test [miss/defense/effects/shock], sizes, settings, style impact/classic, on/off, motion/scroll/polish/finale/spacing/afterglow/status_effects/radiance/kinetic/resonance/drift/surge/shock/party_chains/flair/dazzle/pizzazz/spark/context/show_names/party/pet/misses/incoming/healing on/off, size 6-220, label_size 8-60, miss_size 8-60, seconds 1.5-7, x .30-.65, y .18-.55, delay 0-2, party_size 6-100, opacity .55-1, clear, reset, debug'); return end
+    elseif c=='reset' then settings.reset(); cfg=settings.load(defaults); clear()
+    else say('Commands: test [miss/defense/effects/shock/thunder], sizes, settings, style impact/classic, on/off, motion/scroll/polish/finale/spacing/afterglow/status_effects/radiance/kinetic/resonance/drift/surge/shock/contrast/typeface/boom/party_chains/flair/dazzle/pizzazz/spark/context/show_names/party/pet/misses/incoming/healing on/off, size 6-220, label_size 8-60, miss_size 8-60, seconds 1.5-7, x .30-.65, y .18-.55, delay 0-2, party_size 6-100, opacity .55-1, clear, reset, debug'); return end
     save(); say('Saved '..c..' '..v)
 end);

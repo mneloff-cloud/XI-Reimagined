@@ -1,10 +1,14 @@
 # Aether, Echo and Forever compatibility — recovered development notes
 
-## Aether 0.7.7 Wayfinder
+## Aether 0.7.12 and Echo 0.3.39
+
+Aether adds Camp and Party roles, updates selection and pairs with the new party template. Echo adds side placement and revises notifications and filtering. [Current update steps](AETHER-FOREVER-INSTALL.md#update-a-working-installation) replace the older four-file instructions. Historical build names below identify earlier releases only.
+
+## Aether 0.7.7
 
 - Guided weapon skill setup, up to six preferred skills where supported, active rules first, and session drafts. Saving normalizes short rules to the 16-field condition format, including `SC_AVAILABLE.E`. A failed save keeps the draft. Refresh before retrying.
 - Back works during pending requests. The Sovereign theme updates panel details and text. Aether yields to known Mog House, storage and sorting windows.
-- [Four-file upgrade for working Crystal or Sovereign installations](AETHER-FOREVER-INSTALL.md#update-a-working-installation). The personal setup was reported stable. Earlier development checks simulated rule saving and rejection, navigation and drawing. Live Windows testing of the public package is still pending.
+- This earlier release used a four-file update. The personal setup was reported stable. Earlier development checks simulated rule saving and rejection, navigation and drawing. Live Windows testing of the public package is still pending.
 
 ## Echo 0.3.37 Sovereign
 

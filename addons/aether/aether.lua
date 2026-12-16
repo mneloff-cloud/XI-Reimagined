@@ -1,10 +1,10 @@
--- XI: Aether 0.7.7 - Sovereign / Wayfinder | Minzara & Asher
+-- XI: Aether 0.7.12 | Minzara & Asher
 -- XIRML party companion; optional controller management module. No packet injection or memory writes.
-addon.name='aether'; addon.author='Minzara and Asher'; addon.version='0.7.7';
+addon.name='aether'; addon.author='Minzara and Asher'; addon.version='0.7.12';
 addon.desc='Single-player party menu presentation for XI Forever.';
 require('common');
 local imgui=require('imgui'); local bit=require('bit'); local settings=require('settings');
-local cfg=T{enabled=true,auto=true,width=.73,trace=false,battle=true,target=true,layoutVersion=0,dock=100,dim=0,echoCompat=true,faces=T{}};
+local cfg=T{enabled=true,auto=true,width=.725,trace=false,battle=true,target=true,layoutVersion=7,dock=100,dim=0,echoCompat=true,faces=T{}};
 local sig=0; local menu=nil; local lastmenu=nil; local preview=false; local live=false;
 local err_once=false; local suppressed=false; local previewUntil=0; local roster={}; local nextPoll=0; local inbattle=false; local battleUntil=0;
 local zoneName=nil; local targetInfo=nil; local secondaryTarget=nil; local hasTarget=false; local subtarget=false; local selectedSid=nil; local actionUntil=0; local echoCompatAt=nil; local echoCompatDone=false; local faceCache={}; local portraitStatus={}; local now=os.clock;
@@ -45,14 +45,14 @@ local function mainpage(s)
 end
 local function ismain(s) return mainpage(s)~=nil end
 -- Only action-related windows; a short grace bridges transitions to a subtarget.
-local actionMenus={playermo=true,magic=true,ability=true,abimenu=true,abiselec=true,mgcmenu=true,magselec=true,commenu=true,comgenre=true,iuse=true,muse=true,ause=true,handover=true,ut_menu=true,subwindo=true};
+local actionMenus={playermo=true,magic=true,ability=true,abimenu=true,abiselec=true,mgcmenu=true,magselec=true,commenu=true,comgenre=true,iuse=true,muse=true,ause=true,ut_menu=true,subwindo=true};
 local function isaction(s)
     if type(s)~='string' then return false end
     return actionMenus[s:lower():match('(%S+)%s*$')] == true
 end
 local coveredMenus={inventor=true,bank=true,equip=true,inspect=true,persona=true,profile=true,joblevel=true,masterle=true,level=true,btlskill=true,mgcskill=true,trdskill=true,statcom2=true,shop=true,money=true,evitem=true,merit1=true,configwi=true,searchma=true,region=true,mogcont=true,cmbmenu=true,trade=true,handover=true};
 -- Native storage and sorting dialogs need their own unobstructed space.
-local storageMenus={mogcont=true,storage=true,mogpost=true,bank=true,inventor=true,itmsortw=true,itmsort2=true,sortyn=true,itemctrl=true};
+local storageMenus={mogcont=true,storage=true,mogpost=true,bank=true,bankmenu=true,mnstorag=true,inventor=true,itmsortw=true,itmsort2=true,sortyn=true,itemctrl=true,trade=true,handover=true,moneyctr=true,iteminfo=true,auclist=true,auc3=true,aucyn=true};
 local function isStorageMenu(s)
     return type(s)=='string' and storageMenus[s:lower():match('(%S+)%s*$')]==true
 end
@@ -75,8 +75,10 @@ local function pollTarget(mm)
     pcall(function()
         local tm=mm:GetTarget(); local em=mm:GetEntity();
         local st=get(tm,'GetIsSubTargetActive'); subtarget=st==true or (tonumber(st) or 0)>0;
-        local idx=nget(tm,'GetTargetIndex',0);
-        local selected=subtarget and nget(tm,'GetTargetIndex',1) or idx;
+        -- Index 0 is the live cursor, index 1 the original target while subtargeting.
+        local selected=nget(tm,'GetTargetIndex',0);
+        local idx=subtarget and nget(tm,'GetTargetIndex',1) or selected;
+        if not idx or idx==0 then idx=selected end
         if selected and selected>0 and selected<2304 then selectedSid=nget(em,'GetServerId',selected) end
         local function describe(i)
             if not i or i<=0 or i>=2304 then return nil end
@@ -534,7 +536,6 @@ local function renderer(sw,sh,mode,people)
                 local yy=y+30+(i-1)*rowh; local xx=x+10;
                 local chosen=selectedSid and m.sid==selectedSid;
                 rect(xx,yy,w-20,rowh-3,chosen and {.13,.26,.28,1} or (i%2==0 and {.070,.10,.13,1} or {.045,.070,.095,1}),4); line(xx+4,yy+1,w-28,chosen and C.gold or C.line); line(xx+4,yy+rowh-4,w-28,{.13,.22,.27,1});
-                if chosen then rect(xx,yy,3,rowh-3,C.gold,1) end
                 local namesize=math.min(23,(m.effects and #m.effects>0 and 151 or 200)/(math.max(5,#m.name)*.58));
                 text(xx+7,yy+1,m.name,namesize,C.text);
                 local jobline=(jobs[m.job] or '---')..(m.level and m.level>0 and (' '..m.level) or '');
@@ -782,7 +783,7 @@ local function renderer(sw,sh,mode,people)
                 rect(bx+5,fy+3,kw,bh-6,{.12,.25,.28,1},3);
                 text(bx+11,fy+3,'Y / TRIANGLE',fit('Y / TRIANGLE',kw-12,20,12),C.teal);
                 diamond(bx+kw+17,fy+bh*.5,5,C.teal,C.gold);
-                local hint='Squad Management';
+                local hint='Squad & Camp';
                 text(bx+kw+29,fy+1,hint,fit(hint,bw-kw-39,25,15),C.text);
             else text(bx+10,fy+2,'Gambits: /gambits',22,C.text) end
         end
@@ -792,7 +793,7 @@ local function renderer(sw,sh,mode,people)
     if not ok then error(err) end
 end
 ashita.events.register('load','aether_load',function()
-    cfg=settings.load(cfg); if cfg.layoutVersion~=7 then cfg.width=.725; cfg.dock=100; cfg.dim=0; cfg.auto=true; cfg.enabled=true; cfg.battle=true; cfg.layoutVersion=7; save(); end; init(); bridgeInit(); echoCompatAt=now()+2; echoCompatDone=false; menuLog('Command Deck 0.7.7 signature='..tostring(sig),true); say('Command Deck 0.7.7 loaded. Y/Triangle in the main menu opens Squad.');
+    cfg=settings.load(cfg); init(); bridgeInit(); echoCompatAt=now()+2; echoCompatDone=false; menuLog('Command Deck 0.7.12 signature='..tostring(sig),true); say('Command Deck 0.7.12 loaded. Y/Triangle in the main menu opens Squad.');
     if sig==0 then say('Main-menu signature unavailable. Use /aether open or /aether preview.'); end
 end);
 ashita.events.register('unload','aether_unload',function() releaseTextures(); if gdip and gdipToken then pcall(function() gdip.GdiplusShutdown(gdipToken[0]) end); gdipToken=nil; gdip=nil end; save() end);
@@ -811,8 +812,8 @@ ashita.events.register('d3d_present','aether_render',function()
         if preview and t>=previewUntil then preview=false end
         local full=live or (cfg.auto and not suppressed and ismain(menu));
         local mode=preview and 'preview' or (full and #roster>0 and 'party') or ((not full) and cfg.battle and inbattle and #roster>0 and 'battle') or ((not full) and #roster>0 and (isaction(menu) or t<actionUntil or subtarget) and 'field') or ((not full) and cfg.target~=false and targetInfo and 'target');
+        if isStorageMenu(menu) and not preview then actionUntil=0; live=false; if bridge and bridge.active then bridgeSafe('close') end; return end
         if bridge and bridge.active then bridgeSafe('tick') end
-        if isStorageMenu(menu) and not preview then actionUntil=0; return end
         if mode=='party' and not (bridge and bridge.active) then squadTick(t) end
         if not mode then return end; local ds=imgui.GetIO().DisplaySize; if ds.x<640 or ds.y<420 then return end
         renderer(ds.x,ds.y,mode,mode=='preview' and sample() or roster);

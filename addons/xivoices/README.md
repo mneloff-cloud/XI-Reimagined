@@ -16,7 +16,7 @@ Voices has two parts. A window on your desktop makes the speech. The add-on insi
 
 ### 1. Get set up once
 
-- [Download Voices](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XIVoices-0.6.2-dev.zip), right-click the ZIP and choose **Extract All**. Copy the extracted `xivoices` folder into `Ashita\addons`. In the complete package, look inside `addons` for that folder. Make sure you have `Ashita\addons\xivoices\xivoices.lua`. If you see two xivoices folders nested inside each other, move the inner one up.
+- [Download Voices](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Voices-0.6.2.zip), right-click the ZIP and choose **Extract All**. Copy the extracted `xivoices` folder into `Ashita\addons`. In the complete package, look inside `addons` for that folder. Make sure you have `Ashita\addons\xivoices\xivoices.lua`. If you see two xivoices folders nested inside each other, move the inner one up.
 - You can keep Python 3.14. This setup also needs **64-bit Python 3.11**. To check, press Windows + R, type `cmd`, press Enter and paste this line.
 
 ```bat
@@ -64,6 +64,10 @@ When you're done, press Ctrl+C in the voice window. Next session, start at step 
 If setup says Python or Git is missing, repeat **both** checks in step 1 in a newly opened Command Prompt. The setup file uses the same error message for both. A plain `python --version` can still show 3.14 even when 3.11 is installed correctly.
 
 This is a development preview. The public setup still needs fresh Windows testing.
+
+## Updating and rolling back
+
+If you already use Lua 0.5.0, Q4 0.6.2 and Precache 0.1.0, skip this update. Otherwise close the game and companion, back up the xivoices folder and external library, then copy the supplied files into the existing folder. Leave `VOICE-PATHS.local.cmd`, casting overrides, voice assets and caches in place. Start one companion and test with `/xiv test`. To undo the update, close both programs and put the saved folder back. Restore the library only if you also changed it.
 
 ## Optional precaching and existing installations
 
