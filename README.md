@@ -28,7 +28,9 @@ If you’re reading this on Windows, you can open any README.md file with Notepa
 
 - [Experimental alternate DAT test](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.7-Alternate-DAT-Experimental.zip) for the specific 4,283,184-byte menu file only. [Read the test instructions](ALTERNATE-DAT-TEST.txt) before trying it. The regular Wayfinder package also includes this optional tool.
 
-**Already running Crystal or Sovereign?** [Update just four Aether files](AETHER-FOREVER-INSTALL.md#update-a-working-installation). Keep your portraits and menu setup. Update Echo separately.
+**Already installed XI: Reimagined? You do not need a fresh install.** [Update an existing Aether installation](AETHER-FOREVER-INSTALL.md#update-a-working-installation). For other add-ons, close the game, download the desired newer ZIP, back up the matching add-on folder and copy the new folder into `Ashita/addons`. Leave `Ashita/config`, portraits and saved macros in place.
+
+Crystal (Aether 0.7.3), Sovereign (Aether 0.7.5 and Echo 0.3.37) and Wayfinder (Aether 0.7.7) are development build names, not separate add-ons or prerequisites. Use the numeric version shown in each download. Only run the full Aether installer if you are setting it up for the first time or need to repair the XIRML integration.
 
 **[Download Voices alone](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XIVoices-0.6.2-dev.zip) · [Windows setup and first voice test](addons/xivoices/README.md#start-here-on-windows)**
 
