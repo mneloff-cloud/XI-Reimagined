@@ -10,7 +10,7 @@ The core fix worked on my setup. I haven't verified a clean Windows install or t
 
 ## Update a working installation
 
-If you already have **Crystal or Sovereign** working with the xi-aether theme, use this shortcut. For a fresh install, an older build or broken menus, continue to step 1 below.
+If Aether and the `xi-aether` XIRML theme already work, use this shortcut for the published 0.7.7 update. You do not need to identify your install by a codename: Crystal means Aether 0.7.3, Sovereign means Aether 0.7.5, and Wayfinder means Aether 0.7.7. They are versions of the same add-on, not separate dependencies. If you already run 0.7.7, skip this update. For a fresh install or broken XIRML integration, continue to step 1 below. Do not reinstall or replace your working contract merely to update an add-on.
 
 1. Save any Gambit drafts first. Close FFXI and Ashita. Extract the new Wayfinder ZIP outside Ashita.
 2. Back up these four files from your Ashita folder to a separate folder, keeping their folder names. Copy the matching files from the new ZIP into the same locations in Ashita.
