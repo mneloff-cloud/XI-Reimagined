@@ -6,6 +6,14 @@ For automatic narration load Voices 0.5.4 and start its companion first. Test `/
 
 I kept leaning forward to read NPC dialogue in the chat window. When I'm following a quest, I want to know who's talking and what they said without losing my place every time a new message comes in.
 
+[![Location discovery and lore in Southern San d’Oria](../../docs/screenshots/chronicle/location-discovery.png)](../../docs/screenshots/chronicle/location-discovery.png)
+
+| Speaking with a gate guard | Original dialogue choices |
+|---|---|
+| [![Speaking with a gate guard](../../docs/screenshots/chronicle/npc-dialogue.png)](../../docs/screenshots/chronicle/npc-dialogue.png) | [![Original dialogue choices](../../docs/screenshots/chronicle/native-choices.png)](../../docs/screenshots/chronicle/native-choices.png) |
+
+I can read the conversation in Chronicle and still use the game’s original choices.
+
 ## Start here on Windows
 
 **Updating?** Close the game. Back up your add-on and settings outside Ashita. Merge every supplied Lua file in `chronicle` into `Ashita/addons/chronicle` and place the included `aether/xi_focus.lua` in `Ashita/addons/aether`. Keep all other files. Restore your copies to roll back. If the shared file is missing the add-on cannot start.

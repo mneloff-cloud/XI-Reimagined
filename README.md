@@ -157,17 +157,17 @@ Each of these can go on its own button, too.
 
 I choose the action. Engage helps with targeting and drawing my weapon where appropriate. TP, recasts, ammunition, and normal combat restrictions still apply. It leaves heals, buffs, and self-targeted actions alone and won't pick another enemy after a kill.
 
-[![Combat targeting and command menu](docs/screenshots/combined/03-combat-target.png)](docs/screenshots/combined/03-combat-target.png)
-
-*The target display and command menu during a fight.*
+| Targeting a Will-o’-the-Wisp with the hotbar open | Party HUD during combat |
+|---|---|
+| [![Targeting a Will-o’-the-Wisp with the hotbar open](docs/screenshots/combined/targeting.png)](docs/screenshots/combined/targeting.png) | [![Party HUD during combat](docs/screenshots/combined/party-hud.png)](docs/screenshots/combined/party-hud.png) |
 
 ### Seeing what happened
 
 When Combo lands, I want it to look different from an ordinary hit. [Impact](addons/impact/README.md) gives critical hits, weapon skills, magic bursts, and skillchains their own colors and motion. Try `/impact test thunder`, then use `/impact settings` to tone down anything that gets in the way.
 
-| Impact · Regular hit | Impact · Critical hit |
+| Hit and miss feedback | Damage from consecutive hits |
 |---|---|
-| [![Floating damage and victory feedback](docs/screenshots/impact/01-hit-and-victory.png)](docs/screenshots/impact/01-hit-and-victory.png) | [![Gold critical-hit feedback](docs/screenshots/impact/02-critical-hit.png)](docs/screenshots/impact/02-critical-hit.png) |
+| [![Hit and miss feedback](docs/screenshots/impact/hit-and-miss.png)](docs/screenshots/impact/hit-and-miss.png) | [![Damage from consecutive hits](docs/screenshots/impact/paired-hits.png)](docs/screenshots/impact/paired-hits.png) |
 
 After the fight, I want to see what I earned without digging through damage messages. [Echo](addons/echo/README.md) separates conversation, combat alerts, and status changes from things like XP, learned spells and abilities, loot, purchases, inventory updates, and system notices. My goal is to rarely need the chat log. I can still type slash commands, adjust `/xecho settings`, or check `/xecho history`. If messages go missing, `/xecho off` restores normal chat routing.
 
@@ -185,9 +185,19 @@ I use [Atlas](optional/Atlas/README.md) to check my heading on the minimap, then
 |---|---|
 | [![Exploring Valkurm Dunes](docs/screenshots/combined/exploration.png)](docs/screenshots/combined/exploration.png) | [![Valkurm Dunes map and objectives](docs/screenshots/atlas/valkurm-dunes.png)](docs/screenshots/atlas/valkurm-dunes.png) |
 
+| Nearby quest on the city map | Southern San d’Oria objectives and landmarks |
+|---|---|
+| [![Nearby quest on the city map](docs/screenshots/atlas/quest-nearby.png)](docs/screenshots/atlas/quest-nearby.png) | [![Southern San d’Oria objectives and landmarks](docs/screenshots/atlas/city-map.png)](docs/screenshots/atlas/city-map.png) |
+
 [See experimental Jump in the field](docs/screenshots/README.md#experimental-jump). Local Forever Offline only.
 
+
+
 ### Following the story
+
+| Location discovery and lore in Southern San d’Oria | Speaking with a gate guard |
+|---|---|
+| [![Location discovery and lore in Southern San d’Oria](docs/screenshots/chronicle/location-discovery.png)](docs/screenshots/chronicle/location-discovery.png) | [![Speaking with a gate guard](docs/screenshots/chronicle/npc-dialogue.png)](docs/screenshots/chronicle/npc-dialogue.png) |
 
 In town, [Chronicle](addons/chronicle/README.md) puts the NPC's name and dialogue in a box I can read from the couch. I can adjust the layout and type in `/chronicle settings` and still use the game's own choices.
 
@@ -219,7 +229,7 @@ I use [Camp and Party roles](addons/aether/README.md#camp-and-party-roles) to ch
 
 ### Browsing the XIRML menus
 
-These menu and combat examples come from an earlier build.
+These menu examples come from an earlier build.
 
 | Equipment and inventory | Magic and spell selection |
 |---|---|

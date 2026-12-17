@@ -43,6 +43,10 @@ Echo filters recognized internal Forever records and routes rewards separately. 
 |---|---|
 | [![Party chat beside the minimap](../../docs/screenshots/echo/party-chat.png)](../../docs/screenshots/echo/party-chat.png) | [![Spellcasting notice in the field](../../docs/screenshots/echo/casting.png)](../../docs/screenshots/echo/casting.png) |
 
+| Party status and the call for help | Knockout and return-home prompt |
+|---|---|
+| [![Party status and the call for help](../../docs/screenshots/echo/battle-notifications.png)](../../docs/screenshots/echo/battle-notifications.png) | [![Knockout and return-home prompt](../../docs/screenshots/echo/knockout.png)](../../docs/screenshots/echo/knockout.png) |
+
 ### After the fight
 
 I can see the reward summary below the victory banner while the action finishes.

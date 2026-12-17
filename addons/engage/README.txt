@@ -39,9 +39,11 @@ In a crowd, pick the enemy yourself first. If you only want to assist on the par
 
 [![Field shortcuts and party HUD](../../docs/screenshots/combined/field-controls.png)](../../docs/screenshots/combined/field-controls.png)
 
-The field prompt shows Attack on A/Cross. The earlier combat view below shows the selected target.
+The field prompt shows Attack on A/Cross.
 
-[![Combat targeting and command menu](../../docs/screenshots/combined/03-combat-target.png)](../../docs/screenshots/combined/03-combat-target.png)
+| Targeting a Will-o’-the-Wisp with the hotbar open | Trust selected in the combat menu |
+|---|---|
+| [![Targeting a Will-o’-the-Wisp with the hotbar open](../../docs/screenshots/combined/targeting.png)](../../docs/screenshots/combined/targeting.png) | [![Trust selected in the combat menu](../../docs/screenshots/combined/trust-command.png)](../../docs/screenshots/combined/trust-command.png) |
 
 Here’s the selected target and command menu during a fight. Try the macro above to see how Engage picks a target. [View the screenshot gallery](../../docs/screenshots/README.md)
 

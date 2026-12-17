@@ -58,6 +58,10 @@ Open the native main menu outside combat. Press **Y/Triangle** or enter `/aether
 
 These features require compatible Forever server commands. Changing local files won’t undo saved server changes.
 
+| Squad commands and party formation options | Adventure tools with Quest Journal selected |
+|---|---|
+| [![Squad commands and party formation options](../../docs/screenshots/aether/squad-commands.png)](../../docs/screenshots/aether/squad-commands.png) | [![Adventure tools with Quest Journal selected](../../docs/screenshots/aether/quest-journal.png)](../../docs/screenshots/aether/quest-journal.png) |
+
 ### Choose a squad member
 
 Open the native main menu out of combat. I use Start. Press **Y/Triangle** or enter `/aether manage`. Choose **Squad members**. Try viewing a member’s gear first.

@@ -2,6 +2,10 @@
 
 I made the binding window easier to read from the couch. This changes the editor text, buttons and panels. It leaves your hotbar icon scale, palettes and macro bindings alone. Advanced appearance controls still use the mouse.
 
+[![Hotbar and combat commands](../../docs/screenshots/combined/combat-hotbar.png)](../../docs/screenshots/combined/combat-hotbar.png)
+
+This shows the hotbar during combat. The TV patch enlarges the binding editor.
+
 ## Fresh installation
 
 1. You need [ThornyFFXI’s tCrossBar](https://github.com/ThornyFFXI/tCrossBar) already working in Ashita. Check that `Ashita\addons\tCrossBar\tCrossBar.lua` says version 2.21. Skip this patch for any other version.

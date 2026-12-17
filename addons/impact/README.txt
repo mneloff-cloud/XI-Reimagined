@@ -29,11 +29,13 @@ Combat should feel satisfying without filling the screen with a damage meter. Pe
 
 ### Reading a hit
 
-| Regular damage in white | Critical damage in gold |
+| Zero damage and a miss | Hit and miss feedback |
 |---|---|
-| [![Floating damage and victory feedback](../../docs/screenshots/impact/01-hit-and-victory.png)](../../docs/screenshots/impact/01-hit-and-victory.png) | [![Gold critical-hit feedback](../../docs/screenshots/impact/02-critical-hit.png)](../../docs/screenshots/impact/02-critical-hit.png) |
+| [![Zero damage and a miss](../../docs/screenshots/impact/zero-damage.png)](../../docs/screenshots/impact/zero-damage.png) | [![Hit and miss feedback](../../docs/screenshots/impact/hit-and-miss.png)](../../docs/screenshots/impact/hit-and-miss.png) |
 
-These two captures show the earlier combat display.
+| Two missed attacks | Damage from consecutive hits |
+|---|---|
+| [![Two missed attacks](../../docs/screenshots/impact/misses.png)](../../docs/screenshots/impact/misses.png) | [![Damage from consecutive hits](../../docs/screenshots/impact/paired-hits.png)](../../docs/screenshots/impact/paired-hits.png) |
 
 [View the screenshot gallery](../../docs/screenshots/README.md)
 
