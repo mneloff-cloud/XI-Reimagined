@@ -1,14 +1,15 @@
--- XI: Aether 0.7.14 - Adventure Hub | Minzara & Asher
+-- XI: Aether 0.7.31 | Minzara & Asher
 -- XIRML party companion; optional controller management module. No packet injection or memory writes.
-addon.name='aether'; addon.author='Minzara and Asher'; addon.version='0.7.14';
+addon.name='aether'; addon.author='Minzara and Asher'; addon.version='0.7.31';
 addon.desc='Single-player party menu presentation for XI Forever.';
 require('common');
 local imgui=require('imgui'); local bit=require('bit'); local settings=require('settings');
-local cfg=T{enabled=true,auto=true,width=.725,trace=false,battle=true,target=true,layoutVersion=7,dock=100,dim=0,echoCompat=true,faces=T{}};
+local cfg=T{enabled=true,auto=true,width=.725,trace=false,battle=true,target=true,layoutVersion=7,dock=100,dim=0,echoCompat=true,tacticalField=true,tacticalFieldRevision=1,tacticalHint=true,faces=T{}};
 local sig=0; local menu=nil; local lastmenu=nil; local preview=false; local live=false;
 local err_once=false; local suppressed=false; local previewUntil=0; local roster={}; local nextPoll=0; local inbattle=false; local battleUntil=0;
 local zoneName=nil; local targetInfo=nil; local secondaryTarget=nil; local hasTarget=false; local subtarget=false; local selectedSid=nil; local actionUntil=0; local echoCompatAt=nil; local echoCompatDone=false; local faceCache={}; local portraitStatus={}; local now=os.clock;
 pcall(function() local ffi=require('ffi'); ffi.cdef[[unsigned long long __stdcall GetTickCount64(void);]]; local k=ffi.load('kernel32'); now=function() return tonumber(k.GetTickCount64())/1000 end end);
+local playtime=assert(loadfile(addon.path..'\\playtime.lua'))(); local playRecord=playtime.new();
 local jobs={'WAR','MNK','WHM','BLM','RDM','THF','PLD','DRK','BST','BRD','RNG','SAM','NIN','DRG','SMN','BLU','COR','PUP','DNC','SCH','GEO','RUN'};
 local jobnames={'Warrior','Monk','White Mage','Black Mage','Red Mage','Thief','Paladin','Dark Knight','Beastmaster','Bard','Ranger','Samurai','Ninja','Dragoon','Summoner','Blue Mage','Corsair','Puppetmaster','Dancer','Scholar','Geomancer','Rune Fencer'};
 local roles={ [1]='steel',[2]='ember',[3]='ivory',[4]='violet',[5]='ember',[6]='leaf',[7]='steel',[8]='violet',[9]='leaf',[10]='gold',[11]='leaf',[12]='ember',[13]='violet',[14]='steel',[15]='aqua',[16]='steel',[17]='gold',[18]='gold',[19]='ember',[20]='ivory',[21]='leaf',[22]='aqua' };
@@ -236,6 +237,7 @@ local function effectName(id)
     statusNames[id]=name; return name
 end
 local function poll()
+    playtime.sync(playRecord,now());
     local mm=AshitaCore:GetMemoryManager(); pollTarget(mm); local p=mm and mm:GetParty(); local a={}; local fight=false;
     if not p then roster={}; targetInfo=nil; secondaryTarget=nil; inbattle=false; return end
     local entity=mm:GetEntity(); local player=mm:GetPlayer();
@@ -399,20 +401,99 @@ end
 local function releaseTextures() pixels={}; pixelErrors={} end
 local function u(c) return imgui.GetColorU32(c) end
 local bridge;
+local focus=assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/xi_focus.lua'))()
+local shortcuts; pcall(function() shortcuts=assert(loadfile(addon.path..'\\field_shortcuts.lua'))() end)
+local externalUntil=0
+local function foreignMenu() return now()<externalUntil or focus.other('aether') end
+local tacticalPending=nil;
+local tacticalXlib=nil; local hintAt=0; local hintPad=false
+pcall(function()
+    local ffi=require('ffi'); ffi.cdef[[typedef struct { uint32_t packet; uint16_t buttons; uint8_t lt; uint8_t rt; int16_t lx,ly,rx,ry; } XIAetherTacticalPad; uint32_t __stdcall XInputGetState(uint32_t, XIAetherTacticalPad*);]];
+    for _,name in ipairs({'xinput1_4','xinput1_3','xinput9_1_0'}) do local ok,v=pcall(ffi.load,name); if ok then tacticalXlib=v; break end end
+end)
+local function tacticalZone()
+    return nget(AshitaCore:GetMemoryManager():GetParty(),'GetMemberZone',0)
+end
+-- Tactical orders are a field overlay, not the full out-of-combat management deck.
+-- The native battle root can stay open for the entire engagement.
+local function fieldReady()
+    if foreignMenu() then return false,'another overlay' end
+    if not cfg.enabled or not sq.owner or #roster==0 or preview or live then return false,'overlay/roster unavailable' end
+    local ok,yes,why=pcall(function()
+        local mm=AshitaCore:GetMemoryManager(); local me=GetPlayerEntity(); local state=me and tonumber(me.Status)
+        local zone=tacticalZone()
+        if (state~=0 and state~=1) or nget(mm:GetPlayer(),'GetLoginStatus')~=2 or nget(mm:GetParty(),'GetMemberServerId',0)~=sq.owner or not zone or zone==0 then return false,'player unavailable' end
+        local native=readmenu()
+        local root=type(native)=='string' and native:match('(%S+)%s*$') or nil
+        -- Allow only empty field or the ordinary engaged battle command root.
+        -- Never take over magic/ability/item lists, storage, or unknown windows.
+        if native~='' and not (state==1 and root=='playermo') then return false,'native menu '..tostring(native) end
+        -- An engaged target lock can retain the subtarget flag even on the battle root.
+        -- Idle target selection remains protected; selected action lists are excluded above.
+        if subtarget and state~=1 then return false,'idle subtarget' end
+        local v=get(AshitaCore:GetChatManager(),'IsInputOpen'); if v==nil or v==true or (tonumber(v) or 0)~=0 then return false,'chat input' end
+        return true,'ready'
+    end); if not ok then return false,'read failure: '..tostring(yes) end; return yes,why
+end
+local function fieldPad(clear)
+    if not tacticalXlib then return false end
+    local ok,yes=pcall(function()
+        local ffi=require('ffi'); local pad=ffi.new('XIAetherTacticalPad[1]'); local count=0
+        for i=0,3 do if tacticalXlib.XInputGetState(i,pad)==0 then count=count+1; local p=pad[0]; if clear and (p.lt>15 or p.rt>15) then return false end end end
+        return count==1
+    end); return ok and yes
+end
+local function fieldShortcut(kind)
+    return cfg.tacticalField==true and kind=='x' and fieldReady() and fieldPad(true)
+end
+-- The hint advertises a physical key only when that shortcut is enabled and a pad is detected.
+local function fieldHint()
+    if cfg.tacticalHint==false or not cfg.enabled or not bridge or not bridge.enabled or bridge.active or not shortcuts or (not shortcuts.visible(focus,'aether') and not fieldReady()) then return nil end
+    local t=now(); if t>=hintAt then hintAt=t+.25; hintPad=fieldPad(false) end
+    if cfg.tacticalField==true and hintPad then return 'LB / L1', 'Squad commands', not fieldReady() end
+    return 'LB / L1', 'Squad commands', true
+end
 local function bridgeReady()
-    if not cfg.enabled or suppressed or inbattle or not sq.owner or #roster==0 then return false end
+    if foreignMenu() or not cfg.enabled or suppressed or inbattle or not sq.owner or #roster==0 then return false end
     return ismain(readmenu())
+end
+local guideModule;
+local function fieldGuide()
+    local mm=AshitaCore:GetMemoryManager(); local zid=nget(mm:GetParty(),'GetMemberZone',0)
+    if not guideModule then local ok,m=pcall(function() return assert(loadfile(addon.path..'\\field_guide.lua'))() end); if ok then guideModule=m end end
+    if not guideModule then return nil,'Field guide module missing' end
+    local ok,rows,err=pcall(guideModule.load,AshitaCore:GetInstallPath(),zid)
+    if not ok then return nil,'Unable to read local MobDB data' end
+    return rows,err,zoneName,targetInfo and targetInfo.enemy and targetInfo or nil
+end
+local function guideDetails(data)
+    return guideModule.details(data,function(id)
+        local ok,name=pcall(function() local r=AshitaCore:GetResourceManager():GetItemById(id); return r and r.Name[1] end)
+        return ok and type(name)=='string' and name~='' and name or nil
+    end)
 end
 local function bridgeInit()
     local ok,result=pcall(function()
         local module=assert(loadfile(addon.path..'\\controller_bridge.lua'))();
         return module.new({now=now,owner=function() return sq.owner end,ready=bridgeReady,log=menuLog,
+            party=function() return roster end,fieldReady=fieldReady,fieldShortcut=fieldShortcut,zone=tacticalZone,enemyTarget=function() return targetInfo and targetInfo.enemy and (not targetInfo.hp or targetInfo.hp>0) and targetInfo.sid end,
+            fieldGuide=fieldGuide,guideDetails=guideDetails,
+            preferences=function(key,value)
+                if key=='battle' or key=='target' then if type(value)=='boolean' then cfg[key]=value; save() end; return cfg[key]~=false end
+                if key=='width' then if type(value)=='number' then cfg.width=clamp(value,.52,.84); save() end; return cfg.width end
+            end,
             typing=function()
                 local chat=AshitaCore:GetChatManager(); local v=get(chat,'IsInputOpen');
                 return v==true or (tonumber(v) or 0)~=0 or now()-sq.lastChat<3 or now()-sq.lastSend<3
             end,
             send=function(cmd) sq.lastSend=now(); sq.lastCommand=cmd; AshitaCore:GetChatManager():QueueCommand(1,cmd) end,
-            external=function(cmd) suppressed=true; live=false; AshitaCore:GetChatManager():QueueCommand(-1,cmd) end});
+            external=function(cmd)
+                live=false; focus.release('aether')
+                if cmd=='/journal' or cmd=='/xecho summary' or cmd=='/chronicle lore compendium' then
+                    suppressed=false; externalUntil=now()+.55
+                else suppressed=true end
+                AshitaCore:GetChatManager():QueueCommand(-1,cmd)
+            end});
     end);
     if ok then bridge=result else menuLog('Command Deck unavailable: '..tostring(result)); say('Command Deck unavailable; normal menu unchanged.') end
 end
@@ -425,7 +506,7 @@ local function renderer(sw,sh,mode,people)
     local flags=bit.bor(ImGuiWindowFlags_NoTitleBar,ImGuiWindowFlags_NoResize,ImGuiWindowFlags_NoMove,ImGuiWindowFlags_NoSavedSettings,ImGuiWindowFlags_NoFocusOnAppearing,ImGuiWindowFlags_NoInputs,ImGuiWindowFlags_NoCollapse,ImGuiWindowFlags_NoScrollbar,ImGuiWindowFlags_NoBackground);
     imgui.SetNextWindowPos({0,0},ImGuiCond_Always); imgui.SetNextWindowSize({sw,sh},ImGuiCond_Always);
     imgui.PushStyleVar(ImGuiStyleVar_WindowPadding,{0,0}); imgui.PushStyleVar(ImGuiStyleVar_WindowBorderSize,0);
-    local began=imgui.Begin('##aether_canvas',nil,flags);
+    local began=imgui.Begin(mode=='tactical' and '##aether_tactical_canvas' or mode=='tactical_hint' and '##aether_tactical_hint' or '##aether_canvas',nil,flags);
     local ok,err=pcall(function()
         if not began then return end
         local d=imgui.GetWindowDrawList(); local font=imgui.GetFont(); local base=math.max(1,tonumber(imgui.GetFontSize()) or 16);
@@ -451,6 +532,10 @@ local function renderer(sw,sh,mode,people)
         end
         local function fit(t,maxw,maxsize,minsize)
             return math.max(minsize or 10,math.min(maxsize,maxw/(math.max(1,#t)*.62)))
+        end
+        if mode=='tactical' then bridge:drawTactical({rect=rect,text=text,fit=fit,C=C,hh=hh,ww=ww,battle=inbattle or (GetPlayerEntity() and tonumber(GetPlayerEntity().Status)==1)}); return end
+        if mode=='tactical_hint' then
+            local key,label=fieldHint(); if key then bridge:drawTacticalHint({rect=rect,text=text,fit=fit,C=C,hh=hh},key,label) end; return
         end
         local function circle(x,y,r,c) if d.AddCircleFilled then d:AddCircleFilled(p(x,y),r*s,u(c),24) else rect(x-r,y-r,r*2,r*2,c,r) end end
         local function portrait(x,y,w,h,m)
@@ -670,10 +755,13 @@ local function renderer(sw,sh,mode,people)
         text(px,30,'MENU PAGE',16,C.dim);
         for n=1,2 do rect(px+(n-1)*58,54,51,22,n==page and {.17,.32,.34,1} or {.07,.11,.15,1},3); text(px+15+(n-1)*58,55,'0'..n,16,n==page and C.teal or C.dim) end
         line(30,87,width-60,C.line);
-        text(30,93,mode=='preview' and 'PREVIEW / SAMPLE DATA' or string.format('Adventuring party   |   %d / 6',#people),27,C.text);
+        local heading=mode=='preview' and 'PREVIEW / SAMPLE DATA' or string.format('Adventuring party   |   %d / 6',#people);
+        text(30,93,heading,fit(heading,width*.38-36,27,13),C.text);
+        local pt='PLAY TIME  '..(mode=='preview' and '12:34:56' or playtime.format(playRecord.seconds));
+        text(width*.40,100,pt,fit(pt,width*.34-12,19,11),C.gold);
         local avg,count=0,0; for _,m in ipairs(people) do if m.level and m.level>0 then avg=avg+m.level; count=count+1 end end
-        if count>0 then text(width-205,100,'AVG. LEVEL  '..math.floor(avg/count+.5),18,C.gold) end
-        local x0=28; local y0=129; local gap=10; local cw=(width-56-gap)/2; local ch=math.min(158,(hh-184-gap*2)/3);
+        if count>0 then text(width*.76,100,'AVG. LEVEL  '..math.floor(avg/count+.5),fit('AVG. LEVEL  '..math.floor(avg/count+.5),width*.24-30,18,11),C.gold) end
+        local x0=28; local y0=129; local gap=10; local cw=(width-56-gap)/2; local ch=math.min(150,(hh-230-gap*2)/3);
         for k=1,6 do
             local col=(k-1)%2; local row=math.floor((k-1)/2); local x=x0+col*(cw+gap); local y=y0+row*(ch+gap); local m=people[k];
             rect(x,y,cw,ch,{.038,.065,.093,1},6); for k=0,11 do local t=k/11; rect(x+4,y+4+k*(ch-8)/12,cw-8,(ch-8)/12,{.105-.06*t,.16-.085*t,.19-.085*t,1}); end; rect(x+3,y+3,cw-6,39,{.095,.145,.176,1},4); rect(x+4,y+41,cw-8,1,{.19,.31,.36,.8}); rect(x+4,y+1,cw-8,1,C.line); rect(x+4,y+ch-2,cw-8,1,{.12,.20,.25,1}); rect(x,y,3,ch,m and (m.slot==0 and C.gold or C.teal) or C.line,1);
@@ -754,7 +842,7 @@ local function renderer(sw,sh,mode,people)
                 end
             else local cx=x+cw*.5; local cy=y+ch*.5; poly({cx,cy-19},{cx-12,cy},{cx,cy+19},{.12,.22,.27,1}); poly({cx,cy-19},{cx+12,cy},{cx,cy+19},{.18,.30,.33,1}); text(x+18,y+ch-31,'OPEN PARTY SLOT  /  0'..k,14,C.dim) end
         end
-        local endcards=y0+3*ch+2*gap; local fy=bottom-39;
+        local endcards=y0+3*ch+2*gap; local fy=bottom-58;
         if fy-endcards>27 then
             local sx=28; local bandw=width-56; local bandh=math.min(37,fy-endcards-7); local by=endcards+3;
             rect(sx,by,bandw,bandh,{.065,.10,.125,1},4); line(sx+2,by,bandw-4,C.line);
@@ -773,23 +861,26 @@ local function renderer(sw,sh,mode,people)
         end
         -- Inset the shortcut beyond both outer corner ornaments. It is a footer action,
         -- not another frame; keep the bottom gold keyline and native rail unobstructed.
-        local bx=pad+30; local bw=width-2*bx; local bh=27;
+        local bx=pad+30; local bw=width-2*bx; local bh=46;
         if bw>100 then
             rect(bx,fy,bw,bh,{.075,.14,.18,1},3);
             rect(bx+1,fy,bw-2,1,{.42,.56,.54,1});
             rect(bx+1,fy+bh-1,bw-2,1,C.line);
             if bridge and bridge.enabled then
-                local gap=9; local half=(bw-gap)/2;
+                local gap=6; local half=(bw-3*gap)/4;
                 local function shortcut(xx,ww,key,label)
-                    local kw=math.min(145,ww*.39);
-                    rect(xx+5,fy+3,kw,bh-6,{.12,.25,.28,1},3);
-                    text(xx+11,fy+3,key,fit(key,kw-12,19,10),C.teal);
-                    diamond(xx+kw+15,fy+bh*.5,4,C.teal,C.gold);
-                    text(xx+kw+25,fy+2,label,fit(label,ww-kw-30,23,12),C.text);
+                    rect(xx+3,fy+3,ww-6,bh-6,{.095,.19,.23,1},3);
+                    local ks=fit(key,ww-18,20,15); local ls=fit(label,ww-18,25,18);
+                    text(xx+10,fy+3,key,ks,C.teal);
+                    text(xx+10,fy+21,label,ls,C.gold);
                 end
-                shortcut(bx,half,'Y / TRIANGLE','Squads');
+                shortcut(bx,half,'Y / Triangle','Squads');
                 rect(bx+half+gap/2,fy+4,1,bh-8,C.line);
-                shortcut(bx+half+gap,half,'X / SQUARE','Journal');
+                shortcut(bx+half+gap,half,'X / Square','Journal');
+                rect(bx+2*half+gap*1.5,fy+4,1,bh-8,C.line);
+                shortcut(bx+2*(half+gap),half,'LB / L1','Ledger');
+                rect(bx+3*half+gap*2.5,fy+4,1,bh-8,C.line);
+                shortcut(bx+3*(half+gap),half,'RB / R1','Lore');
             else text(bx+10,fy+2,'Gambits: /gambits',22,C.text) end
         end
 
@@ -798,10 +889,10 @@ local function renderer(sw,sh,mode,people)
     if not ok then error(err) end
 end
 ashita.events.register('load','aether_load',function()
-    cfg=settings.load(cfg); init(); bridgeInit(); echoCompatAt=now()+2; echoCompatDone=false; menuLog('Command Deck 0.7.14 signature='..tostring(sig),true); say('Command Deck 0.7.14 loaded. Y/Triangle opens Squads; X/Square opens Journal.');
+    cfg=settings.load(cfg); init(); bridgeInit(); echoCompatAt=now()+2; echoCompatDone=false; menuLog('Command Deck 0.7.31 signature='..tostring(sig),true); say('Command Deck 0.7.31 loaded. Y/Triangle opens Squads; X/Square opens Journal. LB/L1 opens Ledger; RB/R1 opens Lore. Field LB/L1 opens Tactical Commands (XInput).');
     if sig==0 then say('Main-menu signature unavailable. Use /aether open or /aether preview.'); end
 end);
-ashita.events.register('unload','aether_unload',function() releaseTextures(); if gdip and gdipToken then pcall(function() gdip.GdiplusShutdown(gdipToken[0]) end); gdipToken=nil; gdip=nil end; save() end);
+ashita.events.register('unload','aether_unload',function() focus.release('aether'); releaseTextures(); if gdip and gdipToken then pcall(function() gdip.GdiplusShutdown(gdipToken[0]) end); gdipToken=nil; gdip=nil end; save() end);
 ashita.events.register('d3d_present','aether_render',function()
     if not cfg.enabled then bridgeSafe('close'); return end
     local ok,err=pcall(function()
@@ -814,27 +905,57 @@ ashita.events.register('d3d_present','aether_render',function()
             if menu~=lastmenu then menuLog('menu: '..tostring(menu)); if cfg.trace then say('menu: '..tostring(menu)); end end; lastmenu=menu; if not ismain(menu) then suppressed=false end; poll();
             if isaction(menu) then actionUntil=t+1.2 elseif ismain(menu) then actionUntil=0 end;
         end
+        if ismain(menu) and playRecord.owner and (not playRecord.requested or t-playRecord.requested>=300) and not suppressed and not (bridge and bridge.active) then
+            playRecord.requested=t; pcall(function() AshitaCore:GetChatManager():QueueCommand(-1,'/playtime') end)
+        end
         if preview and t>=previewUntil then preview=false end
-        local full=live or (cfg.auto and not suppressed and ismain(menu));
+        local external=foreignMenu(); local full=not external and (live or (cfg.auto and not suppressed and ismain(menu)));
         local mode=preview and 'preview' or (full and #roster>0 and 'party') or ((not full) and cfg.battle and inbattle and #roster>0 and 'battle') or ((not full) and #roster>0 and (isaction(menu) or t<actionUntil or subtarget) and 'field') or ((not full) and cfg.target~=false and targetInfo and 'target');
         if isStorageMenu(menu) and not preview then actionUntil=0; live=false; if bridge and bridge.active then bridgeSafe('close') end; return end
-        if bridge and bridge.active then bridgeSafe('tick') end
+        if tacticalPending then
+            if t>tacticalPending then tacticalPending=nil; say('Tactical request expired: close chat/log or other menus, then use the field shortcut.')
+            elseif bridge and not bridge.active and fieldReady() then tacticalPending=nil; bridgeSafe('openTactical') end
+        end
+        if bridge and bridge.active then
+            if not focus.hold('aether') then bridgeSafe('close') else bridgeSafe('tick') end
+        else focus.release('aether') end
         if mode=='party' and not (bridge and bridge.active) then squadTick(t) end
-        if not mode then return end; local ds=imgui.GetIO().DisplaySize; if ds.x<640 or ds.y<420 then return end
-        renderer(ds.x,ds.y,mode,mode=='preview' and sample() or roster);
+        local ds=imgui.GetIO().DisplaySize; if ds.x<640 or ds.y<420 then return end
+        if mode and not external then renderer(ds.x,ds.y,mode,mode=='preview' and sample() or roster) end
+        if bridge and bridge.active and bridge.tactical then renderer(ds.x,ds.y,'tactical',roster)
+        elseif not full and not preview then local key,label,muted=fieldHint(); if key and shortcuts then pcall(shortcuts.draw,imgui,bit,'tactical',2,key,label,muted) end end
     end);
     if not ok and not err_once then err_once=true; cfg.enabled=false; say('Overlay disabled safely: '..tostring(err)..' | /aether on to retry.'); end
 end);
-ashita.events.register('text_in','aether_squad_xp',function(e) bridgeSafe('text',e); squadText(e) end);
-ashita.events.register('xinput_button','aether_deck_xinput',function(e) bridgeSafe('button','x',e) end);
-ashita.events.register('dinput_button','aether_deck_dinput',function(e) bridgeSafe('button','d',e) end);
+ashita.events.register('text_in','aether_squad_xp',function(e) bridgeSafe('text',e); squadText(e); local m=tonumber(e.mode); if m and not ((m>=1 and m<=15) or m==142 or m==144 or m==150 or m==151 or m==152 or (m>=210 and m<=214)) then pcall(playtime.captureEvent,playRecord,e,now()) end end);
+ashita.events.register('xinput_button','aether_deck_xinput',function(e)
+    if not e.injected and tonumber(e.button)==8 and tonumber(e.state)==1 then
+        pcall(function() local ready,why=fieldReady(); local p=GetPlayerEntity()
+        menuLog('LB: ready='..tostring(ready)..' reason='..tostring(why)..' menu='..tostring(readmenu())..' status='..tostring(p and p.Status)..' subtarget='..tostring(subtarget)..' blocked='..tostring(e.blocked)..' padClear='..tostring(fieldPad(true))..' active='..tostring(bridge and bridge.active)) end)
+    end
+    if not foreignMenu() then bridgeSafe('button','x',e); if bridge and bridge.active then focus.hold('aether') else focus.release('aether') end elseif bridge and tonumber(e.state)==0 then local k='x:'..tostring(e.button); if bridge.captured[k] then e.blocked=true end; bridge.down[k]=nil; bridge.captured[k]=nil end end);
+ashita.events.register('dinput_button','aether_deck_dinput',function(e) if not foreignMenu() then bridgeSafe('button','d',e); if bridge and bridge.active then focus.hold('aether') else focus.release('aether') end elseif bridge then local id,st=tonumber(e.button),tonumber(e.state); if (id==32 and st~=0 and st~=9000 and st~=18000 and st~=27000) or (id~=32 and st~=128) then local k='d:'..tostring(e.button); if bridge.captured[k] then e.blocked=true end; bridge.down[k]=nil; bridge.captured[k]=nil end end end);
 ashita.events.register('command','aether_command',function(e)
     bridgeSafe('chat',e.command);
+    if bridge and bridge.active and bridge.tactical and type(e.command)=='string' then local cmd=e.command:lower():match('^%s*(/%S+)'); if cmd=='/atlas' or cmd=='/map' or cmd=='/journal' or cmd=='/chronicle' or cmd=='/gambits' or cmd=='/xecho' then bridgeSafe('close') end end
     if type(e.command)=='string' and e.command:lower():match('^/say%s') then sq.lastChat=now() end
     local a=e.command:args(); if not a[1] or a[1]:lower()~='/aether' then return end; e.blocked=true;
     local c=(a[2] or 'help'):lower(); local v=(a[3] or ''):lower();
-    if c=='manage' then
+    if c=='tactical' or c=='quick' then
+        if v=='field' then local mode=(a[4] or ''):lower(); if mode=='on' or mode=='off' then cfg.tacticalField=mode=='on'; save() end; say('Experimental field LB/L1 shortcut: '..tostring(cfg.tacticalField==true)..' (saved; XInput only; /aether tactical available in idle and engaged field states).')
+        elseif v=='status' then local ready,why=fieldReady(); say('Tactical ready='..tostring(ready)..' reason='..tostring(why)..' menu='..tostring(readmenu())..' padClear='..tostring(fieldPad(true))..' field='..tostring(cfg.tacticalField)..' roster='..#roster..' focus='..tostring(focus.other('aether')))
+        elseif v=='hint' then local mode=(a[4] or ''):lower(); if mode=='on' or mode=='off' then cfg.tacticalHint=mode=='on'; save() end; say('Tactical HUD hint: '..tostring(cfg.tacticalHint~=false))
+        elseif bridge and bridge.active and bridge.tactical then bridgeSafe('close')
+        elseif bridge and not bridge.active then if fieldReady() then bridgeSafe('openTactical') else tacticalPending=now()+12; say('Tactical queued. Close chat/log to open.') end
+        else say('Close the active menu first.') end
+    elseif c=='manage' then
         if bridge then if bridge.active then bridgeSafe('close') elseif bridgeReady() then bridgeSafe('open') else say('Open your native main menu while out of combat first.') end else say('Command Deck module unavailable.') end
+    elseif c=='playtime' then
+        if playtime.sync(playRecord,now()) then playRecord.requested=now(); AshitaCore:GetChatManager():QueueCommand(-1,'/playtime') end
+    elseif c=='ledger' then
+        if bridgeReady() and bridge and not bridge.active then bridgeSafe('input','ledger') else AshitaCore:GetChatManager():QueueCommand(-1,'/xecho summary') end
+    elseif c=='lore' then
+        if bridgeReady() and bridge and not bridge.active then bridgeSafe('input','lore') else say('Use /chronicle lore compendium directly.') end
     elseif c=='journal' then
         if bridgeReady() and bridge and not bridge.active then bridgeSafe('input','journal') else say('Open the adventure menu first, or use /journal directly.') end
     elseif c=='deck' then
@@ -864,5 +985,5 @@ ashita.events.register('command','aether_command',function(e)
         local ok=pcall(function() AshitaCore:GetChatManager():QueueCommand(-1,'/gambits') end);
         if not ok then say('Open the existing editor with /gambits.') end
     elseif c=='squad' then say('Use the existing Squads menu for management. !squad calls your mates; Aether does not issue that command automatically.');
-    else say('/aether manage | journal | deck on/off/swap | nav up/down/left/right/ok/back | preview | open | close | on | off | auto on/off | width 52-84 | dock 50-100 | dim 0-35 | trace on/off | portraits | face | echo on/off | status | battle on/off | target on/off | exp | gambits | squad'); end
+    else say('/aether tactical | tactical field on/off | tactical hint on/off | manage | ledger | playtime | lore | journal | deck on/off/swap | nav up/down/left/right/ok/back | preview | open | close | on | off | auto on/off | width 52-84 | dock 50-100 | dim 0-35 | trace on/off | portraits | face | echo on/off | status | battle on/off | target on/off | exp | gambits | squad'); end
 end);

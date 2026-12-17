@@ -5,10 +5,10 @@ I wanted to check my next objective from the couch. The Aether shortcut opens an
 ## New installation
 
 1. Start with a working [Kxteel Journal](https://github.com/Kxteel/ffxi-journal/releases/tag/V0.4.7). Check that `Ashita\addons\journal` contains both `journal.lua` and `ui.lua`. In game, try `/addon load journal` and `/journal` first. Keep any working Forever changes.
-2. Close FFXI and Ashita. Back up your Journal folder and saved settings outside Ashita. Extract the [V2 ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Journal-Controller-V2.zip) outside Ashita. In the complete ZIP open `optional\Journal-Controller`.
+2. Close FFXI and Ashita. Back up your Journal folder and saved settings outside Ashita. Extract the [V2 ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Journal-Controller-V2-Collection.zip) outside Ashita. In the complete ZIP open `optional\Journal-Controller`.
 3. Open Command Prompt and run `py -3 --version`. If that fails, install [Python for Windows](https://www.python.org/downloads/windows/) with the launcher. Python 3.11 works for this script.
 4. Double-click **INSTALL-JOURNAL-CONTROLLER-V2.cmd**. Paste the path to the Ashita folder containing `addons`, without a trailing slash. Press Enter. Save the backup path when you see **Installed**. If you see **NOT INSTALLED**, stop. The installer checks the V0.4.7 source layout and refuses unfamiliar code. Leave your existing Journal intact.
-5. Start the game and load Journal as in step 1. Open the main menu outside combat and press **X/Square** with Aether 0.7.14, or type `/journal`. Try browsing and backing out before changing any tracking.
+5. Start the game and load Journal as in step 1. Open the main menu outside combat and press **X/Square** with Aether 0.7.31, or type `/journal`. Try browsing and backing out before changing any tracking.
 
 ## Update existing installation
 

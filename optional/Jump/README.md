@@ -1,0 +1,16 @@
+# XI: Jump 0.1.2 • experimental
+
+[Download XI-Jump-0.1.2-Experimental.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Jump-0.1.2-Experimental.zip) · Development preview for Windows and Forever Offline
+
+**Local Forever Offline only. Never use on retail or in co-op.** This uses native collision and character height routines. It can crash the game. Leave it unloaded if unsure and keep it out of automatic startup.
+
+## New installation
+
+1. Install [Aether 0.7.31](../../AETHER-FOREVER-INSTALL.md) first. Check for xi_focus.lua and field_shortcuts.lua. Do not run XI:HQ alongside this adapter.
+2. Exit FFXI. Extract the ZIP outside Ashita. For the complete package open `optional/Jump`. Run **INSTALL-JUMP.cmd** and enter your Ashita folder. Windows PowerShell needs internet access to fetch seven pinned modules and the license from [NaturalGhast’s XI:HQ](https://github.com/NaturalGhast/xihq/tree/9c23868f41b89ab66ea2923c7d88521303827975). Wait for all eight verification messages and the installation message. Stop on any error. The adapter and upstream engine use GPL-3.0-or-later. See [license](LICENSE).
+3. Enter a local world. Wait for zoning to finish and stand on flat outdoor ground. Type `/addon load xijump`. It can enable immediately. Check `/xijump status`. With one XInput pad, release triggers, close menus and chat, then press Y/Triangle.
+4. Use `/xijump off`, `/xijump on` or `/xijump animation off` as needed. If unavailable, check the world, controller and Ashita version. Some clients lack required routines. Never bypass the checks or unload in midair.
+
+## Update and rollback
+
+Back up addons/xijump, exit the game and run the new installer once. It saves an existing folder under Ashita as xi-jump-backup followed by an ID. To undo, close the game, move the new folder outside Ashita and restore the old folder as addons/xijump. After a crash restart without loading Jump.

@@ -56,6 +56,7 @@ local function memberKey(m) return m and (tostring(m.id)..':'..m.name) end
 function M.new(ctx)
     local B={active=false,page='hub',selected=1,scroll=1,mates={},owner=nil,request=nil,queued=nil,lastSend=-1000,lastChat=-1000,nonce=0,down={},captured={},enabled=true,swap=false,notice='',pending=nil,section=nil,sheet=nil,items=nil,sets=nil,confirm=nil,mate=nil,eq=nil}
     local function t() return ctx.now() end
+    local function ready() if B.tactical then return ctx.fieldReady and ctx.fieldReady() end; return ctx.ready() end
     local function log(s) if ctx.log then ctx.log('Command Deck: '..tostring(s)) end end
     local function say(s) B.notice=s; log(s) end
     local function view(page) B.page=page; B.selected=1; B.scroll=1; B.confirm=nil end
@@ -98,7 +99,7 @@ function M.new(ctx)
         -- A forced close during a transmitted write must not silently encourage retrying it.
         abandonRequests()
         if self.page=='name' and self.draft and self.nameDraft~=self.draft.name then self.draft.pendingName=self.nameDraft end
-        parkDraft(); self.hubRead=nil; self.active=false; self.confirm=nil; cancelRequests(); self.mate=nil; self.sheet=nil; self.items=nil; self.sets=nil; self.setChoice=nil; self.options=nil; self.ws=nil; self.pref=nil; self.rulesOrigin=nil; self.quickWS=nil; self.quickReturn=nil; self.quickAfterLoad=nil
+        parkDraft(); self.hubRead=nil; self.active=false; self.tactical=false; self.tacticalZone=nil; self.confirm=nil; cancelRequests(); self.mate=nil; self.sheet=nil; self.items=nil; self.sets=nil; self.setChoice=nil; self.options=nil; self.ws=nil; self.pref=nil; self.rulesOrigin=nil; self.quickWS=nil; self.quickReturn=nil; self.quickAfterLoad=nil
     end
     local function request(kind,command,meta)
         if B.request or B.queued then say('Still waiting for the server.'); return false end
@@ -175,7 +176,7 @@ function M.new(ctx)
     end
     local function confirmChange()
         local c=B.confirm; B.confirm=nil; B.selected=1
-        local m=liveMate(); if not c or not m or memberKey(m)~=c.key or m.slot~=c.slot or m.job~=c.job or not ctx.ready() then say('Member or game state changed. Nothing sent.'); return end
+        local m=liveMate(); if not c or not m or memberKey(m)~=c.key or m.slot~=c.slot or m.job~=c.job or not ready() then say('Member or game state changed. Nothing sent.'); return end
         local p=c.info; p.key=c.key; p.slot=c.slot; p.label=c.label
         if request('change',c.cmd,{pending=p}) then say('Queued: '..c.label) end
     end
@@ -285,17 +286,21 @@ function M.new(ctx)
         elseif k=='campwait' then d.wait=f[2]~='-' and f[2] or nil
         elseif k=='engage' or k=='fighton' or k=='auto' or k=='idle' or k=='idlerest' then
             if f[2]=='0' or f[2]=='1' then d[k]=f[2]=='1' end
-        elseif k=='adv' then if f[3]=='0' or f[3]=='1' then d.camprest=f[3]=='1' end
+        elseif k=='adv' then if f[3]=='0' or f[3]=='1' then d.camprest=f[3]=='1' end; d.order=f[4]
         elseif k=='preset' then local n=integer(f[2],1,5); if n then d.presets=d.presets or {}; d.presets[n]={name=clean(f[3]),members=clean(f[4])} end
         else local fields={camprange='range',campfight='fight',camplinks='links',campreadyhp='readyhp',campothersmp='othersmp',pullopen='opener',pullspell='spell'}; if fields[k] then d[fields[k]]=tonumber(f[2]) end end
     end
+    function B:openTactical()
+        if self.active or not self.enabled or not ctx.fieldReady or not ctx.fieldReady() then return false end
+        self.tactical=true; self.active=true; self.owner=ctx.owner(); self.tacticalZone=ctx.zone and ctx.zone(); self.camp=nil; self.campRefresh=nil; self.mates={}; self.rosterLoaded=false; self.rosterComplete=false; self.hubRead=nil; self.confirm=nil; self.notice='Choose an order. Reading camp status...'; cancelRequests(); view('tactical'); askCamp(); return true
+    end
     function B:open()
-        if not self.enabled or not ctx.ready() then return false end
-        self.active=true; self.owner=ctx.owner(); self.roleData=nil; self.roleDraft=nil; self.camp=nil; self.campRefresh=nil; self.mates={}; self.rosterLoaded=false; self.mate=nil; self.sheet=nil; self.items=nil; self.sets=nil; self.notice='Reading squad members...'; cancelRequests(); view('hub'); askMates(); return true
+        if not self.enabled or not ready() then return false end
+        self.active=true; self.owner=ctx.owner(); self.roleData=nil; self.roleDraft=nil; self.camp=nil; self.campRefresh=nil; self.mates={}; self.rosterLoaded=false; self.rosterComplete=false; self.mate=nil; self.sheet=nil; self.items=nil; self.sets=nil; self.notice='Reading squad members...'; cancelRequests(); view('hub'); askMates(); return true
     end
     function B:tick()
         if not self.active then return end
-        if not ctx.ready() or self.owner~=ctx.owner() then self:close(); return end
+        if not ready() or self.owner~=ctx.owner() or (self.tactical and ctx.zone and self.tacticalZone~=ctx.zone()) then self:close(); return end
         local now=t()
         if self.request and now-self.request.sent>15 then
             local kind=self.request.kind
@@ -310,14 +315,16 @@ function M.new(ctx)
             if self.pending.read=='mates' then askMates() elseif self.pending.read=='sheet' then local m=liveMate(); if m then askSheet(m) else self.pending=nil; say('Member no longer available.') end elseif self.pending.read=='options' then local m=liveMate(); if m then askOptions(m) else self.pending=nil end end
         end
         if self.hubRead and not busy() then local read=self.hubRead; self.hubRead=nil; read() end
-        if self.campRefresh and now>=self.campRefresh and not busy() then self.campRefresh=nil; if self.page:match('^camp') then askCamp() end end
+        if self.campRefresh and now>=self.campRefresh and not busy() then self.campRefresh=nil; if self.page:match('^camp') or self.page=='tactical' then askCamp() end end
         local q=self.queued
         if not q or now-self.lastSend<3 or now-self.lastChat<3 or ctx.typing() then return end
-        self.queued=nil; self.lastSend=now
-        if not ctx.ready() or self.owner~=ctx.owner() then self:close(); return end
+        self.queued=nil
+        if not ready() or self.owner~=ctx.owner() or (self.tactical and ctx.zone and self.tacticalZone~=ctx.zone()) then self:close(); return end
+        if q.meta.target and (not ctx.enemyTarget or ctx.enemyTarget()~=q.meta.target) then say('Target changed. Attack order cancelled.'); return end
+        self.lastSend=now
         if q.kind=='groupwrite' then
             self.pending=q.meta.pending; self.pending.due=now+3.2
-        elseif q.kind=='campwrite' then self.campRefresh=now+3.2
+        elseif q.kind=='campwrite' then self.campRefresh=now+3.2; if self.tactical then say('Order sent; awaiting refreshed server state.') end
         elseif q.kind=='change' then
             local m=liveMate(); if not m or memberKey(m)~=q.meta.pending.key or m.slot~=q.meta.pending.slot then say('Member changed. Command cancelled.'); return end
             self.pending=q.meta.pending; self.pending.due=now+3.2
@@ -466,7 +473,7 @@ function M.new(ctx)
                 end
                 if q.kind=='mates' then
                     if self.pending and self.pending.field=='allout' and #meta.rows~=(meta.count or 0) then self.pending=nil; say('Roster contains unsupported entries; refresh to verify all members.'); return end
-                    table.sort(meta.rows,function(a,b) return a.slot<b.slot end); self.mates=meta.rows; self.rosterLoaded=true
+                    table.sort(meta.rows,function(a,b) return a.slot<b.slot end); self.mates=meta.rows; self.rosterLoaded=true; self.rosterComplete=#meta.rows==(meta.count or 0)
                     local m=liveMate(); if m then self.mate=m elseif self.mate then self.mate=nil; view('members') end
                     say(#self.mates==0 and 'No squad members reported.' or 'Squad data received.'); verifyPending('mates',self.mates)
                 elseif q.kind=='sets' then
@@ -542,6 +549,14 @@ function M.new(ctx)
         if parked then resumeDraft(parked,origin); if quick then quickStart('rules') end; return end
         B.setChoice=set; B.draft=nil; B.catalog=nil; B.copyRequested=nil; B.rulesOrigin=origin; B.quickAfterLoad=quick and true or nil; view('rules'); askRuleSet(m,set.num)
     end
+    local function tacticalOrder(word, label, target)
+        if not B.tactical or not ready() or B.owner~=ctx.owner() then return end
+        local q=B.request or B.queued
+        if q and (q.kind=='camp' or q.kind=='mates') and not B.pending then B.request=nil; B.queued=nil; B.hubRead=nil end
+        if busy() then say('Previous order pending. Wait or cancel.'); return end
+        B.campRefresh=nil; B.camp=nil
+        if request('campwrite','/say !squad '..word,{target=target}) then say('Queued: '..label..' (server chat rate limit applies).') end
+    end
     function B:rows()
         local a={}; local m=liveMate(); local d=self.sheet
         local function draftRows(origin)
@@ -558,7 +573,7 @@ function M.new(ctx)
                 if c.quick then self.confirm=nil; quickCommit()
                 elseif c.group then
                     self.confirm=nil; self.selected=1
-                    if not busy() and ctx.ready() and self.owner==ctx.owner() then
+                    if not busy() and ready() and self.owner==ctx.owner() then
                         if request('groupwrite',c.cmd,{pending={read='mates',field='allout',want=c.want,label=c.label}}) then say('Queued: '..c.label) end
                     end
                 elseif c.campglobal then self.confirm=nil; self.selected=1; campCommand(c.campglobal)
@@ -585,14 +600,76 @@ function M.new(ctx)
                 row(a,'Refresh roles','Read the current server assignments',function() if not busy() then askRoles() end end)
             else row(a,'Refresh roles','Read party role assignments from Forever',function() if not busy() then self.roleDraft=nil; view('partyroles'); askRoles() end end) end
             row(a,'Back','Return to previous menu',function() self:back() end)
-        elseif self.page=='camppresets' or self.page=='campgroup' or self.page=='campcombat' or self.page=='campbehavior' or self.page=='camp' or self.page=='camppuller'  or self.page=='campenemy' or self.page=='campvalue' or self.page=='campopener' or self.page=='campspell' then
+        elseif self.page=='tactical' then
+            local c=self.camp
+            local function enter(page,needMates)
+                if busy() or self.campRefresh then say('Wait for the server reply.'); return end
+                self.camp=nil; view(page)
+                if needMates then self.hubRead=askCamp; askMates() else askCamp() end
+            end
+            local function group(want)
+                local q=self.request or self.queued
+                if q and (q.kind=='camp' or q.kind=='mates') and not self.pending then self.request=nil; self.queued=nil; self.hubRead=nil end
+                if busy() then say('Previous order pending.'); return end
+                self.campRefresh=nil
+                self.confirm={group=true,want=want,cmd=want and '/say !squad call all' or '/say !squad dismiss',label=want and 'Call all squad members' or 'Dismiss all squad members'}
+            end
+            row(a,'Call all','Summon available squad members',function() group(true) end)
+            row(a,c and c.on and 'Move camp here' or 'Set camp here',c and c.on and 'Move camp to your current position' or 'Establish camp at your current position',function() if not self.camp then if not busy() then askCamp() end; say('Read camp status first, then select the order.'); return end; local v=self.camp; tacticalOrder(v.on and v.caps.campmove and 'camp move' or 'camp',v.on and 'Move camp here' or 'Set camp here') end)
+            row(a,'Pause pulling','Stop new automated pulls',function() tacticalOrder('camp pause','Pause pulling') end)
+            row(a,'Resume pulling','Resume an existing camp',function() tacticalOrder('camp resume','Resume pulling') end)
+            row(a,'Attack my target','Order squad to attack selected enemy',function() local target=ctx.enemyTarget and ctx.enemyTarget(); if target then tacticalOrder('attack','Attack my target',target) else say('Select a living enemy first.') end end)
+            row(a,'Stop fighting','Order squad to stop; pause pulls separately',function() tacticalOrder('stop','Stop fighting') end)
+            row(a,'Start pulling','Start automated camp pulls',function() tacticalOrder('camp start','Start pulling') end)
+            row(a,'Dismiss all','Dismiss all squad members immediately',function() group(false) end)
+            if c and c.on then row(a,'Leave camp','Stop camp and return to following',function() tacticalOrder('camp off','Leave camp') end) end
+            row(a,'Change puller','Choose yourself or a called companion',function() enter('camppuller',true) end)
+            row(a,'Choose enemies','Current camp target filters',function() enter('campenemy',false) end)
+            row(a,'Camp orders','Camp position, thresholds, rest and range',function() enter('camp',true) end)
+            row(a,'Call / Dismiss','Group summon and dismiss',function() if not busy() then view('campgroup'); askMates() end end)
+            row(a,'Combat / rest settings','Engagement, defense, rest and idle',function() enter('campcombat',false) end)
+            row(a,'Refresh status',c and (c.on and (c.paused and 'Camp paused' or 'Camp active') or 'Camp off') or 'Read current camp state',function() if not busy() and not self.campRefresh then askCamp() end end)
+            row(a,'Close','Return to gameplay',function() self:close() end)
+        elseif self.page=='campformation' or self.page=='campformationmove' or self.page=='camppresets' or self.page=='campgroup' or self.page=='campcombat' or self.page=='campbehavior' or self.page=='camp' or self.page=='camppuller'  or self.page=='campenemy' or self.page=='campvalue' or self.page=='campopener' or self.page=='campspell' then
             local c=self.camp
             local function send(word) if not self.campRefresh then campCommand(word) else say('Waiting for camp refresh.') end end
             local function choice(label,field,verb,values,unit,zero)
                 if c[field]==nil then return end
                 row(a,label,(c[field]==0 and zero or nil) or tostring(c[field])..unit,function() self.campChoice={label=label,field=field,verb=verb,values=values,unit=unit,zero=zero}; view('campvalue') end)
             end
-            if self.page=='camppresets' then
+            if self.page=='campformation' then
+                -- Only send a complete roster order, from a verified full panel and roster.
+                local order={}; local valid=c and c.order~=nil and self.rosterComplete and #self.mates>0 and not busy() and not self.campRefresh
+                local by={}; for _,v in ipairs(self.mates) do by[v.slot]=v end
+                if valid then
+                    local seen={}; local raw=c.order
+                    if raw~='-' and raw~='' then
+                        if not raw:match('^[%d,]+$') then valid=false end
+                        local pat=raw:find(',',1,true) and '%d+' or '%d'
+                        if not raw:find(',',1,true) then for slot in pairs(by) do if slot>=10 then valid=false end end end
+                        for v in raw:gmatch(pat) do local n=tonumber(v); if not by[n] or seen[n] then valid=false; break end; order[#order+1]=n; seen[n]=true end
+                    end
+                    local rest={}; for slot in pairs(by) do if not seen[slot] then rest[#rest+1]=slot end end; table.sort(rest); for _,slot in ipairs(rest) do order[#order+1]=slot end
+                    if #order~=#self.mates then valid=false end
+                end
+                if valid then
+                    for i,slot in ipairs(order) do local idx=i; local mate=by[slot]
+                        row(a,string.format('%02d  %s',i,mate.name),(mate.job or '?')..' / '..(mate.out and 'In party' or 'Away'),function() self.formationIndex=idx; self.formationOrder=order; view('campformationmove') end)
+                    end
+                    row(a,'Reset call order','Restore default slot order',function() if not busy() and not self.campRefresh then self.confirm={campglobal='order reset',label='Reset squad call order?'}; self.selected=1 end end)
+                else row(a,'Order unavailable','Refresh the complete roster and server panel first',function() end) end
+                row(a,'Refresh order','Read current server order',function() if not busy() and not self.campRefresh then askCamp() end end)
+            elseif self.page=='campformationmove' then
+                local order=self.formationOrder or {}; local idx=self.formationIndex
+                local function move(label,to)
+                    if not idx or not order[idx] or to==idx or to<1 or to>#order then return end
+                    row(a,label,'Save the complete call order',function()
+                        if busy() or self.campRefresh then return end
+                        local new={}; for i,v in ipairs(order) do new[i]=v end; table.insert(new,to,table.remove(new,idx)); view('campformation'); self.confirm={campglobal='order '..table.concat(new,','),label='Change squad call order?'}; self.selected=1
+                    end)
+                end
+                if idx then move('Move to first',1); move('Move up',idx-1); move('Move down',idx+1); move('Move to last',#order) end
+            elseif self.page=='camppresets' then
                 local function cmd(label,detail,word)
                     row(a,label,detail,function() if not busy() and not self.campRefresh then self.confirm={campglobal=word,label=label}; self.selected=1 end end)
                 end
@@ -692,7 +769,43 @@ function M.new(ctx)
             row(a,'Party roles','Assign Tank, Melee, Mage, Ranged and Healer',function() enter('partyroles',function() self.roleDraft=nil; askRoles() end) end)
             row(a,'Squad commands','Call or dismiss all, combat orders and behavior',function() view('campgroup') end)
             row(a,'Party presets','Save and recall party configurations',function() enter('camppresets',function() self.camp=nil; askCamp() end) end)
+            row(a,'Party formation','Change call order; combat positions remain in member settings',function() enter('campformation',function() self.camp=nil; askCamp() end) end)
+            row(a,'Adventure tools','Field guide, TP readiness and adventure record',function() view('adventuretools') end)
+            row(a,'Interface settings','Display controls and add-on settings shortcuts',function() view('interface') end)
             row(a,'Return to adventure menu','Native game commands',function() self:close() end)
+        elseif self.page=='adventuretools' then
+            row(a,'Monster field guide','Browse local MobDB data for this zone',function()
+                self.guideRows,self.guideError,self.guideZone,self.guideTarget=nil,nil,nil,nil
+                if ctx.fieldGuide then self.guideRows,self.guideError,self.guideZone,self.guideTarget=ctx.fieldGuide() end
+                view('fieldguide')
+            end)
+            row(a,'Weapon skill readiness','Party TP and HP; does not predict compatible chains',function() view('readiness') end)
+            row(a,'Adventure Ledger','Character statistics, progression and rewards',function() if ctx.external then self:close(); ctx.external('/xecho summary') end end)
+            row(a,'Lore Compendium','Read discovered locations and character biographies',function() if ctx.external then self:close(); ctx.external('/chronicle lore compendium') end end)
+            row(a,'Quest Journal','Open the existing quest and mission journal',function() if ctx.external then self:close(); ctx.external('/journal') end end)
+        elseif self.page=='fieldguide' then
+            if self.guideRows then
+                row(a,self.guideZone or 'Current zone',#self.guideRows..' entries / Local MobDB reference, not confirmed encounters',function() end)
+                if self.guideTarget then for _,v in ipairs(self.guideRows) do if same(v.name,self.guideTarget.name) then local entry=v; local target=self.guideTarget
+                    row(a,'Current target: '..entry.name,'Last observed HP '..tostring(target.hp or '?')..'% / Open monster reference',function() self.guideEntry=entry; self.guideDetail=ctx.guideDetails and ctx.guideDetails(entry.data) or {}; view('fielddetail') end); break end end end
+                for _,v in ipairs(self.guideRows) do local entry=v; local d=entry.data; local lo,hi=tonumber(d.MinLevel),tonumber(d.MaxLevel)
+                    row(a,entry.name,(lo and hi and ('Lv. '..lo..'-'..hi) or 'Level unknown')..(d.Notorious==true and ' / NM' or ''),function() self.guideEntry=entry; self.guideDetail=ctx.guideDetails and ctx.guideDetails(entry.data) or {}; view('fielddetail') end)
+                end
+            else row(a,'No local monster data',self.guideError or 'MobDB is optional; install its Forever data first',function() end) end
+        elseif self.page=='fielddetail' then
+            row(a,self.guideEntry and self.guideEntry.name or 'Monster','Reference data only / possible drops, not guaranteed',function() end)
+            for _,v in ipairs(self.guideDetail or {}) do row(a,v.label,v.detail,function() end) end
+        elseif self.page=='readiness' then
+            for _,v in ipairs(ctx.party and ctx.party() or {}) do local tp=tonumber(v.tp); local hp=tonumber(v.hp); row(a,v.name,(hp==0 and 'KO' or (tp and tp>=1000 and 'TP READY' or 'Building TP'))..' / '..tostring(tp or '?')..' TP / HP '..tostring(hp or '?'),function() end) end
+            row(a,'About readiness','1000 TP is not a guarantee of an available or compatible skillchain',function() end)
+        elseif self.page=='interface' then
+            if ctx.preferences then
+                for _,v in ipairs({{'battle','Battle party HUD'},{'target','Target HUD'}}) do local key,label=v[1],v[2]; local current=ctx.preferences(key); row(a,label,current and 'ON' or 'OFF',function() ctx.preferences(key,not current) end) end
+                local w=ctx.preferences('width'); if w then row(a,'Adventure menu width',math.floor(w*100+.5)..'%',function() view('interfacewidth') end) end
+            end
+            for _,v in ipairs({{'Echo settings','/xecho settings'},{'Chronicle settings','/chronicle settings'},{'Impact settings','/impact settings'},{'Journal settings','/journal settings'},{'tCrossBar settings','/tc'}}) do local label,cmd=v[1],v[2]; row(a,label,'Open existing settings (some controls require mouse)',function() if ctx.external then self:close(); ctx.external(cmd) end end) end
+        elseif self.page=='interfacewidth' then
+            for _,v in ipairs({.55,.60,.65,.70,.73,.78,.82}) do local width=v; row(a,math.floor(width*100+.5)..'%','Set adventure menu width',function() ctx.preferences('width',width); view('interface') end) end
         elseif self.page=='members' then
             for _,v in ipairs(self.mates) do local mate=v; row(a,mate.name,(mate.job or '?')..' Lv.'..tostring(mate.level or '?')..(mate.out and '   /   In party' or '   /   Away'),function() if busy() then abandonRequests() end; self.mate=mate; self.sheet=nil; self.items=nil; self.options=nil; self.sets=nil; self.setChoice=nil; self.catalog=nil; self.ws=nil; self.pref=nil; self.quickWS=nil; view('member') end) end
             row(a,'Refresh squad','Read the roster from Forever',function() if not busy() then askMates() end end)
@@ -712,7 +825,14 @@ function M.new(ctx)
         elseif self.page=='gear' then
             local eq=self.eq
             if self.items then
-                for _,v in ipairs(self.items) do local item=v; row(a,item.name,'Lv.'..tostring(item.level or '?')..'   /   '..SLOT_LABEL[eq+1],function() beginChange('Equip '..item.name..' on '..m.name,'/say !squad equip '..m.slot..' '..item.id..' '..SLOT_KEY[eq+1],{read='sheet',eq=eq,want=item.id}) end) end
+                local current=d and d.key==memberKey(m) and d.eq[eq]; local currentLevel
+                if current then for _,v in ipairs(self.items) do if v.id==current.id then currentLevel=v.level; break end end end
+                if current then row(a,'Currently equipped',current.name~='' and current.name or 'Empty',function() end) end
+                for _,v in ipairs(self.items) do local item=v; local detail='Lv.'..tostring(item.level or '?')..' / '..SLOT_LABEL[eq+1]
+                    if current and current.id==item.id then detail=detail..' / EQUIPPED'
+                    elseif currentLevel and item.level then local diff=item.level-currentLevel; detail=detail..string.format(' / %+d req. level',diff) end
+                    row(a,item.name,detail,function() beginChange('Equip '..item.name..' on '..m.name,'/say !squad equip '..m.slot..' '..item.id..' '..SLOT_KEY[eq+1],{read='sheet',eq=eq,want=item.id}) end)
+                end
                 row(a,'Remove equipment','Leave this slot empty',function() beginChange('Remove '..SLOT_LABEL[eq+1]..' from '..m.name,'/say !squad unequip '..m.slot..' '..SLOT_KEY[eq+1],{read='sheet',eq=eq,want=0}) end)
             end
             row(a,'Refresh choices','Request gear allowed for this slot',function() if not busy() then askGear(m,eq) end end)
@@ -935,14 +1055,26 @@ function M.new(ctx)
     end
     function B:back()
         if self.confirm then self.confirm=nil; self.selected=1; return end
+        if self.tactical then
+            if self.page=='tactical' then self:close(); return end
+            self.hubRead=nil; abandonRequests(); self.campRefresh=nil
+            if self.page=='campvalue' or self.page=='campopener' or self.page=='campspell' then view('camp'); if not self.camp then askCamp() end
+            else view('tactical') end
+            return
+        end
         if self.page=='hub' then self:close(); return end
         self.hubRead=nil
         if self.page=='members' then view('hub'); return end
+        if self.page=='adventuretools' or self.page=='interface' then local from=self.page; view('hub'); self.selected=from=='adventuretools' and 7 or 8; return end
+        if self.page=='fieldguide' or self.page=='readiness' then view('adventuretools'); return end
+        if self.page=='fielddetail' then view('fieldguide'); return end
+        if self.page=='interfacewidth' then view('interface'); return end
+        if self.page=='campformationmove' then view('campformation'); return end
         local unverified=abandonRequests()
         self.copyRequested=nil; self.quickAfterLoad=nil
         if self.page=='partyroles' then self.roleDraft=nil; self.roleData=nil; view('hub'); self.selected=3
         elseif self.page=='roleedit' then self.roleDraft=nil; view('partyroles'); if unverified then self.roleData=nil; askRoles() end
-        elseif self.page=='camppresets' or self.page=='camp' or self.page=='campgroup' then local from=self.page; self.campRefresh=nil; view('hub'); self.selected=({camp=2,campgroup=4,camppresets=5})[from]; if not busy() then askMates() end
+        elseif self.page=='campformation' or self.page=='camppresets' or self.page=='camp' or self.page=='campgroup' then local from=self.page; self.campRefresh=nil; view('hub'); self.selected=({camp=2,campgroup=4,camppresets=5,campformation=6})[from]; if not busy() then askMates() end
         elseif self.page=='campcombat' or self.page=='campbehavior' then local from=self.page; self.campRefresh=nil; view('campgroup'); self.selected=from=='campcombat' and 3 or 4
         elseif self.page:match('^camp') then view('camp'); if not self.campRefresh and not self.camp then askCamp() end
         elseif self.page=='wsquickmode' or self.page=='wsquicktp' or self.page=='wsquickskill' then view('wsquick')
@@ -970,10 +1102,12 @@ function M.new(ctx)
     function B:input(action)
         if not self.active then
             if action=='open' then return self:open() end
-            if action=='journal' and self.enabled and ctx.ready() and ctx.external then ctx.external('/journal'); return true end
+            if action=='journal' and self.enabled and ready() and ctx.external then ctx.external('/journal'); return true end
+            if action=='ledger' and self.enabled and ready() and ctx.external then ctx.external('/xecho summary'); return true end
+            if action=='lore' and self.enabled and ready() and ctx.external then ctx.external('/chronicle lore compendium'); return true end
             return false
         end
-        if action=='journal' then return true end
+        if action=='journal' or action=='lore' or action=='ledger' then return true end
         if action=='open' then self:close(); return true end
         if action=='back' then self:back(); return true end
         local rows=self:rows(); if #rows==0 then return true end
@@ -981,17 +1115,17 @@ function M.new(ctx)
         elseif action=='down' then self.selected=(self.selected%#rows)+1
         elseif action=='left' then self.selected=math.max(1,self.selected-(self.visibleRows or 5))
         elseif action=='right' then self.selected=math.min(#rows,self.selected+(self.visibleRows or 5))
-        elseif action=='ok' then self.selected=math.max(1,math.min(#rows,self.selected)); rows[self.selected].action() end
+        elseif action=='ok' then self.selected=math.max(1,math.min(#rows,self.selected)); rows[self.selected].action(); if self.tactical and self.confirm and (self.confirm.group or self.confirm.campglobal) then local confirmRows=self:rows(); if confirmRows[2] then confirmRows[2].action() end end end
         return true
     end
     -- Consume only recognized button events while our menu owns them, including their releases.
     function B:button(kind,e)
         if e.injected then return end
         local id=tonumber(e.button); local state=tonumber(e.state); if not id or state==nil then return end
-        local key=kind..':'..id; local action,pressed
-        if kind=='x' then action=({[0]='up',[1]='down',[2]='left',[3]='right',[12]='ok',[13]='back',[14]='journal',[15]='open',[4]='back'})[id]; pressed=state==1
+        local key=kind..':'..id; local action,pressed; local wasBlocked=e.blocked
+        if kind=='x' then action=({[0]='up',[1]='down',[2]='left',[3]='right',[12]='ok',[13]='back',[14]='journal',[15]='open',[8]='ledger',[9]='lore',[4]='back'})[id]; pressed=state==1
         elseif id==32 then action=({[0]='up',[9000]='right',[18000]='down',[27000]='left'})[state]; pressed=action~=nil
-        else action=({[48]='journal',[49]=self.swap and 'back' or 'ok',[50]=self.swap and 'ok' or 'back',[51]='open',[57]='back'})[id]; pressed=state==128 end
+        else action=({[48]='journal',[49]=self.swap and 'back' or 'ok',[50]=self.swap and 'ok' or 'back',[51]='open',[52]='ledger',[53]='lore',[57]='back'})[id]; pressed=state==128 end
         if kind=='d' and id==32 then
             if self.active or self.captured[key] then e.blocked=true; self.captured[key]=pressed end
             if self.active and action and self.down[key]~=action then self:input(action) end
@@ -1005,10 +1139,50 @@ function M.new(ctx)
         end
         if not pressed then if self.captured[key] then e.blocked=true; self.captured[key]=nil end; self.down[key]=nil; return end
         if self.captured[key] then e.blocked=true; return end
-        if self.down[key] then return end; self.down[key]=true
-        if self.active or ((action=='open' or action=='journal') and not e.blocked and self.enabled and ctx.ready()) then
+        if self.down[key] or (wasBlocked and not self.active) then return end; self.down[key]=true
+        if self.active and self.tactical and kind=='x' and id==8 then
+            self:close(); e.blocked=true; self.captured[key]=true; return
+        end
+        if not self.active and kind=='x' and id==8 and not e.blocked and self.enabled and ctx.fieldShortcut and ctx.fieldShortcut(kind) then
+            if self:openTactical() then e.blocked=true; self.captured[key]=true; return end
+        end
+        if self.active and self.tactical and action=='open' then e.blocked=true; self.captured[key]=true; return end
+        if self.active or ((action=='open' or action=='journal' or action=='lore' or action=='ledger') and not e.blocked and self.enabled and ready()) then
             e.blocked=true; self.captured[key]=true; self:input(action)
         end
+    end
+    -- Compact field hint uses the same lower-left anchor as the expanded menu.
+    function B:drawTacticalHint(g,key,label)
+        local rect,text,fit,C=g.rect,g.text,g.fit,g.C
+        local x,y,w,h=18,g.hh-61,335,33
+        local kw=key=='TACTICAL' and 100 or 139
+        rect(x,y,w,h,{.025,.039,.057,.91},4); rect(x,y,2,h,C.teal,1); rect(x+5,y+1,w-10,1,C.line)
+        rect(x+7,y+4,kw,h-8,{.12,.25,.28,1},3)
+        text(x+12,y+4,key,fit(key,kw-10,20,15),C.teal)
+        text(x+kw+15,y+4,label,fit(label,w-kw-23,20,15),C.text)
+    end
+    function B:drawTactical(g)
+        local rect,text,fit,C=g.rect,g.text,g.fit,g.C
+        local rows=self:rows(); self.selected=math.max(1,math.min(math.max(#rows,1),self.selected))
+        local x,w=20,492; local rh=41; local visible=math.min(8,math.max(1,#rows)); self.visibleRows=visible
+        if self.selected<self.scroll then self.scroll=self.selected elseif self.selected>=self.scroll+visible then self.scroll=self.selected-visible+1 end
+        self.scroll=math.max(1,math.min(self.scroll,math.max(1,#rows-visible+1)))
+        if g.battle then visible=math.min(visible,6); self.visibleRows=visible; if self.selected>=self.scroll+visible then self.scroll=self.selected-visible+1 end; self.scroll=math.max(1,math.min(self.scroll,math.max(1,#rows-visible+1))) end
+        local h=170+rh*visible; local y=g.hh-h-28; if g.battle then x=math.floor(((g.ww or 1280)-w)/2); y=222 end
+        local function label(xx,yy,v,span,size,col)
+            v=tostring(v or ''); local n=fit(v,span,size,13); if #v*n*.62>span then v=v:sub(1,math.max(1,math.floor(span/(n*.62))-3))..'...' end; text(xx,yy,v,n,col)
+        end
+        rect(x-3,y+3,w+6,h+2,{0,0,0,.34},8); rect(x,y,w,h,C.gold,7); rect(x+1,y+1,w-2,h-2,C.bg,6); rect(x+4,y+4,w-8,h-8,C.panel,5)
+        for j=0,9 do local v=j/9; rect(x+6,y+5+j*6,w-12,6,{.10-.047*v,.19-.09*v,.23-.105*v,1}) end
+        rect(x+7,y+68,w-14,1,C.gold); rect(x+8,y+6,28,2,C.teal); rect(x+w-36,y+6,28,2,C.teal)
+        rect(x+7,y+h-8,28,1,C.gold); rect(x+w-35,y+h-8,28,1,C.gold)
+        local titles={tactical='TACTICAL COMMANDS',camppuller='SELECT PULLER',campenemy='PULL TARGETS',camp='CAMP ORDERS',campgroup='CALL / DISMISS',campcombat='COMBAT ORDERS',campbehavior='SQUAD BEHAVIOR',campvalue='ADJUST SETTING',campopener='PULL OPENER',campspell='OPENER SPELL'}
+        label(x+12,y+14,self.confirm and 'CONFIRM ORDER' or (titles[self.page] or 'SQUAD COMMANDS'),w-82,24,C.gold); label(x+w-60,y+15,tostring(self.selected)..'/'..tostring(#rows),48,15,C.dim)
+        local c=self.camp; local st=c and (c.on and (c.paused and 'Camp paused' or 'Camp active') or 'Camp off') or 'Camp status not read'; if c then local puller=c.botPuller or (c.puller==0 and 'Manual' or ('Puller '..tostring(c.puller))); for _,mate in ipairs(self.mates) do if c.puller==mate.slot and not c.botPuller then puller=mate.name end end; st=st..' | '..puller end
+        label(x+12,y+43,st,w-24,18,c and c.on and (c.paused and C.gold or C.teal) or C.dim)
+        for i=self.scroll,math.min(#rows,self.scroll+visible-1) do local yy=y+76+(i-self.scroll)*rh; local selected=i==self.selected; rect(x+8,yy,w-16,rh-2,selected and {.13,.37,.40,1} or (i%2==0 and {.065,.13,.18,1} or {.08,.155,.20,1}),3); if selected then rect(x+8,yy,3,rh-2,C.gold); rect(x+12,yy+rh-3,w-24,1,C.teal); label(x+17,yy+6,'>',18,22,C.gold) end; label(x+39,yy+5,rows[i].label,w-63,25,selected and C.gold or C.text) end
+        local bottom=y+76+visible*rh; rect(x+9,bottom+2,w-18,1,C.line); label(x+12,bottom+7,rows[self.selected] and rows[self.selected].detail or '',w-24,21,C.text); label(x+12,bottom+34,(self.request or self.queued) and 'Waiting / queued...' or (self.notice or ''),w-24,18,C.dim)
+        rect(x+8,bottom+57,w-16,32,{.04,.09,.12,1},4); label(x+16,bottom+62,'A Select   /   B Back   /   LB Close',w-32,21,C.teal)
     end
     function B:draw(g)
         local rect,text,fit,diamond,corner,portrait,C=g.rect,g.text,g.fit,g.diamond,g.corner,g.portrait,g.C
@@ -1034,7 +1208,7 @@ function M.new(ctx)
         diamond(39,39,15,C.teal,C.gold)
         bound(63,21,"VANA'DIEL  /  SQUAD",width-245,30,17,C.gold)
         local count=0; for _,entry in ipairs(self.parked) do if entry.owner==self.owner then count=count+1 end end; local state=dirty() and 'UNSAVED DRAFT' or (count>0 and (count..' PARKED DRAFT'..(count==1 and '' or 'S')) or 'ADVENTURE MENU'); rect(width-188,24,161,43,{.035,.075,.095,1},4); rect(width-188,24,2,43,dirty() and C.gold or C.teal); bound(width-177,30,state,150,17,12,dirty() and C.gold or C.teal)
-        local title=({hub='Squad management',members='Squad members',campgroup='Squad commands',campcombat='Combat orders',campbehavior='Squad behavior',camppresets='Party presets',partyroles='Party roles',roleedit='Assign roles',camp='Camp management',camppuller='Choose puller',campenemy='Choose enemies',campvalue='Adjust camp setting',campopener='Pull opener',campspell='Choose opener spell',member='Member commands',equipment='Equipment',gear='Choose equipment',gambits='Gambits / Rule sets',rulepreset='Add a rule',wsquick='Weapon skill setup',wsquickmode='Combat strategy',wsquicktp='Choose TP threshold',wsquickskill='Choose weapon skill',jobs='Job selection',mainjob='Main job',subjob='Support job',set='Saved Gambit set',rules='Gambit rules',rule='Edit rule',number='Adjust value',settings='Character settings',setting='Choose setting',target='Select target',condition='Select condition',actiontype='Select action type',actionlist='Select action',name='Name rule set',wsmodern='Weapon skill rules',wstemplate='Weapon skill presets',wspref='Preferred weapon skills',wpadd='Add preferred skill',wpedit='Change skill priority',wsrulechoice='Choose weapon skill',ws='Weapon skill settings',wsmode='Skillchain mode',wstp='TP threshold',wschoice='Select weapon skill'})[self.page] or self.page
+        local title=({campformation='Party call order',campformationmove='Move member',adventuretools='Adventure tools',fieldguide='Monster field guide',fielddetail='Monster information',readiness='Weapon skill readiness',interface='Interface settings',interfacewidth='Menu width',hub='Squad management',members='Squad members',campgroup='Squad commands',campcombat='Combat orders',campbehavior='Squad behavior',camppresets='Party presets',partyroles='Party roles',roleedit='Assign roles',camp='Camp management',camppuller='Choose puller',campenemy='Choose enemies',campvalue='Adjust camp setting',campopener='Pull opener',campspell='Choose opener spell',member='Member commands',equipment='Equipment',gear='Choose equipment',gambits='Gambits / Rule sets',rulepreset='Add a rule',wsquick='Weapon skill setup',wsquickmode='Combat strategy',wsquicktp='Choose TP threshold',wsquickskill='Choose weapon skill',jobs='Job selection',mainjob='Main job',subjob='Support job',set='Saved Gambit set',rules='Gambit rules',rule='Edit rule',number='Adjust value',settings='Character settings',setting='Choose setting',target='Select target',condition='Select condition',actiontype='Select action type',actionlist='Select action',name='Name rule set',wsmodern='Weapon skill rules',wstemplate='Weapon skill presets',wspref='Preferred weapon skills',wpadd='Add preferred skill',wpedit='Change skill priority',wsrulechoice='Choose weapon skill',ws='Weapon skill settings',wsmode='Skillchain mode',wstp='TP threshold',wschoice='Select weapon skill'})[self.page] or self.page
         local selected=current; if self.page=='members' and not self.confirm then selected=self.mates[self.selected] end
         local x=27; local rw=width-54; local hy=66; local headerH=98
         rect(x,hy,rw,headerH,C.card,5); for j=0,9 do local v=j/9; rect(x+3,hy+3+j*9,rw-6,9,{.09-.035*v,.15-.06*v,.18-.065*v,1}) end; rect(x,hy,3,headerH,C.teal); rect(x+3,hy,rw-6,1,C.gold); rect(x+5,hy+headerH-2,rw-10,1,C.line)

@@ -2,12 +2,14 @@
 -- Original implementation. No server changes or input interception.
 addon.name = 'chronicle';
 addon.author = 'Matt and Asher';
-addon.version = '0.7.3';
+addon.version = '0.7.10';
 addon.desc = 'Classic JRPG dialogue panels and session dialogue history.';
 require('common');
 local imgui = require('imgui');
 local settings = require('settings');
 local bit = require('bit');
+local focus=assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/xi_focus.lua'))()
+
 local story_load_error;
 local story=(function()
 -- Chronicle 0.7.0: independent, measured TV story renderer.
@@ -262,9 +264,9 @@ function M.draw(args,pixels)
             local dx,dy=x+width-pad,bottom-14*sc; local cc=ui.GetColorU32(rgba(gold,1));
             if d.AddTriangleFilled then d:AddTriangleFilled({dx-12*sc,dy-5*sc},{dx,dy-5*sc},{dx-6*sc,dy+2*sc},cc) else rect(dx-10*sc,dy-4*sc,dx,dy,rgba(gold,1)) end
         end
-        local report=string.format('Chronicle 0.7.3 | %s | requested %d | body %.0f | panel %.0f | screen %.0fx%.0f',(pixels and 'GDI geometry' or 'measured widgets')..(compact and ' / compact' or ' / story'),requested,body_height or fitted,total,sw,sh);
+        local report=string.format('Chronicle 0.7.8 | %s | requested %d | body %.0f | panel %.0f | screen %.0fx%.0f',(pixels and 'GDI geometry' or 'measured widgets')..(compact and ' / compact' or ' / story'),requested,body_height or fitted,total,sw,sh);
         if args.diagnostic then
-        local mark='CHRONICLE / 0.7.3'; local msize=math.max(12,math.floor(15*sc));
+        local mark='CHRONICLE / 0.7.8'; local msize=math.max(12,math.floor(15*sc));
         local mx,my=x+width-pad,bottom-20*sc;
         if pixels then pixel_put(d,mark,mx-pixel_measure(mark,msize)-24*sc,my,msize,rgba(gold,.80));
         else local mok=pcall(font_begin,msize,true); if mok then local mw=measure(mark); cursor(mx-mw-24*sc,my); ui.PushStyleColor(ImGuiCol_Text,rgba(gold,.80)); color_pushed=true; ui.TextUnformatted(mark); ui.PopStyleColor(); color_pushed=false; font_end() end end
@@ -290,6 +292,7 @@ local defaults = T{
     tv_defaults_applied = true, tv_large_applied = true, tv_native_applied = true, tv_direct_applied = true, story_tv_applied = true, renderer = 'pixels',
     delay = 12, speed = 0, systems = true, extra = false,
     combat = false, dismiss = true, cinematic = true, npcquiet = true,
+    lore_enabled=true, lore_voice=true, lore_voice_revision=0, lore_archive_voice=true, lore_seen='', lore_visits='', lore_people='', lore_notified_zones='',
 };
 local cfg = defaults;
 local current, previous, last = nil, nil, nil;
@@ -351,8 +354,14 @@ local function normalize()
     if cfg.layout ~= 'comic' and cfg.layout ~= 'compact' and cfg.layout ~= 'auto' then cfg.layout = 'classic'; end
 end
 local function migrate_theater()
-    if cfg.theater_revision == 703 then return false end
-    -- Public updates keep the saved renderer, layout, and font. /chronicle verify opts into the TV preset.
+    local voice_changed=false; if cfg.lore_voice_revision~=1 then cfg.lore_voice=true; cfg.lore_voice_revision=1; voice_changed=true end
+    if cfg.theater_revision == 703 then return voice_changed end
+    if cfg.theater_revision == 701 or cfg.theater_revision == 702 then
+        if cfg.font==60 or cfg.font==44 then cfg.font=41 end
+    else
+        cfg.font=41; cfg.width=.88; cfg.bottom=.12;
+        cfg.theme='sovereign'; cfg.renderer='pixels'; cfg.story_tv_applied=true;
+    end
     cfg.theater_revision=703;
     return true;
 end
@@ -476,6 +485,114 @@ local function status()
     return nil;
 end
 -- Read-only entity identity fallback. Use target and interaction target, not a global name list.
+local lore;
+do
+    local ok,result=pcall(function()
+        local root=addon.path:gsub('[/\\]+$','')..'/'
+        return assert(loadfile(root..'lorekeeper.lua'))().new(assert(loadfile(root..'lore_data.lua'))())
+    end)
+    if ok then lore=result else say('Lorekeeper unavailable: '..tostring(result)) end
+end
+local function loreIdentity()
+    local ok,id,z=pcall(function()
+        local mm=AshitaCore:GetMemoryManager(); local p=mm:GetParty();
+        if mm:GetPlayer():GetLoginStatus()~=2 then return end
+        local id=tonumber(p:GetMemberServerId(0)); local zone=tonumber(p:GetMemberZone(0));
+        if not id or id<=0 or not zone or zone<=0 then return end
+        return tostring(math.floor(id)), AshitaCore:GetResourceManager():GetString('zones.names',zone)
+    end)
+    if ok and id and type(z)=='string' and z~='' then return id,z end
+end
+local loreBattleUntil=0
+local loreCombatAt=-1000; local loreCombatKnown=false
+local function loreSafe(st)
+    if focus.other('lore') then return false end
+    if st~=0 or current or options_open[1] or history_open[1] then return false end
+    local chatOK,typing=pcall(function() return AshitaCore:GetChatManager():IsInputOpen() end); if not chatOK or typing==nil or typing==true or (tonumber(typing) or 0)~=0 then return false end
+    if clock()-loreCombatAt>=.25 then
+        loreCombatAt=clock()
+        local ok,engaged=pcall(function()
+            local mm=AshitaCore:GetMemoryManager(); local p=mm:GetParty(); local em=mm:GetEntity()
+            local pe=GetPlayerEntity(); if not pe then error('No player') end
+            if tonumber(pe.Status)==1 then return true end
+            for i=1,5 do
+                local sid=tonumber(p:GetMemberServerId(i)) or 0
+                if sid>0 and tonumber(p:GetMemberIsActive(i))~=0 then
+                    local idx=tonumber(p:GetMemberTargetIndex(i)) or 0
+                    if idx<=0 or tonumber(em:GetServerId(idx))~=sid then idx=tonumber(em:GetEntityIndexById(sid)) or 0 end
+                    if idx>0 and idx<2304 and tonumber(em:GetServerId(idx))==sid then
+                        local e=GetEntity(idx); if e and (tonumber(e.Status)==1 or tonumber(e.StatusServer)==1) then return true end
+                    end
+                end
+            end
+            return false
+        end)
+        loreCombatKnown=ok; if ok and engaged then loreBattleUntil=clock()+4 end
+    end
+    if not loreCombatKnown or clock()<loreBattleUntil then return false end
+    local addr,menu=native_state(); if not addr then return false end
+    if menu~='' then
+        local id=tostring(menu):lower():match('(%S+)%s*$');
+        -- The explicit compendium may open over the main menu, but automatic lore never does.
+        if not (lore and lore.archive and (id=='menuwind' or id=='socialme')) then return false end
+    end
+    local ok,hidden=pcall(ashita.memory.read_uint8,addr); return ok and hidden==0
+end
+local function drawLore(v,archive,index,count)
+    if not story then return false end
+    local screen=imgui.GetIO().DisplaySize; local sw,sh=screen.x,screen.y
+    if sw<100 or sh<100 then return false end
+    if archive then
+        if not focus.hold('lore') then return false end
+        local sc=math.min(sw/1280,sh/720); local w,h=sw*.94,sh*.88; local x,y=(sw-w)/2,(sh-h)/2
+        imgui.SetNextWindowPos({x,y},ImGuiCond_Always); imgui.SetNextWindowSize({w,h},ImGuiCond_Always)
+        local flags=bit.bor(ImGuiWindowFlags_NoTitleBar,ImGuiWindowFlags_NoResize,ImGuiWindowFlags_NoMove,ImGuiWindowFlags_NoSavedSettings,ImGuiWindowFlags_NoBackground,ImGuiWindowFlags_NoInputs,ImGuiWindowFlags_NoScrollbar)
+        if imgui.Begin('##XI_LoreArchive',nil,flags) then
+            local d=imgui.GetWindowDrawList(); local function c(v) return imgui.GetColorU32(v) end
+            local gold=c({.90,.80,.58,1}); local teal=c({.40,.90,.83,1}); local fg=c({.94,.96,.94,1}); local muted=c({.64,.76,.81,1})
+            local function rect(xx,yy,ww,hh,col) d:AddRectFilled({xx,yy},{xx+ww,yy+hh},c(col),4*sc) end
+            local function text(xx,yy,vv,size,col) if not pcall(function() d:AddText(imgui.GetFont(),size*sc,{xx,yy},col,vv) end) then d:AddText({xx,yy},col,vv) end end
+            rect(x,y,w,h,{.025,.05,.075,1}); rect(x+3*sc,y+3*sc,w-6*sc,3*sc,{.77,.66,.43,1})
+            text(x+24*sc,y+14*sc,'CHRONICLE / VANA\'DIEL',17,teal); text(x+24*sc,y+39*sc,v.title,33,gold)
+            rect(x+24*sc,y+79*sc,w-48*sc,2*sc,{.27,.48,.53,1})
+            local yy=y+96*sc; local maxchars=math.max(20,math.floor((w-68*sc)/(26*sc*.58))); local bottom=y+h-54*sc
+            for line in (v.text..'\n'):gmatch('(.-)\n') do
+                local selected=line:match('^>%s+'); local item=selected or line:match('^    ')
+                if item then if selected then rect(x+18*sc,yy-2*sc,w-36*sc,40*sc,{.15,.34,.37,1}) end; text(x+32*sc,yy,line:gsub('^>%s*','> '):gsub('^    ','  '),29,selected and gold or fg); yy=yy+48*sc
+                else
+                    local chunk=''; local function put() if yy<bottom-31*sc then text(x+32*sc,yy,chunk,26,fg) end; yy=yy+34*sc end
+                    for word in line:gmatch('%S+') do if #chunk+#word+1>maxchars and chunk~='' then put(); chunk='' end; chunk=chunk..(chunk~='' and ' ' or '')..word end; put()
+                end
+                if yy>bottom-20*sc then break end
+            end
+            rect(x+24*sc,y+h-47*sc,w-48*sc,2*sc,{.27,.48,.53,1}); text(x+24*sc,y+h-37*sc,v.controls or 'B: Back',21,muted)
+        end; imgui.End(); return true
+    end
+    local width=math.floor(sw*.84); local scale=math.min(sw/1280,sh/720)
+    local heading=archive and v.title or ((v.zoneDiscovery and 'LOCATION DISCOVERED | ' or 'LORE DISCOVERED | ')..v.title)
+    local text=v.text..'\n\n'..(archive and (v.controls or 'B: Back') or 'A / B: Dismiss  |  Recorded in lore compendium')
+    local args={sw=sw,sh=sh,width=width,x=(sw-width)/2,y=sh*(archive and .90 or .86),theme=themes[cfg.theme],opacity=cfg.opacity,px=math.max(16,25*scale),current={name=heading,text=text,side=0},compact=false}
+    local ok,result=pcall(story.draw,args,true)
+    if ok and result then return true end
+    ok,result=pcall(story.draw,args,false); return ok and result==true
+end
+local function loreVoice(id)
+    AshitaCore:GetChatManager():QueueCommand(-1,id and ('/xiv lore '..id) or '/xiv lorezone')
+end
+local loreCaptured={}; local lorePov=nil
+local function loreInput(e,action)
+    if not lore or not cfg.enabled or e.injected or focus.other('lore') then return false end
+    if lore.archive and action=='back' and not lore.ready then lore:closeArchive(); focus.release('lore'); e.blocked=true; return true end
+    if (e.blocked and not lore.archive) or not loreSafe(status()) then return false end
+    local before=lore.archive and lore.page=='detail' and lore:selectedEntry() or nil
+    if lore:input(action) then
+        local after=lore.archive and lore.page=='detail' and lore:selectedEntry() or nil
+        if before and before.id and (not after or before.id~=after.id) and cfg.lore_archive_voice~=false then AshitaCore:GetChatManager():QueueCommand(-1,'/xiv stop') end
+        if after and after.id and cfg.lore_archive_voice~=false and (not before or before.id~=after.id) then loreVoice(after.id) end
+        if not lore.archive then focus.release('lore') end; e.blocked=true; return true
+    end
+    return false
+end
 local function target_matches(name)
     if type(name)~='string' or name=='' then return false end
     local ok, match=pcall(function()
@@ -926,6 +1043,7 @@ local function draw_options()
         adjust('Timed dialogue seconds','delay',2,'%.0f'); adjust('Reveal chars/sec','speed',10,'%.0f');
         if imgui.Button(cfg.npcquiet and 'Quiet NPC log: ON' or 'Quiet NPC log: OFF') then cfg.npcquiet=not cfg.npcquiet; save(); end
         if imgui.Button(cfg.cinematic and 'Cinematic UI: ON' or 'Cinematic UI: OFF') then cfg.cinematic=not cfg.cinematic; restore_native(); save(); end
+        if imgui.Button(cfg.lore_enabled~=false and 'Lore discoveries: ON' or 'Lore discoveries: OFF') then cfg.lore_enabled=not (cfg.lore_enabled~=false); if lore then lore:resetZone() end; save(); end
         if imgui.Button('History') then history_open[1]=true; end
         imgui.SameLine(); if imgui.Button('Close settings') then options_open[1]=false; end
     end
@@ -933,12 +1051,11 @@ local function draw_options()
 end
 ashita.events.register('load','chronicle_load',function()
     cfg=settings.load(defaults); normalize();
-    if migrate_theater() then settings.save() end
     init_native();
     load_dialogue_font();
     if story then local ok,err=pcall(story.init,imgui,bit); if not ok then story_load_error=tostring(err); story=nil end end
-    settings.register('settings','chronicle_settings',function(s) if s then cfg=s; migrate_theater(); normalize(); renderer_ready=false; story_error=nil; pixel_error=nil; end end);
-    say('Loaded v0.7.3 | '..tostring(addon.path)..' | renderer '..cfg.renderer..' | /chronicle test');
+    settings.register('settings','chronicle_settings',function(s) if s then cfg=s; normalize(); renderer_ready=false; story_error=nil; pixel_error=nil; end end);
+    say('Loaded v0.7.10 Lorekeeper | '..tostring(addon.path)..' | renderer '..cfg.renderer..' | /chronicle test');
     diagnostic_log('Loaded; no dialogue rendered yet.');
     if native.disabled then say('Native UI signatures unavailable; cinematic hiding disabled.'); end
 end);
@@ -964,6 +1081,9 @@ ashita.events.register('text_in','chronicle_text',function(e)
     if debug_mode then say('mode '..mode..' / '..(line.name or 'narration')); end
     -- Mode 142 is already recognized by Voices. Display it without any new native UI hiding or blocking.
     if mode==142 then line.no_hide=true; end
+    if lore and cfg.lore_enabled~=false and not e.injected and line.name and (matched or (st==4 and lore:knownPerson(line.name))) then
+        local id,z=loreIdentity(); if id and z then lore:bind(id,cfg); lore:encounter(line.name,z,cfg,save); lore:context(line.text) end
+    end
     show(line,false);
     if mode==142 then restore_native(); return; end
     -- Only suppress text already admitted to Chronicle; never suppress prompt/control frames.
@@ -983,7 +1103,7 @@ ashita.events.register('text_in','chronicle_text',function(e)
     end
 end);
 ashita.events.register('packet_in','chronicle_zone',function(e)
-    if e.id==0x00A or e.id==0x00B then close(true); last=nil;
+    if e.id==0x00A or e.id==0x00B then close(true); last=nil; if lore then lore:resetZone() end;
     elseif e.id==0x052 then close(true); last=nil; end
 end);
 local function dismiss(e)
@@ -994,13 +1114,23 @@ local function dismiss(e)
     end
 end
 ashita.events.register('key_data','chronicle_key',function(e)
+    if e.down then local actions={[0x01]='back',[0x1C]='confirm',[0x9C]='confirm',[0xCB]='left',[0xCD]='right',[0xC8]='up',[0xD0]='down'}; if actions[e.key] and loreInput(e,actions[e.key]) then return end end
     if e.down and (e.key==0x01 or e.key==0x1C or e.key==0x9C or e.key==0x35) then dismiss(e); end
 end);
 ashita.events.register('xinput_button','chronicle_xinput',function(e)
+    local key='x:'..tostring(e.button); if e.state==0 and loreCaptured[key] then loreCaptured[key]=nil; e.blocked=true; return end
+    if e.state==1 then local a={[0]='up',[1]='down',[2]='left',[3]='right',[8]='left',[9]='right',[12]='confirm',[13]='back'}; if loreCaptured[key] then e.blocked=true; return end; if a[e.button] and loreInput(e,a[e.button]) then loreCaptured[key]=true; return end; if lore and lore.archive and not focus.other('lore') then loreCaptured[key]=true; e.blocked=true; return end end
     if e.state==1 and (e.button==12 or e.button==13) then dismiss(e); end
 end);
 ashita.events.register('dinput_button','chronicle_dinput',function(e)
-    if e.state==128 and (e.button==49 or e.button==50) then dismiss(e); end
+    if e.button==32 then
+        local a=({[0]='up',[9000]='right',[18000]='down',[27000]='left'})[e.state]
+        if not a then if loreCaptured.pov then e.blocked=true end; loreCaptured.pov=nil; lorePov=nil; return end
+        if a~=lorePov and loreInput(e,a) then loreCaptured.pov=true end
+        lorePov=a; if loreCaptured.pov then e.blocked=true end; return
+    end
+    local key='d:'..tostring(e.button); if e.state~=128 and loreCaptured[key] then loreCaptured[key]=nil; e.blocked=true; return end
+    if e.state==128 then if loreCaptured[key] then e.blocked=true; return end; local a=({[49]='confirm',[50]='back',[52]='left',[53]='right'})[e.button]; if a and loreInput(e,a) then loreCaptured[key]=true; return end; if lore and lore.archive and not focus.other('lore') then loreCaptured[key]=true; e.blocked=true; return end; if e.button==49 or e.button==50 then dismiss(e) end end
 end);
 ashita.events.register('d3d_present','chronicle_render',function()
     local st=status();
@@ -1014,6 +1144,9 @@ ashita.events.register('d3d_present','chronicle_render',function()
     if choosing and current then current.no_hide=true; end
     local ok,err=pcall(function()
         if cfg.enabled and not choosing then local drawn=draw_dialogue(); if current then renderer_ready=(drawn==true); end else hide_fallback(); end
+        if lore and cfg.enabled then
+            local id,z=loreIdentity(); lore:tick(clock(),id,z,loreSafe(st),cfg,save,drawLore,loreVoice); if not lore.archive then focus.release('lore') elseif not focus.hold('lore') then lore:closeArchive() end
+        elseif lore then lore:resetZone() end
         draw_history(); draw_options();
     end);
     if not ok then renderer_ready=false; hide_fallback(); restore_native(); if not story_error then story_error=tostring(err); say('Render failed; native dialogue retained. '..story_error) end; diagnostic_log('Render failed: '..tostring(err)); return; end
@@ -1027,18 +1160,30 @@ ashita.events.register('command','chronicle_command',function(e)
     if #a==0 or (a[1]:lower()~='/chronicle' and a[1]:lower()~='/chr') then return; end
     e.blocked=true;
     local cmd=(a[2] or 'settings'):lower(); local arg=(a[3] or ''):lower();
-    if cmd=='settings' then options_open[1]=not options_open[1]; restore_native(); return;
+    if cmd=='lore' then
+        if not lore then say('Lorekeeper files are missing.'); return end
+        if arg=='on' or arg=='off' then cfg.lore_enabled=arg=='on'; lore:resetZone(); save(); say('Lore discoveries '..arg); return end
+        if arg=='voice' then local v=(a[4] or ''):lower(); if v=='on' or v=='off' then cfg.lore_voice=v=='on'; save(); say('Lore narration '..v..''); end; return end
+        if arg=='archivevoice' then local v=(a[4] or ''):lower(); if v=='on' or v=='off' then cfg.lore_archive_voice=v=='on'; save(); say('Archive narration '..v); if v=='off' then AshitaCore:GetChatManager():QueueCommand(-1,'/xiv stop') end end; return end
+        if arg=='close' then if lore.archive and lore.page=='detail' and cfg.lore_archive_voice~=false then AshitaCore:GetChatManager():QueueCommand(-1,'/xiv stop') end; lore:closeArchive(); focus.release('lore'); return end
+        if arg=='source' then local v=lore:selectedEntry(); if v then say(v.title..' | '..v.source) end; return end
+        if arg=='archive' or arg=='compendium' or arg=='' then
+            local id,z=loreIdentity(); if not id then say('Log in before opening lore.'); return end
+            if not focus.hold('lore') then say('Close the other custom menu first.'); return end; lore:bind(id,cfg); lore:openArchive(); say('Lore Compendium opened (wait until safe if another menu is active).'); return
+        end
+        say('/chronicle lore compendium | archive | close | on | off | source | voice on/off | archivevoice on/off'); return
+    elseif cmd=='settings' then options_open[1]=not options_open[1]; restore_native(); return;
     elseif cmd=='history' then history_open[1]=not history_open[1]; restore_native(); return;
     elseif cmd=='clear' then history={}; close(true); last=nil; say('History cleared.'); return;
     elseif cmd=='hide' then close(true); return;
     elseif cmd=='test' or cmd=='verify' then
-        if cmd=='verify' then cfg.renderer='pixels'; cfg.font=41; cfg.width=.88; cfg.bottom=.12; cfg.theme='sovereign'; cfg.layout='classic'; cfg.theater_revision=703; story_error=nil; pixel_error=nil; story.retry(); renderer_ready=false; last_logged_report=nil; save(); arg='size'; say('VERIFY 0.7.3: '..tostring(addon.path)); end
+        if cmd=='verify' then cfg.renderer='pixels'; cfg.font=41; cfg.width=.88; cfg.bottom=.12; cfg.theme='sovereign'; cfg.layout='classic'; cfg.theater_revision=703; story_error=nil; pixel_error=nil; story.retry(); renderer_ready=false; last_logged_report=nil; save(); arg='size'; say('VERIFY 0.7.8: '..tostring(addon.path)); end
         cfg.enabled=true;
         if arg=='comic' or arg=='compact' or arg=='classic' or arg=='auto' then cfg.layout=arg; end
         close(true); last=nil;
         show({name='Zeid',text='There is more to this world than what lies before your eyes. The road ahead will take us beyond the mountains, to places few have ever seen.',prompt=true},true);
         if cfg.layout=='comic' then show({name='Lion',text='Then let us see where this journey takes us.',prompt=true},true); end
-        if arg=='size' then current.text='CHRONICLE 0.7.3. Story dialogue. The same working renderer, with refined proportions.'; current.diagnostic=true; end
+        if arg=='size' then current.text='CHRONICLE 0.7.8. Gilded story dialogue. The same working renderer, with refined proportions.'; current.diagnostic=true; end
         return;
     elseif cmd=='renderer' and (arg=='native' or arg=='imgui' or arg=='direct' or arg=='story' or arg=='pixels') then cfg.renderer=arg; story.retry(); renderer_ready=false; fallback_failed=false; direct_error=nil; native_error=nil; fallback_key=nil; story_error=nil; pixel_error=nil; hide_fallback();
     elseif cmd=='fontinfo' then say(font_report..(direct_error and (' | direct error: '..direct_error) or '')..(native_error and (' | native error: '..native_error) or '')..(story_error and (' | story error: '..story_error) or '')..(pixel_error and (' | pixel error: '..pixel_error) or '')); return;
@@ -1050,7 +1195,7 @@ ashita.events.register('command','chronicle_command',function(e)
     elseif (cmd=='systems' or cmd=='extra' or cmd=='combat' or cmd=='dismiss') and (arg=='on' or arg=='off') then cfg[cmd]=arg=='on';
     elseif cmd=='npcquiet' and (arg=='on' or arg=='off') then cfg.npcquiet=arg=='on';
     elseif cmd=='cinematic' and (arg=='on' or arg=='off') then cfg.cinematic=arg=='on'; restore_native();
-    elseif cmd=='reset' then settings.reset(); cfg=settings.load(defaults); migrate_theater(); close(true);
+    elseif cmd=='reset' then local discovered,visits,people,notified=cfg.lore_seen,cfg.lore_visits,cfg.lore_people,cfg.lore_notified_zones; settings.reset(); cfg=settings.load(defaults); cfg.lore_seen=discovered or ''; cfg.lore_visits=visits or ''; cfg.lore_people=people or ''; cfg.lore_notified_zones=notified or ''; migrate_theater(); close(true);
     else say('Commands: verify, settings, test [comic/compact/classic/auto/size], classic, comic, compact, auto, history, hide, on/off, theme sovereign/midnight/dusk/slate, font 18-180, width .40-.94, bottom .02-.65, opacity .5-1, delay 3-60, speed 0-150, fontinfo, renderer story/pixels/direct/native/imgui, extra/systems/combat/dismiss/cinematic/npcquiet on/off, reset.'); return; end
     save(); say('Saved: '..cmd..(arg~='' and ' '..arg or ''));
 end);

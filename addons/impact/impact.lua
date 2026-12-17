@@ -1,5 +1,5 @@
 -- XI: Impact. Read-only action packet overlay for Ashita v4.
-addon.name='impact'; addon.author='Matt and Asher'; addon.version='0.4.22';
+addon.name='impact'; addon.author='Matt and Asher'; addon.version='0.4.23';
 addon.desc='JRPG-style floating personal damage, criticals and weapon skills.';
 require('common');
 local imgui=require('imgui'); local settings=require('settings'); local bit=require('bit');
@@ -43,6 +43,28 @@ local function normalize()
     cfg.x=clamp(tonumber(cfg.x) or .48,.30,.65); cfg.y=clamp(tonumber(cfg.y) or .38,.18,.55);
     cfg.delay=clamp(tonumber(cfg.delay) or .30,0,2); cfg.opacity=clamp(tonumber(cfg.opacity) or 1,.55,1);
     cfg.party_size=clamp(tonumber(cfg.party_size) or 6,6,100);
+end
+-- Apply to the loaded character's actual saved size once. Older size migrations
+-- are superseded, not compounded. Explicit false is retained in defaults so
+-- settings implementations which discard unknown keys preserve the marker.
+local function migrate_direction_size()
+    if cfg.compact_v6_applied then return false end
+    cfg.size=math.max(6,math.floor((tonumber(cfg.size) or 18)*.5+.5));
+    cfg.party_size=math.max(6,math.floor((tonumber(cfg.party_size) or 9)*.5+.5));
+    cfg.compact_v6_applied=true;
+    cfg.tv_v3_applied=true; cfg.performance_v1_applied=true;
+    cfg.static_v2_applied=true; cfg.compact_v3_applied=true;
+    cfg.refined_v4_applied=true; cfg.pizzazz_v5_applied=true;
+    return true;
+end
+local function migrate_readability()
+    local changed=migrate_direction_size();
+    if cfg.readable_v7_applied then return changed end
+    cfg.size=math.floor((tonumber(cfg.size) or 9)*1.20+.5);
+    cfg.label_size=math.floor((tonumber(cfg.label_size) or 18)*1.10+.5);
+    cfg.miss_size=21;
+    cfg.readable_v7_applied=true;
+    return true;
 end
 local function save() normalize(); settings.save() end
 local function clear() own,others,pending={},{},{}; last_damage_text=nil; recent_chains={} end
@@ -166,7 +188,7 @@ local function parse(e)
         for j=1,n do
             r(5); r(12); r(7); r(3); local val=r(17); local msg=r(10); r(31);
             local primary;
-            if who~=nil or tid==me then primary=add(msg,val,target,false,tid) end;
+            if who~=nil or tid==me then primary=add(msg,val,target,false,tid); if primary and primary.kind=='ws' then primary.ws_actions=n; primary.ws_ordinal=j; primary.ws_aid=aid end end;
             if r(1)==1 then
                 r(10); local v=r(17); local m=r(10);
                 if m==160 then
@@ -621,6 +643,15 @@ local function thunder_offset(h,t)
     local sign=h.slot==1 and -1 or 1;
     return sign*v[1]*(a-.60*b+.32*c),v[2]*(a-.85*b-.40*c),cfg.spark and v[3]*(.70*a+.30*b+.45*c) or 0;
 end
+local flurryNames={['combo']=true,['fast blade']=true,['penta thrust']=true,['raging fists']=true,['asuran fists']=true,['rampage']=true,['vorpal blade']=true,['sidewinder']=false,['dancing edge']=true,['evisceration']=true,['blade: jin']=true,['blade: ku']=true,['hexastrike']=true,['hex a strike']=true,['hexa strike']=true,['resolution']=true,['shijin spiral']=true,['victory smite']=true,['stringing pummel']=true,['vorpal scythe']=true}
+local function ws_motion(h,t)
+    if h.kind~='ws' or not h.who or not cfg.motion or not cfg.spark then return 0,0,0 end
+    local age=math.max(0,t-h.start); if age>1.15 then return 0,0,0 end
+    local multi=(h.ws_actions or 1)>1 or flurryNames[(h.label or ''):lower()]==true
+    local p=age/1.15; local env=math.sin(p*math.pi); local dir=h.slot==1 and -1 or 1; local weight=clamp(.85+math.log(1+math.max(0,tonumber(h.value) or 0))/16,.85,1.55)
+    if multi then return dir*32*weight*env*math.sin(p*math.pi*8),-21*weight*env*math.sin(p*math.pi*4),.55*env*(.5+.5*math.cos(p*math.pi*8)) end
+    local slam=math.sin(math.min(1,p*2)*math.pi); return dir*24*weight*env,weight*(-42*slam+12*env),.72*slam
+end
 local function draw_hit(h,t,sw,sh)
     local scale=clamp(sh/1080,.55,2); local big=h.who;
     if h.kind=='status' and not cfg.status_effects then return end
@@ -852,6 +883,8 @@ local function draw_hit(h,t,sw,sh)
         value_col=tint(value_col,{1,1,1},tf);
         outline=tint(outline or {.025,.035,.05},(fstyle and fstyle.accent) or col,tf*.55);
     end
+    local wx,wy,wflash=ws_motion(h,t); x=x+wx*scale; y=y+wy*scale; lx=lx+wx*.42*scale; ly=ly-wy*.18*scale
+    if wflash>0 then value_col=tint(value_col,{1,.97,.82},wflash); outline=tint(outline or {.025,.035,.05},{1,.67,.26},wflash*.65) end
     if cfg.boom then y=clamp(y,sh*.16,sh*.72) end
     local defense=(h.kind=='incoming' or h.kind=='heal' or h.kind=='evade');
     local lp=math.max(8,cfg.label_size*(big and (defense and 1.12 or 1) or .83)*scale);
@@ -907,7 +940,7 @@ ashita.events.register('load','impact_load',function()
     settings.register('settings','impact_settings',function(s)
         if s then cfg=s; normalize(); last_layout=nil; end
     end);
-    say('Loaded 0.4.22. /impact test thunder')
+    say('Loaded 0.4.23 Weapon Skill Flow. /impact test ws')
 end);
 ashita.events.register('unload','impact_unload',function() clear(); destroy_native(); settings.save() end);
 ashita.events.register('packet_in','impact_packet',function(e)
@@ -1006,8 +1039,9 @@ ashita.events.register('command','impact_command',function(e)
     local c=(a[2] or 'settings'):lower(); local v=(a[3] or ''):lower();
     if c=='settings' then settings_open[1]=not settings_open[1]; return
     elseif c=='test' then cfg.enabled=true; if v=='shock' or v=='thunder' then clear(); local t=now();
-        local samples={{'hit',3,'HIT'},{'critical',128,'CRITICAL HIT'},{'ws',438,'Blade: Rin'},{'evade',0,'EVADE'},{'miss',0,'MISS'},{'hit',64,'RANGED HIT'},{'hit',78,'SQUARE HIT'},{'chain',219,'SKILLCHAIN: Scission'},{'burst',250,'BURST: Fire'}};
+        local samples={{'hit',3,'HIT'},{'critical',128,'CRITICAL HIT'},{'ws',438,'Blade: Rin'},{'ws',712,'Combo'},{'evade',0,'EVADE'},{'miss',0,'MISS'},{'hit',64,'RANGED HIT'},{'hit',78,'SQUARE HIT'},{'chain',219,'SKILLCHAIN: Scission'},{'burst',250,'BURST: Fire'}};
         for i,v in ipairs(samples) do queue({kind=v[1],value=v[2],label=v[3],who=true,name='You',target='Training target',source='Training target'},t+(i-1)*1.35) end
+    elseif v=='ws' then clear(); local t=now(); for i,v in ipairs({{'Combo',712},{'Blade: Rin',945},{'Raging Fists',1140},{'Power Slash',1525}}) do queue({kind='ws',value=v[2],label=v[1],who=true,name='You',target='Training target'},t+(i-1)*1.5) end
     elseif v=='effects' then clear(); local t=now(); queue({kind='hit',value=64,label='RANGED HIT',who=true,name='You',target='Training target',effect_label='+ DEFENSE DOWN'},t); queue({kind='critical',value=168,label='CRITICAL HIT',who=true,name='You',target='Training target',effect_label='+ POISON'},t+.8) elseif v=='defense' then clear(); local t=now(); queue({kind='incoming',value=83,label='DAMAGE TAKEN',who=true,name='You',source='Training target',target='YOU',direction='incoming'},t); queue({kind='heal',value=135,label='HP RECOVERED',who=true,name='You',source='Training healer',target='YOU',direction='incoming'},t+.6); queue({kind='evade',value=0,label='EVADE',who=true,name='You',source='Training target',target='YOU',direction='incoming'},t+1.2) elseif v=='miss' then clear(); local t=now(); queue({kind='miss',value=0,label='MISS',who=true,name='You',target='Training target'},t); queue({kind='evade',value=0,label='EVADE',who=true,name='You',source='Training target',target='YOU',direction='incoming'},t+.6) else demo() end; return
     elseif c=='sizes' then
         local h=imgui.GetIO().DisplaySize.y; local scale=clamp(h/1080,.55,2);
@@ -1023,7 +1057,7 @@ ashita.events.register('command','impact_command',function(e)
     elseif c=='on' or c=='off' then cfg.enabled=c=='on'; clear()
     elseif (c=='motion' or c=='scroll' or c=='polish' or c=='finale' or c=='spacing' or c=='afterglow' or c=='status_effects' or c=='radiance' or c=='kinetic' or c=='resonance' or c=='drift' or c=='surge' or c=='shock' or c=='contrast' or c=='typeface' or c=='boom' or c=='party_chains' or c=='flair' or c=='dazzle' or c=='pizzazz' or c=='spark' or c=='context' or c=='show_names' or c=='party' or c=='misses' or c=='pet' or c=='incoming' or c=='healing') and (v=='on' or v=='off') then cfg[c]=v=='on'; if c=='party' then others={} end
     elseif (c=='size' or c=='label_size' or c=='miss_size' or c=='seconds' or c=='x' or c=='y' or c=='delay' or c=='opacity' or c=='party_size') and tonumber(v) then cfg[c]=tonumber(v)
-    elseif c=='reset' then settings.reset(); cfg=settings.load(defaults); clear()
+    elseif c=='reset' then settings.reset(); cfg=settings.load(defaults); migrate_readability(); clear()
     else say('Commands: test [miss/defense/effects/shock/thunder], sizes, settings, style impact/classic, on/off, motion/scroll/polish/finale/spacing/afterglow/status_effects/radiance/kinetic/resonance/drift/surge/shock/contrast/typeface/boom/party_chains/flair/dazzle/pizzazz/spark/context/show_names/party/pet/misses/incoming/healing on/off, size 6-220, label_size 8-60, miss_size 8-60, seconds 1.5-7, x .30-.65, y .18-.55, delay 0-2, party_size 6-100, opacity .55-1, clear, reset, debug'); return end
     save(); say('Saved '..c..' '..v)
 end);

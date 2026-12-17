@@ -1,4 +1,6 @@
-# XI: Voices — Q4 0.6.2 + Precache 0.1.0
+# XI: Voices 0.5.4 — Q4 0.6.2 + Precache 0.1.0
+
+The 0.5.4 bridge adds automatic Chronicle lore narration. If the companion already works, close the game, back up and replace just `xivoices.lua`. Keep assets, overrides and the library. Try `/xiv test` before enabling `/chronicle lore voice on`. Use `/xiv stop` to interrupt playback.
 
 I love hearing familiar characters speak when I come back to a town in an RPG. I wanted that feeling in Vana'diel. Voices tries to give each NPC a voice I'll recognize next time. If a voice feels wrong, I can correct the assignment.
 
@@ -6,17 +8,17 @@ The first time an NPC says a line, generating it can take time. With precaching 
 
 If you're trying this for the first time, get live Q4 speech working with `/xiv test` before starting the precache companion. Choose the library location and storage limits below to fit your drive.
 
-Lua bridge 0.5.0. Local NPC speech, persistent casting, optional corrections, Q4 CPU inference and a compressed Ogg library. The goal is an offline, voiced JRPG experience, with repeated dialogue playing from cache and optional idle-time generation. No cloud speech API or API key. This is experimental, not a full voice catalogue or complete cutscene extraction.
+Lua bridge 0.5.4. Local NPC speech, persistent casting, optional corrections, Q4 CPU inference and a compressed Ogg library. The goal is an offline, voiced JRPG experience, with repeated dialogue playing from cache and optional idle-time generation. No cloud speech API or API key. This is experimental, not a full voice catalogue or complete cutscene extraction.
 
 ## Start here on Windows
 
 Voices has two parts. A window on your desktop makes the speech. The add-on inside FFXI sends it dialogue. You need both running.
 
-**Already installed? Skip to step 3.** For basic speech you only need two Windows files, one for setup and one for playing. Leave the precache and casting tools alone for now.
+**Already installed?** Update the Lua file as described above, then skip to step 3. For basic speech you only need two Windows files, one for setup and one for playing. Leave the precache and casting tools alone for now.
 
 ### 1. Get set up once
 
-- [Download Voices](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Voices-0.6.2.zip), right-click the ZIP and choose **Extract All**. Copy the extracted `xivoices` folder into `Ashita\addons`. In the complete package, look inside `addons` for that folder. Make sure you have `Ashita\addons\xivoices\xivoices.lua`. If you see two xivoices folders nested inside each other, move the inner one up.
+- [Download Voices](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Voices-0.5.4.zip), right-click the ZIP and choose **Extract All**. Copy the extracted `xivoices` folder into `Ashita\addons`. In the complete package, look inside `addons` for that folder. Make sure you have `Ashita\addons\xivoices\xivoices.lua`. If you see two xivoices folders nested inside each other, move the inner one up.
 - You can keep Python 3.14. This setup also needs **64-bit Python 3.11**. To check, press Windows + R, type `cmd`, press Enter and paste this line.
 
 ```bat
@@ -67,7 +69,7 @@ This is a development preview. The public setup still needs fresh Windows testin
 
 ## Updating and rolling back
 
-If you already use Lua 0.5.0, Q4 0.6.2 and Precache 0.1.0, skip this update. Otherwise close the game and companion, back up the xivoices folder and external library, then copy the supplied files into the existing folder. Leave `VOICE-PATHS.local.cmd`, casting overrides, voice assets and caches in place. Start one companion and test with `/xiv test`. To undo the update, close both programs and put the saved folder back. Restore the library only if you also changed it.
+If you already use Lua 0.5.4, Q4 0.6.2 and Precache 0.1.0, skip this update. Otherwise close the game and companion, back up the xivoices folder and external library, then copy the supplied files into the existing folder. Leave `VOICE-PATHS.local.cmd`, casting overrides, voice assets and caches in place. Start one companion and test with `/xiv test`. To undo the update, close both programs and put the saved folder back. Restore the library only if you also changed it.
 
 ## Optional precaching and existing installations
 

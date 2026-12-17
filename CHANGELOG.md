@@ -1,11 +1,25 @@
 # XI: Reimagined update history
 
+## Collection with Aether 0.7.31
+
+- Aether 0.7.31 adds tactical squad orders, field prompts, shared input focus and menu shortcuts. The updated party template goes with all six Lua files. Existing XIRML contract options remain. Trade counts are experimental and optional.
+- Echo 0.3.46 adds the Adventure Ledger. Chronicle 0.7.10 adds the Lore Compendium. Voices 0.5.4 can narrate discoveries. Keep your settings and local records.
+- Impact 0.4.23 revises weapon skill feedback. Engage 0.2.4 adds field attacks and a prompt.
+- Atlas 0.12 integrates Boussole and Journal. Jump 0.1.2 is experimental and restricted to local Forever Offline. Native menu enlargement and Navigation Probe 0.1.0 are optional.
+- Trace 0.1.2, Journal Controller V2, tCrossBar TV V2 and the existing public Q4, precache and casting tools remain available separately.
+
+[Installation and downloads](README.md#downloads) · [Update only what you use](README.md#update-an-existing-installation)
+
 ## Aether 0.7.14, Echo 0.3.40 and optional Journal Controller V2
 
 - Squad Management now groups members, Camp, Party Roles, group commands and presets. Y/Triangle opens Squads. X/Square calls Journal. Camp supports multiple enemies and members can hold multiple roles.
 - Echo reserves space around the character and party HUD, deferring overflow. Live placement needs checking.
 - The optional Journal patch adds objective selection, scrolling, pinning, compass control and mission/quest switching. V2 accepts layouts without the toolbar legend. Offline checks covered installation, mismatch refusal, repeat installation and rollback. Controller handoff needs in-game testing.
 - [Update Aether](AETHER-FOREVER-INSTALL.md#update-a-working-installation) and replace Echo’s echo.lua separately. All other add-ons, tCrossBar TV V2 and XIRML assets carry over. Trade remains experimental and optional.
+
+### Checks and limitations for 0.7.31
+
+Lua and Python syntax, archive structure and internal links were checked offline. The Atlas patch was exercised on Boussole 1.19 and Journal V0.4.7 source with a placeholder for the NPC data file. Template and Jump installation tests used PowerShell on Linux with local copies of pinned downloads. No live game, native collision, voice model generation or fresh Windows setup was verified. Back up first.
 
 ## December 15, 2026 public preview
 

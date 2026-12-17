@@ -1,14 +1,16 @@
 -- XI: Voices standalone; no XISpeaks dependency or native chat suppression.
 addon.name = 'xivoices';
 addon.author = 'Minzara and Asher';
-addon.version = '0.5.0';
+addon.version = '0.5.4';
 addon.desc = 'Independent offline NPC voice bridge.';
 require('common');
 local bit = require('bit');
 local enabled, sock, socket = true, nil, nil;
 local last, last_time, last_ping, last_ready = nil, 0, 0, 0;
 local serial = 0;
-local backend = 'nano'; -- Public Q4 default; Pocket remains optional.
+local pending_lore=nil;
+local function currentZone() local ok,z=pcall(function() return AshitaCore:GetMemoryManager():GetParty():GetMemberZone(0) end); return ok and tonumber(z) or 0 end
+local backend = 'nano'; -- Local Q4 / Precache backend.
 local session = tostring(os.time()) .. '-' .. tostring(math.floor(os.clock()*1000000));
 local debug_mode=false; local debug_last=nil; local debug_count=0;
 local function report(s) print('[XI Voices] '..s); end
@@ -80,12 +82,13 @@ local function npc_mode(mode,name,st,matched,injected)
     return false;
 end
 local function stop()
+    pending_lore=nil;
     if sock then send('stop'); end
     last=nil; last_time=0;
 end
 ashita.events.register('load','xivoices_load',function()
     -- Deliberately do not open sockets, start executables, load models or touch game memory at login.
-    report('Loaded. Fast Pocket mode: run START-VOICES-POCKET.cmd, then /xiv test.');
+    report('Loaded. Q4 Latency / Precache mode. Start your existing voice companion, then /xiv test.');
 end);
 ashita.events.register('text_in','xivoices_text',function(e)
     if not enabled then return; end
@@ -126,7 +129,7 @@ ashita.events.register('text_in','xivoices_text',function(e)
     -- Never set e.blocked or modify e.message.
 end);
 ashita.events.register('d3d_present','xivoices_poll',function()
-    if not sock then return; end
+    if not sock and not connect() then return; end
     pcall(function()
         for i=1,4 do
             local msg=sock:receive(512); if not msg then break; end
@@ -134,6 +137,14 @@ ashita.events.register('d3d_present','xivoices_poll',function()
         end
         local now=socket.gettime();
         if now-last_ping>3 then last_ping=now; send('ping'); end
+        if pending_lore then
+            local p=pending_lore;
+            if not enabled or currentZone()~=p.zone then pending_lore=nil;
+            elseif os.time()>p.expires then pending_lore=nil; report('Lore narration timed out. Check /xiv status.');
+            elseif last_ready>0 and now-last_ready<8 and status()==0 and now-last_time>=2 then
+                if send('speak',p.body) then pending_lore=nil; end
+            end
+        end
     end);
 end);
 ashita.events.register('packet_in','xivoices_zone',function(e)
@@ -151,6 +162,18 @@ ashita.events.register('command','xivoices_command',function(e)
     elseif cmd=='off' then enabled=false; stop(); report('Off.');
     elseif cmd=='stop' then stop();
     elseif cmd=='debug' then debug_mode=not debug_mode; debug_count=0; debug_last=nil; report('Dialogue file logging '..(debug_mode and 'ON' or 'OFF')..' (dialogue-debug.txt).');
+    elseif cmd=='lorezone' then
+        if not enabled then return end
+        local z=currentZone(); if z<=0 then return end
+        local ok,n=pcall(function() return AshitaCore:GetResourceManager():GetString('zones.names',z) end)
+        if ok and type(n)=='string' and n~='' then pending_lore={zone=z,expires=os.time()+25,body='Narrator : You have entered '..n..'. New location recorded in your compendium.'}; end
+    elseif cmd=='lore' then
+        if not enabled then report('Lore narration disabled. /xiv on'); return end
+        local id=(args[3] or ''):lower(); if not id:match('^[%w_]+$') or #id>80 then return end
+        local ok,data=pcall(function() return assert(loadfile(AshitaCore:GetInstallPath()..'addons/chronicle/lore_data.lua'))() end)
+        if ok and type(data)=='table' then for _,v in ipairs(data) do
+            if v.id==id and type(v.text)=='string' then pending_lore={zone=currentZone(),expires=os.time()+25,body='Narrator : '..v.text}; return end
+        end end; report('Lore entry not found: '..id)
     elseif cmd=='test' then
         if send('speak','Narrator : Welcome to Vana\'diel. Our adventure begins here.') then report('Test sent. Check the separate voice window if silent.'); else report('Local connection unavailable.'); end
     elseif cmd=='backend' then

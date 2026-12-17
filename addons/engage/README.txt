@@ -1,58 +1,82 @@
-Engage 0.2.0 — For fresh setup, updates and rollback, open README.md first.
+# XI: Engage 0.2.4
 
-XI: Engage 0.2.0 — Minzara and Asher
-Experimental Ashita v4 addon for FFXI Forever Offline.
+With one XInput controller, unmodified **A** can start a field attack when the game allows it. Check your target first. Disable it with `/engage fieldattack off` or hide only the prompt with `/engage attackhint off`. Use on to restore either. Aether’s helpers coordinate prompts and menu focus. If a shortcut conflicts with another binding, stick with the macros below.
 
-INSTALL: Copy engage folder into Ashita/addons, then enable it in Forever or type /addon load engage.
-No server files, macros, DLLs or databases are changed. Uses normal game commands only.
+I got tired of cycling through enemies with a controller every time I wanted to start a fight. I made Engage so I could put Attack on tCrossBar and press it when I'm ready. I still choose when to fight and which action to use.
 
-Default: Intercepts standard offensive slash commands (including tCrossBar macros). Keeps a selected living monster; otherwise tries the party battle target, then scans the loaded entities for the nearest eligible monster. It requests selection with a local assist-response packet (0x058); native /targetbnpc is a fallback. Auto-selected targets must be alive, within 24 yalms and unclaimed or party-claimed. Selection must be confirmed by matching the exact entity ID before the attack command is issued. No repeated cycling. Explicit <bt> never falls back to a random monster. It does not intercept native menu actions if they do not emit a slash command. Bind /engage attack or /engage ranged to tCrossBar if necessary.
+## Start here on Windows
 
-/attack, /a, /ra, /shoot, /throw, /range, /rangedattack, /ws, /weaponskill, /ma, /magic, /ja, /jobability are supported when their target is omitted, <t>, <bt>, <st>, or <stnpc>. Other explicit targets are left alone. Resource target masks identify enemy-only spells and job abilities; unknown abilities are left alone except a small known offensive list. Sneak Attack, Cure, Protect, Boost, Berserk and self-target macros are not changed. Self/party weapon skills (Starlight, Moonlight, Dagan, Myrkr) are excluded.
+**For field attacks and prompts**, also copy `xi_focus.lua` and `field_shortcuts.lua` from the supplied aether folder to `Ashita/addons/aether`. Create that folder if needed. Skip this step if Aether 0.7.31 is installed. Without these helpers stick to slash commands.
 
-When idle, an offensive input selects a target and requests normal engagement, waits until engaged and for a configurable draw delay, then sends the original action once. If engagement does not succeed, ranged attacks/spells/abilities are attempted once with the same target; weapon skills are cancelled. No automated combat loops, no auto-pulls after kills, no cooldown/TP/ammo/range bypass. Pending commands cancel on target changes, zone, disengage slash command, new intercepted action, unload or toggle. Manual menu disengage during a pending idle request may not be detected until status changes; /engage cancel is explicit.
+**Updating?** If you have Engage 0.2.4, skip the file copy. Otherwise close FFXI and Ashita, save a backup of the engage folder outside Ashita and replace only `Ashita\addons\engage\engage.lua` with the file from the extracted ZIP. Keep your settings. Continue at step 3.
 
-Commands:
- /engage on / off                enable/disable
- /engage help                    command list
- /engage status                  settings summary and pending phase
- /engage scan                    show confirmed target, status, nearest eligible enemy
- /engage exact on|off            local exact selection (default on); native fallback if off
- /engage cancel                  cancel queued action (does not disengage)
- /engage reset                   restore defaults
- /engage attack                  direct smart attack (tCrossBar binding)
- /engage ranged                  direct smart ranged attack
- /engage ws "Combo"               direct weapon skill
- /engage ma "Fire"                direct offensive spell
- /engage ja "Provoke"             direct offensive ability
- /engage range 24                auto-target distance (5–35 yalms)
- /engage drawdelay .65          wait after engagement (0.3–2.5 sec)
- /engage timeout 3               engagement timeout (1–5 sec)
- /engage party on|off            prefer party battle target
- /engage nearest on|off          allow native nearest enemy fallback
- /engage autoattack on|off       automatically engage on offensive input
- /engage spells on|off           intercept hostile magic
- /engage abilities on|off        intercept hostile job abilities
- /engage weaponskills on|off     intercept weapon skills
- /engage ranged on|off           intercept ranged attack macros
- /engage subtarget on|off        replace offensive <st> / <stnpc> prompts
- /engage verbose on|off          log commands and cancellation reasons
- /addon unload engage            unload addon
+**Rollback:** Close the game and restore the saved Lua file and any settings you changed. On a first install, disable automatic loading and move the new folder out of Ashita.
 
-TEST: Outside town, choose a harmless low-level mob. Try /engage attack with no target. Disengage. Try /ra <t> or /engage ranged with ranged weapon and ammo equipped. Try /ws "Combo" <t> at sufficient TP while idle. Check self abilities still work normally. Adjust drawdelay upward if weapon skill fails while drawing. Use /engage verbose on for diagnostics. Test with your party and Gambits before broad use; other addons emitting the same slash commands may also be intercepted. Native target selection, resource data, command dispatch and timing need real-game validation.
+### Fresh installation
 
-UPDATE FROM 0.1.0
-Uses a one-time scan per manual action, skips dead and other-party-claimed
-monsters, selects the nearest eligible monster by ID and confirms the selection
-before issuing /attack <t>. Uses a Windows monotonic wall clock and server
-status for timing; default draw delay lowered to .65s (increase if skills fail).
-No outgoing combat packets are fabricated; normal game commands remain in use.
-Local 0x058 selection uses Ashita's documented AddIncomingPacket interface;
-this method still needs live testing with Forever. If it does not select the
-monster, try /engage exact off to use native selection; /engage scan helps
-identify what the addon sees. Temporarily /xecho off to see diagnostics.
-Mocked checks: nearest eligible selection, claim/dead filtering, attack, ranged,
-Combo, Fire, self and heal bypass. This does not validate game-client behavior.
-References:
-https://github.com/AshitaXI/Ashita-v4beta/blob/main/addons/libs/annotations/SDK/IPacketManager.lua
-https://github.com/Windower/Lua/blob/dev/addons/libs/packets/fields.lua
+You can try this in chat before setting up any tCrossBar buttons.
+
+1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Engage-0.2.4.zip), right-click it and choose **Extract All**. In the complete package, open the extracted `addons` folder instead.
+2. Open the Ashita v4 folder your Forever launcher uses. Back up any existing `engage` folder outside Ashita. Copy the whole `engage` folder into `Ashita\addons`. Check for `Ashita\addons\engage\engage.lua` with only one `engage` folder.
+3. **When you play:** After logging in, type `/addon load engage` in game chat and press Enter. Skip this command if your launcher already loads it.
+4. **Check it:** Enter `/engage scan`. Look in chat for your selected target and nearest candidate. The scan does not attack. Seeing no candidate is normal when nothing eligible is nearby.
+
+If the scan works but a menu action does nothing, try the tCrossBar macro below. Use `/engage status` to check settings and `/engage cancel` to cancel a pending request.
+
+To stop it, type `/addon unload engage`. If your launcher loads it automatically, disable that entry before your next session.
+
+## Try one button first
+
+Once you've loaded Engage, make a tCrossBar button called **Attack**. The whole macro is `/attack`. You can also bind `/engage attack` directly. Try `/engage scan` in a safe area first to see what's nearby.
+
+With the default settings, here's what happens when you press Attack.
+
+1. If you've already picked a valid enemy, Engage keeps it.
+2. Otherwise it tries your party's battle target.
+3. If that doesn't work, it looks for the nearest eligible living monster within 24 yalms, either unclaimed or claimed by your party. It checks the selected enemy's ID before attacking.
+
+In a crowd, pick the enemy yourself first. If you only want to assist on the party's battle target, an explicit `<bt>` prevents the nearest-enemy fallback. You can also turn that fallback off with `/engage nearest off`.
+
+[![Combat targeting and command menu](../../docs/screenshots/combined/03-combat-target.png)](../../docs/screenshots/combined/03-combat-target.png)
+
+Here’s the selected target and command menu during a fight. Try the macro above to see how Engage picks a target. [View all 24 screenshots](../../docs/screenshots/README.md)
+
+## Put other actions on tCrossBar
+
+Use one line per button. You can ask for the action directly without pressing Attack first.
+
+```text
+/engage ranged
+/engage ws "Combo"
+/engage ma "Fire"
+/engage ja "Provoke"
+```
+
+Engage handles targeting and engagement where appropriate. You still need the usual TP, ammunition, and available recasts. Heals, buffs, and self-targeted actions keep their normal behavior. Engage won't choose your next action or pull another enemy after a kill. Native menu actions that never send a slash command may bypass it.
+
+## How targeting works
+
+Uses native actions and targeting rules; no server changes or recast bypass. See [original detailed instructions](README.txt).
+
+## Commands
+
+Enter one command at a time in game chat. Pick one option where you see `|`. Leave out the brackets around optional choices. The numbers are examples.
+
+```text
+/engage on|off
+/engage status
+/engage scan
+/engage cancel
+/engage reset
+/engage help
+/engage attack
+/engage ranged
+/engage ws "Combo"
+/engage ma "Dia" <t>
+/engage ja "Provoke" <t>
+/engage range 24
+/engage drawdelay .65
+/engage timeout 3
+/addon unload engage
+```
+Boolean options (use `/engage <option> on|off`): `party`, `nearest`, `autoattack`, `spells`, `abilities`, `weaponskills`, `ranged`, `subtarget`, `exact`, `verbose`. Note that bare `ranged` issues an attack, while `ranged on/off` changes its setting. Range 5–35 yalms, draw delay .3–2.5 seconds, timeout 1–5 seconds. Uses ordinary offensive command handling, not all native menu actions. Test targets in a safe area.

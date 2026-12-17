@@ -1,5 +1,5 @@
 XI: Reimagined - alternate native menu DAT compatibility test
-Optional, experimental compatibility companion for this Aether 0.7.14 public package. The original compatibility patch and its accepted source fingerprints are unchanged.
+Optional, experimental compatibility companion for this Aether 0.7.31 public package. The original compatibility patch and its accepted source fingerprints are unchanged.
 
 1. Use the included INSTALL-AETHER-COMPAT.py alongside INSTALL-AETHER.py. Do not copy it into Ashita.
 2. Open Command Prompt in that extracted release folder. Close FFXI and Ashita.

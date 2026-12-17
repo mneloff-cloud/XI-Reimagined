@@ -1,15 +1,32 @@
-# XI: Aether 0.7.14 (development preview)
+# XI: Aether 0.7.31 (development preview)
+
+I wanted to spend more time looking at Vana’diel and less time digging through menus. These are the shortcuts I use from the couch. Try them with the triggers released and close one panel before opening another.
+
+| Where | Button | What opens |
+|---|---|---|
+| Main menu outside combat | Y / Triangle | Squad Management and Gambits |
+| Main menu | X / Square | Journal if loaded |
+| Main menu | LB / L1 | Echo’s Adventure Ledger |
+| Main menu | RB / R1 | Chronicle’s Lore Compendium |
+| Field with one XInput pad | LB | Aether tactical commands |
+| Field with XInput | A / X / Y | Engage attack, Atlas map, experimental Jump respectively, if installed and available |
+
+Field prompts depend on your target, menus and enabled add-ons. A can start combat. Use `/engage fieldattack off` if you prefer macros. Live button conflicts and custom layouts still need testing.
+
+The Monster field guide under Adventure tools optionally reads [ThornyFFXI’s MobDB](https://github.com/ThornyFFXI/mobdb) zone files in `addons/mobdb/data`. It lists local reference data, not confirmed encounters. Missing data affects just that view.
+
+Try `/aether tactical` and inspect the commands before confirming anything. Attack my target, Stop fighting and Camp pulling orders affect your squad. Stopping combat and pausing pulls are separate. Check `/aether tactical status`, disable the field button with `/aether tactical field off` or hide its prompt with `/aether tactical hint off`. Use `/aether playtime`, `/aether ledger` and `/aether lore` for the integrated views.
 
 I wanted the main menu to feel like a real single-player Final Fantasy party screen, not another tiny MMO window. Aether adds a large, TV-readable party and character presentation over native XIRML menus, with HP/MP/TP/EXP, portraits, status effects, a compact battle HUD, and a selected-target display. I still want the original commands and controller navigation to work. It integrates with existing Gambits and Forever squad information; it does not replace their logic or change combat rules.
 
 ## Start here on Windows
 
-**Already using Aether with working XIRML menus?** [Replace two Lua files from 0.7.12 or 0.7.13, or five files from older builds](../../AETHER-FOREVER-INSTALL.md#update-a-working-installation). Keep your settings, portraits and menu contract. To roll back, close the game and restore those files. No earlier releases are required.
+**Already using Aether with working XIRML menus?** [Update the six Lua files and party template](../../AETHER-FOREVER-INSTALL.md#update-a-working-installation). Keep your settings, portraits and menu contract. To roll back, close the game and restore those files. No earlier releases are required.
 
 ### Fresh installation
 
 1. **Before installing:** Back up Ashita. [XIRML](https://github.com/sruon/xirml/releases) draws the menu panels. If it's already working, keep it. Otherwise follow [the plugin walkthrough](../../AETHER-FOREVER-INSTALL.md#2-check-xirml-first) to match it to Ashita v4. I can't confirm a specific release for every Forever setup.
-2. **Once:** [Get Aether](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.14.zip) or use the full package. Extract outside Ashita. Follow the [installation and rollback guide](../../AETHER-FOREVER-INSTALL.md) to check Python, verify your menu files and run the installer. Copying just the Lua folder misses the fixes. Stop on a mismatch. Save your backup path and skip the older patches.
+2. **Once:** [Get Aether](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.31.zip) or use the full package. Extract outside Ashita. Follow the [installation and rollback guide](../../AETHER-FOREVER-INSTALL.md) to check Python, verify your menu files and run the installer. Copying just the Lua folder misses the fixes. Stop on a mismatch. Save your backup path and skip the older patches.
 3. **Each session:** [Start XIRML and Aether, then Echo if installed](../../AETHER-FOREVER-INSTALL.md#each-time-you-play). Disable HXUI if you see overlapping displays. Use `/aether status` and open the main menu to check the party panel. Other clients, resolutions and plugin revisions are unverified.
 4. **If something goes wrong:** Try `/aether off` for the overlay or `/xecho off` for chat. If menus still fail, close the game and [restore the installer backup](../../AETHER-FOREVER-INSTALL.md#rollback).
 

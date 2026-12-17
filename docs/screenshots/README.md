@@ -14,7 +14,7 @@ I took these screenshots in Forever Offline on December 15, 2026. Some fixes cam
 
 [![Solo adventure dashboard](aether/02-solo-adventure.png)](aether/02-solo-adventure.png)
 
-**Squad roster and selected member** — Earlier layout. In 0.7.14 open Squad Management → Squad members.
+**Squad roster and selected member** — Earlier layout. In 0.7.31 open Squad Management → Squad members.
 
 [![Squad roster and selected member](aether/03-squad-roster.png)](aether/03-squad-roster.png)
 

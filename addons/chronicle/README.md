@@ -1,18 +1,20 @@
-# XI: Chronicle 0.7.3
+# XI: Chronicle 0.7.10
+
+Open the **Lore Compendium** with `/chronicle lore compendium` or RB/R1 in Aether’s main menu. Use `/chronicle lore archive` to revisit discoveries and `/chronicle lore close` to exit. Keep saved settings for visits and discoveries. [Lore sources](LORE-SOURCES.md) may contain spoilers.
+
+For automatic narration load Voices 0.5.4 and start its companion first. Test `/xiv test`, then use `/chronicle lore voice on` and `/chronicle lore archivevoice on`. Use off in place of on to silence either. Text works without audio. Use `/chronicle test` for a preview. The verify command changes your display preset.
 
 I kept leaning forward to read NPC dialogue in the chat window. When I'm following a quest, I want to know who's talking and what they said without losing my place every time a new message comes in.
 
 ## Start here on Windows
 
-**Updating?** If you have Chronicle 0.7.3, skip the file copy. Otherwise close FFXI and Ashita, save a backup of the chronicle folder outside Ashita and replace only `Ashita\addons\chronicle\chronicle.lua` with the file from the extracted ZIP. Keep your settings. Continue at step 3.
-
-**Rollback:** Close the game and restore the saved Lua file and any settings you changed. On a first install, disable automatic loading and move the new folder out of Ashita.
+**Updating?** Close the game. Back up your add-on and settings outside Ashita. Merge every supplied Lua file in `chronicle` into `Ashita/addons/chronicle` and place the included `aether/xi_focus.lua` in `Ashita/addons/aether`. Keep all other files. Restore your copies to roll back. If the shared file is missing the add-on cannot start.
 
 ### Fresh installation
 
-You can use this on its own. No Python or XIRML setup is needed.
+Both the standalone ZIP and full collection include the required helper. Copy `aether/xi_focus.lua` to `Ashita/addons/aether/xi_focus.lua`, creating that folder if needed. You can skip loading Aether, Python and XIRML.
 
-1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Chronicle-0.7.3.zip), right-click it and choose **Extract All**. In the complete package, open the extracted `addons` folder instead.
+1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Chronicle-0.7.10.zip), right-click it and choose **Extract All**. In the complete package, open the extracted `addons` folder instead.
 2. Open the Ashita v4 folder your Forever launcher uses. Back up any existing `chronicle` folder outside Ashita. Copy the whole `chronicle` folder into `Ashita\addons`. Check for `Ashita\addons\chronicle\chronicle.lua` with only one `chronicle` folder.
 3. **When you play:** If you use Voices, load it first. After logging in, type `/addon load chronicle` in game chat and press Enter. Skip this command if your launcher already loads it.
 4. **Check it:** Enter `/chronicle test`. A sample dialogue box should appear. Use `/chronicle settings` to adjust the text. Talk to an NPC with a choice and check that you can answer before trying cinematic mode.

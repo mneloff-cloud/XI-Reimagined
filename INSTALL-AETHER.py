@@ -53,6 +53,8 @@ def main():
     new=patched_contract(json.loads(cp.read_text(encoding='utf-8-sig')))
     conf=merged_settings(ini.read_text(encoding='utf-8-sig'))
     for rel in ('addons/aether/aether.lua','addons/aether/controller_bridge.lua',
+                'addons/aether/xi_focus.lua','addons/aether/field_guide.lua',
+                'addons/aether/field_shortcuts.lua','addons/aether/playtime.lua',
                 'config/xirml/ui/templates/aether-action.rml',
                 'config/xirml/ui/templates/aether-equipment.rml',
                 'config/xirml/ui/templates/aether-main.rml',

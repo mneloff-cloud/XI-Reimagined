@@ -1,0 +1,116 @@
+-- XI: Atlas 0.4 | Journal bridge. Uses installed Journal data, not copied quest content.
+local M={}
+-- Track the actual Journal window, not its always-on tracker/compass.
+local focus=assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/xi_focus.lua'))()
+local function journalFocus()
+ local ok,open=pcall(function()
+  local logic=require('logic'); local w=logic.GetJournalWindowState()
+  return w and w.visible==true
+ end)
+ if ok and open then focus.hold('journal') else focus.release('journal') end
+end
+ashita.events.register('d3d_present','xi_journal_focus',journalFocus)
+ashita.events.register('unload','xi_journal_focus_release',function() focus.release('journal') end)
+local function clean(v) return tostring(v or ''):gsub('[\t\r\n]',' '):sub(1,700) end
+local function finite(v) return type(v)=='number' and v==v and math.abs(v)<100000 end
+local function identity()
+ local p=AshitaCore:GetMemoryManager():GetParty()
+ return tostring(p:GetMemberName(0) or ''),tonumber(p:GetMemberZone(0)) or 0
+end
+local posdb,normal,byname
+local function index()
+ if byname then return byname end
+ local ok,p=pcall(require,'data.npc_positions'); if not ok or type(p)~='table' then return {} end
+ local ok2,z=pcall(require,'zonematch'); normal=ok2 and z.normalize or function(s) return tostring(s):lower() end
+ posdb=p; byname={}; for name,entries in pairs(p) do byname[normal(name)]=entries end
+ return byname
+end
+local function resolve(npc,zone,step,zname)
+ if not npc or npc=='' then return nil end
+ local db=index(); if not normal then return nil end
+ local matches=db[normal(npc)] or {}; local current,other={},{}
+ local hint=normal(step or '')
+ for _,p in ipairs(matches) do
+  if finite(p[2]) and finite(p[3]) and finite(p[4]) then
+   local z=tonumber(p[1]); if z==zone then current[#current+1]=p end
+   local name=type(zname)=='function' and zname(z) or nil
+   if name and #name>2 and hint:find(normal(name),1,true) then other[#other+1]=p end
+  end
+ end
+ -- Explicit zone in the step takes priority; ambiguous points are not guessed.
+ local list=#other>0 and other or current
+ if #list==0 and #matches==1 then local p=matches[1]; if finite(p[2]) and finite(p[3]) and finite(p[4]) then list={p} end end
+ if #list==0 then return nil end
+ local a=list[1]; for i=2,#list do local b=list[i]; if b[1]~=a[1] or math.abs(b[2]-a[2])>1 or math.abs(b[3]-a[3])>1 or math.abs(b[4]-a[4])>1 then return nil end end
+ return a
+end
+local function rows(logic,zone)
+ local out,seen={},{}
+ index() -- initialize normalizer even if no named NPC was found
+ local function add(kind,id,area,title,npc,step,status,grid)
+  local key=table.concat({kind,tostring(area or ''),tostring(id or ''),tostring(npc or '')},':'); if seen[key] then return end; seen[key]=true
+  local pos=resolve(npc,zone,step,logic.GetCompassZoneName)
+  if status=='available' and (not pos or pos[1]~=zone) then return end
+  local rz,x,y,h,accuracy=0,'','','','unknown'
+  if pos then rz,x,y,h,accuracy=pos[1],pos[2],pos[3],pos[4],'npc'
+  elseif grid and logic.GetCompassZoneName then
+   local zn=logic.GetCompassZoneName(zone)
+   if zn and #zn>2 and normal and normal(step or ''):find(normal(zn),1,true) then rz,accuracy=zone,'grid' end
+  end
+  out[#out+1]={kind=kind,id=id,area=area,title=title,npc=npc,step=step,status=status,zone=rz,x=x,y=y,h=h,accuracy=accuracy,grid=grid}
+ end
+ local pins={}; for _,p in ipairs(logic.GetPins() or {}) do pins[tostring(p.kind):lower()..':'..tostring(p.id)..':'..tostring(p.name)] = p end
+ for _,r in ipairs(logic.GetActiveNow() or {}) do
+  local p=pins[tostring(r.kind):lower()..':'..tostring(r.id)..':'..tostring(r.name)]
+  local step=r.step_text
+  if p and type(p.steps)=='table' then local s=p.steps[tonumber(p.step) or 1]; if type(s)=='table' then s=s.text end; if type(s)=='string' then step=s end end
+  if r.all_done and not p then step=nil end
+  local npc,grid=logic.compass.ParseStep(step or '',logic.GetStyles())
+  add(r.kind,r.id,r.area,r.name,npc,step,'active',grid)
+ end
+ -- Quest availability is Journal's own estimate, not a guarantee of server eligibility.
+ local tracker=require('tracker')
+ for _,q in ipairs(tracker.GetQuestList() or {}) do
+  if type(q.npc)=='string' and q.id~=nil then
+   local npc=q.npc:match('^%s*([^/]+)'); npc=npc and npc:gsub('%s+$','')
+   local p=resolve(npc,zone,nil,logic.GetCompassZoneName)
+   if p and p[1]==zone and logic.GetQuestIconKind(q.id)=='available' then
+    add('quest',q.id,'',q.name,npc,'Possible quest start; confirm requirements with NPC.','available',nil)
+   end
+  end
+ end
+ table.sort(out,function(a,b) if a.status~=b.status then return a.status=='active' end; return tostring(a.title)<tostring(b.title) end)
+ return out
+end
+local function progress(name)
+ local t=require('tracker'); if not (t.IsReady and t.IsReady()) then return end
+ local q,qa,mi,ma=0,0,0,0; local seen={}
+ for _,v in ipairs(t.GetQuestList() or {}) do
+   if v.trackable~=false and v.tracker_area~=nil and v.tracker_id~=nil then local k=tostring(v.tracker_area)..':'..tostring(v.tracker_id); if not seen[k] then seen[k]=true; if v.status=='completed' then q=q+1 elseif v.status=='active' then qa=qa+1 end end end
+ end
+ for _,area in ipairs(t.GetMissionAreas() or {}) do for _,v in ipairs(t.GetMissionArea(area) or {}) do if v.trackable~=false then if v.status=='completed' then mi=mi+1 elseif v.status=='active' then ma=ma+1 end end end end
+ local id=AshitaCore:GetMemoryManager():GetParty():GetMemberServerId(0); if not id or id<=0 then return end
+ local path=AshitaCore:GetInstallPath()..'config/addons/xi-ledger-progress.tsv'; local f=io.open(path..'.tmp','w'); if not f then return end
+ f:write('XILEDGER1\t',clean(name),'\t',id,'\t',os.time(),'\t',q,'\t',qa,'\t',mi,'\t',ma,'\n'); f:close(); os.remove(path); os.rename(path..'.tmp',path)
+end
+function M.open(logic,kind,id,area)
+ if kind=='quest' then if logic.OpenQuestFromCompass(id) then return true end; local n=tonumber(id); return n and logic.OpenQuestFromCompass(n) or false end
+ if kind=='mission' and area and id then
+  local t=require('tracker'); for _,v in ipairs(t.GetMissionArea(area) or {}) do
+   if tostring(v.id)==tostring(id) and logic.JumpToMission(area,v.id,v.name,true) then logic.SetJournalMini(false); logic.SetJournalVisible(true); return true end
+  end
+ end
+ return false
+end
+function M.export(logic)
+ local name,zone=identity(); if name=='' or zone<=0 then return end
+ pcall(progress,name); local list=rows(logic,zone)
+ local path=AshitaCore:GetInstallPath()..'config/addons/xi-atlas-current.tsv'
+ local f=assert(io.open(path..'.tmp','w')); f:write('XIATLAS1\t',clean(name),'\t',zone,'\t',os.time(),'\n')
+ for i,r in ipairs(list) do if i>500 then break end
+  local fields={r.kind,r.id,r.area,r.title,r.npc,r.step,r.status,r.zone,r.x,r.y,r.h,r.accuracy,r.grid}
+  for j=1,13 do if j>1 then f:write('\t') end; f:write(clean(fields[j])) end; f:write('\n')
+ end
+ f:write('END\n'); f:close(); os.remove(path); assert(os.rename(path..'.tmp',path))
+end
+return M

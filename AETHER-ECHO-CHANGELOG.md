@@ -1,5 +1,15 @@
 # Aether, Echo and Forever compatibility — recovered development notes
 
+## Collection with Aether 0.7.31
+
+- Aether 0.7.31 adds tactical squad orders, field prompts, shared input focus and menu shortcuts. The updated party template goes with all six Lua files. Existing XIRML contract options remain. Trade counts are experimental and optional.
+- Echo 0.3.46 adds the Adventure Ledger. Chronicle 0.7.10 adds the Lore Compendium. Voices 0.5.4 can narrate discoveries. Keep your settings and local records.
+- Impact 0.4.23 revises weapon skill feedback. Engage 0.2.4 adds field attacks and a prompt.
+- Atlas 0.12 integrates Boussole and Journal. Jump 0.1.2 is experimental and restricted to local Forever Offline. Native menu enlargement and Navigation Probe 0.1.0 are optional.
+- Trace 0.1.2, Journal Controller V2, tCrossBar TV V2 and the existing public Q4, precache and casting tools remain available separately.
+
+[Installation and downloads](README.md#downloads) · [Update only what you use](README.md#update-an-existing-installation)
+
 ## Aether 0.7.14, Echo 0.3.40 and optional Journal Controller V2
 
 - Squad Management now groups members, Camp, Party Roles, group commands and presets. Y/Triangle opens Squads. X/Square calls Journal. Camp supports multiple enemies and members can hold multiple roles.

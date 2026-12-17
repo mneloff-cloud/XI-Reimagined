@@ -1,11 +1,11 @@
 addon.name = 'engage';
 addon.author = 'Matt and Asher';
-addon.version = '0.2.0';
+addon.version = '0.2.4';
 addon.desc = 'One-press combat targeting and engagement for FFXI Forever.';
 require('common');
 local bit = require('bit');
 local settings = require('settings');
-local defaults = { enabled=true, party=true, nearest=true, range=24, autoattack=true, spells=true, abilities=true, weaponskills=true, ranged=true, subtarget=true, verbose=false, drawdelay=0.65, timeout=3.0, smart_v2=false, exact=true };
+local defaults = { enabled=true, party=true, nearest=true, range=24, autoattack=true, spells=true, abilities=true, weaponskills=true, ranged=true, subtarget=true, verbose=false, drawdelay=0.65, timeout=3.0, smart_v2=false, exact=true, fieldattack=true, attackhint=true };
 local initial = {}; for k,v in pairs(defaults) do initial[k]=v; end
 local cfg = settings.load(initial);
 local pending, sending, echoes = nil, false, {};
@@ -205,6 +205,7 @@ end
 local function help()
     say('/engage on|off | status | scan | cancel | reset | help');
     say('/engage attack | /engage ranged | /engage ws "Combo"');
+    say('/engage fieldattack on|off | attackhint on|off');
     say('/engage range 24 | drawdelay .65 | timeout 3');
     say('/engage party|nearest|autoattack|spells|abilities|weaponskills|ranged|subtarget|exact|verbose on|off');
 end
@@ -248,13 +249,68 @@ local function handle(e)
     if not cfg.autoattack and mob(current) and p.token=='<t>' then return; end
     e.blocked=true; cancel('New action'); choose(p);
 end
-local function migrate()
-    if not cfg.smart_v2 then
-        if cfg.drawdelay==1.15 then cfg.drawdelay=.65; end
-        cfg.exact=true; cfg.smart_v2=true; settings.save();
-    end
+-- Controller-only field action. Preserve NPC confirmation, native menus, subtargets, combat and modifier hotbars.
+local focus; pcall(function() focus=assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/xi_focus.lua'))() end)
+local xi,ff,menuSig; local captured=false
+pcall(function()
+ ff=require('ffi'); ff.cdef[[typedef struct { uint32_t packet; uint16_t buttons; uint8_t lt; uint8_t rt; int16_t lx,ly,rx,ry; } XIEngagePad; uint32_t __stdcall XInputGetState(uint32_t, XIEngagePad*);]]
+ for _,name in ipairs({'xinput1_4','xinput1_3','xinput9_1_0'}) do local ok,v=pcall(ff.load,name); if ok then xi=v; break end end
+end)
+local function padReady(clear)
+ if not xi then return false end
+ local ok,v=pcall(function()
+  local state=ff.new('XIEngagePad[1]'); local count=0
+  for i=0,3 do if xi.XInputGetState(i,state)==0 then count=count+1; local s=state[0]; if clear and (s.lt>15 or s.rt>15 or bit.band(s.buttons,0xEFFF)~=0) then return false end end end
+  return count==1
+ end); return ok and v
 end
-ashita.events.register('load','engage_load',function() migrate(); say('Loaded v0.2.0. /engage scan for diagnostics.'); end);
+local function nativeClear()
+ if not menuSig or menuSig<0x10000 then menuSig=tonumber(ashita.memory.find('FFXiMain.dll',0,'8B480C85C974??8B510885D274??3B05',16,0)) or 0 end
+ if menuSig<0x10000 then return false end
+ local pp=ashita.memory.read_uint32(menuSig); if not pp or pp<0x10000 then return false end
+ return ashita.memory.read_uint32(pp)==0
+end
+local function nearInteraction()
+ local party=mm():GetParty(); local ids={}; for i=0,17 do local sid=tonumber(party:GetMemberServerId(i)) or 0; if sid>0 then ids[sid]=true end end
+ for i=1,0x8FE do local n=GetEntity(i); if n and id(n)>0 and not ids[id(n)] and not mob(n) and type(n.Name)=='string' and n.Name~='' and tonumber(n.ActorPointer)~=0 and distance(n)<=6 then return true end end
+ return false
+end
+local function fieldContext(clear)
+ if not cfg.enabled or cfg.fieldattack==false or not focus or focus.other('engage') or not nativeClear() or not padReady(clear) then return false end
+ local state=status(); if state~=0 and state~=1 then return false end
+ local m=mm(); if m:GetPlayer():GetLoginStatus()~=2 then return false end
+ local chat=AshitaCore:GetChatManager():IsInputOpen(); if chat==nil or chat==true or (tonumber(chat) or 0)~=0 then return false end
+ local sub=m:GetTarget():GetIsSubTargetActive(); if sub==nil or sub==true or (tonumber(sub) or 0)~=0 then return false end
+ return true
+end
+local function canAttack(clear)
+ if not fieldContext(clear) or pending or status()~=0 then return false end
+ local cur=target(); if cur then return eligible(cur),cur end
+ if not cfg.nearest or nearInteraction() then return false end
+ local n=nearest_enemy(); return n~=nil,n
+end
+ashita.events.register('xinput_button','engage_field_a',function(e)
+ if e.injected or tonumber(e.button)~=12 then return end
+ if tonumber(e.state)~=1 then if captured then e.blocked=true; captured=false end; return end
+ if captured then e.blocked=true; return end
+ if e.blocked then return end
+ local ok,ready,n=pcall(canAttack,true); if not ok or not ready then return end
+ captured=true; e.blocked=true
+ local p=parse('/attack <t>'); if p then choose(p) end
+end)
+local img,shortcuts; pcall(function() img=require('imgui'); shortcuts=assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/field_shortcuts.lua'))() end)
+local function drawAttackHint()
+ if not img or not shortcuts or cfg.attackhint==false or not shortcuts.visible(focus,'engage') then return end
+ -- Keep the key visible between targets. Native A remains untouched unless canAttack passes.
+ local fighting=status()==1; local cur=target(); local interact=cur and not mob(cur)
+ local label=interact and 'Interact' or (pending and 'Engaging...' or 'Attack')
+ shortcuts.draw(img,bit,'attack',1,'A / Cross',label,not fieldContext(false) or fighting or pending~=nil or interact or (cur~=nil and not eligible(cur)))
+end
+ashita.events.register('d3d_present','engage_attack_hint',function() pcall(drawAttackHint) end)
+local function migrate()
+    if cfg.fieldattack==nil then cfg.fieldattack=true; settings.save() end; if cfg.attackhint==nil then cfg.attackhint=true; settings.save() end
+end
+ashita.events.register('load','engage_load',function() migrate(); say('Loaded v0.2.4. /engage scan for diagnostics.'); end);
 if settings.register then settings.register('settings','engage_settings',function(s) if s then cfg=s; cancel('Character settings changed'); migrate(); end end); end
 ashita.events.register('command','engage_command',function(e)
     local ok,err=pcall(handle,e); if not ok then cancel('Error'); say(tostring(err)); end

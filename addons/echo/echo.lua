@@ -1,9 +1,10 @@
 -- XI: Echo - transient chat and notifications; no command or packet injection.
-addon.name='echo'; addon.author='Matt and Asher'; addon.version='0.3.40';
+addon.name='echo'; addon.author='Matt and Asher'; addon.version='0.3.46';
 addon.desc='TV-friendly speech bubbles, notices and hidden chat history.';
 require('common'); local imgui=require('imgui'); local settings=require('settings'); local bit=require('bit');
+local focus=assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/xi_focus.lua'))()
 local defaults=T{enabled=true,hide=true,world=true,font=36,seconds=5,opacity=.96,combat=false,strict=false,height=1.8,system=false,status=false,emotes=false,compact=true,battlex=35,battley=48,placement="side"};
-local cfg=defaults; local fault, pending_error; local lastFault=nil; local diag={events=0,blocked=0,render=0,drawn=0,preblocked=0}; local testUntil=0; local history,active={},{}; local history_open,options_open={false},{false}; local serial=0; local now=os.time;
+local cfg=defaults; local fault, pending_error; local lastFault=nil; local diag={events=0,blocked=0,render=0,drawn=0,preblocked=0}; local testUntil=0; local summaryMode=false; local confirmClear=false; local demoRecording=false; local history,active={},{}; local history_open,options_open={false},{false}; local serial=0; local now=os.time;
 pcall(function() local ffi=require('ffi'); ffi.cdef[[unsigned long long __stdcall GetTickCount64(void);]]; local k=ffi.load('kernel32'); now=function() return tonumber(k.GetTickCount64())/1000 end end);
 -- Fail open on callback errors; a renderer failure must never keep hiding chat.
 local function fail(where,err)
@@ -253,10 +254,39 @@ local function combineLoot(a,list)
     local content=last.display or last.text; if #content+#a.text+1>205 then return false end
     last.display=content..'\n'..a.text; last.lastLoot=a.time; last.time=a.time; last.duration=math.max(last.duration,a.duration,6); return true;
 end
+local playtime=assert(loadfile(addon.path..'\\playtime.lua'))(); local playRecord=playtime.new()
+local record=assert(loadfile(addon.path..'\\adventure_record.lua'))(); local life=record.new(AshitaCore:GetInstallPath()); local tab=1; local tabs={'Overview','Combat','Progress','Exploration','Rewards','History'}; local ledger={}; local ledgerPage=1; local pageSize=4
+local function resetLedger()
+    ledger={xp=0,lp=0,gil=0,rewards=0,learned=0,levels=0,notices=0,zones={},zoneCount=0,kinds={}}; ledgerPage=1
+end
+resetLedger()
+local progressAt=-100; local progressOwner=nil; local progressSnapshot=nil
+local function journalProgress()
+    local t=now(); if progressOwner~=life.owner or t-progressAt>=2 then progressOwner=life.owner; progressAt=t; progressSnapshot=record.progress(life,tostring((GetPlayerEntity() or {}).Name or '')) end; return progressSnapshot
+end
+local function characterOverview()
+    local ok,v=pcall(function() local p=AshitaCore:GetMemoryManager():GetParty(); local jobs={'WAR','MNK','WHM','BLM','RDM','THF','PLD','DRK','BST','BRD','RNG','SAM','NIN','DRG','SMN','BLU','COR','PUP','DNC','SCH','GEO','RUN'}; local function job(id) return jobs[tonumber(id)] or '—' end; return job(p:GetMemberMainJob(0))..' Lv.'..p:GetMemberMainJobLevel(0)..' / '..job(p:GetMemberSubJob(0))..' Lv.'..p:GetMemberSubJobLevel(0)..'   HP '..p:GetMemberHP(0)..'   MP '..p:GetMemberMP(0) end); return ok and v or 'Character stats not available'
+end
+local function ledgerSync()
+    local old=playRecord.owner; local id=playtime.sync(playRecord,now())
+    if old~=id then resetLedger(); history={}; confirmClear=false end
+    local z; if id then local ok,v=pcall(function() return AshitaCore:GetMemoryManager():GetParty():GetMemberZone(0) end); z=ok and tonumber(v) or nil; if z and z>0 and not ledger.zones[z] then ledger.zones[z]=true; ledger.zoneCount=ledger.zoneCount+1 end end; record.sync(life,id,now(),z)
+    return id
+end
+local function ledgerRecord(a)
+    if a.demo or not ledgerSync() then return end
+    record.add(life,'notices'); ledger.notices=ledger.notices+1; ledger.kinds[a.kind]=(ledger.kinds[a.kind] or 0)+1
+    local raw=tostring(a.raw or '')
+    if a.kind=='xp' then local amount,kind=raw:match('^%+([%d,]+) (%u+)'); local n=amount and tonumber((amount:gsub(',',''))); if n and (kind=='XP' or kind=='LP') then local k=kind:lower(); ledger[k]=ledger[k]+n; record.add(life,k,n) end
+    elseif a.kind=='reward' or a.kind=='learn' or a.kind=='level' then
+        local k=({reward='rewards',learn='learned',level='levels'})[a.kind]; ledger[k]=ledger[k]+1; record.add(life,k)
+        if a.kind=='reward' then local low=raw:lower(); local n=low:match('^you obtain ([%d,]+) gil[%.!]$') or low:match('^you receive ([%d,]+) gil[%.!]$'); if n then local value=tonumber((n:gsub(',',''))) or 0; ledger.gil=ledger.gil+value; record.add(life,'gil',value) end end
+    end
+end
 local function push(k,s,mode,hold)
     local n,t=speaker(s); if k=='emote' and not n then n,t=s:match('^([%w_%-]+)%s+(.+)$'); t=t or s end; if internal(s) or (t and internal(t)) then return end; if lane(k)~='speech' and k~='party' and k~='shout' then n=nil; t=s end
-    serial=serial+1; local a={id=serial,kind=k,text=t,name=n,raw=s,mode=mode,time=now(),stamp=os.date('%H:%M:%S')};
-    history[#history+1]=a; if #history>600 then table.remove(history,1) end
+    serial=serial+1; local a={id=serial,kind=k,text=t,name=n,raw=s,mode=mode,time=now(),stamp=os.date('%H:%M:%S'),demo=demoRecording};
+    pcall(ledgerRecord,a); history[#history+1]=a; if #history>600 then table.remove(history,1) end
     local compact_battle=k=='action' or k=='battle';
     local personal_status=k=='status' and (s:lower():match('^you are ') or s:lower():match('^you fall ') or s:lower():match('^you cannot '));
     if fault or not cfg.enabled or (compact_battle and cfg.compact==false) or k=='story' or (k=='combat' and not cfg.combat) or (k=='system' and not cfg.system and mode~=0) or (k=='status' and not cfg.status and not personal_status) or (k=='emote' and not cfg.emotes) then return end
@@ -909,13 +939,31 @@ local function draw(a,sw,sh,slot,placement)
         pcall(function() local a,b=real_imgui.GetWindowSize(); local h=type(a)=='number' and b or (a.y or a[2]); measured=tonumber(h) or 0 end)
     end; imgui.End(); imgui.PopStyleColor(2); imgui.PopStyleVar(3); return measured
 end
-local function test() testUntil=now()+12; push('party','Party member: I will take this one!',5); push('shout','Adventurer: Anyone heading to Valkurm Dunes?',2); push('xp','+240 XP',131); push('learn','Adventurer learns Blade: Rin!',131); push('action','The Seeker Bats use Sonic Boom.',20) end
-local help='Commands: test, settings, history, clear, on/off, hide on/off, world on/off, combat on/off, compact on/off, system/status/emotes on/off, font 24-64, seconds 3-20, opacity .6-1, height .3-4, battlex 35-99, battley 6-65, placement side/legacy, reset, trace on/off, diagnose, help.';
+local function test() demoRecording=true; testUntil=now()+12; push('party','Party member: I will take this one!',5); push('shout','Adventurer: Anyone heading to Valkurm Dunes?',2); push('xp','+240 XP',131); push('learn','Adventurer learns Blade: Rin!',131); push('action','The Seeker Bats use Sonic Boom.',20); demoRecording=false end
+local help='Commands: test, settings, history, summary, clear, on/off, hide on/off, world on/off, combat on/off, compact on/off, system/status/emotes on/off, font 24-64, seconds 3-20, opacity .6-1, height .3-4, battlex 35-99, battley 6-65, placement side/legacy, reset, trace on/off, diagnose, help.';
 ashita.events.register('load','echo_load',function() initMenu(); cfg=settings.load(defaults); norm(); load_fonts(); settings.register('settings','echo_settings',function(s) if s then cfg=s; norm() end end); push('system','Echo ready. /xecho help or /xecho history.',0) end);
-ashita.events.register('unload','echo_unload',function() local lines=conquest_pending; conquest_pending={}; for _,line in ipairs(lines) do print(line) end; settings.save() end);
-ashita.events.register('text_in','echo_text',guarded_text);
+ashita.events.register('unload','echo_unload',function() focus.release('ledger'); pcall(record.save,life); local lines=conquest_pending; conquest_pending={}; for _,line in ipairs(lines) do print(line) end; settings.save() end);
+ashita.events.register('text_in','echo_text',function(e) pcall(function() ledgerSync(); local mode=tonumber(e.mode) and bit.band(tonumber(e.mode),0xff) or 0; if not channels[mode] and mode~=142 and mode~=144 and mode~=150 and mode~=151 and mode~=152 then playtime.captureEvent(playRecord,e,now()); if not e.injected then local ok,p=pcall(GetPlayerEntity); if ok and p then pcall(record.combat,life,clean(e.message),p.Name) end end end end); guarded_text(e) end);
 ashita.events.register('packet_in','echo_zone',function(e) if e.id==0x00A or e.id==0x00B then active={}; deferred={}; menuNext=0; menuCovered=false; crafting_actors={}; pending_chain=nil; pending_region=nil; xp_recent={} else local ok,err=pcall(xp_packet,e); if not ok and trace_known then print('[Echo] XP packet skipped: '..tostring(err)) end end end);
+-- Summarize recorded messages only; never infer a kill or a net gil balance.
+local function summarize(list)
+    local r={xp=0,lp=0,gil=0,rewards=0,learned=0,levels=0,notices=0,entries={}}
+    for _,a in ipairs(list) do if not a.demo then
+        r.notices=r.notices+1
+        local raw=tostring(a.raw or '')
+        if a.kind=='xp' then
+            local amount,kind=raw:match('^%+([%d,]+) (%u+)'); local n=amount and tonumber((amount:gsub(',','')))
+            if n and (kind=='XP' or kind=='LP') then local k=kind:lower(); r[k]=r[k]+n end
+        elseif a.kind=='reward' or a.kind=='learn' or a.kind=='level' then
+            local k=({reward='rewards',learn='learned',level='levels'})[a.kind]; r[k]=r[k]+1
+            if a.kind=='reward' then local low=raw:lower(); local n=low:match('^you obtain ([%d,]+) gil[%.!]$') or low:match('^you receive ([%d,]+) gil[%.!]$'); if n then r.gil=r.gil+(tonumber((n:gsub(',',''))) or 0) end end
+            r.entries[#r.entries+1]=a
+        end
+    end end
+    return r
+end
 local function render()
+    pcall(ledgerSync);
     local s=imgui.GetIO().DisplaySize; local t=now(); local quiet=menuQuiet(t);
     if quiet then
         for _,a in ipairs(active) do if t-a.time<a.duration then queueNotice(a) end end; active={};
@@ -928,7 +976,7 @@ local function render()
         for i,a in ipairs(deferred) do if not busy[lane(a.kind)] then table.remove(deferred,i); a.time=t; active[#active+1]=a; break end end
     end
     if cfg.enabled and s.x>100 and s.y>100 and player_status()==0 and not history_open[1] and not options_open[1] then flush_conquest() end; for i=#active,1,-1 do if t-active[i].time>=active[i].duration then table.remove(active,i) end end
-    if cfg.enabled and not quiet and s.x>100 and s.y>100 and (not event_status() or now()<testUntil) and not history_open[1] and not options_open[1] then
+    if cfg.enabled and not quiet and not focus.other('ledger') and s.x>100 and s.y>100 and (not event_status() or now()<testUntil) and not history_open[1] and not options_open[1] then
         if cfg.placement=='legacy' then for _,a in ipairs(active) do draw(a,s.x,s.y,1); diag.drawn=diag.drawn+1 end
         else
             -- Aether battle HUD uses a 1280x720 reference, scaled to the smaller axis.
@@ -963,9 +1011,63 @@ local function render()
             for _,a in ipairs(overflow) do for i=#active,1,-1 do if active[i]==a then table.remove(active,i); break end end; a.sideQueuedAt=a.sideQueuedAt or t; if t-a.sideQueuedAt<20 then queueNotice(a) end end
         end
     end
-    if history_open[1] then imgui.SetNextWindowSize({s.x*.80,s.y*.75},ImGuiCond_FirstUseEver); if imgui.Begin('XI: Echo - session history',history_open) then
-        local p=font(cfg.font*clamp(s.y/1080,.65,2)*.75); imgui.PushStyleColor(ImGuiCol_Text,{.89,.78,.55,1}); wrap('VANA\'DIEL  /  SESSION LEDGER'); imgui.PopStyleColor(); wrap(tostring(#history)..' recorded messages'); if imgui.Button('Close') then history_open[1]=false end; imgui.SameLine(); if imgui.Button('Clear') then history={} end; imgui.Separator();
-        for i=#history,1,-1 do local a=history[i]; local c=colors[a.kind] or colors.system; imgui.PushStyleColor(ImGuiCol_Text,{c[1],c[2],c[3],1}); wrap(a.stamp..'  /  '..a.kind:upper()); imgui.PopStyleColor(); wrap(a.raw); imgui.Separator() end; unfont(p) end; imgui.End() end
+    if history_open[1] and not focus.hold('ledger') then history_open[1]=false end; if not history_open[1] then focus.release('ledger') end
+    if history_open[1] then
+        local sc=math.min(s.x/1280,s.y/720); local x,y,w,h=s.x*.025,s.y*.045,s.x*.95,s.y*.91
+        imgui.SetNextWindowPos({x,y},ImGuiCond_Always); imgui.SetNextWindowSize({w,h},ImGuiCond_Always)
+        local flags=bit.bor(ImGuiWindowFlags_NoTitleBar,ImGuiWindowFlags_NoResize,ImGuiWindowFlags_NoMove,ImGuiWindowFlags_NoScrollbar,ImGuiWindowFlags_NoBackground,ImGuiWindowFlags_NoSavedSettings)
+        if imgui.Begin('##XIAdventureRecord',history_open,flags) then
+            local dl=imgui.GetWindowDrawList(); local function col(r,g,b,a) return imgui.GetColorU32({r,g,b,a or 1}) end
+            local bg=col(.025,.055,.08); local panel=col(.052,.12,.16); local card=col(.075,.165,.21); local line=col(.23,.43,.45); local gold=col(.90,.78,.52); local teal=col(.46,.86,.80); local ink=col(.94,.95,.92); local dim=col(.66,.76,.78)
+            local function box(xx,yy,ww,hh,c,r) if ww>0 and hh>0 then dl:AddRectFilled({xx,yy},{xx+ww,yy+hh},c,r or 4*sc) end end
+            local function txt(xx,yy,v,n,c) v=tostring(v or ''); if not pcall(function() dl:AddText(imgui.GetFont(),n*sc,{xx,yy},c,v) end) then dl:AddText({xx,yy},c,v) end end
+            local function fit(v,ww,n) v=tostring(v or ''); local max=math.max(4,math.floor(ww/(n*sc*.57))); return #v>max and v:sub(1,max-3)..'...' or v end
+            local clicked,mx,my=false,0,0; pcall(function() clicked=imgui.IsMouseClicked(0); mx,my=imgui.GetMousePos(); if type(mx)=='table' then mx,my=mx.x or mx[1],mx.y or mx[2] end end)
+            local function hit(xx,yy,ww,hh) return clicked and type(mx)=='number' and type(my)=='number' and mx>=xx and mx<xx+ww and my>=yy and my<yy+hh end
+            box(x,y,w,h,bg,6*sc); dl:AddRect({x,y},{x+w,y+h},gold,6*sc,0,1.5*sc); box(x+4*sc,y+4*sc,w-8*sc,2*sc,teal)
+            txt(x+22*sc,y+15*sc,'VANA\'DIEL  /  ADVENTURE RECORD',19,teal); txt(x+22*sc,y+40*sc,'Adventure Ledger',34,gold)
+            txt(x+w-190*sc,y+46*sc,summaryMode and (tab..' / '..#tabs) or 'MESSAGE LOG',19,dim)
+            if hit(x+w-86*sc,y+10*sc,70*sc,30*sc) then history_open[1]=false end; txt(x+w-79*sc,y+12*sc,'Close',17,dim)
+            local tx=x+20*sc; local ty=y+94*sc; local tw=(w-40*sc)/#tabs
+            for i,label in ipairs(tabs) do local on=(summaryMode and tab==i) or (not summaryMode and i==6); local xx=tx+(i-1)*tw
+                box(xx,ty,tw-5*sc,43*sc,on and col(.16,.34,.36) or card); if on then box(xx,ty+39*sc,tw-5*sc,3*sc,gold,0) end
+                txt(xx+12*sc,ty+10*sc,fit(label,tw-20*sc,23),23,on and gold or ink)
+                if hit(xx,ty,tw-5*sc,43*sc) then summaryMode=true; tab=i; ledgerPage=1; confirmClear=false end
+            end
+            local d=life.data; local rows={}; local note='Recorded since installation. Game and Journal totals are separate.'; local pages=1
+            local function stat(k,v) rows[#rows+1]={k,tostring(v or 'Unavailable')} end
+            local selected=summaryMode and tab or 6
+            if selected==1 then
+                stat('Character',(GetPlayerEntity() or {}).Name or 'Not logged in'); stat('Jobs & vitals',characterOverview()); stat('Game play time',playtime.format(playRecord.seconds)); stat('Current session',playtime.format(playRecord.started and now()-playRecord.started or nil)); stat('Recorded time',playtime.format(d.seconds)); stat('Record started',os.date('%Y-%m-%d',d.started)); stat('Experience / limit points',d.xp..' / '..d.lp); stat('Zones / deaths',record.zonecount(life)..' / '..d.deaths)
+            elseif selected==2 then
+                stat('Critical hit messages',d.crits); stat('Hits recorded',d.hits); stat('Misses',d.misses); stat('Damage recorded',d.damage); stat('Largest logged hit',d.besthit); stat('Personal defeats',d.deaths); stat('Personal kills',d.kills); note='Recognized personal combat messages only; not a complete battle parser.'
+            elseif selected==3 then
+                local q=journalProgress(); stat('Completed quests',q and q.quests or 'Awaiting Journal'); stat('Active quests',q and q.active or 'Awaiting Journal'); stat('Completed missions',q and q.missions or 'Awaiting Journal'); stat('Active missions',q and q.activeM or 'Awaiting Journal'); stat('Experience / limit points',d.xp..' / '..d.lp); stat('Learned / level notices',d.learned..' / '..d.levels); note='Journal counts unique tracked entries, not repeat turn-ins.'
+            elseif selected==4 then
+                local zones={}; for z in pairs(d.zones) do zones[#zones+1]=z end; table.sort(zones); stat('Distinct zones recorded',#zones); pages=math.max(1,math.ceil(#zones/6)); ledgerPage=math.max(1,math.min(pages,ledgerPage)); for i=(ledgerPage-1)*6+1,math.min(#zones,ledgerPage*6) do local z=zones[i]; local ok,n=pcall(function() return AshitaCore:GetResourceManager():GetString('zones.names',z) end); stat('Discovered area',ok and n and tostring(n) or ('Zone '..z)) end
+            elseif selected==5 then
+                stat('Gil received',d.gil); stat('Gil spent',d.spent); stat('Reward notices',d.rewards); stat('Synthesis successes',d.crafts); stat('Synthesis failures',d.failedcrafts); stat('Session XP / LP',tostring(ledger.xp or 0)..' / '..tostring(ledger.lp or 0)); note='Totals reflect recognized reward and synthesis messages.'
+            else
+                local all={}; local capacity=math.max(20,math.floor((w-100*sc)/(21*sc*.65)))
+                for i=#history,1,-1 do local v=history[i]; local body=tostring(v.raw or ''); local label=v.stamp..' / '..v.kind:upper(); if body=='' then all[#all+1]={label,''} else local offset=1; while offset<=#body do local last=math.min(#body,offset+capacity-1); while last>offset and body:byte(last+1) and body:byte(last+1)>=128 and body:byte(last+1)<192 do last=last-1 end; all[#all+1]={offset==1 and label or '(continued)',body:sub(offset,last)}; offset=last+1 end end end
+                pages=math.max(1,math.ceil(#all/6)); ledgerPage=math.max(1,math.min(pages,ledgerPage)); for i=(ledgerPage-1)*6+1,math.min(#all,ledgerPage*6) do stat(all[i][1],all[i][2]) end; note=tostring(#history)..' recorded messages. Clearing history does not erase statistics.'
+            end
+            ledgerPage=math.max(1,math.min(pages,ledgerPage)); local bx=x+20*sc; local by=y+150*sc; local bw=w-40*sc; local bh=h-222*sc
+            box(bx,by,bw,bh,panel); txt(bx+14*sc,by+10*sc,tabs[selected]:upper(),21,teal); txt(bx+bw-200*sc,by+12*sc,'<    '..ledgerPage..' / '..pages..'    >',17,dim)
+            local two=selected~=6 and selected~=4; local cw=two and (bw-32*sc)/2 or bw-24*sc; local rh=two and math.min(80*sc,(bh-50*sc)/4) or math.min(59*sc,(bh-50*sc)/math.max(1,#rows));
+            for i,v in ipairs(rows) do local c=two and ((i-1)%2) or 0; local row=two and math.floor((i-1)/2) or i-1; local xx=bx+12*sc+c*(cw+8*sc); local yy=by+43*sc+row*rh
+                box(xx,yy,cw,rh-5*sc,card); if two then txt(xx+12*sc,yy+6*sc,fit(v[1],cw-24*sc,19),19,dim); local valSize=math.max(17,math.min(26,math.floor((cw-24*sc)/(math.max(1,#v[2])*sc*.59)))); txt(xx+12*sc,yy+30*sc,fit(v[2],cw-24*sc,valSize),valSize,gold)
+                else txt(xx+12*sc,yy+3*sc,fit(v[1],cw-24*sc,17),17,dim); txt(xx+12*sc,yy+23*sc,v[2],21,ink) end
+            end
+            if #rows==0 then txt(bx+15*sc,by+60*sc,'No recorded messages yet.',23,dim) end
+            if selected==6 then
+                local label=confirmClear and 'A: Confirm clear / B: Cancel' or 'X: Clear history'; txt(x+w-330*sc,y+h-66*sc,label,17,confirmClear and gold or teal); if hit(x+w-330*sc,y+h-68*sc,305*sc,23*sc) then if confirmClear then history={}; confirmClear=false; ledgerPage=1 else confirmClear=true end end
+            end
+            txt(x+22*sc,y+h-65*sc,fit(note,w-(selected==6 and 365 or 44)*sc,17),17,dim)
+            box(x+20*sc,y+h-39*sc,w-40*sc,1*sc,line); txt(x+22*sc,y+h-30*sc,'LB/RB or Left/Right: Section   |   Up/Down: Page   |   A: Next   |   B: Back',20,ink)
+            if pages>1 then local ww=85*sc; if hit(bx+bw-190*sc,by+5*sc,ww,30*sc) then ledgerPage=math.max(1,ledgerPage-1) elseif hit(bx+bw-100*sc,by+5*sc,ww,30*sc) then ledgerPage=math.min(pages,ledgerPage+1) end end
+        end; imgui.End()
+    end
     if options_open[1] then imgui.SetNextWindowSize({s.x*.46,s.y*.62},ImGuiCond_FirstUseEver); if imgui.Begin('XI: Echo - settings',options_open) then
         local p=font(cfg.font*clamp(s.y/1080,.65,2)*.75); imgui.PushStyleColor(ImGuiCol_Text,{.89,.78,.55,1}); wrap('ECHO  /  NOTIFICATION PREFERENCES'); imgui.PopStyleColor(); imgui.Separator(); local labels={enabled='Echo enabled',hide='Hide routed native chat',world='World messages',combat='Combat notices',compact='Compact layout',system='System messages',status='Status effects',emotes='Emotes'}; for _,k in ipairs({'enabled','hide','world','combat','compact','system','status','emotes'}) do imgui.PushStyleColor(ImGuiCol_Text,cfg[k] and {.37,.92,.80,1} or {.68,.74,.78,1}); if imgui.Button(labels[k]..'  /  '..(cfg[k] and 'ON' or 'OFF')..'##'..k) then cfg[k]=not cfg[k]; save() end; imgui.PopStyleColor() end; imgui.Separator(); imgui.PushStyleColor(ImGuiCol_Text,{.89,.78,.55,1}); wrap('DISPLAY  /  SIZE AND POSITION'); imgui.PopStyleColor();
         wrap('NPC dialogue is managed by Chronicle; unknown chat stays native.'); if imgui.Button('Placement / '..cfg.placement) then cfg.placement=cfg.placement=='side' and 'legacy' or 'side'; save() end; wrap('Battle X/Y controls apply to legacy placement.'); for _,v in ipairs({{'font',4},{'seconds',1},{'height',.2},{'battlex',3},{'battley',3}}) do local k=v[1]; imgui.TextUnformatted(k..': '..string.format('%.1f',cfg[k])); imgui.SameLine(); if imgui.Button('-##'..k) then cfg[k]=cfg[k]-v[2]; save() end; imgui.SameLine(); if imgui.Button('+##'..k) then cfg[k]=cfg[k]+v[2]; save() end end
@@ -980,14 +1082,15 @@ ashita.events.register('command','echo_command',function(e)
     local a=e.command:args(); if #a==0 or a[1]:lower()~='/xecho' then return end
     -- Native /echo <text> is untouched. Our controls use /xecho.
     local k=(a[2] or 'settings'):lower(); local v=(a[3] or ''):lower();
-    if not ({settings=true,history=true,test=true,clear=true,on=true,off=true,hide=true,world=true,combat=true,compact=true,strict=true,system=true,status=true,emotes=true,font=true,seconds=true,opacity=true,height=true,battlex=true,battley=true,placement=true,reset=true,trace=true,diagnose=true,help=true})[k] then return end
+    if not ({settings=true,history=true,summary=true,test=true,clear=true,on=true,off=true,hide=true,world=true,combat=true,compact=true,strict=true,system=true,status=true,emotes=true,font=true,seconds=true,opacity=true,height=true,battlex=true,battley=true,placement=true,reset=true,trace=true,diagnose=true,help=true})[k] then return end
     e.blocked=true;
     if k=='diagnose' then
-        local ok,st=pcall(player_status); local msg=('[Echo] v0.3.40 enabled=%s hide=%s ready=%s status=%s events=%d blocked=%d preblocked=%d frames=%d draws=%d fault=%s'):format(tostring(cfg.enabled),tostring(cfg.hide),tostring(render_ready),tostring(ok and st or 'unknown'),diag.events,diag.blocked,diag.preblocked,diag.render,diag.drawn,tostring(lastFault or 'none'));
+        local ok,st=pcall(player_status); local msg=('[Echo] v0.3.46 enabled=%s hide=%s ready=%s status=%s events=%d blocked=%d preblocked=%d frames=%d draws=%d fault=%s'):format(tostring(cfg.enabled),tostring(cfg.hide),tostring(render_ready),tostring(ok and st or 'unknown'),diag.events,diag.blocked,diag.preblocked,diag.render,diag.drawn,tostring(lastFault or 'none'));
         print(msg); pcall(function() local f=io.open(addon.path..'\\Echo-Diagnostics.log','w'); if f then f:write(msg..'\n'); f:close() end end); return
     end
     if k=='trace' then trace_known=v=='on'; print('[Echo] Known-notice trace '..(trace_known and 'ON' or 'OFF')); return end
-    if k=='settings' then options_open[1]=not options_open[1]; return elseif k=='history' then history_open[1]=not history_open[1]; return elseif k=='test' then test(); return elseif k=='clear' then history={}; active={}; deferred={}; return
+    if k=='summary' or k=='history' then if focus.other('ledger') then print('[Echo] Close the other custom menu first.'); return end; focus.hold('ledger'); ledgerPage=1; tab=1 end
+    if k=='settings' then options_open[1]=not options_open[1]; return elseif k=='summary' then if playRecord.owner and (not playRecord.requested or now()-playRecord.requested>300) then playRecord.requested=now(); pcall(function() AshitaCore:GetChatManager():QueueCommand(-1,'/playtime') end) end; confirmClear=false; if history_open[1] and summaryMode then history_open[1]=false else history_open[1]=true; options_open[1]=false; summaryMode=true end; return elseif k=='history' then confirmClear=false; summaryMode=false; history_open[1]=not history_open[1]; return elseif k=='test' then test(); return elseif k=='clear' then history={}; active={}; deferred={}; return
     elseif k=='help' then print('[Echo] '..help); return elseif k=='on' or k=='off' then cfg.enabled=k=='on'; active={}; deferred={}; if k=='on' then fault=nil; pending_error=nil else local lines=conquest_pending; conquest_pending={}; for _,line in ipairs(lines) do print(line) end end
     elseif k=='strict' then print('[Echo] NPC filtering moved to Chronicle; /chronicle npcquiet on or off.'); return
     elseif ({hide=true,world=true,combat=true,compact=true,system=true,status=true,emotes=true})[k] and (v=='on' or v=='off') then cfg[k]=v=='on'
@@ -996,3 +1099,25 @@ ashita.events.register('command','echo_command',function(e)
     elseif k=='reset' then settings.reset(); cfg=settings.load(defaults); active={}; deferred={}; fault=nil; pending_error=nil else print('[Echo] '..help); return end
     save(); if cfg.enabled then push('system','Echo: '..k..' '..v,0) else print('[Echo] Disabled; native chat restored for new messages.') end
 end);
+
+local summaryRelease={}
+local function ledgerInput(kind,e)
+    if e.injected then return end
+    local id=tonumber(e.button); local state=tonumber(e.state); if not id or state==nil then return end
+    local key=kind..':'..id; local action,pressed
+    if kind=='x' then action=({[0]='prev',[1]='next',[2]='tabprev',[3]='tabnext',[12]='toggle',[13]='back',[14]='clear',[8]='tabprev',[9]='tabnext'})[id]; pressed=state==1
+    elseif id==32 then action=({[0]='prev',[9000]='tabnext',[18000]='next',[27000]='tabprev'})[state]; pressed=action~=nil
+    else action=({[49]='toggle',[50]='back',[48]='clear',[52]='tabprev',[53]='tabnext'})[id]; pressed=state==128 end
+    if not pressed then if summaryRelease[key] then summaryRelease[key]=nil; e.blocked=true end; return end
+    if summaryRelease[key] then e.blocked=true; return end
+    if not history_open[1] or focus.other('ledger') then return end
+    summaryRelease[key]=true; e.blocked=true; if not action then return end
+    if action=='back' then if confirmClear then confirmClear=false else history_open[1]=false; focus.release('ledger') end
+    elseif action=='clear' then if not summaryMode or tab==#tabs then confirmClear=not confirmClear end
+    elseif action=='toggle' then if confirmClear then history={}; confirmClear=false; ledgerPage=1 else if summaryMode then tab=tab%#tabs+1 else summaryMode=true; tab=1 end; ledgerPage=1 end
+    elseif action=='tabprev' or action=='tabnext' then if summaryMode then tab=(tab-1+(action=='tabnext' and 1 or -1))%#tabs+1; ledgerPage=1 else ledgerPage=math.max(1,ledgerPage+(action=='tabnext' and 1 or -1)) end
+    elseif action=='prev' then ledgerPage=math.max(1,ledgerPage-1)
+    elseif action=='next' then ledgerPage=ledgerPage+1 end
+end
+ashita.events.register('xinput_button','echo_summary_back_x',function(e) ledgerInput('x',e) end)
+ashita.events.register('dinput_button','echo_summary_back_d',function(e) ledgerInput('d',e) end)
