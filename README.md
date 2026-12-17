@@ -8,7 +8,7 @@ My full party in West Ronfaure, shown in an earlier Aether layout. [See the full
 
 I love Final Fantasy XI. I want to keep Vana'diel, its story, and the way combat works. What I want to change is how it feels to play from the couch.
 
-I play FFXI Forever Offline on a TV with a controller. When I press Attack, I want to get into the fight without cycling through targets. When someone in town tells me where to go next, I want to see their name, read what they're saying from across the room, and hear them speak. That's my idea of playing XI like a single-player Final Fantasy RPG.
+I play FFXI Forever Offline on a TV with a controller. When I press A in the field, I want to get into the fight without cycling through targets. When someone in town tells me where to go next, I want to see their name, read what they're saying from across the room, and hear them speak. That's my idea of playing XI like a single-player Final Fantasy RPG.
 
 I originally made these add-ons for myself and figured other people might enjoy them too. I mostly test them by playing. Bug reports are welcome, though I can't promise regular support, fixes, or compatibility with every setup.
 
@@ -29,9 +29,11 @@ I wanted to spend more time looking at Vana’diel and less time digging through
 | Main menu | LB / L1 | Echo’s Adventure Ledger |
 | Main menu | RB / R1 | Chronicle’s Lore Compendium |
 | Field with one XInput pad | LB | Aether tactical commands |
-| Field with XInput | A / X / Y | Engage attack, Atlas map, experimental Jump respectively, if installed and available |
+| Field with XInput | A / Cross | Engage attacks an eligible enemy or leaves A free for interaction |
+| Field with XInput | X / Square | Atlas map |
+| Field with XInput | Y / Triangle | Jump, if installed and enabled (experimental, local offline only) |
 
-Field prompts depend on your target, menus and enabled add-ons. A can start combat. Use `/engage fieldattack off` if you prefer macros. Live button conflicts and custom layouts still need testing.
+Release both triggers and other buttons first. Each shortcut needs its add-on. Use `/engage fieldattack off` to disable the attack binding. Use `/engage attackhint off` to hide the prompt while keeping the binding active. Live button conflicts and custom layouts still need testing.
 
 ## Downloads
 
@@ -49,7 +51,7 @@ I use Windows, FFXI Forever Offline and Ashita v4. Start with a working game. Ev
 | [Echo](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Echo-0.3.46.zip) | 0.3.46 | Adventure Ledger and side notifications | [Guide](addons/echo/README.md) |
 | [Chronicle](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Chronicle-0.7.10.zip) | 0.7.10 | Large dialogue, Lore Compendium and narration | [Guide](addons/chronicle/README.md) |
 | [Impact](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Impact-0.4.23.zip) | 0.4.23 | Animated damage, healing and defensive feedback | [Guide](addons/impact/README.md) |
-| [Engage](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Engage-0.2.4.zip) | 0.2.4 | Controller-friendly targeting | [Guide](addons/engage/README.md) |
+| [Engage](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Engage-0.2.4.zip) | 0.2.4 | A/Cross field attack and targeting | [Guide](addons/engage/README.md) |
 | [Trace](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Trace-0.1.2.zip) | 0.1.2 | Optional troubleshooting log | [Guide](addons/xitrace/README.md) |
 | [Voices](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Voices-0.5.4.zip) | Lua 0.5.4 / Q4 0.6.2 / Precache 0.1.0 | Local NPC speech with a separate Windows companion | [Guide](addons/xivoices/README.md) |
 | [Atlas](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Atlas-0.12.zip) | 0.12 | Map and minimap through Boussole and Journal | [Guide](optional/Atlas/README.md) |
@@ -91,7 +93,8 @@ The Ashita folder is the one containing `addons`, `config` and `plugins`. Window
 2. Right-click the downloaded ZIP and choose **Extract All**. Open the extracted folder. In the full package, open `addons`. In an individual download, the add-on folder is already there.
 3. Copy just the folder you want into `Ashita\addons`. For example, Impact should end up at `Ashita\addons\impact\impact.lua`. If you see `impact\impact\impact.lua`, move the inner folder up one level.
 
-4. **Echo and Chronicle** both need `Ashita/addons/aether/xi_focus.lua`. Copy it from the included aether folder if absent. You don’t need to load Aether just to use the helper. For Atlas, Jump and patches use their guides instead of copying folders directly.
+4. **Engage** needs `aether/xi_focus.lua` for A/Cross and `aether/field_shortcuts.lua` for its prompt. Copy both from the supplied aether folder to `Ashita/addons/aether`. Create that folder if needed. Skip this step with Aether 0.7.31 installed.
+5. **Echo and Chronicle** both need `Ashita/addons/aether/xi_focus.lua`. Copy it from the included aether folder if absent. You don’t need to load Aether just to use the helper. For Atlas, Jump and patches use their guides instead of copying folders directly.
 
 ### Each time you play
 
@@ -131,7 +134,7 @@ Test one change at a time. If a Lua file is missing, check the destination folde
 - [Jump](optional/Jump/README.md) needs an external engine. Leave it unloaded for ordinary play.
 
 - **Journal** — X/Square in the main menu opens a loaded Journal. [Controller V2](optional/Journal-Controller/README.md) adds objective selection, scrolling and tracking. Skip it if your controls already work.
-- **tCrossBar** — [TV V2](optional/tCrossBar-TV/README.md) enlarges the binding editor on 2.21. Keep your macros. Skip it if you already installed V2.
+- **tCrossBar** — [TV V2](optional/tCrossBar-TV/README.md) enlarges the binding editor on 2.21. Engage’s field attack works without it. Keep your macros. Skip it if you already installed V2.
 - **Trade correction** — Experimental and off by default. It keeps the modern trade window. Skip it during normal updates.
 
 ## Rollback
@@ -142,11 +145,11 @@ Close the game. For Journal, [restore its saved ui.lua](optional/Journal-Control
 
 ### Starting a fight with Engage
 
-With [Engage](addons/engage/README.md) loaded, make an **Attack** button in tCrossBar with a one-line macro, `/attack`. You can also bind `/engage attack` directly. I can pick a particular enemy when it matters, or just press Attack without selecting one first.
+I press **A / Cross** in the field with [Engage](addons/engage/README.md) loaded. The binding is on by default. You don’t need a macro or tCrossBar. I use one XInput controller, close menus and chat, and release both triggers and other buttons.
 
-By default, Engage keeps my current valid enemy, then tries the party's battle target if I need one, then looks for the nearest eligible enemy. That last step can start a fight with an unclaimed monster nearby, so I pick my target first in a crowd.
+I pick my enemy first in a crowd. With no target, Engage can use the party’s battle target or a nearby eligible monster. It leaves A free when I target an NPC. The **Attack** label can stay visible between targets, so I use `/engage scan` to check what’s nearby without attacking.
 
-Each of these can go on its own button, too.
+**Optional hotbar buttons** — I can still bind `/attack` or `/engage attack` if I want a separate button or use DirectInput. These other actions can go on tCrossBar too.
 
 | What I want to do | tCrossBar macro |
 |---|---|

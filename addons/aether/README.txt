@@ -13,9 +13,11 @@ I wanted to spend more time looking at Vana’diel and less time digging through
 | Main menu | LB / L1 | Echo’s Adventure Ledger |
 | Main menu | RB / R1 | Chronicle’s Lore Compendium |
 | Field with one XInput pad | LB | Aether tactical commands |
-| Field with XInput | A / X / Y | Engage attack, Atlas map, experimental Jump respectively, if installed and available |
+| Field with XInput | A / Cross | Engage attacks an eligible enemy or leaves A free for interaction |
+| Field with XInput | X / Square | Atlas map |
+| Field with XInput | Y / Triangle | Jump, if installed and enabled (experimental, local offline only) |
 
-Field prompts depend on your target, menus and enabled add-ons. A can start combat. Use `/engage fieldattack off` if you prefer macros. Live button conflicts and custom layouts still need testing.
+Release both triggers and other buttons first. Each shortcut needs its add-on. Use `/engage fieldattack off` to disable the attack binding. Use `/engage attackhint off` to hide the prompt while keeping the binding active. Live button conflicts and custom layouts still need testing.
 
 The Monster field guide under Adventure tools optionally reads [ThornyFFXI’s MobDB](https://github.com/ThornyFFXI/mobdb) zone files in `addons/mobdb/data`. It lists local reference data, not confirmed encounters. Missing data affects just that view.
 

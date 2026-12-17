@@ -6,6 +6,8 @@ I made the binding window easier to read from the couch. This changes the editor
 
 This shows the hotbar during combat. The TV patch enlarges the binding editor.
 
+**Looking for Attack?** [Engage](../../addons/engage/README.md) already binds A/Cross in the field on XInput. Install this patch only if you want a bigger editor.
+
 ## Fresh installation
 
 1. You need [ThornyFFXI’s tCrossBar](https://github.com/ThornyFFXI/tCrossBar) already working in Ashita. Check that `Ashita\addons\tCrossBar\tCrossBar.lua` says version 2.21. Skip this patch for any other version.

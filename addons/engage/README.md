@@ -1,8 +1,6 @@
 # XI: Engage 0.2.4
 
-With one XInput controller, unmodified **A** can start a field attack when the game allows it. Check your target first. Disable it with `/engage fieldattack off` or hide only the prompt with `/engage attackhint off`. Use on to restore either. Aether’s helpers coordinate prompts and menu focus. If a shortcut conflicts with another binding, stick with the macros below.
-
-I got tired of cycling through enemies with a controller every time I wanted to start a fight. I made Engage so I could put Attack on tCrossBar and press it when I'm ready. I still choose when to fight and which action to use.
+I wanted to start a fight from the couch without cycling through targets. With Engage loaded, I press **A / Cross** in the field. This is on by default with one XInput controller. No tCrossBar setup or macro is required.
 
 ## Start here on Windows
 
@@ -14,28 +12,29 @@ I got tired of cycling through enemies with a controller every time I wanted to 
 
 ### Fresh installation
 
-You can try this in chat before setting up any tCrossBar buttons.
+Start with a safe target check in chat.
 
 1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Engage-0.2.4.zip), right-click it and choose **Extract All**. In the complete package, open the extracted `addons` folder instead.
 2. Open the Ashita v4 folder your Forever launcher uses. Back up any existing `engage` folder outside Ashita. Copy the whole `engage` folder into `Ashita\addons`. Check for `Ashita\addons\engage\engage.lua` with only one `engage` folder.
 3. **When you play:** After logging in, type `/addon load engage` in game chat and press Enter. Skip this command if your launcher already loads it.
 4. **Check it:** Enter `/engage scan`. Look in chat for your selected target and nearest candidate. The scan does not attack. Seeing no candidate is normal when nothing eligible is nearby.
 
-If the scan works but a menu action does nothing, try the tCrossBar macro below. Use `/engage status` to check settings and `/engage cancel` to cancel a pending request.
-
-To stop it, type `/addon unload engage`. If your launcher loads it automatically, disable that entry before your next session.
-
 ## Try one button first
 
-Once you've loaded Engage, make a tCrossBar button called **Attack**. The whole macro is `/attack`. You can also bind `/engage attack` directly. Try `/engage scan` in a safe area first to see what's nearby.
+1. Stand out of combat with one XInput controller connected. Close menus, chat and any targeting prompt. Release the triggers, D-pad and other buttons.
+2. Select one eligible enemy and tap **A / Cross**. In a crowd I always choose my target first.
+3. With no selection, the button can start a fight if nearest targeting is enabled, there’s an eligible enemy in range (24 yalms by default), and no nearby interaction takes priority. Engage tries the party’s battle target before the nearest eligible monster. That can include an unclaimed enemy.
 
-With the default settings, here's what happens when you press Attack.
+**Interact** means Engage leaves the button to the game. It also leaves A alone if the selected target is ineligible. With no target, a nearby NPC or other non-monster within six yalms can prevent an attack. **Attack** can stay visible between targets even when an attack is unavailable.
 
-1. If you've already picked a valid enemy, Engage keeps it.
-2. Otherwise it tries your party's battle target.
-3. If that doesn't work, it looks for the nearest eligible living monster within 24 yalms, either unclaimed or claimed by your party. It checks the selected enemy's ID before attacking.
+### If A does nothing
 
-In a crowd, pick the enemy yourself first. If you only want to assist on the party's battle target, an explicit `<bt>` prevents the nearest-enemy fallback. You can also turn that fallback off with `/engage nearest off`.
+Check both helper files above. Run `/engage status`, then `/engage on` and `/engage fieldattack on`. Use `/engage scan` and select an eligible enemy. Close chat before pressing A. Check whether Windows sees two controllers, including virtual ones. A DirectInput-only pad needs a separate command binding.
+
+- `/engage attackhint off` hides the prompt only. Use `/engage attackhint on` to show it.
+- `/engage fieldattack off` disables the shortcut and keeps commands available.
+- `/engage nearest off` requires an eligible selected target for the field button.
+- `/engage cancel` cancels a pending request. Use `/addon unload engage` to stop the add-on.
 
 [![Field shortcuts and party HUD](../../docs/screenshots/combined/field-controls.png)](../../docs/screenshots/combined/field-controls.png)
 
@@ -45,9 +44,11 @@ The field prompt shows Attack on A/Cross.
 |---|---|
 | [![Targeting a Will-o’-the-Wisp with the hotbar open](../../docs/screenshots/combined/targeting.png)](../../docs/screenshots/combined/targeting.png) | [![Trust selected in the combat menu](../../docs/screenshots/combined/trust-command.png)](../../docs/screenshots/combined/trust-command.png) |
 
-Here’s the selected target and command menu during a fight. Try the macro above to see how Engage picks a target. [View the screenshot gallery](../../docs/screenshots/README.md)
+Here’s the selected target and command menu during a fight. [View the screenshot gallery](../../docs/screenshots/README.md)
 
-## Put other actions on tCrossBar
+## Optional tCrossBar buttons
+
+If you prefer a macro, bind `/attack` or `/engage attack`. Existing bindings still work.
 
 Use one line per button. You can ask for the action directly without pressing Attack first.
 
@@ -69,7 +70,7 @@ Engage handles targeting and engagement where appropriate. You still need the us
 
 ## How targeting works
 
-Uses native actions and targeting rules; no server changes or recast bypass. See [original detailed instructions](README.txt).
+The field button checks whether A is free before requesting an attack. Slash commands use their own targeting rules. An explicit `<bt>` keeps a command from falling back to the nearest monster.
 
 ## Commands
 
@@ -79,6 +80,8 @@ Enter one command at a time in game chat. Pick one option where you see `|`. Lea
 /engage on|off
 /engage status
 /engage scan
+/engage fieldattack on|off
+/engage attackhint on|off
 /engage cancel
 /engage reset
 /engage help
@@ -92,4 +95,4 @@ Enter one command at a time in game chat. Pick one option where you see `|`. Lea
 /engage timeout 3
 /addon unload engage
 ```
-Boolean options (use `/engage <option> on|off`): `party`, `nearest`, `autoattack`, `spells`, `abilities`, `weaponskills`, `ranged`, `subtarget`, `exact`, `verbose`. Note that bare `ranged` issues an attack, while `ranged on/off` changes its setting. Range 5–35 yalms, draw delay .3–2.5 seconds, timeout 1–5 seconds. Uses ordinary offensive command handling, not all native menu actions. Test targets in a safe area.
+Boolean options (use `/engage <option> on|off`): `fieldattack`, `attackhint`, `party`, `nearest`, `autoattack`, `spells`, `abilities`, `weaponskills`, `ranged`, `subtarget`, `exact`, `verbose`. Note that bare `ranged` issues an attack, while `ranged on/off` changes its setting. Range 5–35 yalms, draw delay .3–2.5 seconds, timeout 1–5 seconds. Uses ordinary offensive command handling, not all native menu actions. Test targets in a safe area.

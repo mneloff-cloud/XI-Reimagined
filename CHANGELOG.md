@@ -1,5 +1,9 @@
 # XI: Reimagined update history
 
+## Controller guide update
+
+Engage 0.2.4 already includes A/Cross field attack. The guides now explain its helper files, interaction checks and optional macros. No code or settings changed.
+
 ## Collection with Aether 0.7.31
 
 - Aether 0.7.31 adds tactical squad orders, field prompts, shared input focus and menu shortcuts. The updated party template goes with all six Lua files. Existing XIRML contract options remain. Trade counts are experimental and optional.
