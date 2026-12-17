@@ -1,5 +1,9 @@
 # XI: Aether 0.7.31 (development preview)
 
+[![Aether main menu showing all six party members in West Ronfaure](../../docs/screenshots/aether/full-party.png)](../../docs/screenshots/aether/full-party.png)
+
+*An earlier version of my party menu. I wanted to see everyone’s jobs, HP, MP and TP from the couch.*
+
 I wanted to spend more time looking at Vana’diel and less time digging through menus. These are the shortcuts I use from the couch. Try them with the triggers released and close one panel before opening another.
 
 | Where | Button | What opens |

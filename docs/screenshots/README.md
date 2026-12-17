@@ -4,6 +4,10 @@
 
 These are screenshots from my Forever Offline setup. Select any image to see it at full size.
 
+[![Aether main menu showing all six party members in West Ronfaure](aether/full-party.png)](aether/full-party.png)
+
+*An earlier Aether layout with my full party in West Ronfaure.*
+
 ## In the field
 
 | Field shortcuts and party HUD | Exploring Valkurm Dunes |

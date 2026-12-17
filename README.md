@@ -2,9 +2,9 @@
 
 *Preserve the world. Reimagine the experience.*
 
-[![Tactical commands in the field](docs/screenshots/aether/tactical-commands.png)](docs/screenshots/aether/tactical-commands.png)
+[![Aether main menu showing all six party members in West Ronfaure](docs/screenshots/aether/full-party.png)](docs/screenshots/aether/full-party.png)
 
-I can set up camp and give squad orders right from the beach in Valkurm Dunes. [See the full gameplay gallery](docs/screenshots/README.md)
+My full party in West Ronfaure, shown in an earlier Aether layout. [See the full gameplay gallery](docs/screenshots/README.md)
 
 I love Final Fantasy XI. I want to keep Vana'diel, its story, and the way combat works. What I want to change is how it feels to play from the couch.
 
@@ -208,6 +208,10 @@ In town, [Chronicle](addons/chronicle/README.md) puts the NPC's name and dialogu
 If I get an item but never see the notification, I use [Trace](addons/xitrace/README.md) to check what reached the client. It's a passive troubleshooting tool. You can leave it off for normal play. Check logs for private text before sharing.
 
 ### Checking the party with Aether
+
+[![Tactical commands in the field](docs/screenshots/aether/tactical-commands.png)](docs/screenshots/aether/tactical-commands.png)
+
+I can set up camp and give squad orders right from the beach in Valkurm Dunes.
 
 I wanted opening the menu to feel like pulling up a party screen in a single-player Final Fantasy. With [Aether 0.7.31](addons/aether/README.md), I can see faces, HP, MP, TP and available EXP from the couch while still using the game's menu controls. In combat there's a compact party HUD and a target display. `/aether exp` refreshes available squad information and `/aether gambits` opens the existing editor.
 
