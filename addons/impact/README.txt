@@ -17,13 +17,13 @@ You can use this on its own. No Python or XIRML setup is needed.
 1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Impact-0.4.23.zip), right-click it and choose **Extract All**. In the complete package, open the extracted `addons` folder instead.
 2. Open the Ashita v4 folder your Forever launcher uses. Back up any existing `impact` folder outside Ashita. Copy the whole `impact` folder into `Ashita\addons`. Check for `Ashita\addons\impact\impact.lua` with only one `impact` folder.
 3. **When you play:** After logging in, type `/addon load impact` in game chat and press Enter. Skip this command if your launcher already loads it.
-4. **Check it:** Enter `/impact test thunder`. Look for sample damage numbers. Try `/impact settings` to change the size. Once real hits show up, you can set the game’s Damage Display to Log to avoid double numbers.
+4. **Check it:** Enter `/impact test ws`. Look for sample damage numbers. Try `/impact settings` to change the size. Once real hits show up, you can set the game’s Damage Display to Log to avoid double numbers.
 
-If you see nothing, try `/impact on` and repeat the test. Party damage is optional. The latest effects were checked with a simulated renderer and still need in-game testing.
+If you see nothing, try `/impact on` and repeat the test. Party damage is optional. This preview still needs in-game testing.
 
 To stop it, type `/addon unload impact`. If your launcher loads it automatically, disable that entry before your next session.
 
-After loading Impact, try `/impact test thunder` and open `/impact settings`. Start with size and position so you can see the numbers without covering the enemy. If a busy fight gets hard to follow, shorten the display time, dial back the effects, or turn individual animations off. You can keep incoming damage and healing visible and decide separately whether to show party damage.
+After loading Impact, try `/impact test ws` and open `/impact settings`. Start with size and position so you can see the numbers without covering the enemy. If a busy fight gets hard to follow, shorten the display time, dial back the effects, or turn individual animations off. You can keep incoming damage and healing visible and decide separately whether to show party damage.
 
 Combat should feel satisfying without filling the screen with a damage meter. Personal hits, criticals, weapon skills, magic bursts, skillchains, ranged hits, healing and defensive results get differentiated text and animation. Version 0.4.23 adds stronger motion and uses black outlines around individual letters and numbers. Try `/impact boom off` to tone down movement, `/impact typeface off` for the previous font or `/impact contrast off` to reduce contrast.
 
@@ -54,7 +54,7 @@ Enter one command at a time in game chat. Pick one option where you see `|`. Lea
 
 ```text
 /impact settings
-/impact test [miss|defense|effects|shock|thunder]
+/impact test [ws|miss|defense|effects|shock|thunder]
 /impact sizes
 /impact style impact|classic
 /impact on|off

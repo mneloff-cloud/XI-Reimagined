@@ -1,3 +1,6 @@
+ARCHIVED DEVELOPMENT NOTES — for reference only.
+Current instructions: https://github.com/mneloff-cloud/XI-Reimagined/tree/main/addons/xivoices
+
 XI: Voices - Precache 0.1.0 (experimental)
 Minzara & Asher
 

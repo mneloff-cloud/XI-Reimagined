@@ -298,7 +298,7 @@ def main():
                 print('Q4 not enabled. Existing FAST launcher remains available.');player.close();return
             approved.write_text('ok',encoding='ascii')
             if a.preview:player.close();return
-        print('READY - Q4 Nano CPU LATENCY MODE. If using Voices 0.5.0, type /xiv backend nano then /xiv test.',flush=True)
+        print('READY - Q4 Nano CPU LATENCY MODE. In game, type /xiv backend nano then /xiv test.',flush=True)
         try:base.Service(engine,casting,player.play,player.stop,sock).run()
         finally:player.close()
 if __name__=='__main__':main()

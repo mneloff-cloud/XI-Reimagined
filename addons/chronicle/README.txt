@@ -42,12 +42,25 @@ I use `/chronicle settings` to choose a layout, theme, and text size that work f
 
 New installations use the larger dialogue renderer. To keep an existing layout, try `/chronicle test` first. **`/chronicle verify` changes your settings** to the TV preset and shows a sample. Use it only if you want to switch. Try `/chronicle compact` for a smaller panel, `/chronicle auto` to adapt to dialogue, or `/chronicle comic` for speech bubbles. Return with `/chronicle classic`. Use `/chronicle fontinfo` to check rendering. Remove any personal paths from diagnostic logs before sharing.
 
+## Reading the Compendium
+
+Use the D-pad to choose a category. A opens the list and then the entry. Up/down moves one entry, left/right or LB/RB skips five in a list, and B goes back. On the detail page A advances to the next entry. On a keyboard use arrows, Enter and Escape. Close other custom panels first.
+
+Discovery narration and reading saved entries have separate switches. To listen, start the Voices companion and load the Voices add-on. Use `/xiv stop` to interrupt speech. If you only want text, turn both voice options off.
+
 ## Commands
 
 Enter one command at a time in game chat. Pick one option where you see `|`. Leave out the brackets around optional choices. The numbers are examples.
 
 ```text
 /chronicle settings
+/chronicle lore compendium
+/chronicle lore archive
+/chronicle lore source
+/chronicle lore close
+/chronicle lore on|off
+/chronicle lore voice on|off
+/chronicle lore archivevoice on|off
 /chronicle test [classic|compact|auto|comic|size]
 /chronicle verify
 /chronicle compact
@@ -78,3 +91,7 @@ Enter one command at a time in game chat. Pick one option where you see `|`. Lea
 /addon unload chronicle
 ```
 Alias `/chr`. Choose one alternative separated by `|`; brackets mean optional. Restore native display with `npcquiet off`, `cinematic off` or unload. Renderer and text size vary across clients; newer modes and dialogue capture need live verification.
+
+## Technical references
+
+[Ashita example](https://github.com/AshitaXI/example), [ItemWatch](https://github.com/AshitaXI/Ashita-v4beta/tree/main/addons/itemwatch) and [Balloon for Ashita](https://github.com/onimitch/ffxi-balloon-ashitav4) informed overlay, NPC and prompt handling. See [lore sources](LORE-SOURCES.md) for local history and geography.

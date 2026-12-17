@@ -363,11 +363,11 @@ def main():
         if a.gpu:
             import torch
             if not torch.cuda.is_available():
-                raise RuntimeError('CUDA is unavailable in the existing Python environment. Use START-VOICES.cmd. No downloads or changes made.')
+                raise RuntimeError('CUDA is unavailable in the existing Python environment. Use START-VOICES-Q4-LATENCY.cmd. No downloads or changes made.')
             free,total=torch.cuda.mem_get_info()
             LOG.info('GPU: %s; free VRAM %.2f GiB of %.2f GiB',torch.cuda.get_device_name(),free/2**30,total/2**30)
             if free<2*2**30:
-                raise RuntimeError('Less than 2 GiB free GPU memory. Use START-VOICES.cmd instead.')
+                raise RuntimeError('Less than 2 GiB free GPU memory. Use START-VOICES-Q4-LATENCY.cmd instead.')
             device='cuda'
         print('Loading existing Nano model on '+device.upper()+'. FFXI does not wait for this.',flush=True)
         engine=Engine(cfg['model_path'],assets/'references',max(1,min(os.cpu_count() or 6,12,a.threads)),not a.whole_line,device,a.speaker_cache)

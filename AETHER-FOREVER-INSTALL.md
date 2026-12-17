@@ -103,7 +103,7 @@ py -3 INSTALL-AETHER.py --ashita "%ASHITA%" --apply
 
 Save the **Backup** folder path printed in the window. Wait for **Installed**. If installation stops after printing the backup path, keep the game closed and see [rollback](#rollback).
 
-This installs Aether and its controller bridge, eight templates, the xi-aether theme and the portrait tools. It updates your local contract and merges XIRML settings. It never writes to the DAT. **Echo is optional and installed separately.** [Update Echo separately](https://github.com/mneloff-cloud/XI-Reimagined/tree/main/addons/echo) for 0.3.46. The Aether installer leaves your Echo folder alone.
+This installs all six Aether Lua files, including the controller bridge and shared helpers, eight templates, the xi-aether theme and the portrait tools. It updates your local contract and merges XIRML settings. It never writes to the DAT. **Echo is optional and installed separately.** [Update Echo separately](https://github.com/mneloff-cloud/XI-Reimagined/tree/main/addons/echo) for 0.3.46. The Aether installer leaves your Echo folder alone.
 
 ## 5. Prepare portraits once
 
@@ -156,6 +156,8 @@ Open these screens in game and check that you can move the cursor, read each pan
 | [![Magic and spell selection](docs/screenshots/xirml/03-magic-list.png)](docs/screenshots/xirml/03-magic-list.png) | [![Full party dashboard](docs/screenshots/aether/01-adventure-party.png)](docs/screenshots/aether/01-adventure-party.png) |
 
 ## Try the Command Deck
+
+At the main menu, LB/L1 opens Echo’s Ledger and RB/R1 opens Chronicle’s Lore if those add-ons are loaded. Out in the field, LB opens tactical orders on XInput. Use `/aether tactical status` to check availability. Close chat and release the triggers before trying it.
 
 With Forever’s Squads and Gambits available, open the native main menu outside combat. Press Y/Triangle or enter `/aether manage`. Choose **Squad members** and view gear first. Back at the main menu, X/Square calls `/journal` if Journal is loaded. Use A/Cross to confirm and B/Circle to return. Changes to a draft rule require **Save**. Refresh if a reply is missing. Try `/aether deck off` to disable the experimental controller bridge for this session. [All controls](addons/aether/README.md#command-deck-and-gambits). Aether still needs live controller testing.
 

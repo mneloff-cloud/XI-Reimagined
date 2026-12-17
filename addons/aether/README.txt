@@ -58,6 +58,7 @@ Open the native main menu outside combat. Press **Y/Triangle** or enter `/aether
 
 - **Squad members** opens a character’s gear, jobs, Gambits, weapon skills and settings.
 - **Squad commands** includes Call All, Dismiss All, combat orders and behavior. Check the confirmation carefully. Party capacity can limit calls.
+- **Party formation** lets you check squad call order. **Adventure tools** groups the monster field guide, weapon skill readiness and shortcuts to installed add-ons.
 - **Party presets** saves or recalls a lineup where supported. Rename it in the original editor.
 - **Camp management** lets you review the server’s options, set or move camp, choose the puller and multiple enemies, and adjust available thresholds and openers. Some choices send a command immediately. Check the current state before starting or resuming pulls.
 - **Party roles** lets you choose a member, use automatic job-based roles or select multiple supported roles, then choose **Save roles**. Other players may be read-only. Refresh to check the server’s response.
@@ -124,6 +125,13 @@ Type one command at a time in game chat. For example, type `/aether battle off` 
 
 | Command | Purpose |
 |---|---|
+| `/aether tactical` | Open or close field orders. Close chat if the request queues. |
+| `/aether tactical status` | Check why the field shortcut is unavailable |
+| `/aether tactical field on` or `off` | Enable or disable experimental XInput LB |
+| `/aether tactical hint on` or `off` | Show or hide the tactical prompt |
+| `/aether ledger` | Open Echo’s Adventure Ledger |
+| `/aether playtime` | Request the game’s playtime reading |
+| `/aether lore` | Open Chronicle’s Lore Compendium from the main menu |
 | `/aether help` | Command list |
 | `/aether preview` | Toggle a temporary demonstration |
 | `/aether open` / `/aether close` | Show or hide party presentation |

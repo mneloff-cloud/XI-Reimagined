@@ -1,6 +1,5 @@
-START HERE: Open README.md in this folder with Notepad for the current setup steps.
-Or read them online at https://github.com/mneloff-cloud/XI-Reimagined/blob/main/addons/impact/README.md
-The notes below include earlier development instructions. Follow the current guide for installation.
+ARCHIVED DEVELOPMENT NOTES — for reference only.
+Current instructions: https://github.com/mneloff-cloud/XI-Reimagined/tree/main/addons/impact
 
 XI: Impact 0.4.20 - Shock
 Install: /addon unload impact, extract into Ashita\addons, overwrite impact, /addon load impact.

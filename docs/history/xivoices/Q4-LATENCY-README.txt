@@ -1,3 +1,6 @@
+ARCHIVED DEVELOPMENT NOTES — for reference only.
+Current instructions: https://github.com/mneloff-cloud/XI-Reimagined/tree/main/addons/xivoices
+
 XI Voices Q4 0.6.2 experimental latency launcher
 Minzara & Asher
 Requires the already approved Q4 0.6.1 setup. Extract into Ashita/addons.

@@ -59,7 +59,7 @@ You should hear “Welcome to Vana'diel. Our adventure begins here.” Now talk 
 
 ### If you hear nothing
 
-If the add-on mentions Pocket, ignore that old startup tip. Stick with Nano for this setup. If you hear nothing, check the desktop window for READY or errors, check Windows volume and output, then use `/xiv status` and retry `/xiv test`. “Test sent” only means the add-on sent the request.
+Use `/xiv backend nano` with the included Q4 companion. If you hear nothing, check the desktop window for READY or errors, check Windows volume and output, then use `/xiv status` and retry `/xiv test`. “Test sent” only means the add-on sent the request.
 
 When you're done, press Ctrl+C in the voice window. Next session, start at step 3.
 
@@ -89,7 +89,7 @@ Save the file, check it didn't gain a .txt extension and restart the companion. 
 
 Default assets: `xivoices/voice-assets/`. Default compressed library: `%LOCALAPPDATA%/XI-Reimagined/Voices`. Default game root: three levels above the addon folder (usual Forever layout); scanner also checks known subfolders and registry locations. To override any path, copy `VOICE-PATHS.local.example.cmd` to `VOICE-PATHS.local.cmd`, uncomment/edit the relevant entries. For DAT scanning choose the folder containing `FTABLE.DAT`, `VTABLE.DAT`, and `ROM` or a parent containing it. No drive letters required. No fallback to a different drive if the configured drive is absent.
 
-Public default cap: 10 GB compressed audio, with 10 GB free-space reserve; both adjustable in the local file. These values are intentionally more conservative than the original personal build (100/30 GB). CPU defaults: six inference threads, eight decoder threads, 4x limited playback gain; lower threads/gain if necessary. Q4 runtime and its ordinary cache remain inside xivoices. Compressed library contains `audio/`, `queue.sqlite3`, `scan-report.json`, `precache.log`, `temp/` and `imports/`. It may still need space for temporary live audio. No prebuilt cache or game dialogue is included.
+Public default cap: 10 GB compressed audio, with 10 GB free-space reserve; both adjustable in the local file. CPU defaults: six inference threads, eight decoder threads, 4x limited playback gain; lower threads/gain if necessary. Q4 runtime and its ordinary cache remain inside xivoices. Compressed library contains `audio/`, `queue.sqlite3`, `scan-report.json`, `precache.log`, `temp/` and `imports/`. It may still need space for temporary live audio. No prebuilt cache or game dialogue is included.
 
 ## In-game commands
 ```text
@@ -132,4 +132,6 @@ Automatic assignments are stable, with some main characters reserving voices. Un
 
 ## Credits and upstream material
 
-Minzara & Asher. XISpeaks by Daeloth (GPL-3.0-or-later): https://github.com/lord-daeloth/XISpeaks ; [GPL notice](LICENSE-GPL-3.0.txt). Chatterbox by Resemble AI: https://github.com/resemble-ai/chatterbox ; Nano: https://huggingface.co/ResembleAI/chatterbox-nano ; Q4 conversion by Masterx: https://huggingface.co/Masterx/chatterbox-nano-ONNX (pinned revision in source). VCTK corpus CSTR / University of Edinburgh, via Kyutai tts-voices, CC BY 4.0: https://creativecommons.org/licenses/by/4.0/ . Per-reference source/attribution in [references.json](references.json). Downloaded software/models retain upstream licenses; no weights or reference recordings included. See [precache development notes](development-notes/PRECACHE-README.txt) for DAT format references and prior test details; historical notes do not override current setup.
+Minzara & Asher. XISpeaks by Daeloth (GPL-3.0-or-later): https://github.com/lord-daeloth/XISpeaks ; [GPL notice](LICENSE-GPL-3.0.txt). Chatterbox by Resemble AI: https://github.com/resemble-ai/chatterbox ; Nano: https://huggingface.co/ResembleAI/chatterbox-nano ; Q4 conversion by Masterx: https://huggingface.co/Masterx/chatterbox-nano-ONNX (pinned revision in source). VCTK corpus CSTR / University of Edinburgh, via Kyutai tts-voices, CC BY 4.0: https://creativecommons.org/licenses/by/4.0/ . Per-reference source/attribution in [references.json](references.json). Downloaded software/models retain upstream licenses; no weights or reference recordings included.
+
+The independent Precache parser draws on [XiEvents](https://github.com/atom0s/XiEvents), [xi-tinkerer](https://github.com/InoUno/xi-tinkerer), [Ashita DAT mappings](https://github.com/AshitaXI/Ashita-v4beta/blob/main/addons/libs/ffxi/dats.lua), [dialogue format](https://github.com/tagban/XI-Test-Client/wiki/Dialogue) and [file IDs](https://github.com/tagban/XI-Test-Client/wiki/File-Ids).

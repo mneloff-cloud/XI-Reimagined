@@ -1,5 +1,7 @@
 # Aether, Echo and Forever compatibility — recovered development notes
 
+Historical patch instructions below are for reference. [Use the current installation guide](AETHER-FOREVER-INSTALL.md) and skip earlier patches.
+
 ## Collection with Aether 0.7.31
 
 - Aether 0.7.31 adds tactical squad orders, field prompts, shared input focus and menu shortcuts. The updated party template goes with all six Lua files. Existing XIRML contract options remain. Trade counts are experimental and optional.

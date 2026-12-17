@@ -16,6 +16,8 @@ I originally made these add-ons for myself and figured other people might enjoy 
 
 ## Where to start
 
+**Already playing?** [Check the update table](#update-an-existing-installation) before copying files. If your versions match, keep playing. This guide refresh requires no reinstall.
+
 Try **Impact** first if you want a quick visual check. For the full controller setup, start with **Aether**, then add the other features one at a time. The three voice tools are included in Voices. You can leave every optional installer closed.
 
 Chronicle can read new lore entries aloud with Voices. Atlas brings the map, party directions and Journal objectives together. Echo keeps my adventure record, and Aether lets me change squad orders without leaving the field.
@@ -39,7 +41,7 @@ Release both triggers and other buttons first. Each shortcut needs its add-on. U
 
 **[Download the complete collection](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Collection-0.7.31.zip)** · [What changed](CHANGELOG.md)
 
-I use Windows, FFXI Forever Offline and Ashita v4. Start with a working game. Every ZIP is cumulative. Pick the complete package or just the add-ons you want. Earlier release nicknames are labels for old versions. **You can skip every earlier patch.**
+I use Windows, FFXI Forever Offline and Ashita v4. Start with a working game. Each current add-on includes its earlier fixes. Optional patches still require their host add-ons. Pick the complete package or just the add-ons you want. Earlier release nicknames are labels for old versions. **You can skip every earlier patch.**
 
 [First installation](#installation) · [Update one or more add-ons](#update-an-existing-installation) · [Undo an update](#rollback)
 
@@ -109,6 +111,8 @@ Launch Forever and log in. Type **one command at a time in game chat**, pressing
 | [Engage](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Engage-0.2.4.zip) | `/addon load engage` | `/engage scan` checks nearby targets without attacking |
 | [Echo](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Echo-0.3.46.zip) | `/addon load echo` | `/xecho test` shows sample notifications |
 | [Trace](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Trace-0.1.2.zip) | `/addon load xitrace` | Only for troubleshooting. Reproduce the problem, then `/addon unload xitrace` and check XI-Trace.log |
+
+**Optional:** For [Atlas](optional/Atlas/README.md), load `/addon load journal` and then `/addon load boussole`. Use `/atlas show` and close chat. Atlas runs inside these two add-ons. Journal Controller and the TV patches have no separate load command. Leave Jump and the diagnostic tools unloaded during normal setup.
 
 If Ashita can’t find an add-on, check the folder depth and spelling. If two overlays compete, unload one at a time, for example `/addon unload impact`. If chat disappears, use `/xecho off` or `/addon unload echo`. Keep native choices and slash input available. To undo a manual update, close the game and restore the folder you backed up. For Aether, [use the rollback method for your install](AETHER-FOREVER-INSTALL.md#rollback).
 
@@ -224,6 +228,8 @@ I wanted opening the menu to feel like pulling up a party screen in a single-pla
 
 **Y/Triangle** opens Squad Management. Choose **Squad members** for one character, **Squad commands** for Call All, Dismiss All and group orders, or **Party presets** to save or recall a lineup. Rename presets in the original editor. **X/Square** opens Journal if loaded.
 
+The **Party formation** screen lets me review the squad call order. **Adventure tools** includes the monster field guide, weapon skill readiness, Ledger and Lore shortcuts. The field guide reads optional [MobDB](https://github.com/ThornyFFXI/mobdb) zone data.
+
 I use [Camp and Party roles](addons/aether/README.md#camp-and-party-roles) to check my squad’s setup. I can open the main menu out of combat and press **Y/Triangle** or type `/aether manage` to check a squad member’s gear or edit a saved Gambit rule. The setup guide walks me through choosing a weapon skill and TP thresholds. [Review and save the rules](addons/aether/README.md#quick-weapon-skill-setup) before reloading the add-on. [Command Deck controls](addons/aether/README.md#command-deck-and-gambits) rely on Forever’s existing Squads and Gambits features.
 
 | Squad roster and party members | Saved Gambit rule sets |
@@ -246,6 +252,8 @@ The Forever menu contract fix finally got the core menus working for me. I've in
 
 ## Development status
 
+[Current collection and individual downloads](https://github.com/mneloff-cloud/XI-Reimagined/releases/tag/XI-Reimagined-0.7.31-dev) · [SHA-256 checksums](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/SHA256SUMS-Aether-0.7.31.txt)
+
 Current development snapshots, not a stable release or a guarantee of compatibility. Some recent revisions were tested against simulated messages or renderers rather than the actual game. Public Voices path and fresh-install changes are not yet Windows-tested. Read the individual notes.
 
 See [the release checks](CHANGELOG.md) for what was tested. The trade correction is experimental.
@@ -257,5 +265,7 @@ If something is broken, include the add-on version, client setup, what happened 
 ## Credits and licenses
 
 Minzara — concept, design direction and in-game testing. Asher (ChatGPT) — implementation assistance. Independent fan project; not affiliated with Square Enix, Ashita or FFXI Forever. No game client, DAT files, third-party binaries, voice models, recorded audio or personal caches are distributed. Third-party sources and assets keep their own licenses. The Voices GPL notice is included; reference attribution is in `references.json` and the Voices guide. See [XIRML credits and GPL terms](compatibility/xirml/CREDITS.md) for the menu adaptations. No blanket repository license is selected.
+
+Atlas integrates [looney’s Boussole](https://github.com/loonsies/boussole) and [Kxteel’s Journal](https://github.com/Kxteel/ffxi-journal). The [Journal patch](optional/Journal-Controller/README.md) credits the original contributors. Experimental [Jump](optional/Jump/README.md) uses the pinned [NaturalGhast XI:HQ](https://github.com/NaturalGhast/xihq) engine.
 
 The optional [tCrossBar TV patch](optional/tCrossBar-TV/README.md) credits ThornyFFXI and includes the upstream license and Ashita GPL notices.

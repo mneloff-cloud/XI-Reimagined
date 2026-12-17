@@ -1,3 +1,6 @@
+ARCHIVED DEVELOPMENT NOTES — for reference only.
+Current instructions: https://github.com/mneloff-cloud/XI-Reimagined/tree/main/addons/xivoices
+
 XI: Voices 0.6.0 - experimental Chatterbox Nano Q4 CPU companion
 Minzara and Asher
 

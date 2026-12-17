@@ -25,13 +25,13 @@ I use Chronicle for NPC dialogue and Impact for the hits themselves. Echo gives 
 
 Try `/xecho settings` to adjust the display. If you missed a message, check `/xecho history` for this session. If something isn't getting through, type `/xecho off` to restore normal chat routing. Native slash commands are still available.
 
-This keeps the 0.3.34 fixes. A notice can wait while I'm in a menu. When I close it, combat actions already over eight seconds old are dropped so I don't get a replay of the fight. Banners and combat messages now have separate lanes.
+A notice can wait while I'm in a menu. When I close it, combat actions already over eight seconds old are dropped so I don't get a replay of the fight. Banners and combat messages now have separate lanes.
 
-Preserves native slash commands, choices and unrecognized text where possible. See [version notes](README.txt) and [patch history](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/AETHER-ECHO-CHANGELOG.md).
+Preserves native slash commands, choices and unrecognized text where possible. See [patch history](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/AETHER-ECHO-CHANGELOG.md).
 
 ## Where messages appear
 
-In 0.3.46 I left space for the character, target and lower-right party HUD. When the side columns fill up, extra notices wait for room. I still need to check the spacing in live play at different resolutions. Try `/xecho placement side`, then `/xecho test`. Use `/xecho placement legacy` for the earlier layout. Battle X and Y adjustments apply to legacy placement.
+I left space for the character, target and lower-right party HUD. When the side columns fill up, extra notices wait for room. I still need to check the spacing in live play at different resolutions. Try `/xecho placement side`, then `/xecho test`. Use `/xecho placement legacy` for the earlier layout. Battle X and Y adjustments apply to legacy placement.
 
 Echo filters recognized internal Forever records and routes rewards separately. Important squad warnings can still appear. If something seems missing, try `/xecho off` and compare the original chat. The screenshots show an earlier layout.
 
@@ -61,6 +61,12 @@ Earlier victory and reward display
 
 [View the screenshot gallery](../../docs/screenshots/README.md)
 
+## Using the Adventure Ledger
+
+Open `/xecho summary` with chat closed afterward. Left/right or LB/RB switches between Overview, Combat, Progress, Exploration, Rewards and History. Up/down moves through pages. A advances a tab and B backs out. In History, X asks to clear session messages. A confirms and B cancels. The separate `/xecho clear` command clears messages immediately.
+
+For Journal progress, use [Atlas](../../optional/Atlas/README.md) and load Journal. Keep the files named xi-ledger under config/addons when updating.
+
 ## Commands
 
 Enter one command at a time in game chat. Pick one option where you see `|`. Leave out the brackets around optional choices. The numbers are examples.
@@ -68,6 +74,7 @@ Enter one command at a time in game chat. Pick one option where you see `|`. Lea
 ```text
 /xecho settings
 /xecho test
+/xecho summary
 /xecho history
 /xecho clear
 /xecho help

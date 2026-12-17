@@ -21,4 +21,8 @@ If there’s no log, check that Ashita loaded Trace and that you can save files 
 
 To stop it, type `/addon unload xitrace`. If your launcher loads it automatically, disable that entry before your next session.
 
-Logs are in `Ashita/addons/xitrace/XI-Trace.log`; rotation creates `XI-Trace.log.previous` at 8 MiB. Review logs before sharing. Ordinary chat is skipped, but captured names and system/NPC text may still be private. No events are modified. See [full capture notes](README.txt).
+Logs are in `Ashita/addons/xitrace/XI-Trace.log`; rotation creates `XI-Trace.log.previous` at 8 MiB. Review logs before sharing. Ordinary chat is skipped, but captured names and system/NPC text may still be private. No events are modified.
+
+## What the log can tell you
+
+Trace appends a session header and records matching combat, status, inventory, reward, squad, zone and progression messages. It samples already-blocked routine damage once per message mode per minute. The blocked flag describes what Trace saw when its callback ran. It cannot confirm a packet-only notification or the final display. A write error stops logging. Close the add-on and check folder permissions before retrying.

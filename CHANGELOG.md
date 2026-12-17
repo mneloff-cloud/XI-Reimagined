@@ -1,5 +1,9 @@
 # XI: Reimagined update history
 
+## Current documentation and launcher messages
+
+Updated the command lists and controller instructions for tactical orders, the Ledger, Lore and Atlas. Voices now points to the included Q4 launcher. The storage example matches the public 10 GB cap and 10 GB reserve. Existing local settings and gameplay are unchanged. [Current setup](README.md#installation) · [Previous development notes](docs/history/README.md)
+
 ## Controller guide update
 
 Engage 0.2.4 already includes A/Cross field attack. The guides now explain its helper files, interaction checks and optional macros. No code or settings changed.

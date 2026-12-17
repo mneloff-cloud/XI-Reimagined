@@ -37,6 +37,8 @@ I like being able to glance at my party’s direction on the minimap, then open 
 - `/atlas mini` toggles the minimap. Use `/atlas npc off` or `/atlas npc on` for NPCs. Try `/atlas refresh` and `/journal atlas-export` for stale data. Keep local progress snapshots private.
 - `/atlas hide` closes the large map. `/atlas redirect off` leaves slash /map to the original handler. Native menu dispatch may differ. `/atlas off` disables Atlas and `/atlas on` restores it.
 
+Use `/atlas status` to check readiness, input focus and field binding state. After `/atlas off`, type `/atlas on` to restore the minimap and slash redirect. Re-enable the X shortcut separately with `/atlas field on`.
+
 ## Update and rollback
 
 Close the game. If both main Lua files contain **XI ATLAS BRIDGE 0.4** (the integration marker), back up and replace only `addons/boussole/xi_atlas.lua` and `addons/journal/xi_atlas_export.lua` from this patch. Restore those copies to undo. If partly patched or on an older bridge, restore matching originals first. For a fresh patch rollback, copy the backed-up addons tree from `xi-atlas-backups` under Ashita back to its original locations and remove the two new modules. Keep character data and any separate Journal UI patch.
