@@ -4,6 +4,10 @@
 
 I like being able to glance at my party’s direction on the minimap, then open the bigger map to find an objective. Atlas adds player and party direction, nearby NPCs and Journal markers. Grid positions are approximate. Some objectives only have a zone name. This build doesn’t browse every zone.
 
+| Valkurm Dunes map and objectives | Zoomed map near the outpost |
+|---|---|
+| [![Valkurm Dunes map and objectives](../../docs/screenshots/atlas/valkurm-dunes.png)](../../docs/screenshots/atlas/valkurm-dunes.png) | [![Zoomed map near the outpost](../../docs/screenshots/atlas/map-zoom.png)](../../docs/screenshots/atlas/map-zoom.png) |
+
 ## New installation
 
 1. Use Ashita 4.30 and [Aether 0.7.31](../../AETHER-FOREVER-INSTALL.md). Get [Boussole 1.19 by looney](https://github.com/loonsies/boussole/tree/1.19) and [Kxteel’s Journal V0.4.7](https://github.com/Kxteel/ffxi-journal/tree/V0.4.7). Follow their installation guides. Keep upstream data, credits and licenses. Journal Controller V2 is optional.

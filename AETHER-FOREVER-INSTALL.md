@@ -149,23 +149,19 @@ Open these screens in game and check that you can move the cursor, read each pan
 
 | Equipment and inventory | Status and job levels |
 |---|---|
-| [![Themed equipment and inventory interface](docs/screenshots/xirml/01-equipment-and-inventory.png)](docs/screenshots/xirml/01-equipment-and-inventory.png) | [![Themed status and job-level navigation](docs/screenshots/xirml/02-status-menu.png)](docs/screenshots/xirml/02-status-menu.png) |
+| [![Equipment and inventory](docs/screenshots/xirml/01-equipment-and-inventory.png)](docs/screenshots/xirml/01-equipment-and-inventory.png) | [![Status and job levels](docs/screenshots/xirml/02-status-menu.png)](docs/screenshots/xirml/02-status-menu.png) |
 
-| Magic and spell selection | Items and descriptions |
+| Magic and spell selection | Full party dashboard |
 |---|---|
-| [![Themed magic list and spell selection](docs/screenshots/xirml/03-magic-list.png)](docs/screenshots/xirml/03-magic-list.png) | [![Themed inventory and item details](docs/screenshots/xirml/04-inventory.png)](docs/screenshots/xirml/04-inventory.png) |
-
-| Abilities and traits | Main menu with a full party |
-|---|---|
-| [![Themed ability and trait list](docs/screenshots/xirml/05-abilities.png)](docs/screenshots/xirml/05-abilities.png) | [![Adventure dashboard — six-member party, portraits, jobs, resources and buffs](docs/screenshots/aether/01-adventure-party.png)](docs/screenshots/aether/01-adventure-party.png) |
+| [![Magic and spell selection](docs/screenshots/xirml/03-magic-list.png)](docs/screenshots/xirml/03-magic-list.png) | [![Full party dashboard](docs/screenshots/aether/01-adventure-party.png)](docs/screenshots/aether/01-adventure-party.png) |
 
 ## Try the Command Deck
 
 With Forever’s Squads and Gambits available, open the native main menu outside combat. Press Y/Triangle or enter `/aether manage`. Choose **Squad members** and view gear first. Back at the main menu, X/Square calls `/journal` if Journal is loaded. Use A/Cross to confirm and B/Circle to return. Changes to a draft rule require **Save**. Refresh if a reply is missing. Try `/aether deck off` to disable the experimental controller bridge for this session. [All controls](addons/aether/README.md#command-deck-and-gambits). Aether still needs live controller testing.
 
-| Choose a squad member | Open their commands |
+| Squad roster and party members | Member commands and Gambits |
 |---|---|
-| [![Squad roster and selected member](docs/screenshots/aether/03-squad-roster.png)](docs/screenshots/aether/03-squad-roster.png) | [![Squad member commands for equipment, Gambits, settings and jobs](docs/screenshots/aether/04-member-commands.png)](docs/screenshots/aether/04-member-commands.png) |
+| [![Squad roster and party members](docs/screenshots/aether/squad-members.png)](docs/screenshots/aether/squad-members.png) | [![Member commands and Gambits](docs/screenshots/aether/member-commands.png)](docs/screenshots/aether/member-commands.png) |
 
 [Try guided weapon skill setup](addons/aether/README.md#quick-weapon-skill-setup). Unsaved drafts last only for this session.
 

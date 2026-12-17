@@ -37,9 +37,13 @@ With the default settings, here's what happens when you press Attack.
 
 In a crowd, pick the enemy yourself first. If you only want to assist on the party's battle target, an explicit `<bt>` prevents the nearest-enemy fallback. You can also turn that fallback off with `/engage nearest off`.
 
+[![Field shortcuts and party HUD](../../docs/screenshots/combined/field-controls.png)](../../docs/screenshots/combined/field-controls.png)
+
+The field prompt shows Attack on A/Cross. The earlier combat view below shows the selected target.
+
 [![Combat targeting and command menu](../../docs/screenshots/combined/03-combat-target.png)](../../docs/screenshots/combined/03-combat-target.png)
 
-Here’s the selected target and command menu during a fight. Try the macro above to see how Engage picks a target. [View all 24 screenshots](../../docs/screenshots/README.md)
+Here’s the selected target and command menu during a fight. Try the macro above to see how Engage picks a target. [View the screenshot gallery](../../docs/screenshots/README.md)
 
 ## Put other actions on tCrossBar
 

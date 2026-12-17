@@ -1,119 +1,85 @@
-# XI: Reimagined — Gameplay gallery
+# XI: Reimagined in game
 
-I took these screenshots in Forever Offline on December 15, 2026. Some fixes came later, so your menus may look a little different. Select any image to see it at full size.
+[Back to the project](../../README.md) · [Field](#in-the-field) · [Atlas](#atlas) · [Squads](#squad-management) · [Echo](#echo-and-the-adventure-ledger) · [Jump](#experimental-jump) · [Earlier captures](#earlier-captures)
 
-[Aether](#aether) · [Echo](#echo) · [Impact](#impact) · [XIRML](#xirml) · [Combined gameplay](#combined-gameplay)
+These are screenshots from my Forever Offline setup. Select any image to see it at full size.
 
-## Aether
+## In the field
 
-**Adventure dashboard — six-member party, portraits, jobs, resources and buffs**
+| Field shortcuts and party HUD | Exploring Valkurm Dunes |
+|---|---|
+| [![Field shortcuts and party HUD](combined/field-controls.png)](combined/field-controls.png) | [![Exploring Valkurm Dunes](combined/exploration.png)](combined/exploration.png) |
 
-[![Adventure dashboard — six-member party, portraits, jobs, resources and buffs](aether/01-adventure-party.png)](aether/01-adventure-party.png)
+| Tactical commands in the field | Camp placement and puller |
+|---|---|
+| [![Tactical commands in the field](aether/tactical-commands.png)](aether/tactical-commands.png) | [![Camp placement and puller](aether/camp-management.png)](aether/camp-management.png) |
 
-**Solo adventure dashboard**
+## Atlas
 
-[![Solo adventure dashboard](aether/02-solo-adventure.png)](aether/02-solo-adventure.png)
+| Valkurm Dunes map and objectives | Zoomed map near the outpost |
+|---|---|
+| [![Valkurm Dunes map and objectives](atlas/valkurm-dunes.png)](atlas/valkurm-dunes.png) | [![Zoomed map near the outpost](atlas/map-zoom.png)](atlas/map-zoom.png) |
 
-**Squad roster and selected member** — Earlier layout. In 0.7.31 open Squad Management → Squad members.
+## Squad management
 
-[![Squad roster and selected member](aether/03-squad-roster.png)](aether/03-squad-roster.png)
+| Squad roster and party members | Selecting a different squad member |
+|---|---|
+| [![Squad roster and party members](aether/squad-members.png)](aether/squad-members.png) | [![Selecting a different squad member](aether/member-selection.png)](aether/member-selection.png) |
 
-**Squad member commands for equipment, Gambits, settings and jobs**
+| Member commands and Gambits | Saved Gambit rule sets |
+|---|---|
+| [![Member commands and Gambits](aether/member-commands.png)](aether/member-commands.png) | [![Saved Gambit rule sets](aether/gambit-sets.png)](aether/gambit-sets.png) |
 
-[![Squad member commands for equipment, Gambits, settings and jobs](aether/04-member-commands.png)](aether/04-member-commands.png)
+| Squad equipment refresh | Main job and support job |
+|---|---|
+| [![Squad equipment refresh](aether/equipment.png)](aether/equipment.png) | [![Main job and support job](aether/job-selection.png)](aether/job-selection.png) |
 
-**Squad equipment slots**
+| Adventure tools and shortcuts | Monster field guide for Valkurm Dunes |
+|---|---|
+| [![Adventure tools and shortcuts](aether/adventure-tools.png)](aether/adventure-tools.png) | [![Monster field guide for Valkurm Dunes](aether/monster-guide.png)](aether/monster-guide.png) |
 
-[![Squad equipment slots](aether/05-squad-equipment.png)](aether/05-squad-equipment.png)
+## Echo and the Adventure Ledger
 
-**Choose equipment for a squad member**
+| Squad notice and party dialogue | Field notifications and party chat |
+|---|---|
+| [![Squad notice and party dialogue](echo/squad-dialogue.png)](echo/squad-dialogue.png) | [![Field notifications and party chat](echo/field-notifications.png)](echo/field-notifications.png) |
 
-[![Choose equipment for a squad member](aether/06-equipment-selection.png)](aether/06-equipment-selection.png)
+| Party chat beside the minimap | Spellcasting notice in the field |
+|---|---|
+| [![Party chat beside the minimap](echo/party-chat.png)](echo/party-chat.png) | [![Spellcasting notice in the field](echo/casting.png)](echo/casting.png) |
 
-**Saved Gambit rule sets and assignments**
+| Adventure Ledger rewards | Adventure Ledger locations |
+|---|---|
+| [![Adventure Ledger rewards](echo/ledger-rewards.png)](echo/ledger-rewards.png) | [![Adventure Ledger locations](echo/ledger-locations.png)](echo/ledger-locations.png) |
 
-[![Saved Gambit rule sets and assignments](aether/07-gambit-presets.png)](aether/07-gambit-presets.png)
+## Experimental Jump
 
-**Edit or assign a saved Gambit set**
+[Jump](../../optional/Jump/README.md) is for local Forever Offline only. Native collision code can crash the game.
 
-[![Edit or assign a saved Gambit set](aether/08-gambit-set-actions.png)](aether/08-gambit-set-actions.png)
+| Jumping on the beach | Jumping beside the cliff |
+|---|---|
+| [![Jumping on the beach](jump/beach.png)](jump/beach.png) | [![Jumping beside the cliff](jump/cliff.png)](jump/cliff.png) |
 
-**Healing and revival Gambit rules**
+| Crossing the rocks | Jumping on the hillside |
+|---|---|
+| [![Crossing the rocks](jump/rocks.png)](jump/rocks.png) | [![Jumping on the hillside](jump/grass.png)](jump/grass.png) |
 
-[![Healing and revival Gambit rules](aether/09-gambit-healing-rules.png)](aether/09-gambit-healing-rules.png)
+## Earlier captures
 
-**Status-removal Gambit rules**
+I kept these for the party dashboard, combat effects, rewards and XIRML menus. Some details have changed since I took them.
 
-[![Status-removal Gambit rules](aether/10-gambit-status-rules.png)](aether/10-gambit-status-rules.png)
+| Full party dashboard | Combat target and commands |
+|---|---|
+| [![Full party dashboard](aether/01-adventure-party.png)](aether/01-adventure-party.png) | [![Combat target and commands](combined/03-combat-target.png)](combined/03-combat-target.png) |
 
+| Regular hit and victory | Critical damage |
+|---|---|
+| [![Regular hit and victory](impact/01-hit-and-victory.png)](impact/01-hit-and-victory.png) | [![Critical damage](impact/02-critical-hit.png)](impact/02-critical-hit.png) |
 
-## Echo
+| Victory and rewards | Status and job levels |
+|---|---|
+| [![Victory and rewards](echo/02-victory-and-rewards.png)](echo/02-victory-and-rewards.png) | [![Status and job levels](xirml/02-status-menu.png)](xirml/02-status-menu.png) |
 
-**Party dialogue overlay during combat**
-
-[![Party dialogue overlay during combat](echo/01-party-conversation.png)](echo/01-party-conversation.png)
-
-**Victory and adventure rewards with party chatter**
-
-[![Victory and adventure rewards with party chatter](echo/02-victory-and-rewards.png)](echo/02-victory-and-rewards.png)
-
-**Adventure reward summary and victory banner**
-
-[![Adventure reward summary and victory banner](echo/03-loot-summary.png)](echo/03-loot-summary.png)
-
-
-## Impact
-
-**Floating damage and victory feedback**
-
-[![Floating damage and victory feedback](impact/01-hit-and-victory.png)](impact/01-hit-and-victory.png)
-
-**Gold critical-hit feedback**
-
-[![Gold critical-hit feedback](impact/02-critical-hit.png)](impact/02-critical-hit.png)
-
-**Critical damage alongside Echo victory and rewards**
-
-[![Critical damage alongside Echo victory and rewards](impact/03-critical-and-victory.png)](impact/03-critical-and-victory.png)
-
-
-## XIRML
-
-**Themed equipment and inventory interface**
-
-[![Themed equipment and inventory interface](xirml/01-equipment-and-inventory.png)](xirml/01-equipment-and-inventory.png)
-
-**Themed status and job-level navigation**
-
-[![Themed status and job-level navigation](xirml/02-status-menu.png)](xirml/02-status-menu.png)
-
-**Themed magic list and spell selection**
-
-[![Themed magic list and spell selection](xirml/03-magic-list.png)](xirml/03-magic-list.png)
-
-**Themed inventory and item details**
-
-[![Themed inventory and item details](xirml/04-inventory.png)](xirml/04-inventory.png)
-
-**Themed ability and trait list**
-
-[![Themed ability and trait list](xirml/05-abilities.png)](xirml/05-abilities.png)
-
-
-## Combined gameplay
-
-**Full party HUD, Echo dialogue and in-game spell effects**
-
-[![Full party HUD, Echo dialogue and in-game spell effects](combined/01-party-in-battle.png)](combined/01-party-in-battle.png)
-
-**Party spell effects with victory and reward notices**
-
-[![Party spell effects with victory and reward notices](combined/02-battle-victory.png)](combined/02-battle-victory.png)
-
-**Combat targeting and command menu**
-
-[![Combat targeting and command menu](combined/03-combat-target.png)](combined/03-combat-target.png)
-
-The last image shows the selected target and command menu. A still image can’t show how Engage selected the target.
-
-[Back to XI: Reimagined](../../README.md)
+| Equipment and inventory | Magic and spell selection |
+|---|---|
+| [![Equipment and inventory](xirml/01-equipment-and-inventory.png)](xirml/01-equipment-and-inventory.png) | [![Magic and spell selection](xirml/03-magic-list.png)](xirml/03-magic-list.png) |

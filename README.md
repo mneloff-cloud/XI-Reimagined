@@ -2,11 +2,9 @@
 
 *Preserve the world. Reimagine the experience.*
 
-[![Adventure dashboard — six-member party, portraits, jobs, resources and buffs](docs/screenshots/aether/01-adventure-party.png)](docs/screenshots/aether/01-adventure-party.png)
+[![Tactical commands in the field](docs/screenshots/aether/tactical-commands.png)](docs/screenshots/aether/tactical-commands.png)
 
-I can check all six party members, their jobs and their buffs from the main menu. [View all 24 screenshots](docs/screenshots/README.md)
-
-*These captures are from my own Forever setup. Some screens have changed since I recorded them.*
+I can set up camp and give squad orders right from the beach in Valkurm Dunes. [See the full gameplay gallery](docs/screenshots/README.md)
 
 I love Final Fantasy XI. I want to keep Vana'diel, its story, and the way combat works. What I want to change is how it feels to play from the couch.
 
@@ -175,9 +173,19 @@ After the fight, I want to see what I earned without digging through damage mess
 
 I keep notices to the side with `/xecho placement side`. To switch back, I use `/xecho placement legacy`. Echo filters recognized internal squad records while keeping player notices visible.
 
-| Echo · Party conversation | Echo · Victory and rewards |
+| Squad notice and party dialogue | Adventure Ledger rewards |
 |---|---|
-| [![Party dialogue overlay during combat](docs/screenshots/echo/01-party-conversation.png)](docs/screenshots/echo/01-party-conversation.png) | [![Victory and adventure rewards with party chatter](docs/screenshots/echo/02-victory-and-rewards.png)](docs/screenshots/echo/02-victory-and-rewards.png) |
+| [![Squad notice and party dialogue](docs/screenshots/echo/squad-dialogue.png)](docs/screenshots/echo/squad-dialogue.png) | [![Adventure Ledger rewards](docs/screenshots/echo/ledger-rewards.png)](docs/screenshots/echo/ledger-rewards.png) |
+
+### Finding my way with Atlas
+
+I use [Atlas](optional/Atlas/README.md) to check my heading on the minimap, then open the full map to see where a Journal objective takes me.
+
+| Exploring Valkurm Dunes | Valkurm Dunes map and objectives |
+|---|---|
+| [![Exploring Valkurm Dunes](docs/screenshots/combined/exploration.png)](docs/screenshots/combined/exploration.png) | [![Valkurm Dunes map and objectives](docs/screenshots/atlas/valkurm-dunes.png)](docs/screenshots/atlas/valkurm-dunes.png) |
+
+[See experimental Jump in the field](docs/screenshots/README.md#experimental-jump). Local Forever Offline only.
 
 ### Following the story
 
@@ -193,19 +201,25 @@ If I get an item but never see the notification, I use [Trace](addons/xitrace/RE
 
 I wanted opening the menu to feel like pulling up a party screen in a single-player Final Fantasy. With [Aether 0.7.31](addons/aether/README.md), I can see faces, HP, MP, TP and available EXP from the couch while still using the game's menu controls. In combat there's a compact party HUD and a target display. `/aether exp` refreshes available squad information and `/aether gambits` opens the existing editor.
 
-| Aether · Solo menu | Party display in combat |
+| Adventure tools and shortcuts | Monster field guide for Valkurm Dunes |
 |---|---|
-| [![Solo adventure dashboard](docs/screenshots/aether/02-solo-adventure.png)](docs/screenshots/aether/02-solo-adventure.png) | [![Full party HUD, Echo dialogue and in-game spell effects](docs/screenshots/combined/01-party-in-battle.png)](docs/screenshots/combined/01-party-in-battle.png) |
+| [![Adventure tools and shortcuts](docs/screenshots/aether/adventure-tools.png)](docs/screenshots/aether/adventure-tools.png) | [![Monster field guide for Valkurm Dunes](docs/screenshots/aether/monster-guide.png)](docs/screenshots/aether/monster-guide.png) |
 
 **Y/Triangle** opens Squad Management. Choose **Squad members** for one character, **Squad commands** for Call All, Dismiss All and group orders, or **Party presets** to save or recall a lineup. Rename presets in the original editor. **X/Square** opens Journal if loaded.
 
 I use [Camp and Party roles](addons/aether/README.md#camp-and-party-roles) to check my squad’s setup. I can open the main menu out of combat and press **Y/Triangle** or type `/aether manage` to check a squad member’s gear or edit a saved Gambit rule. The setup guide walks me through choosing a weapon skill and TP thresholds. [Review and save the rules](addons/aether/README.md#quick-weapon-skill-setup) before reloading the add-on. [Command Deck controls](addons/aether/README.md#command-deck-and-gambits) rely on Forever’s existing Squads and Gambits features.
 
-| Squad roster | Saved Gambit sets |
+| Squad roster and party members | Saved Gambit rule sets |
 |---|---|
-| [![Squad roster and selected member](docs/screenshots/aether/03-squad-roster.png)](docs/screenshots/aether/03-squad-roster.png) | [![Saved Gambit rule sets and assignments](docs/screenshots/aether/07-gambit-presets.png)](docs/screenshots/aether/07-gambit-presets.png) |
+| [![Squad roster and party members](docs/screenshots/aether/squad-members.png)](docs/screenshots/aether/squad-members.png) | [![Saved Gambit rule sets](docs/screenshots/aether/gambit-sets.png)](docs/screenshots/aether/gambit-sets.png) |
+
+| Member commands and Gambits | Camp placement and puller |
+|---|---|
+| [![Member commands and Gambits](docs/screenshots/aether/member-commands.png)](docs/screenshots/aether/member-commands.png) | [![Camp placement and puller](docs/screenshots/aether/camp-management.png)](docs/screenshots/aether/camp-management.png) |
 
 ### Browsing the XIRML menus
+
+These menu and combat examples come from an earlier build.
 
 | Equipment and inventory | Magic and spell selection |
 |---|---|

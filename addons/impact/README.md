@@ -33,11 +33,9 @@ Combat should feel satisfying without filling the screen with a damage meter. Pe
 |---|---|
 | [![Floating damage and victory feedback](../../docs/screenshots/impact/01-hit-and-victory.png)](../../docs/screenshots/impact/01-hit-and-victory.png) | [![Gold critical-hit feedback](../../docs/screenshots/impact/02-critical-hit.png)](../../docs/screenshots/impact/02-critical-hit.png) |
 
-When a critical hit ends a fight, I can still see the damage above Echo’s victory and reward messages.
+These two captures show the earlier combat display.
 
-[![Critical damage alongside Echo victory and rewards](../../docs/screenshots/impact/03-critical-and-victory.png)](../../docs/screenshots/impact/03-critical-and-victory.png)
-
-[View all 24 screenshots](../../docs/screenshots/README.md)
+[View the screenshot gallery](../../docs/screenshots/README.md)
 
 ## Commands
 

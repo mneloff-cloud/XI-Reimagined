@@ -35,19 +35,27 @@ In 0.3.46 I left space for the character, target and lower-right party HUD. When
 
 Echo filters recognized internal Forever records and routes rewards separately. Important squad warnings can still appear. If something seems missing, try `/xecho off` and compare the original chat. The screenshots show an earlier layout.
 
-| Party chat during combat | Victory and party chatter |
+| Squad notice and party dialogue | Field notifications and party chat |
 |---|---|
-| [![Party dialogue overlay during combat](../../docs/screenshots/echo/01-party-conversation.png)](../../docs/screenshots/echo/01-party-conversation.png) | [![Victory and adventure rewards with party chatter](../../docs/screenshots/echo/02-victory-and-rewards.png)](../../docs/screenshots/echo/02-victory-and-rewards.png) |
+| [![Squad notice and party dialogue](../../docs/screenshots/echo/squad-dialogue.png)](../../docs/screenshots/echo/squad-dialogue.png) | [![Field notifications and party chat](../../docs/screenshots/echo/field-notifications.png)](../../docs/screenshots/echo/field-notifications.png) |
+
+| Party chat beside the minimap | Spellcasting notice in the field |
+|---|---|
+| [![Party chat beside the minimap](../../docs/screenshots/echo/party-chat.png)](../../docs/screenshots/echo/party-chat.png) | [![Spellcasting notice in the field](../../docs/screenshots/echo/casting.png)](../../docs/screenshots/echo/casting.png) |
 
 ### After the fight
 
 I can see the reward summary below the victory banner while the action finishes.
 
-| Loot summary | Rewards during spell effects |
+| Adventure Ledger rewards | Adventure Ledger locations |
 |---|---|
-| [![Adventure reward summary and victory banner](../../docs/screenshots/echo/03-loot-summary.png)](../../docs/screenshots/echo/03-loot-summary.png) | [![Party spell effects with victory and reward notices](../../docs/screenshots/combined/02-battle-victory.png)](../../docs/screenshots/combined/02-battle-victory.png) |
+| [![Adventure Ledger rewards](../../docs/screenshots/echo/ledger-rewards.png)](../../docs/screenshots/echo/ledger-rewards.png) | [![Adventure Ledger locations](../../docs/screenshots/echo/ledger-locations.png)](../../docs/screenshots/echo/ledger-locations.png) |
 
-[View all 24 screenshots](../../docs/screenshots/README.md)
+Earlier victory and reward display
+
+[![Victory and rewards](../../docs/screenshots/echo/02-victory-and-rewards.png)](../../docs/screenshots/echo/02-victory-and-rewards.png)
+
+[View the screenshot gallery](../../docs/screenshots/README.md)
 
 ## Commands
 

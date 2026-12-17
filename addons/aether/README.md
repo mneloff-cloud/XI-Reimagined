@@ -32,11 +32,15 @@ I wanted the main menu to feel like a real single-player Final Fantasy party scr
 
 ### Checking your party
 
-| Full party | Solo |
+| Tactical commands in the field | Camp placement and puller |
 |---|---|
-| [![Adventure dashboard — six-member party, portraits, jobs, resources and buffs](../../docs/screenshots/aether/01-adventure-party.png)](../../docs/screenshots/aether/01-adventure-party.png) | [![Solo adventure dashboard](../../docs/screenshots/aether/02-solo-adventure.png)](../../docs/screenshots/aether/02-solo-adventure.png) |
+| [![Tactical commands in the field](../../docs/screenshots/aether/tactical-commands.png)](../../docs/screenshots/aether/tactical-commands.png) | [![Camp placement and puller](../../docs/screenshots/aether/camp-management.png)](../../docs/screenshots/aether/camp-management.png) |
 
-[View all 24 screenshots](../../docs/screenshots/README.md)
+| Adventure tools and shortcuts | Monster field guide for Valkurm Dunes |
+|---|---|
+| [![Adventure tools and shortcuts](../../docs/screenshots/aether/adventure-tools.png)](../../docs/screenshots/aether/adventure-tools.png) | [![Monster field guide for Valkurm Dunes](../../docs/screenshots/aether/monster-guide.png)](../../docs/screenshots/aether/monster-guide.png) |
+
+[View the screenshot gallery](../../docs/screenshots/README.md)
 
 ## Command Deck and Gambits
 
@@ -44,7 +48,7 @@ The Deck uses Forever’s existing Squads and Gambits commands. It needs those f
 
 ### Camp and party roles
 
-Open the native main menu outside combat. Press **Y/Triangle** or enter `/aether manage` to open **Squad Management**. I’d start by checking the roster. The current party selection is highlighted in the panel. The older screenshots below may show a separate pointer.
+Open the native main menu outside combat. Press **Y/Triangle** or enter `/aether manage` to open **Squad Management**. I’d start by checking the roster. The current party selection is highlighted in the panel.
 
 - **Squad members** opens a character’s gear, jobs, Gambits, weapon skills and settings.
 - **Squad commands** includes Call All, Dismiss All, combat orders and behavior. Check the confirmation carefully. Party capacity can limit calls.
@@ -60,31 +64,27 @@ Open the native main menu out of combat. I use Start. Press **Y/Triangle** or en
 
 Use Up/Down to move through the five visible rows and wrap around. Left/Right jump pages. Use A/Cross to confirm and B/Circle to go back. Controller mappings can differ. Try `/aether deck swap` if DirectInput confirm and cancel are reversed.
 
-| Select a member | Choose a command |
+| Squad roster and party members | Member commands and Gambits |
 |---|---|
-| [![Squad roster and selected member](../../docs/screenshots/aether/03-squad-roster.png)](../../docs/screenshots/aether/03-squad-roster.png) | [![Squad member commands for equipment, Gambits, settings and jobs](../../docs/screenshots/aether/04-member-commands.png)](../../docs/screenshots/aether/04-member-commands.png) |
+| [![Squad roster and party members](../../docs/screenshots/aether/squad-members.png)](../../docs/screenshots/aether/squad-members.png) | [![Member commands and Gambits](../../docs/screenshots/aether/member-commands.png)](../../docs/screenshots/aether/member-commands.png) |
 
 ### Check their equipment
 
 Choose Equipment, select a slot and review the available items. You can also manage supported jobs and character or combat settings from the member menu.
 
-| Equipment slots | Available items |
+| Squad equipment refresh | Main job and support job |
 |---|---|
-| [![Squad equipment slots](../../docs/screenshots/aether/05-squad-equipment.png)](../../docs/screenshots/aether/05-squad-equipment.png) | [![Choose equipment for a squad member](../../docs/screenshots/aether/06-equipment-selection.png)](../../docs/screenshots/aether/06-equipment-selection.png) |
+| [![Squad equipment refresh](../../docs/screenshots/aether/equipment.png)](../../docs/screenshots/aether/equipment.png) | [![Main job and support job](../../docs/screenshots/aether/job-selection.png)](../../docs/screenshots/aether/job-selection.png) |
 
 ### Work with saved Gambits
 
 Choose Gambits, pick a saved set and decide whether to edit it or assign it to a member.
 
-| Saved sets and assignments | Actions for the selected set |
-|---|---|
-| [![Saved Gambit rule sets and assignments](../../docs/screenshots/aether/07-gambit-presets.png)](../../docs/screenshots/aether/07-gambit-presets.png) | [![Edit or assign a saved Gambit set](../../docs/screenshots/aether/08-gambit-set-actions.png)](../../docs/screenshots/aether/08-gambit-set-actions.png) |
+[![Saved Gambit rule sets](../../docs/screenshots/aether/gambit-sets.png)](../../docs/screenshots/aether/gambit-sets.png)
 
 Edit, duplicate or reorder a rule. Review the conditions, then choose **Save**. Refresh before retrying if the server doesn’t reply. For advanced rule creation, open the original editor with `/aether gambits`.
 
-| Healing and revival rules | Status removal rules |
-|---|---|
-| [![Healing and revival Gambit rules](../../docs/screenshots/aether/09-gambit-healing-rules.png)](../../docs/screenshots/aether/09-gambit-healing-rules.png) | [![Status-removal Gambit rules](../../docs/screenshots/aether/10-gambit-status-rules.png)](../../docs/screenshots/aether/10-gambit-status-rules.png) |
+
 
 ### Quick weapon skill setup
 

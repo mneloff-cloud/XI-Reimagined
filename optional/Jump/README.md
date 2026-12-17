@@ -4,6 +4,14 @@
 
 **Local Forever Offline only. Never use on retail or in co-op.** This uses native collision and character height routines. It can crash the game. Leave it unloaded if unsure and keep it out of automatic startup.
 
+| Jumping on the beach | Jumping on the hillside |
+|---|---|
+| [![Jumping on the beach](../../docs/screenshots/jump/beach.png)](../../docs/screenshots/jump/beach.png) | [![Jumping on the hillside](../../docs/screenshots/jump/grass.png)](../../docs/screenshots/jump/grass.png) |
+
+| Jumping beside the cliff | Crossing the rocks |
+|---|---|
+| [![Jumping beside the cliff](../../docs/screenshots/jump/cliff.png)](../../docs/screenshots/jump/cliff.png) | [![Crossing the rocks](../../docs/screenshots/jump/rocks.png)](../../docs/screenshots/jump/rocks.png) |
+
 ## New installation
 
 1. Install [Aether 0.7.31](../../AETHER-FOREVER-INSTALL.md) first. Check for xi_focus.lua and field_shortcuts.lua. Do not run XI:HQ alongside this adapter.
