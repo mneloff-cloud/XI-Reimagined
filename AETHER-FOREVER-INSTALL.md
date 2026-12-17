@@ -1,12 +1,16 @@
-# Aether 0.7.31 on Forever Offline
+# Aether 0.7.41 on Forever Offline
 
-[Get Aether 0.7.31](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.31.zip) · [Commands and controller guide](addons/aether/README.md) · [Rollback](#rollback)
+[Get Aether 0.7.41](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.41.zip) · [Commands and controller guide](addons/aether/README.md) · [Rollback](#rollback)
 
 - **First installation or missing menus** — [Start with step 1](#1-find-ashita-and-back-it-up). Use the latest ZIP only. Aether includes the XIRML theme and templates. You supply the compatible plugin.
 - **Working Aether installation** — Use the file list below. Earlier build names are versions of Aether. No patch chain is required.
 - **Already updated** — [Start the game](#each-time-you-play). Echo is [installed separately](https://github.com/mneloff-cloud/XI-Reimagined/tree/main/addons/echo).
 
 ## Update a working installation
+
+**From 0.7.31 with working menus** save drafts, close the game and back up `Ashita/addons/aether`. Copy just `aether.lua` and `controller_bridge.lua` from the new aether folder into that folder. Keep your portraits, settings, theme and XIRML files. [Start the game](#each-time-you-play). For quest navigation follow the [separate Journal guide](optional/Atlas/README.md).
+
+**Older or incomplete installations**
 
 If Aether and the modern xi-aether menus work, leave XIRML installed. You can skip Python, the installer, contract patching and portrait conversion for this update.
 
@@ -103,7 +107,7 @@ py -3 INSTALL-AETHER.py --ashita "%ASHITA%" --apply
 
 Save the **Backup** folder path printed in the window. Wait for **Installed**. If installation stops after printing the backup path, keep the game closed and see [rollback](#rollback).
 
-This installs all six Aether Lua files, including the controller bridge and shared helpers, eight templates, the xi-aether theme and the portrait tools. It updates your local contract and merges XIRML settings. It never writes to the DAT. **Echo is optional and installed separately.** [Update Echo separately](https://github.com/mneloff-cloud/XI-Reimagined/tree/main/addons/echo) for 0.3.46. The Aether installer leaves your Echo folder alone.
+This installs all six Aether Lua files, including the controller bridge and shared helpers, eight templates, the xi-aether theme and the portrait tools. It updates your local contract and merges XIRML settings. It never writes to the DAT. **Echo is optional and installed separately.** [Update Echo separately](https://github.com/mneloff-cloud/XI-Reimagined/tree/main/addons/echo) for 0.3.47. The Aether installer leaves your Echo folder alone.
 
 ## 5. Prepare portraits once
 

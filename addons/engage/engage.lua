@@ -33,7 +33,19 @@ local function target()
 end
 local function id(e) return e and tonumber(e.ServerId) or 0; end
 local function distance(e) return math.sqrt(math.max(0,tonumber(e.Distance) or math.huge)); end
-local function mob(e) return e~=nil and id(e)>0 and bit.band(tonumber(e.SpawnFlags) or 0,0x10)~=0 and (tonumber(e.HPPercent) or 0)>0 and tonumber(e.Status)~=2 and tonumber(e.Status)~=3; end
+local function friendly_ids()
+    local ids={}; local p=player(); if p then ids[id(p)]=true end
+    local party=mm():GetParty();
+    for i=0,17 do local sid=tonumber(party:GetMemberServerId(i)) or 0; if sid>0 then ids[sid]=true end end
+    return ids;
+end
+local function mob(e, friends)
+    if not e or id(e)<=0 then return false end
+    local flags=tonumber(e.SpawnFlags) or 0;
+    if bit.band(flags,0x10)==0 or bit.band(flags,0x0D)~=0 then return false end
+    if (friends or friendly_ids())[id(e)] then return false end
+    return (tonumber(e.HPPercent) or 0)>0 and tonumber(e.Status)~=2 and tonumber(e.Status)~=3;
+end
 local function party_claim(e)
     local claim=bit.band(tonumber(e.ClaimStatus) or 0,0xFFFF);
     if claim==0 then return true; end
@@ -44,16 +56,16 @@ local function party_claim(e)
     end
     return false;
 end
-local function eligible(e)
-    if not mob(e) or distance(e)>cfg.range or not party_claim(e) then return false; end
+local function eligible(e, friends)
+    if not mob(e, friends) or distance(e)>cfg.range or not party_claim(e) then return false; end
     local actor=tonumber(e.ActorPointer); if actor==0 then return false; end
     return true;
 end
 local function nearest_enemy()
-    local best,bd=nil,math.huge;
+    local best,bd=nil,math.huge; local friends=friendly_ids();
     for i=1,0x8FE do
         local e=GetEntity(i);
-        if eligible(e) then local d=distance(e); if d<bd then best,bd=e,d; end end
+        if eligible(e,friends) then local d=distance(e); if d<bd then best,bd=e,d; end end
     end
     return best;
 end
@@ -272,7 +284,7 @@ local function nativeClear()
 end
 local function nearInteraction()
  local party=mm():GetParty(); local ids={}; for i=0,17 do local sid=tonumber(party:GetMemberServerId(i)) or 0; if sid>0 then ids[sid]=true end end
- for i=1,0x8FE do local n=GetEntity(i); if n and id(n)>0 and not ids[id(n)] and not mob(n) and type(n.Name)=='string' and n.Name~='' and tonumber(n.ActorPointer)~=0 and distance(n)<=6 then return true end end
+ for i=1,0x8FE do local n=GetEntity(i); if n and id(n)>0 and not ids[id(n)] and not mob(n,ids) and type(n.Name)=='string' and n.Name~='' and tonumber(n.ActorPointer)~=0 and distance(n)<=6 then return true end end
  return false
 end
 local function fieldContext(clear)
@@ -285,8 +297,9 @@ local function fieldContext(clear)
 end
 local function canAttack(clear)
  if not fieldContext(clear) or pending or status()~=0 then return false end
- local cur=target(); if cur then return eligible(cur),cur end
- if not cfg.nearest or nearInteraction() then return false end
+ local cur=target(); if cur and eligible(cur) then return true,cur end
+ if cur and not friendly_ids()[id(cur)] and not mob(cur) then return false end
+ if not cfg.nearest or (not cur and nearInteraction()) then return false end
  local n=nearest_enemy(); return n~=nil,n
 end
 ashita.events.register('xinput_button','engage_field_a',function(e)
@@ -296,21 +309,21 @@ ashita.events.register('xinput_button','engage_field_a',function(e)
  if e.blocked then return end
  local ok,ready,n=pcall(canAttack,true); if not ok or not ready then return end
  captured=true; e.blocked=true
- local p=parse('/attack <t>'); if p then choose(p) end
+ local p=parse('/attack <t>'); if p and n and eligible(n) then local cur=target(); if cur and id(cur)==id(n) then begin(p,cur) else request_target(p,n,'nearest') end end
 end)
 local img,shortcuts; pcall(function() img=require('imgui'); shortcuts=assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/field_shortcuts.lua'))() end)
 local function drawAttackHint()
- if not img or not shortcuts or cfg.attackhint==false or not shortcuts.visible(focus,'engage') then return end
+ if not img or not shortcuts or cfg.attackhint==false or not fieldContext(false) then return end
  -- Keep the key visible between targets. Native A remains untouched unless canAttack passes.
- local fighting=status()==1; local cur=target(); local interact=cur and not mob(cur)
+ local fighting=status()==1; local cur=target(); local interact=cur and not mob(cur) and not friendly_ids()[id(cur)]
  local label=interact and 'Interact' or (pending and 'Engaging...' or 'Attack')
- shortcuts.draw(img,bit,'attack',1,'A / Cross',label,not fieldContext(false) or fighting or pending~=nil or interact or (cur~=nil and not eligible(cur)))
+ shortcuts.draw(img,bit,'attack',1,'A / Cross',label,fighting or pending~=nil or interact)
 end
 ashita.events.register('d3d_present','engage_attack_hint',function() pcall(drawAttackHint) end)
 local function migrate()
     if cfg.fieldattack==nil then cfg.fieldattack=true; settings.save() end; if cfg.attackhint==nil then cfg.attackhint=true; settings.save() end
 end
-ashita.events.register('load','engage_load',function() migrate(); say('Loaded v0.2.4. /engage scan for diagnostics.'); end);
+ashita.events.register('load','engage_load',function() migrate(); say('Loaded v0.2.4 Targeting. /engage scan for diagnostics.'); end);
 if settings.register then settings.register('settings','engage_settings',function(s) if s then cfg=s; cancel('Character settings changed'); migrate(); end end); end
 ashita.events.register('command','engage_command',function(e)
     local ok,err=pcall(handle,e); if not ok then cancel('Error'); say(tostring(err)); end

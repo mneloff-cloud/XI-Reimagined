@@ -188,6 +188,8 @@ def main():
     ap=argparse.ArgumentParser();ap.add_argument('--ashita',required=True);ap.add_argument('--check',action='store_true');a=ap.parse_args()
     root=pathlib.Path(a.ashita)/'addons'/'journal'; path=root/'ui.lua'
     if not (root/'journal.lua').is_file() or not path.is_file(): raise ValueError('Journal not found: '+str(root))
+    if not __import__('re').search(r"""(?m)^addon[.]version\s*=\s*['"]0[.]3[.]7['"]""",(path.parent/'journal.lua').read_text(encoding='utf-8-sig')):
+        raise ValueError('Legacy Controller V2 requires legacy source reporting 0.3.7. For 0.4.5 use the new integration.')
     original=path.read_bytes();src=original.decode('utf-8-sig').replace('\r\n','\n'); new=patch(src)
     if new==src: print('Journal controller patch already installed. No changes.'); return
     if a.check: print('Source layout recognized; no files changed.'); return

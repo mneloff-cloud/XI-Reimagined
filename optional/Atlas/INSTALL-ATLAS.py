@@ -1,50 +1,126 @@
 from pathlib import Path
 import sys, re, shutil, datetime
-ROOT=Path(sys.argv[1]) if len(sys.argv)>1 else Path(input('Ashita folder: ').strip().strip(chr(34)))
+import argparse, hashlib, json
+def digest(data): return hashlib.sha256(data).hexdigest()
+def fingerprint(s): return digest(s.encode())
 HERE=Path(__file__).resolve().parent
 MARK='XI ATLAS BRIDGE 0.4'
 def once(s,old,new,label):
     if s.count(old)!=1: raise ValueError('Unrecognized '+label+'; no files changed')
     return s.replace(old,new,1)
 def get(p): return p.read_text(encoding='utf-8-sig')
-def build(root):
-    a=root/'addons'; b=a/'boussole'/'boussole.lua'; j=a/'journal'/'journal.lua'; ae=a/'aether'/'aether.lua'; br=a/'aether'/'controller_bridge.lua'
-    for p in (a/'aether'/'xi_focus.lua',b,j,a/'boussole'/'src'/'map.lua',a/'boussole'/'src'/'ui.lua',a/'journal'/'data'/'npc_positions.lua'):
-        if not p.is_file(): raise ValueError('Missing '+str(p))
-    bs,js=map(get,(b,j))
-    if any('XI ATLAS BRIDGE' in s for s in (bs,js)): raise ValueError('Atlas already installed or partially installed; restore backup before retrying')
-    if not re.search(r'addon.version\s*=\s*[\'\"]1\.19[\'\"]',bs): raise ValueError('This build requires Boussole 1.19 (Ashita 4.30)')
-    if not all(s in get(a/'boussole'/'src'/'map.lua') for s in ('function map.world_to_map_coords','function map.get_floor_id','function map.get_player_zone')): raise ValueError('Map engine API not recognized')
-    if not all(s in get(a/'journal'/'logic.lua') for s in ('function M.GetActiveNow','function M.GetQuestIconKind','function M.GetPins','function M.GetCompassZoneName')): raise ValueError('Journal data API not recognized')
+
+OLD={'boussole/xi_atlas.lua': 'a9e79a11a3ec7c2a39891803f50e8fcce06691ea7faf8a94099f1fdf1dfc4a46', 'journal/xi_atlas_export.lua': '968df8a701c8733065147f3ce7396ad168315adab5c8ee4a0550611ead70686f'}
+STOCK='0c8fa922ddafafdfa03bf9cd8f1546f353ff89b7b5de80fd58e737ea88401010'
+HOOKED='9ccfe703dd36a9d10823b2935e171f30249fd7a9054f8ed9ea4115967c17d240'
+
+def hook(bs):
     bs=once(bs,"local minimap = require('src.minimap')", "local minimap = require('src.minimap')\n-- "+MARK+"\nlocal atlas = require('xi_atlas')",'Boussole imports')
     bs=once(bs,'    ui.update()\n\n    if not boussole.zoning then\n        minimap.update()\n    end','    ui.update()\n    if not atlas.update() and not boussole.zoning then minimap.update() end','Boussole render hook')
     bs=once(bs,'    local args = cmd.command:args()','    if atlas.command(cmd) then return end\n    local args = cmd.command:args()','Boussole command hook')
-    js=once(js,"local logic = require('logic')", "local logic = require('logic')\n-- "+MARK+"\nlocal atlas_export = require('xi_atlas_export')\nlocal atlas_last = 0\nlocal atlas_error = false\nlocal function atlas_refresh()\n    local ok,err=pcall(atlas_export.export,logic)\n    if not ok and not atlas_error then atlas_error=true; print('[Atlas] Journal export: '..tostring(err)) end\nend",'Journal imports')
-    js=once(js,"ashita.events.register('command', 'journal_command', function(e)\n", "ashita.events.register('command', 'journal_command', function(e)\n    local args=e.command:args()\n    if (args[1] or ''):lower()=='/journal' and (args[2] or ''):lower()=='atlas-export' then e.blocked=true; atlas_last=os.time(); atlas_refresh(); return end\n    if (args[1] or ''):lower()=='/journal' and (args[2] or ''):lower()=='atlas-open' then e.blocked=true; local ok,opened=pcall(atlas_export.open,logic,args[3],args[4],args[5]); if not ok or not opened then logic.SetJournalMini(false); logic.SetJournalVisible(true) end; return end\n",'Journal command hook')
-    js=once(js,'    ui.Draw()\n', '    ui.Draw()\n    if GetPlayerEntity() and os.time()-atlas_last>=15 then atlas_last=os.time(); atlas_refresh() end\n','Journal draw hook')
-    return {b:bs,j:js,a/'boussole'/'xi_atlas.lua':get(HERE/'addons/boussole/xi_atlas.lua'),a/'journal'/'xi_atlas_export.lua':get(HERE/'addons/journal/xi_atlas_export.lua')}
+    if fingerprint(bs)!=HOOKED: raise ValueError("Unexpected Boussole output")
+    return bs
 
-def install(root):
-    changes=build(root)
-    backup=root/'xi-atlas-backups'/datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f')
-    # Validate all transformations before writing; never overwrite an existing unrelated module.
-    for p in changes:
-        if p.name in ('xi_atlas.lua','xi_atlas_export.lua') and p.exists(): raise ValueError('Existing Atlas module: '+str(p))
-    for p in changes:
+def build(root, journal):
+    a=root/'addons'
+    changes={}
+    if "addon.version='0.7.41'" not in get(a/'aether/aether.lua'):
+        raise ValueError('Install Aether 0.7.41 first')
+    for n in ('aether/xi_focus.lua','aether/controller_bridge.lua','journal/data/npc_positions.lua','journal/data/zone_links.lua'):
+        if not (a/n).is_file(): raise ValueError('Missing '+n)
+    edits=json.loads(get(HERE/'journal-edits.json'))
+    for n in ('journal.lua','ui.lua','logic.lua'):
+        before,after,ops=edits[n]
+        p=a/'journal'/n
+        s=get(p)
+        if fingerprint(s)==after: continue
+        if fingerprint(s)!=before: raise ValueError('Expected original Journal 0.4.5 file: '+str(p))
+        lines=s.splitlines(True)
+        for i,j,added in reversed(ops): lines[i:j]=[added]
+        result=''.join(lines)
+        if fingerprint(result)!=after: raise ValueError('Journal patch failed verification')
+        changes[p]=result.encode()
+    if not journal:
+        p=a/'boussole/boussole.lua'
+        bs=get(p)
+        if fingerprint(bs)==STOCK: changes[p]=hook(bs).encode()
+        elif fingerprint(bs)!=HOOKED: raise ValueError('Expected stock Boussole 1.19 or the matching Atlas hook')
+        src=get(a/'boussole/src/map.lua')
+        if not all('function map.'+f in src for f in ('world_to_map_coords','get_floor_id','get_player_zone','get_floors_for_zone','get_map_for_floor','get_custom_floor_id')):
+            raise ValueError('Incompatible map API')
+        get(a/'boussole/src/ui.lua')
+        if 'function texture.load_map_texture' not in get(a/'boussole/src/texture.lua'): raise ValueError('Incompatible texture API')
+    for n,old in OLD.items():
+        if journal and n.startswith('boussole/'): continue
+        p=a/n
+        new=get(HERE/'addons'/n)
         if p.exists():
-            dest=backup/p.relative_to(root); dest.parent.mkdir(parents=True,exist_ok=True); shutil.copy2(p,dest)
+            if get(p)==new: continue
+            if fingerprint(get(p))!=old: raise ValueError('Unknown local edits in '+str(p))
+        changes[p]=new.encode()
+    return changes
+
+def apply(root, changes, check):
+    if not changes: print('Already current. No changes.'); return
+    for p in changes:
+        if p.resolve()!=p: raise ValueError('Linked path: '+str(p))
+        print(p)
+    if check: print('Checks passed. No changes.'); return
+    backup=root/'xi-atlas-backups'/datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f')
+    backup.mkdir(parents=True)
+    manifest={}
+    originals={}
+    for p,data in changes.items():
+        rel=p.relative_to(root)
+        originals[p]=original=p.read_bytes() if p.exists() else None
+        if original is not None:
+            dest=backup/rel
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            dest.write_bytes(original)
+        manifest[rel.as_posix()]=[digest(b) if b is not None else None for b in (original,data)]
+    (backup/'manifest.json').write_text(json.dumps(manifest,indent=2))
     written=[]
+    def write(p,b):
+        if b is None: p.unlink(missing_ok=True)
+        else: p.write_bytes(b)
+    print('Backup:',backup)
     try:
-        for p,s in changes.items():
-            written.append(p); p.write_bytes(s.encode('utf-8'))
+        for p,data in changes.items():
+            written.append(p)
+            write(p,data)
+            if (p.read_bytes() if p.exists() else None)!=data: raise IOError(str(p))
     except Exception:
-        for p in written:
-            src=backup/p.relative_to(root)
-            if src.exists(): shutil.copy2(src,p)
-            elif p.exists(): p.unlink()
+        for p in reversed(written): write(p,originals[p])
         raise
-    print('INSTALLED: XI Atlas 0.12 public preview. Backup:',backup)
-    print('Load Journal and Boussole. Test /atlas show and /map. Aether is unchanged. Disable the old Minimap plugin separately.')
+    print('Completed. Load Journal and keep it loaded. For Atlas also load Boussole.')
+
+def restore(root,backup):
+    if backup.parent!=root/'xi-atlas-backups': raise ValueError('Choose a timestamp folder in xi-atlas-backups')
+    changes={}
+    for n,(before,after) in json.loads(get(backup/'manifest.json')).items():
+        if n not in ('addons/journal/journal.lua','addons/journal/ui.lua','addons/boussole/boussole.lua','addons/boussole/xi_atlas.lua','addons/journal/xi_atlas_export.lua'):
+            raise ValueError('Unexpected backup path')
+        p=root/n
+        if (digest(p.read_bytes()) if p.exists() else None)!=after: raise ValueError('Changed since installation: '+n)
+        if before is None and not n.split('/')[-1].startswith('xi_atlas'): raise ValueError('Missing original')
+        data=(backup/n).read_bytes() if before is not None else None
+        if data is not None and digest(data)!=before: raise ValueError('Damaged backup: '+n)
+        changes[p]=data
+    return changes
+
 if __name__=='__main__':
-    try: install(ROOT)
-    except Exception as ex: print('NOT INSTALLED:',ex); sys.exit(1)
+    parser=argparse.ArgumentParser()
+    parser.add_argument('ashita',nargs='?')
+    parser.add_argument('--journal-only',action='store_true')
+    parser.add_argument('--check',action='store_true')
+    parser.add_argument('--restore',nargs='?',const='')
+    args=parser.parse_args()
+    try:
+        root=Path(args.ashita or input('Ashita folder containing addons: ').strip().strip('"')).resolve()
+        if args.restore is not None:
+            changes=restore(root,Path(args.restore or input('Backup timestamp folder: ').strip().strip('"')).resolve())
+        else: changes=build(root,args.journal_only)
+        apply(root,changes,args.check)
+    except Exception as ex:
+        print('STOPPED:',ex)
+        sys.exit(1)

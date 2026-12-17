@@ -1,5 +1,5 @@
 -- XI: Echo - transient chat and notifications; no command or packet injection.
-addon.name='echo'; addon.author='Matt and Asher'; addon.version='0.3.46';
+addon.name='echo'; addon.author='Matt and Asher'; addon.version='0.3.47';
 addon.desc='TV-friendly speech bubbles, notices and hidden chat history.';
 require('common'); local imgui=require('imgui'); local settings=require('settings'); local bit=require('bit');
 local focus=assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/xi_focus.lua'))()
@@ -885,7 +885,7 @@ local function draw(a,sw,sh,slot,placement)
         for _,v in ipairs(active) do if lane(v.kind)=='top' and now()-v.time<v.duration then topActive=true; break end end
         x,y=battlePosition(sw,sh,w,topActive); pivot={1,0};
     else x=sw*.5; y=sh*.82; pivot={.5,1}; end
-    if placement then x,y,w,pivot=placement.x,placement.y,placement.w,placement.pivot; px=math.min(px,placement.maxFont or px) end
+    if placement then x,y,w,pivot=placement.x,placement.y,placement.w,placement.pivot; px=math.min(px,placement.maxFont or px) else w=math.min(w,sw*.40); if pivot[1]==1 then x=math.min(x,sw*.72) elseif pivot[1]==.5 then x=math.min(x,sw*.72-w*.5) else x=math.min(x,sw*.72-w) end end
     local measured=0;
     local fade=clamp((a.duration-(now()-a.time))/.7,0,1); local c=colors[a.kind] or (a.kind=='skill' and colors.reward) or (l=='battle' and colors.status) or colors.system;
     local flags=bit.bor(ImGuiWindowFlags_NoTitleBar,ImGuiWindowFlags_NoResize,ImGuiWindowFlags_NoMove,ImGuiWindowFlags_NoSavedSettings,ImGuiWindowFlags_NoFocusOnAppearing,ImGuiWindowFlags_NoInputs,ImGuiWindowFlags_AlwaysAutoResize,ImGuiWindowFlags_NoCollapse,ImGuiWindowFlags_NoScrollbar);
@@ -986,9 +986,9 @@ local function render()
             local partyX=s.x-336*scale-gap; local partyY=s.y-344*scale-gap
             local sc=clamp(s.y/1080,.65,2); local overflow={}
             local zones={
-                left={x=s.x*.025,y=s.y*.29,w=s.x*.27,bottom=s.y*.79},
+                left={x=s.x*.025,y=s.y*.29,w=s.x*.25,bottom=s.y*.52},
                 bottom={x=s.x*.30,y=s.y*.81,w=math.max(0,math.min(s.x*.40,partyX-s.x*.30-gap)),bottom=s.y*.97},
-                right={x=partyX+gap,y=s.y*.31,w=s.x-partyX-2*gap,bottom=partyY-gap},
+                right={x=0,y=0,w=0,bottom=0},
                 upper={x=s.x*.025,y=s.y*.16,w=s.x*.27,bottom=s.y*.28},
             }
             for _,a in ipairs(active) do
@@ -1085,7 +1085,7 @@ ashita.events.register('command','echo_command',function(e)
     if not ({settings=true,history=true,summary=true,test=true,clear=true,on=true,off=true,hide=true,world=true,combat=true,compact=true,strict=true,system=true,status=true,emotes=true,font=true,seconds=true,opacity=true,height=true,battlex=true,battley=true,placement=true,reset=true,trace=true,diagnose=true,help=true})[k] then return end
     e.blocked=true;
     if k=='diagnose' then
-        local ok,st=pcall(player_status); local msg=('[Echo] v0.3.46 enabled=%s hide=%s ready=%s status=%s events=%d blocked=%d preblocked=%d frames=%d draws=%d fault=%s'):format(tostring(cfg.enabled),tostring(cfg.hide),tostring(render_ready),tostring(ok and st or 'unknown'),diag.events,diag.blocked,diag.preblocked,diag.render,diag.drawn,tostring(lastFault or 'none'));
+        local ok,st=pcall(player_status); local msg=('[Echo] v0.3.47 enabled=%s hide=%s ready=%s status=%s events=%d blocked=%d preblocked=%d frames=%d draws=%d fault=%s'):format(tostring(cfg.enabled),tostring(cfg.hide),tostring(render_ready),tostring(ok and st or 'unknown'),diag.events,diag.blocked,diag.preblocked,diag.render,diag.drawn,tostring(lastFault or 'none'));
         print(msg); pcall(function() local f=io.open(addon.path..'\\Echo-Diagnostics.log','w'); if f then f:write(msg..'\n'); f:close() end end); return
     end
     if k=='trace' then trace_known=v=='on'; print('[Echo] Known-notice trace '..(trace_known and 'ON' or 'OFF')); return end

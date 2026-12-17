@@ -56,6 +56,16 @@ local function memberKey(m) return m and (tostring(m.id)..':'..m.name) end
 function M.new(ctx)
     local B={active=false,page='hub',selected=1,scroll=1,mates={},owner=nil,request=nil,queued=nil,lastSend=-1000,lastChat=-1000,nonce=0,down={},captured={},enabled=true,swap=false,notice='',pending=nil,section=nil,sheet=nil,items=nil,sets=nil,confirm=nil,mate=nil,eq=nil}
     local function t() return ctx.now() end
+    local cache={}
+    local function cacheKey(m) return tostring(B.owner)..':'..memberKey(m)..':'..m.job..':'..tostring(m.level)..':'..tostring(m.sub)..':'..tostring(m.sublevel) end
+    local function cached(m,kind) local e=cache[cacheKey(m)..':'..kind]; if e and t()-e.at<60 then return e.data end end
+    local function remember(m,kind,data) if m then cache[cacheKey(m)..':'..kind]={at=t(),data=data} end end
+    local function jobText(id)
+        local mask=ctx.itemJobs and ctx.itemJobs(id); if not mask or mask<=0 then return 'Jobs: unknown' end
+        local a={}; for i,j in ipairs(JOB) do if math.floor(mask/2^i)%2==1 then a[#a+1]=j end end
+        if #a==#JOB then return 'Jobs: ALL' end
+        return 'Jobs: '..(#a>0 and table.concat(a,' ') or 'unknown')
+    end
     local function ready() if B.tactical then return ctx.fieldReady and ctx.fieldReady() end; return ctx.ready() end
     local function log(s) if ctx.log then ctx.log('Command Deck: '..tostring(s)) end end
     local function say(s) B.notice=s; log(s) end
@@ -117,11 +127,11 @@ function M.new(ctx)
     end
     local function askRoles() B.roleData=nil; return gsq('prl','prl',nil,{items={}}) end
     local function askMates() return gsq('mates','mates',nil,{}) end
-    local function askSheet(m) if not m then return end; B.sheet=nil; return request('sheet','/say !squad sheet '..m.slot,{slot=m.slot,name=m.name,key=memberKey(m)}) end
-    local function askGear(m,eq) B.items=nil; return request('gear','/say !squad gearlist '..m.slot..' '..eq,{slot=m.slot,eq=eq,rows={},seen={}}) end
-    local function askSets(m) B.sets=nil; if validJob[m.job] then return gsq('sets','list',m.job,{job=m.job,key=memberKey(m)}) end; say('This job is not available from the server.') end
+    local function askSheet(m,force) if not m then return end; B.sheet=not force and not B.pending and cached(m,'sheet') or nil; if B.sheet then say('Cached member sheet.'); return true end; return request('sheet','/say !squad sheet '..m.slot,{slot=m.slot,name=m.name,key=memberKey(m)}) end
+    local function askGear(m,eq,force) B.items=not force and cached(m,'gear:'..eq) or nil; if B.items then say('Cached gear choices; refresh if needed.'); return true end; return request('gear','/say !squad gearlist '..m.slot..' '..eq,{slot=m.slot,eq=eq,rows={},seen={}}) end
+    local function askSets(m,force) B.sets=not force and cached(m,'sets') or nil; if B.sets then say('Cached saved rulesets.'); return true end; if validJob[m.job] then return gsq('sets','list',m.job,{job=m.job,key=memberKey(m)}) end; say('This job is not available from the server.') end
     local function askRuleSet(m,num) return gsq('rules','get',tostring(num),{key=memberKey(m),job=m.job,num=num,parts={}}) end
-    local function askCatalog(m) B.catalog=nil; return gsq('catalog','catm',m.slot..' jmfsohg',{key=memberKey(m),job=m.job,lines={}}) end
+    local function askCatalog(m) B.catalog=cached(m,'catalog'); if B.catalog then say('Cached verified job choices.'); return true end; return gsq('catalog','catm',m.slot..' jmfsohg',{key=memberKey(m),job=m.job,lines={}}) end
     local function askWS(m,verb,edit)
         local tail=tostring(m.slot)
         if edit then tail=tail..' '..edit.control..' '..edit.mode..' '..edit.tp..' '..edit.ws end
@@ -312,13 +322,14 @@ function M.new(ctx)
         end
         if self.queued and now-self.queued.created>25 then if self.queued.kind=='save' and self.draft then self.draft.uncertain=true end; self.queued=nil; self.pending=nil; say('Command expired before sending. Try again.') end
         if self.pending and not self.request and not self.queued and now>=self.pending.due then
-            if self.pending.read=='mates' then askMates() elseif self.pending.read=='sheet' then local m=liveMate(); if m then askSheet(m) else self.pending=nil; say('Member no longer available.') end elseif self.pending.read=='options' then local m=liveMate(); if m then askOptions(m) else self.pending=nil end end
+            if self.pending.read=='mates' then askMates() elseif self.pending.read=='sheet' then local m=liveMate(); if m then askSheet(m,true) else self.pending=nil; say('Member no longer available.') end elseif self.pending.read=='options' then local m=liveMate(); if m then askOptions(m) else self.pending=nil end end
         end
         if self.hubRead and not busy() then local read=self.hubRead; self.hubRead=nil; read() end
         if self.campRefresh and now>=self.campRefresh and not busy() then self.campRefresh=nil; if self.page:match('^camp') or self.page=='tactical' then askCamp() end end
         local q=self.queued
         if not q or now-self.lastSend<3 or now-self.lastChat<3 or ctx.typing() then return end
         self.queued=nil
+        if q.kind~='gear' and q.kind~='catalog' and q.kind~='mates' and q.kind~='sheet' and q.kind~='sets' and q.kind~='rules' and q.kind~='options' then cache={} end
         if not ready() or self.owner~=ctx.owner() or (self.tactical and ctx.zone and self.tacticalZone~=ctx.zone()) then self:close(); return end
         if q.meta.target and (not ctx.enemyTarget or ctx.enemyTarget()~=q.meta.target) then say('Target changed. Attack order cancelled.'); return end
         self.lastSend=now
@@ -378,7 +389,7 @@ function M.new(ctx)
                     self.request=nil
                     if not num or (meta.num~=0 and num~=meta.num) or not f[5] or f[5]=='' or f[5]=='-' or not m or memberKey(m)~=meta.key or m.job~=meta.job then self.draft.uncertain=true; say('Save outcome unknown. Check the original editor before retrying.'); return end
                     self.draft.num=num; self.draft.rev=f[5]; self.draft.id=f[6]; self.draft.dirty=false; for i,v in ipairs(self.draft.rules) do self.draft.rules[i]=normalizeWire(v) end
-                    self.setChoice={num=num,name=self.draft.name,rules=#self.draft.rules}; askSets(m); say('Saved (server confirmed). Assign and Apply to use the new rules.'); return
+                    self.setChoice={num=num,name=self.draft.name,rules=#self.draft.rules}; askSets(m,true); say('Saved (server confirmed). Assign and Apply to use the new rules.'); return
                 end
                 return
             end
@@ -422,7 +433,7 @@ function M.new(ctx)
             end
             if q.kind=='delete' then
                 if f[3]=='err' then self.request=nil; say('Delete refused: '..clean(f[5] or f[4])); return end
-                if f[3]=='ok' then self.request=nil; local m=liveMate(); self.draft=nil; self.setChoice=nil; view('gambits'); if m and memberKey(m)==meta.key then askSets(m) end; say('Set deleted (server confirmed).'); return end
+                if f[3]=='ok' then self.request=nil; local m=liveMate(); self.draft=nil; self.setChoice=nil; view('gambits'); if m and memberKey(m)==meta.key then askSets(m,true) end; say('Set deleted (server confirmed).'); return end
                 return
             end
             if q.kind=='catalog' then
@@ -437,7 +448,7 @@ function M.new(ctx)
                     end
                     for i,n in ipairs(counts) do if #cat[order[i]]~=n then say('Catalog count mismatch.'); return end end
                     if hash~=tonumber(f[6]) then say('Catalog checksum mismatch.'); return end
-                    cat.key=meta.key; cat.job=meta.job; self.catalog=cat; say('Verified available choices received.'); return
+                    cat.key=meta.key; cat.job=meta.job; self.catalog=cat; remember(liveMate(),'catalog',cat); say('Verified available choices received.'); return
                 end
                 return
             end
@@ -477,7 +488,7 @@ function M.new(ctx)
                     local m=liveMate(); if m then self.mate=m elseif self.mate then self.mate=nil; view('members') end
                     say(#self.mates==0 and 'No squad members reported.' or 'Squad data received.'); verifyPending('mates',self.mates)
                 elseif q.kind=='sets' then
-                    if liveMate() and memberKey(liveMate())==meta.key and liveMate().job==meta.job then self.sets=meta.rows; say('Saved rulesets received.') end
+                    if liveMate() and memberKey(liveMate())==meta.key and liveMate().job==meta.job then self.sets=meta.rows; remember(liveMate(),'sets',self.sets); say('Saved rulesets received.') end
                 end
                 return
             end
@@ -514,7 +525,7 @@ function M.new(ctx)
             elseif f[1]=='end' then
                 meta.incoming=nil
                 if not same(d.name,meta.name) or (d.slot and d.slot~=meta.slot) then return end
-                self.request=nil; d.key=meta.key; d.slot=meta.slot; self.sheet=d; say('Character sheet received.'); verifyPending('sheet',d)
+                self.request=nil; d.key=meta.key; d.slot=meta.slot; self.sheet=d; remember(liveMate(),'sheet',d); say('Character sheet received.'); verifyPending('sheet',d)
             end
         elseif q.kind=='options' then
             local a=v:find('squadpanel:',1,true); if not a then return end
@@ -538,11 +549,35 @@ function M.new(ctx)
             elseif f[1]=='gle' then
                 self.request=nil; self.items=meta.rows; self.total=tonumber(f[4]); e.blocked=true
                 table.sort(self.items,function(a,b) if a.level==b.level then return a.name<b.name end; return (a.level or 0)>(b.level or 0) end)
-                say('Equipment choices received.');
+                local m=liveMate(); if m and m.slot==meta.slot then remember(m,'gear:'..meta.eq,self.items) end; say('Equipment choices received.');
             end
         end
     end
-    local function row(a,label,detail,action) a[#a+1]={label=label,detail=detail or '',action=action} end
+    local function row(a,label,detail,action)
+        detail=detail or ''; local d=detail:upper()
+        local active=d:match('^SELECTED') or d:match('^CURRENT') or d:match('^ASSIGNED') or d:match(' / EQUIPPED') or d=='ON' or d:match(' / IN PARTY')
+        a[#a+1]={label=label,detail=detail,action=action,active=not not active}
+    end
+    -- Pixel glyphs drawn using the existing renderer; no font or texture dependencies.
+    local glyphs={weapon={'00001','00011','00110','01100','11000','10100','01000'},armor={'11111','10001','10101','10101','10001','01110','00100'},gambit={'11111','10001','10111','10001','11101','10001','11111'},magic={'00100','01110','11111','01110','00100','00100','01010'},squad={'01010','01010','00000','11111','10101','10101','00000'},camp={'00100','01110','01110','11111','10101','10101','11111'},gear={'01110','11011','10101','11011','01110','00100','00000'},other={'00100','01110','11011','10001','11011','01110','00100'}}
+    local extraGlyphs={shield={'11111','10001','10001','10101','10001','01110','00100'},bow={'00100','00010','00001','11111','00001','00010','00100'},ammo={'00100','01110','10101','00100','00100','01110','01010'},head={'01110','11111','11011','10001','10001','00000','00000'},body={'11011','11111','01110','01110','01110','01110','01110'},hands={'10101','10101','11111','11111','01110','01110','00000'},legs={'11111','11111','11011','11011','11011','11011','11011'},feet={'11000','11000','11000','11110','11111','00000','00000'},neck={'10001','10001','01010','00100','01110','00100','00000'},waist={'00000','11111','10101','11111','00000','00000','00000'},ear={'01110','01010','00100','00100','01110','01110','00000'},ring={'00100','01110','10001','10001','10001','01110','00000'},back={'01110','11111','10101','10101','10101','11111','00000'},heal={'00100','00100','11111','11111','00100','00100','00000'},target={'01110','10001','10101','11111','10101','10001','01110'},item={'01110','00100','01110','10001','10001','10001','01110'}}
+    for k,v in pairs(extraGlyphs) do glyphs[k]=v end
+    glyphs.quest={'00100','01110','11111','11111','01110','00100','00100'}
+    glyphs.book={'11011','10101','10101','10101','10101','11011','00100'}
+    glyphs.map={'11001','10111','10101','10101','11101','10011','00000'}
+    glyphs.star={'00100','00100','11111','01110','01110','01010','00000'}
+    local slotIcons={'weapon','shield','bow','ammo','head','body','hands','legs','feet','neck','waist','ear','ear','ring','ring','back'}
+    local function icon(rect,x,y,r,page,col,scale)
+        local l=r.label:lower(); local k='other'
+        if l:find('weapon') or l=='main' or l=='sub' or page:match('^ws') then k='weapon'
+        elseif l:find('gambit') or l:find('rule') or page=='rules' or page=='gambits' then k='gambit'
+        elseif l:find('spell') or l:find('magic') then k='magic'
+        elseif l:find('equipment') or page=='gear' or page=='equipment' then k='armor'
+        elseif l:find('squad') or l:find('role') or page=='members' then k='squad'
+        elseif l:find('camp') or page:match('^camp') then k='camp'
+        elseif l:find('setting') then k='gear' end
+        if page:match('^journal') then k='quest'; if l:find('map') or l:find('atlas') or l:find('discovery') then k='map' elseif l:find('favorite') or l:find('track') then k='star' elseif l:find('guide') or l:find('archive') or l:find('notes') or l:find('details') then k='book' end end; if page=='gear' and B.eq then k=slotIcons[B.eq+1] or k end; for i,v in ipairs(SLOT_LABEL) do if l==v:lower() then k=slotIcons[i] end end; if l:find('heal') or l:find('cure') then k='heal' elseif l:find('target') then k='target' elseif l:find('item') or l:find('potion') then k='item' end; for iy,line in ipairs(glyphs[k]) do for ix=1,#line do if line:sub(ix,ix)=='1' then rect(x+(ix-1)*scale,y+(iy-1)*scale,scale,scale,col) end end end
+    end
     local function openSet(m,set,origin,quick)
         if busy() then return end
         local parked=savedDraft(m,set.num)
@@ -556,6 +591,103 @@ function M.new(ctx)
         if busy() then say('Previous order pending. Wait or cancel.'); return end
         B.campRefresh=nil; B.camp=nil
         if request('campwrite','/say !squad '..word,{target=target}) then say('Queued: '..label..' (server chat rate limit applies).') end
+    end
+    local function journalRows()
+        local party=AshitaCore:GetMemoryManager():GetParty()
+        local name=tostring(party:GetMemberName(0) or '')
+        local f=io.open(AshitaCore:GetInstallPath()..'config/addons/xi-atlas-current.tsv','r'); if not f then return {} end
+        local function split(line) local a={}; for v in (line..'\t'):gmatch('(.-)\t') do a[#a+1]=v end; return a end
+        local h=split(f:read('*l') or ''); local out={}; local done=false
+        if h[1]=='XIATLAS1' and h[2]==name and tonumber(h[3])==party:GetMemberZone(0) and math.abs(os.time()-(tonumber(h[4]) or 0))<60 then
+            for line in f:lines() do if line=='END' then done=true; break end; local r=split(line); if #r==13 then out[#out+1]=r end end
+        end
+        f:close(); return done and out or {}
+    end
+    local function questDetails(r)
+        local f=io.open(AshitaCore:GetInstallPath()..'config/addons/xi-journal-details.tsv','r'); local out={}; if not f then return out end
+        local function split(line) local a={}; for v in (line..'\t'):gmatch('(.-)\t') do a[#a+1]=v end; return a end
+        local h=split(f:read('*l') or ''); local key=table.concat({r[1],r[2],r[3]},'|'); local done=false
+        if h[1]=='XIJDETAIL1' and h[2]==tostring(AshitaCore:GetMemoryManager():GetParty():GetMemberName(0)) and math.abs(os.time()-(tonumber(h[3]) or 0))<120 then
+            for line in f:lines() do if line=='END' then done=true; break end; local v=split(line); if v[1]==key then if v[2]=='META' then out.npc=v[3]; out.reward=v[4] elseif #v==11 then out[#out+1]=v end end end
+        end
+        f:close(); return done and out or {}
+    end
+    local function objectiveMap(r,st)
+        local v={}; for i=1,13 do v[i]=r[i] end
+        if st then v[5]=st[11]; v[6]=st[3]; for i=8,13 do v[i]=st[i-3] end end
+        local f=io.open(AshitaCore:GetInstallPath()..'config/addons/xi-aether-map.tsv','w'); if not f then return false end
+        f:write(tostring(os.time()),'\t',tostring(AshitaCore:GetMemoryManager():GetParty():GetMemberName(0)),'\t',table.concat(v,'\t'),'\n'); f:close(); return true
+    end
+    local referenceCache={}
+    local function reference(name)
+        if referenceCache[name] then return referenceCache[name] end
+        local f=loadfile(AshitaCore:GetInstallPath()..'addons/journal/data/'..name..'.lua')
+        if not f then return {} end; local ok,v=pcall(f); if ok and type(v)=='table' then referenceCache[name]=v; return v end; return {}
+    end
+    local function paragraphs(a,value)
+        local text=tostring(value or '')
+        while #text>0 do
+            local cut=math.min(100,#text); if cut<#text then local n=text:sub(1,cut):match('^.*()%s'); if n and n>30 then cut=n end end
+            while cut<#text and text:byte(cut+1)>=128 and text:byte(cut+1)<192 do cut=cut-1 end
+            a[#a+1]=text:sub(1,cut); text=text:sub(cut+1):gsub('^%s+','')
+        end
+    end
+    local function notesSnapshot()
+        local f=io.open(AshitaCore:GetInstallPath()..'config/addons/xi-journal-notes.tsv','r'); if not f then return {} end
+        local name=tostring(AshitaCore:GetMemoryManager():GetParty():GetMemberName(0)); if f:read('*l')~=name then f:close(); return {} end
+        local out={}; for line in f:lines() do local title,body=line:match('^(.-)\t(.*)$'); if title then out[#out+1]={title=title,body=body} end end; f:close(); return out
+    end
+    function B:openJournal()
+        if not self.enabled or not ready() then return false end
+        self.active=true; self.owner=ctx.owner(); self.tactical=false; self.notice='Adventure Journal'; view('journalhome'); self.journalRows=journalRows(); return true
+    end
+    function B:journalMenuRows(a)
+        if self.page=='journalhome' then
+            for _,v in ipairs({{'Active objectives','active'},{'Main story and missions','mission'},{'Side quests','quest'},{'Nearby discovery','available'}}) do local label,filter=v[1],v[2]; row(a,label,({active='Continue your tracked adventures',mission='Nation and story progression',quest='Optional adventures and rewards',available='Find adventures in this area'})[filter],function() self.journalFilter=filter; self.journalRows=journalRows(); view('journallist') end) end
+            for _,v in ipairs({{'Mission archive','/journal'},{'Quest archive / search','/journal quest'},{'Favorites','/journal favorites'},{'Progress and active history','/journal active'},{'Adventurer guides','/journal guide'},{'Leveling camps','/journal camps'},{'Personal notes','/journal notes'},{'Vana dex','/journal monsters'},{'Item catalog','/journal items'},{'Community chat','/journal chat'},{'Journal settings','/journal settings'}}) do local label,cmd=v[1],v[2]; local native=({['Leveling camps']='camps',['Adventurer guides']='guide',['Personal notes']='notes'})[label]; row(a,label,native and 'Browse in Adventure Journal' or 'Original reference / B to exit',function() if native then self.refKind=native; self.refData=native=='notes' and notesSnapshot() or reference(native); view('journalreference') else self:close(); ctx.external(cmd) end end) end
+        elseif self.page=='journalreference' then
+            if self.refKind=='camps' then
+                for _,b in ipairs(self.refData.brackets or {}) do local v=b; row(a,'Level '..b.level,'Standard and alternate expeditions',function() self.refGroup=v; view('journalrefgroup') end) end
+            elseif self.refKind=='guide' then
+                for _,b in ipairs(self.refData.sections or {}) do local v=b; row(a,b.title,b.level==1 and 'Handbook chapter' or 'Guide section',function() self.refGroup=v; view('journalrefgroup') end) end
+            elseif self.refKind=='notes' then
+                for _,b in ipairs(self.refData or {}) do local v=b; row(a,b.title,'Personal record',function() self.refTitle=v.title; self.refText={}; paragraphs(self.refText,v.body); view('journalrefread') end) end
+                row(a,'Edit notes','Open original editor / B to exit',function() self:close(); ctx.external('/journal notes') end)
+            end
+            if #a==0 then row(a,'No records available','Back to Journal',function() view('journalhome') end) end
+        elseif self.page=='journalrefgroup' then
+            local b=self.refGroup or {}
+            if self.refKind=='camps' then
+                for _,kind in ipairs({'standard','alternate'}) do for _,c in ipairs(b[kind] or {}) do local v=c; local k=kind; row(a,c.area,('Lv %s-%s / %s'):format(c.from,c.to,c.monsters),function() self.refTitle=v.area; self.refText={k:upper()..' CAMP','Level '..v.from..' - '..v.to,v.monsters,v.loc or 'Grid not supplied',v.note or ''}; view('journalrefread') end) end end
+            else
+                self.refTitle=b.title; self.refText={}
+                for _,block in ipairs(b.blocks or {}) do for _,key in ipairs({'h','p','note','bullets','pairs','quests'}) do local v=block[key]; if type(v)=='string' then paragraphs(self.refText,v) elseif type(v)=='table' then for _,entry in ipairs(v) do if type(entry)=='string' then paragraphs(self.refText,entry) elseif type(entry)=='table' then for _,k in ipairs({'label','name','start','what','reward','text',1,2}) do if type(entry[k])=='string' then paragraphs(self.refText,entry[k]) end end end end end end end
+                for i,line in ipairs(self.refText) do row(a,line,'',function() end) end
+            end
+        elseif self.page=='journalrefread' then
+            for _,line in ipairs(self.refText or {}) do row(a,line,'',function() end) end
+        elseif self.page=='journallist' then
+            local count=0
+            for _,r in ipairs(self.journalRows or {}) do if r[7]==self.journalFilter or r[1]==self.journalFilter then local item=r; count=count+1; row(a,r[4],r[7]..' / '..r[6],function() self.journalItem=item; self.questDetails=questDetails(item); view('journaldetail') end) end end
+            if count==0 then row(a,'No matching objectives','Refresh after Journal has received game progress',function() self.journalRows=journalRows() end) end
+            row(a,'Refresh list','Read latest local snapshot',function() self.journalRows=journalRows() end)
+        elseif self.page=='journaldetail' then
+            local r=self.journalItem
+            if r then
+                row(a,'Show on Atlas',r[12]=='unknown' and 'Location not verified; map opens normally' or 'Open objective navigation',function()
+                    local f=io.open(AshitaCore:GetInstallPath()..'config/addons/xi-aether-map.tsv','w'); if f then f:write(tostring(os.time()),'\t',tostring(AshitaCore:GetMemoryManager():GetParty():GetMemberName(0)),'\t',table.concat(r,'\t'),'\n'); f:close() end
+                    self:close(); ctx.external('/atlas journalfocus')
+                end)
+                if r[7]=='active' then row(a,'Track this objective','Display beneath Atlas minimap',function() local f=io.open(AshitaCore:GetInstallPath()..'config/addons/xi-atlas-tracker.txt','w'); if f then f:write('1\n',table.concat({r[1],r[3],r[2],r[5]},'|'),'\n'); f:close() end; self.notice='Tracker preference saved' end) end
+                local d=self.questDetails or {}; for _,st in ipairs(d) do local step=st; row(a,(st[4]=='done' and 'Completed ' or 'Objective ')..st[2],st[3],function() self.questStep=step; view('journalstep') end) end
+                if d.reward and d.reward~='' then row(a,'Rewards',d.reward,function() self.questStep={nil,'Rewards',d.reward}; view('journalstep') end) end
+                row(a,'Original quest tools','Checklist editing, notes and favorites',function() self:close(); ctx.external('/journal atlas-open '..r[1]..' '..r[2]..' '..r[3]) end)
+            end
+        elseif self.page=='journalstep' then
+            local st=self.questStep; local r=self.journalItem
+            if st and r and tonumber(st[2]) then row(a,'Show this objective on Atlas',st[9]=='unknown' and 'Destination not verified' or 'Navigate to selected step',function() if objectiveMap(r,st) then self:close(); ctx.external('/atlas journalfocus') end end) end
+            row(a,'Back to quest','All objectives and rewards',function() view('journaldetail') end)
+        end
     end
     function B:rows()
         local a={}; local m=liveMate(); local d=self.sheet
@@ -740,7 +872,15 @@ function M.new(ctx)
                 for _,v in ipairs(c.bots) do local name=v; row(a,name,c.botPuller==name and 'CURRENT' or 'Choose bot puller',function() send('pull '..name) end) end
             elseif self.page=='campenemy' then
                 row(a,'Anything',not next(c.wants) and 'SELECTED' or 'Clear selected enemy types',function() send('camp want any') end)
-                for _,v in ipairs(c.kinds) do local k=v; if k.fits then local key=k.name:lower():gsub('_',' '); row(a,pretty(k.name),(c.wants[key] and 'SELECTED / ' or '')..'Lv.'..k.lo..'-'..k.hi..' / '..k.count..' available',function() send('camp want '..k.name) end) end end
+                for _,v in ipairs(c.kinds) do local k=v; if k.fits then local key=k.name:lower():gsub('_',' '); row(a,pretty(k.name),(c.wants[key] and 'SELECTED / ' or '')..'Lv.'..k.lo..'-'..k.hi..' / '..k.count..' available',function()
+                    -- Send the complete desired filter, not just the last clicked enemy.
+                    local names={}; local wanted={}; for n,v in pairs(c.wants) do if v then wanted[n]=true end end
+                    wanted[key]=not wanted[key]
+                    for n,v in pairs(wanted) do if v then names[#names+1]=n:gsub(' ','_') end end
+                    table.sort(names); local arg=#names==0 and 'any' or table.concat(names,',')
+                    if #arg>95 then say('Too many enemy names for one server command.'); return end
+                    send('camp want '..arg)
+                end) end end
                 row(a,'Refresh enemy list','Read nearby enemies again',function() if not busy() and not self.campRefresh then askCamp() end end)
             elseif self.page=='campvalue' then
                 local g=self.campChoice; if g then for _,n in ipairs(g.values) do local val=n; local word=tostring(val); if val==0 then if g.verb=='pullat' or g.verb=='avoidlinks' then word='off' elseif g.verb=='healermp' then word='default' end end; row(a,(val==0 and g.zero or nil) or tostring(val)..g.unit,c[g.field]==val and 'CURRENT' or 'Select value',function() send('camp '..g.verb..' '..word) end) end end
@@ -782,7 +922,9 @@ function M.new(ctx)
             row(a,'Weapon skill readiness','Party TP and HP; does not predict compatible chains',function() view('readiness') end)
             row(a,'Adventure Ledger','Character statistics, progression and rewards',function() if ctx.external then self:close(); ctx.external('/xecho summary') end end)
             row(a,'Lore Compendium','Read discovered locations and character biographies',function() if ctx.external then self:close(); ctx.external('/chronicle lore compendium') end end)
-            row(a,'Quest Journal','Open the existing quest and mission journal',function() if ctx.external then self:close(); ctx.external('/journal') end end)
+            row(a,'Quest Journal','Adventure Journal / quests and missions',function() self:openJournal() end)
+        elseif self.page:match('^journal') then
+            self:journalMenuRows(a)
         elseif self.page=='fieldguide' then
             if self.guideRows then
                 row(a,self.guideZone or 'Current zone',#self.guideRows..' entries / Local MobDB reference, not confirmed encounters',function() end)
@@ -820,8 +962,8 @@ function M.new(ctx)
             row(a,'Apply configuration','Reapply saved settings to this member (may recall)',function() if m.out then beginChange('Apply settings to '..m.name,'/say !squad reapply '..m.slot,{read='mates',field='apply'}) else say('Call the member to apply saved settings.') end end)
             row(a,'Refresh squad','Verify current jobs and assigned rules',function() if not busy() then askMates() end end)
         elseif self.page=='equipment' then
-            if d and d.key==memberKey(m) then for i=0,15 do local eq=i; local item=d.eq[eq]; row(a,SLOT_LABEL[eq+1],item and (item.name~='' and item.name or 'Empty') or 'Not reported',function() if not busy() then self.eq=eq; view('gear'); askGear(m,eq) end end) end end
-            row(a,'Refresh equipment','Read the member sheet again',function() if not busy() then askSheet(m) end end)
+            if d and d.key==memberKey(m) then for i=0,15 do local eq=i; local item=d.eq[eq]; row(a,SLOT_LABEL[eq+1],item and (item.name~='' and (item.name..' / '..jobText(item.id)) or 'Empty') or 'Not reported',function() if not busy() then self.eq=eq; view('gear'); askGear(m,eq) end end) end end
+            row(a,'Refresh equipment','Read the member sheet again',function() if not busy() then askSheet(m,true) end end)
         elseif self.page=='gear' then
             local eq=self.eq
             if self.items then
@@ -831,11 +973,11 @@ function M.new(ctx)
                 for _,v in ipairs(self.items) do local item=v; local detail='Lv.'..tostring(item.level or '?')..' / '..SLOT_LABEL[eq+1]
                     if current and current.id==item.id then detail=detail..' / EQUIPPED'
                     elseif currentLevel and item.level then local diff=item.level-currentLevel; detail=detail..string.format(' / %+d req. level',diff) end
-                    row(a,item.name,detail,function() beginChange('Equip '..item.name..' on '..m.name,'/say !squad equip '..m.slot..' '..item.id..' '..SLOT_KEY[eq+1],{read='sheet',eq=eq,want=item.id}) end)
+                    detail=detail..' / '..jobText(item.id); row(a,item.name,detail,function() beginChange('Equip '..item.name..' on '..m.name,'/say !squad equip '..m.slot..' '..item.id..' '..SLOT_KEY[eq+1],{read='sheet',eq=eq,want=item.id}) end)
                 end
                 row(a,'Remove equipment','Leave this slot empty',function() beginChange('Remove '..SLOT_LABEL[eq+1]..' from '..m.name,'/say !squad unequip '..m.slot..' '..SLOT_KEY[eq+1],{read='sheet',eq=eq,want=0}) end)
             end
-            row(a,'Refresh choices','Request gear allowed for this slot',function() if not busy() then askGear(m,eq) end end)
+            row(a,'Refresh choices','Request gear allowed for this slot',function() if not busy() then askGear(m,eq,true) end end)
         elseif self.page=='wsmodern' then
             if self.sets then
                 local active; for _,v in ipairs(self.sets) do if m.chosen==v.num then active=v; break end end
@@ -846,7 +988,7 @@ function M.new(ctx)
             row(a,'Create weapon skill rule set','Advanced: new set with only weapon skills; add other job rules before assigning',function() if not busy() then newDraft(m,m.job..' weapon skills'); quickStart('rules') end end)
             for _,v in ipairs(self.sets or {}) do local set=v; row(a,'Edit: '..set.name,(m.chosen==set.num and 'ASSIGNED / ' or '')..tostring(set.rules or '?')..' rules',function() if not busy() then local parked=savedDraft(m,set.num); if parked then resumeDraft(parked,'wsmodern') else self.setChoice=set; self.draft=nil; self.catalog=nil; self.rulesOrigin='wsmodern'; view('rules'); askRuleSet(m,set.num) end end end) end
             row(a,'Preferred weapon skills','Ordered list for Best available (up to six)',function() if not busy() then self.pref=nil; view('wspref'); askPref(m) end end)
-            row(a,'Refresh rule sets','Read saved rules for this job',function() if not busy() then askSets(m) end end)
+            row(a,'Refresh rule sets','Read saved rules for this job',function() if not busy() then askSets(m,true) end end)
             row(a,'Advanced: full Gambits editor','Original editor: gear sets, roles and more',function() if not busy() then self:close(); ctx.external('/gambits show '..m.slot) end end)
         elseif self.page=='wsquick' then
             local q=self.quickWS
@@ -904,7 +1046,7 @@ function M.new(ctx)
                 for _,v in ipairs(self.sets) do local set=v; row(a,set.name~='' and set.name or ('Rule Set '..set.num),(m.chosen==set.num and 'ASSIGNED   /   ' or '')..tostring(set.rules or '?')..' rules',function() if not busy() then self.setChoice=set; view('set'); end end) end
                 row(a,'Default / stock job rules',m.chosen==0 and 'ASSIGNED' or 'Remove custom assignment',function() beginChange('Restore default rules for '..m.name,'/say !squad ruleset '..m.slot..' off',{read='mates',field='chosen',want=0}) end)
             end
-            row(a,'Refresh saved rulesets','Reads saved sets only; drafts stay in Gambits',function() if not busy() then askSets(m) end end)
+            row(a,'Refresh saved rulesets','Reads saved sets only; drafts stay in Gambits',function() if not busy() then askSets(m,true) end end)
             row(a,'Advanced: full Gambits editor','Original editor: all native rule options',function() if not busy() then self:close(); ctx.external('/gambits show '..m.slot) end end)
         elseif self.page=='rulepreset' then
             local d=self.draft; local c=self.catalog
@@ -1046,9 +1188,9 @@ function M.new(ctx)
                 row(a,'Main job',m.job or '',function() view('mainjob') end)
                 row(a,'Support job',m.sub or '',function() view('subjob') end)
             end
-            row(a,'Refresh unlocked jobs','Read member sheet',function() if not busy() then askSheet(m) end end)
+            row(a,'Refresh unlocked jobs','Read member sheet',function() if not busy() then askSheet(m,true) end end)
         elseif self.page=='mainjob' or self.page=='subjob' then
-            local main=self.page=='mainjob'; if d and d.key==memberKey(m) then for _,v in ipairs(d.jobs) do local j=v; row(a,j.job,'Unlocked Lv.'..j.level,function() beginChange('Change '..(main and 'main' or 'support')..' job to '..j.job,'/say !squad '..(main and 'job ' or 'sub ')..m.slot..' '..j.job,{read='mates',field=main and 'job' or 'sub',want=j.job}) end) end end
+            local main=self.page=='mainjob'; if d and d.key==memberKey(m) then for _,v in ipairs(d.jobs) do local j=v; row(a,j.job,((main and m.job or m.sub)==j.job and 'CURRENT / ' or '')..'Unlocked Lv.'..j.level,function() beginChange('Change '..(main and 'main' or 'support')..' job to '..j.job,'/say !squad '..(main and 'job ' or 'sub ')..m.slot..' '..j.job,{read='mates',field=main and 'job' or 'sub',want=j.job}) end) end end
         end
         if self.page~='hub' and (not a[#a] or a[#a].label~='Back') then row(a,'Back','Return to previous screen',function() self:back() end) end
         return a
@@ -1062,6 +1204,13 @@ function M.new(ctx)
             else view('tactical') end
             return
         end
+        if self.page=='journalrefread' then view(self.refKind=='notes' and 'journalreference' or 'journalrefgroup'); return end
+        if self.page=='journalrefgroup' then view('journalreference'); return end
+        if self.page=='journalreference' then view('journalhome'); return end
+        if self.page=='journalhome' then self:close(); return end
+        if self.page=='journallist' then view('journalhome'); return end
+        if self.page=='journalstep' then view('journaldetail'); return end
+        if self.page=='journaldetail' then view('journallist'); return end
         if self.page=='hub' then self:close(); return end
         self.hubRead=nil
         if self.page=='members' then view('hub'); return end
@@ -1102,7 +1251,7 @@ function M.new(ctx)
     function B:input(action)
         if not self.active then
             if action=='open' then return self:open() end
-            if action=='journal' and self.enabled and ready() and ctx.external then ctx.external('/journal'); return true end
+            if action=='journal' then return self:openJournal() end
             if action=='ledger' and self.enabled and ready() and ctx.external then ctx.external('/xecho summary'); return true end
             if action=='lore' and self.enabled and ready() and ctx.external then ctx.external('/chronicle lore compendium'); return true end
             return false
@@ -1180,13 +1329,13 @@ function M.new(ctx)
         label(x+12,y+14,self.confirm and 'CONFIRM ORDER' or (titles[self.page] or 'SQUAD COMMANDS'),w-82,24,C.gold); label(x+w-60,y+15,tostring(self.selected)..'/'..tostring(#rows),48,15,C.dim)
         local c=self.camp; local st=c and (c.on and (c.paused and 'Camp paused' or 'Camp active') or 'Camp off') or 'Camp status not read'; if c then local puller=c.botPuller or (c.puller==0 and 'Manual' or ('Puller '..tostring(c.puller))); for _,mate in ipairs(self.mates) do if c.puller==mate.slot and not c.botPuller then puller=mate.name end end; st=st..' | '..puller end
         label(x+12,y+43,st,w-24,18,c and c.on and (c.paused and C.gold or C.teal) or C.dim)
-        for i=self.scroll,math.min(#rows,self.scroll+visible-1) do local yy=y+76+(i-self.scroll)*rh; local selected=i==self.selected; rect(x+8,yy,w-16,rh-2,selected and {.13,.37,.40,1} or (i%2==0 and {.065,.13,.18,1} or {.08,.155,.20,1}),3); if selected then rect(x+8,yy,3,rh-2,C.gold); rect(x+12,yy+rh-3,w-24,1,C.teal); label(x+17,yy+6,'>',18,22,C.gold) end; label(x+39,yy+5,rows[i].label,w-63,25,selected and C.gold or C.text) end
+        for i=self.scroll,math.min(#rows,self.scroll+visible-1) do local yy=y+76+(i-self.scroll)*rh; local selected=i==self.selected; local active=rows[i].active; rect(x+8,yy,w-16,rh-2,selected and {.13,.37,.40,1} or (active and {.10,.24,.19,1} or (i%2==0 and {.065,.13,.18,1} or {.08,.155,.20,1})),3); if selected then rect(x+8,yy,3,rh-2,C.gold); rect(x+12,yy+rh-3,w-24,1,C.teal); label(x+17,yy+6,'>',18,22,C.gold) end; icon(rect,x+39,yy+10,rows[i],self.page,C.teal,2.5); label(x+62,yy+5,rows[i].label,w-125,25,selected and C.gold or C.text); if active then label(x+w-57,yy+8,'ON',42,18,{.52,1,.66,1}) end end
         local bottom=y+76+visible*rh; rect(x+9,bottom+2,w-18,1,C.line); label(x+12,bottom+7,rows[self.selected] and rows[self.selected].detail or '',w-24,21,C.text); label(x+12,bottom+34,(self.request or self.queued) and 'Waiting / queued...' or (self.notice or ''),w-24,18,C.dim)
-        rect(x+8,bottom+57,w-16,32,{.04,.09,.12,1},4); label(x+16,bottom+62,'A Select   /   B Back   /   LB Close',w-32,21,C.teal)
+        rect(x+8,bottom+57,w-16,32,{.04,.09,.12,1},4); label(x+16,bottom+62,(self.page=='campenemy' and 'A Toggle' or 'A Select')..'   /   B Back   /   LB Close',w-32,21,C.teal)
     end
     function B:draw(g)
         local rect,text,fit,diamond,corner,portrait,C=g.rect,g.text,g.fit,g.diamond,g.corner,g.portrait,g.C
-        local width,hh=g.width,g.hh; local rows=self:rows(); self.selected=math.max(1,math.min(math.max(#rows,1),self.selected)); local current=liveMate()
+        local width,hh=g.width,g.hh; local rows=self:rows(); self.selected=math.max(1,math.min(math.max(#rows,1),self.selected)); local journalPage=self.page:match("^journal")~=nil; local current=not journalPage and liveMate() or nil
         local function bound(x,y,value,span,size,min,col)
             value=tostring(value or ''); local n=fit(value,span,size,min)
             if #value*n*.62>span then local count=math.max(1,math.floor(span/(n*.62))-3); while count>0 and value:byte(count+1) and value:byte(count+1)>=128 and value:byte(count+1)<192 do count=count-1 end; value=value:sub(1,count)..'...' end
@@ -1194,21 +1343,66 @@ function M.new(ctx)
         end
         local function wrapped(value,span,size)
             value=tostring(value or ''); local max=math.max(8,math.floor(span/(size*.62))); local out={}; local rest=value
-            while #rest>max and #out<1 do
+            while #rest>max and #out<8 do
                 local cut; for pos in rest:sub(1,max):gmatch('()%s') do cut=pos end
                 cut=(cut and cut>max*.35) and cut or max+1
                 while cut>1 and rest:byte(cut) and rest:byte(cut)>=128 and rest:byte(cut)<192 do cut=cut-1 end; local head=rest:sub(1,cut-1); out[#out+1]=head; rest=rest:sub(cut):gsub('^%s+','')
             end
             out[#out+1]=rest; return out
         end
+        if journalPage then
+            local gold={.94,.77,.45,1}; local teal={.59,.83,.79,1}; local dim={.67,.72,.75,1}; local x=24; local w=width-48
+            rect(0,0,width,hh,{.035,.038,.052,1}); rect(12,12,width-24,hh-24,{.075,.065,.065,1},8)
+            rect(18,18,width-36,hh-36,{.045,.052,.069,1},6)
+            corner(24,24,1,1,24,gold); corner(width-24,24,-1,1,24,gold); corner(24,hh-24,1,-1,24,gold); corner(width-24,hh-24,-1,-1,24,gold)
+            rect(x+12,92,w-24,1,gold); diamond(x+22,55,19,{.23,.17,.10,1},gold); icon(rect,x+12,45,{label='Guide'},'journalhome',gold,3)
+            bound(x+56,28,'ADVENTURE JOURNAL',w-70,38,24,gold)
+            bound(x+56,67,'VANA’DIEL  •  THE ADVENTURER’S RECORD',w-55,18,14,teal)
+            local r=self.journalItem; local detail=(self.page=='journaldetail' or self.page=='journalstep') and r
+            local y=110; local footer=hh-58; local rh=70; local left=w; local panelX
+            if self.page:match('^journalref') then
+                local titles={camps='EXPEDITION PLANNER',guide='ADVENTURER HANDBOOK',notes='PERSONAL NOTEBOOK'}; local accents={camps={.55,.78,.43,1},guide={.65,.76,.96,1},notes={.86,.64,.48,1}}; teal=accents[self.refKind] or teal; rect(x,y,w,48,{.12,.13,.14,1},5); bound(x+12,y+8,titles[self.refKind] or 'REFERENCE',w-24,28,20,teal); y=y+58; if self.page=='journalrefread' or (self.page=='journalrefgroup' and self.refKind=='guide') then rh=48 end
+            elseif detail then
+                rect(x,y,w,math.min(190,hh*.31),{.105,.095,.085,1},7); rect(x,y,3,math.min(190,hh*.31),gold)
+                bound(x+16,y+10,r[4],w-32,31,20,gold)
+                bound(x+16,y+45,r[1]:upper()..'  /  '..r[7]:upper(),w-32,17,14,teal)
+                local yy=y+76; local st=self.page=='journalstep' and self.questStep; local description=st and st[3] or r[6]; for _,line in ipairs(wrapped(description,w-32,19)) do if yy+22>y+math.min(190,hh*.31)-32 then break end; bound(x+16,yy,line,w-32,23,19,C.text); yy=yy+24 end
+                local dest=tonumber(st and st[5] or r[8]); local zn='Location not verified'; if dest and dest>0 then local ok,v=pcall(function() return AshitaCore:GetResourceManager():GetString('zones.names',dest) end); if ok and v then zn=tostring(v) end end
+                bound(x+16,y+math.min(190,hh*.31)-30,zn..(r[13]~='' and '  /  '..r[13] or ''),w-32,20,15,teal)
+                y=y+math.min(190,hh*.31)+12
+            elseif self.page=='journalhome' then
+                local active,near=0,0; for _,q in ipairs(self.journalRows or {}) do if q[7]=='active' then active=active+1 else near=near+1 end end
+                rect(x,y,w*.49,65,{.12,.10,.085,1},6); rect(x+w*.51,y,w*.49,65,{.12,.10,.085,1},6)
+                bound(x+12,y+7,tostring(active)..' ACTIVE',w*.49-24,27,18,gold); bound(x+12,y+36,'Continue your adventure',w*.49-24,17,13,dim)
+                bound(x+w*.51+12,y+7,tostring(near)..' NEARBY',w*.49-24,27,18,teal); bound(x+w*.51+12,y+36,'Discover new quests',w*.49-24,17,13,dim); y=y+77
+            else
+                bound(x,y,({active='ACTIVE OBJECTIVES',mission='STORY & MISSIONS',quest='SIDE QUESTS',available='NEARBY DISCOVERY'})[self.journalFilter] or 'QUESTS',w,23,17,teal); y=y+35
+            end
+            local cols=1
+            local gap=10; local cw=(w-gap*(cols-1))/cols
+            local bands=math.max(1,math.floor((footer-y-6)/rh)); local visible=bands*cols; self.visibleRows=visible
+            if self.selected<self.scroll then self.scroll=self.selected elseif self.selected>=self.scroll+visible then self.scroll=self.selected-visible+1 end
+            self.scroll=math.floor((math.max(1,self.scroll)-1)/cols)*cols+1
+            local maxStart=math.max(1,(math.ceil(#rows/cols)-bands)*cols+1); self.scroll=math.min(self.scroll,maxStart)
+            for i=self.scroll,math.min(#rows,self.scroll+visible-1) do
+                local q=rows[i]; local offset=i-self.scroll; local yy=y+math.floor(offset/cols)*rh; local xx=x+(offset%cols)*(cw+gap); local sel=i==self.selected
+                local done=q.label:match('^Completed')~=nil; local col=done and {.52,.79,.58,1} or (sel and gold or teal)
+                rect(xx,yy,cw,rh-6,sel and {.22,.17,.105,1} or {.085,.092,.112,1},5)
+                rect(xx+1,yy+1,cw-2,1,sel and gold or {.24,.23,.23,1}); if sel then rect(xx,yy,3,rh-6,gold); rect(xx+3,yy+rh-7,cw-6,1,gold) end
+                diamond(xx+23,yy+28,15,{.12,.13,.15,1},col); icon(rect,xx+14,yy+19,q,self.page,col,3)
+                if rh==48 then local lines=wrapped(q.label,cw-66,16); for j=1,math.min(2,#lines) do bound(xx+48,yy+3+(j-1)*18,lines[j],cw-66,18,15,C.text) end else bound(xx+48,yy+4,q.label,cw-66,28,20,sel and gold or C.text); bound(xx+48,yy+33,q.detail,cw-64,21,16,dim) end
+            end
+            rect(x,footer,w,1,gold); bound(x,footer+9,'D-PAD Browse   /   A Select   /   B Back',w-80,21,15,teal); bound(x+w-75,footer+9,self.selected..' / '..#rows,75,18,13,dim)
+            return
+        end
         rect(0,0,width,hh,C.bg); rect(12,12,width-24,hh-24,C.panel,6)
         for j=0,7 do local v=j/7; rect(14,14+j*6,width-28,6,{.085-.026*v,.145-.045*v,.175-.045*v,1}) end
         rect(12,12,width-24,2,C.gold); rect(12,12,3,hh-24,C.teal)
         corner(19,19,1,1,20,C.gold); corner(width-20,hh-20,-1,-1,20,C.gold)
         diamond(39,39,15,C.teal,C.gold)
-        bound(63,21,"VANA'DIEL  /  SQUAD",width-245,30,17,C.gold)
-        local count=0; for _,entry in ipairs(self.parked) do if entry.owner==self.owner then count=count+1 end end; local state=dirty() and 'UNSAVED DRAFT' or (count>0 and (count..' PARKED DRAFT'..(count==1 and '' or 'S')) or 'ADVENTURE MENU'); rect(width-188,24,161,43,{.035,.075,.095,1},4); rect(width-188,24,2,43,dirty() and C.gold or C.teal); bound(width-177,30,state,150,17,12,dirty() and C.gold or C.teal)
-        local title=({campformation='Party call order',campformationmove='Move member',adventuretools='Adventure tools',fieldguide='Monster field guide',fielddetail='Monster information',readiness='Weapon skill readiness',interface='Interface settings',interfacewidth='Menu width',hub='Squad management',members='Squad members',campgroup='Squad commands',campcombat='Combat orders',campbehavior='Squad behavior',camppresets='Party presets',partyroles='Party roles',roleedit='Assign roles',camp='Camp management',camppuller='Choose puller',campenemy='Choose enemies',campvalue='Adjust camp setting',campopener='Pull opener',campspell='Choose opener spell',member='Member commands',equipment='Equipment',gear='Choose equipment',gambits='Gambits / Rule sets',rulepreset='Add a rule',wsquick='Weapon skill setup',wsquickmode='Combat strategy',wsquicktp='Choose TP threshold',wsquickskill='Choose weapon skill',jobs='Job selection',mainjob='Main job',subjob='Support job',set='Saved Gambit set',rules='Gambit rules',rule='Edit rule',number='Adjust value',settings='Character settings',setting='Choose setting',target='Select target',condition='Select condition',actiontype='Select action type',actionlist='Select action',name='Name rule set',wsmodern='Weapon skill rules',wstemplate='Weapon skill presets',wspref='Preferred weapon skills',wpadd='Add preferred skill',wpedit='Change skill priority',wsrulechoice='Choose weapon skill',ws='Weapon skill settings',wsmode='Skillchain mode',wstp='TP threshold',wschoice='Select weapon skill'})[self.page] or self.page
+        bound(63,21,journalPage and "VANA'DIEL  /  JOURNAL" or "VANA'DIEL  /  SQUAD",width-245,30,17,C.gold)
+        local count=0; for _,entry in ipairs(self.parked) do if entry.owner==self.owner then count=count+1 end end; local state=dirty() and 'UNSAVED DRAFT' or (count>0 and (count..' PARKED DRAFT'..(count==1 and '' or 'S')) or (journalPage and 'QUEST LOG' or 'ADVENTURE MENU')); rect(width-188,24,161,43,{.035,.075,.095,1},4); rect(width-188,24,2,43,dirty() and C.gold or C.teal); bound(width-177,30,state,150,17,12,dirty() and C.gold or C.teal)
+        local title=({journalhome='Adventure Journal',journallist='Quest objectives',journaldetail='Objective details',campformation='Party call order',campformationmove='Move member',adventuretools='Adventure tools',fieldguide='Monster field guide',fielddetail='Monster information',readiness='Weapon skill readiness',interface='Interface settings',interfacewidth='Menu width',hub='Squad management',members='Squad members',campgroup='Squad commands',campcombat='Combat orders',campbehavior='Squad behavior',camppresets='Party presets',partyroles='Party roles',roleedit='Assign roles',camp='Camp management',camppuller='Choose puller',campenemy='Choose enemies',campvalue='Adjust camp setting',campopener='Pull opener',campspell='Choose opener spell',member='Member commands',equipment='Equipment',gear='Choose equipment',gambits='Gambits / Rule sets',rulepreset='Add a rule',wsquick='Weapon skill setup',wsquickmode='Combat strategy',wsquicktp='Choose TP threshold',wsquickskill='Choose weapon skill',jobs='Job selection',mainjob='Main job',subjob='Support job',set='Saved Gambit set',rules='Gambit rules',rule='Edit rule',number='Adjust value',settings='Character settings',setting='Choose setting',target='Select target',condition='Select condition',actiontype='Select action type',actionlist='Select action',name='Name rule set',wsmodern='Weapon skill rules',wstemplate='Weapon skill presets',wspref='Preferred weapon skills',wpadd='Add preferred skill',wpedit='Change skill priority',wsrulechoice='Choose weapon skill',ws='Weapon skill settings',wsmode='Skillchain mode',wstp='TP threshold',wschoice='Select weapon skill'})[self.page] or self.page
         local selected=current; if self.page=='members' and not self.confirm then selected=self.mates[self.selected] end
         local x=27; local rw=width-54; local hy=66; local headerH=98
         rect(x,hy,rw,headerH,C.card,5); for j=0,9 do local v=j/9; rect(x+3,hy+3+j*9,rw-6,9,{.09-.035*v,.15-.06*v,.18-.065*v,1}) end; rect(x,hy,3,headerH,C.teal); rect(x+3,hy,rw-6,1,C.gold); rect(x+5,hy+headerH-2,rw-10,1,C.line)
@@ -1226,8 +1420,8 @@ function M.new(ctx)
                 bound(ix,hy+38,'HP '..tostring(live.hp or '-')..'   MP '..tostring(live.mp or '-'),infoW-10,23,15,C.text)
                 local ex=live.exp; if ex and ex.needed and ex.needed>0 then bound(ix,hy+66,'EXP '..ex.cur..' / '..ex.needed,infoW-10,21,14,C.gold) end
             elseif self.page=='gambits' then bound(ix,hy+42,'Set '..(selected.chosen==0 and 'Default' or ('#'..selected.chosen)),infoW-10,21,14,C.gold) end
-        else bound(tx,hy+49,(self.page=='roleedit' and self.roleDraft and self.roleData and self.roleData.byWho[self.roleDraft.who] and self.roleData.byWho[self.roleDraft.who].name) or (self.page=='partyroles' and 'Choose a character to configure') or self.page:match('^camp') and (self.camp and (self.camp.on and ('Camp / '..displayName(self.camp.state or 'active')) or 'No active camp') or 'Reading camp settings...') or (self.page=='hub' and 'Choose a management category') or (self.page=='members' and 'Select a squad member') or 'Choose an option',rw-25,24,17,C.text) end
-        local y=hy+headerH+12; local rh=(self.page=='hub' or self.page=='members') and 64 or 74; local footer=hh-88; local visible=math.max(1,math.floor((footer-y-8)/rh)); self.visibleRows=visible
+        else bound(tx,hy+49,(self.page=='roleedit' and self.roleDraft and self.roleData and self.roleData.byWho[self.roleDraft.who] and self.roleData.byWho[self.roleDraft.who].name) or (self.page=='partyroles' and 'Choose a character to configure') or self.page:match('^camp') and (self.camp and (self.camp.on and ('Camp / '..displayName(self.camp.state or 'active')) or 'No active camp') or 'Reading camp settings...') or (self.page=='hub' and 'Choose a management category') or (self.page=='members' and 'Select a squad member') or (journalPage and 'Quests, missions and exploration' or 'Choose an option'),rw-25,24,17,C.text) end
+        local y=hy+headerH+12; local rh=(self.page=='gear' or self.page=='equipment') and 112 or ((self.page=='hub' or self.page=='members') and 64 or (journalPage and 62 or 74)); local footer=hh-88; local visible=math.max(1,math.floor((footer-y-8)/rh)); self.visibleRows=visible
         if self.selected<self.scroll then self.scroll=self.selected elseif self.selected>=self.scroll+visible then self.scroll=self.selected-visible+1 end
         self.scroll=math.max(1,math.min(self.scroll,math.max(1,#rows-visible+1)))
         for i=self.scroll,math.min(#rows,self.scroll+visible-1) do
@@ -1235,10 +1429,10 @@ function M.new(ctx)
             rect(x,yy,rw,rh-4,sel and {.12,.27,.30,1} or (i%2==0 and C.card or {.06,.085,.113,1}),4)
             for j=0,4 do local v=j/4; rect(x+5,yy+2+j*((rh-9)/5),rw-10,(rh-9)/5,sel and {.15-.05*v,.32-.09*v,.34-.08*v,1} or {.080-.022*v,.115-.027*v,.145-.025*v,1}) end; rect(x+5,yy+rh-6,rw-10,1,sel and C.gold or C.line); if not sel then rect(x+5,yy+1,rw-10,1,{.16,.24,.28,1}) end
             if sel then rect(x,yy,4,rh-4,C.teal); rect(x+4,yy+1,rw-8,1,C.gold); diamond(x+16,yy+16,7,C.teal,C.gold); corner(x+rw-4,yy+4,-1,1,10,C.gold) end
-            local label,detail=r.label,r.detail
+            local label,detail=r.label,r.detail; local active=r.active
             -- Presentation only: keep the rule wire data and action callbacks untouched.
             if self.page=='rules' and not self.confirm and self.draft and r.ruleIndex and self.draft.rules[r.ruleIndex] then
-                local f=csv(self.draft.rules[r.ruleIndex]);
+                local f=csv(self.draft.rules[r.ruleIndex]); active=f[1]=='1';
                 local action=(f[7]=='w' and 'WS: ' or f[7]=='k' and 'SATA + WS: ' or '')..(f[8]=='BEST' and 'Best available' or displayName(f[8]~='' and f[8] or f[7])); label=string.format('%02d  %s  %s',r.ruleIndex,f[1]=='1' and 'ON' or 'OFF',action);
                 local targetNames={SELF='Self',TARGET='Enemy',PARTY='Party',PARTY_LOWEST_HPP='Lowest HP ally',ENEMY_ADD='Additional enemy'};
                 detail=(targetNames[f[2]] or displayName(f[2]))..'  /  '..conditionLabel(f[3],f[4]);
@@ -1251,9 +1445,9 @@ function M.new(ctx)
             elseif not self.confirm and self.page=='gear' and self.items and self.items[i] then
                 label=displayName(label);
             end
-            if sel then diamond(x+rw-18,yy+17,5,C.teal,C.gold) end; bound(x+29,yy+3,label,rw-62,29,20,sel and C.gold or C.text)
+            icon(rect,x+29,yy+9,r,self.page,C.teal,3); if active then rect(x+rw-61,yy+5,53,24,{.10,.30,.20,1},3); bound(x+rw-56,yy+7,'ON',44,18,13,{.60,1,.70,1}); rect(x+5,yy+rh-6,rw-10,2,{.35,.75,.45,1}) end; bound(x+52,yy+3,label,rw-120,29,20,sel and C.gold or C.text)
             local detailSize=(self.page=='equipment' and not self.confirm) and 22 or 20; local parts=rh<74 and {detail} or wrapped(detail,rw-48,detailSize)
-            for j,v in ipairs(parts) do if rh>=74 or j==1 then bound(x+29,yy+30+(j-1)*19,v,rw-48,detailSize,16,sel and C.text or C.dim) end end
+            for j,v in ipairs(parts) do if j<=math.floor((rh-30)/19) then bound(x+29,yy+30+(j-1)*19,v,rw-48,detailSize,16,sel and C.text or C.dim) end end
         end
         -- Page position and scroll track keep long gear/rule lists oriented.
         if #rows>visible then

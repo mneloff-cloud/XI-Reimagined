@@ -1,4 +1,6 @@
-# XI: Aether 0.7.31 (development preview)
+# XI: Aether 0.7.41 (development preview)
+
+X/Square in the main menu opens Adventure Journal. Choose **Active objectives**, a quest and a step, then **Show this objective on Atlas**. [Set up Journal and Atlas](../../optional/Atlas/README.md) for live data and maps. LB/L1 opens Echo’s Ledger and RB/R1 opens Chronicle’s Lore. Back out with B/Circle one level at a time. Keep Journal loaded.
 
 [![Aether main menu showing all six party members in West Ronfaure](../../docs/screenshots/aether/full-party.png)](../../docs/screenshots/aether/full-party.png)
 
@@ -9,7 +11,7 @@ I wanted to spend more time looking at Vana’diel and less time digging through
 | Where | Button | What opens |
 |---|---|---|
 | Main menu outside combat | Y / Triangle | Squad Management and Gambits |
-| Main menu | X / Square | Journal if loaded |
+| Main menu | X / Square | Adventure Journal |
 | Main menu | LB / L1 | Echo’s Adventure Ledger |
 | Main menu | RB / R1 | Chronicle’s Lore Compendium |
 | Field with one XInput pad | LB | Aether tactical commands |
@@ -27,12 +29,12 @@ I wanted the main menu to feel like a real single-player Final Fantasy party scr
 
 ## Start here on Windows
 
-**Already using Aether with working XIRML menus?** [Update the six Lua files and party template](../../AETHER-FOREVER-INSTALL.md#update-a-working-installation). Keep your settings, portraits and menu contract. To roll back, close the game and restore those files. No earlier releases are required.
+**Already using Aether with working XIRML menus?** [Check which files to copy](../../AETHER-FOREVER-INSTALL.md#update-a-working-installation). Keep your settings, portraits and menu contract. To roll back, close the game and restore those files. No earlier releases are required.
 
 ### Fresh installation
 
 1. **Before installing:** Back up Ashita. [XIRML](https://github.com/sruon/xirml/releases) draws the menu panels. If it's already working, keep it. Otherwise follow [the plugin walkthrough](../../AETHER-FOREVER-INSTALL.md#2-check-xirml-first) to match it to Ashita v4. I can't confirm a specific release for every Forever setup.
-2. **Once:** [Get Aether](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.31.zip) or use the full package. Extract outside Ashita. Follow the [installation and rollback guide](../../AETHER-FOREVER-INSTALL.md) to check Python, verify your menu files and run the installer. Copying just the Lua folder misses the fixes. Stop on a mismatch. Save your backup path and skip the older patches.
+2. **Once:** [Get Aether](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.41.zip) or use the full package. Extract outside Ashita. Follow the [installation and rollback guide](../../AETHER-FOREVER-INSTALL.md) to check Python, verify your menu files and run the installer. Copying just the Lua folder misses the fixes. Stop on a mismatch. Save your backup path and skip the older patches.
 3. **Each session:** [Start XIRML and Aether, then Echo if installed](../../AETHER-FOREVER-INSTALL.md#each-time-you-play). Disable HXUI if you see overlapping displays. Use `/aether status` and open the main menu to check the party panel. Other clients, resolutions and plugin revisions are unverified.
 4. **If something goes wrong:** Try `/aether off` for the overlay or `/xecho off` for chat. If menus still fail, close the game and [restore the installer backup](../../AETHER-FOREVER-INSTALL.md#rollback).
 
@@ -152,7 +154,7 @@ Type one command at a time in game chat. For example, type `/aether battle off` 
 | `/aether gambits` | Open existing Gambits editor |
 | `/aether squad` | Explain existing squad management; no automatic squad call |
 | `/addon unload aether` | Unload overlay |
-| `/aether journal` | X/Square at the main menu hands input to an existing loaded Journal via `/journal`. The optional V2 patch adds controls inside Journal. Live handoff needs testing. |
+| `/aether journal` | Open Adventure Journal from the main menu. Use `/journal` for the original interface. |
 | `/aether manage` | Open/close Squad Management when native main menu is open out of combat |
 | `/aether deck on` / `off` | Enable/disable controller bridge for this session |
 | `/aether deck swap` | Swap DirectInput confirm and cancel |

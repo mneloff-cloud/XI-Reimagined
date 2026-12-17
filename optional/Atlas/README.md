@@ -1,6 +1,6 @@
-# XI: Atlas 0.12
+# XI: Atlas 0.12 and Journal 0.4.5
 
-[Download XI-Atlas-0.12.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Atlas-0.12.zip) · Development preview for Windows and Forever Offline
+[Download XI-Atlas-0.12-Navigation.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Atlas-0.12-Navigation.zip) · Development preview for Windows and Forever Offline
 
 I like being able to glance at my party’s direction on the minimap, then open the bigger map to find an objective. Atlas adds player and party direction, nearby NPCs and Journal markers. Grid positions are approximate. Some objectives only have a zone name. This build doesn’t browse every zone.
 
@@ -23,22 +23,45 @@ I like being able to glance at my party’s direction on the minimap, then open 
 
 </details>
 
+## Choose one download
+
+- **Maps and Journal** — [Atlas 0.12 Navigation](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Atlas-0.12-Navigation.zip) includes the Journal patch. Run **INSTALL-ATLAS.cmd** once. In the full collection look in `optional/Atlas`.
+- **Journal alone** — [Journal 0.4.5 integration](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Journal-0.4.5-Integration.zip) uses **INSTALL-JOURNAL.cmd**. Leave the Python file beside it. You can add Atlas later. Map buttons and compact tracking need Atlas. The integration hides the old floating pin display but keeps pin data.
+
 ## New installation
 
-1. Use Ashita 4.30 and [Aether 0.7.31](../../AETHER-FOREVER-INSTALL.md). Get [Boussole 1.19 by looney](https://github.com/loonsies/boussole/tree/1.19) and [Kxteel’s Journal V0.4.7](https://github.com/Kxteel/ffxi-journal/tree/V0.4.7). Follow their installation guides. Keep upstream data, credits and licenses. Journal Controller V2 is optional.
-2. Look inside Ashita for `addons/boussole/boussole.lua`, `addons/journal/journal.lua` and `addons/aether/xi_focus.lua`. Test both upstream add-ons before patching. Close the game and back up both folders outside Ashita.
-3. Extract this ZIP outside Ashita. In the full collection open `optional/Atlas`. With Python 3.11 and the Windows launcher installed, double-click **INSTALL-ATLAS.cmd**. Enter the Ashita folder containing addons. Wait for **INSTALLED** and save the backup location. If you get **NOT INSTALLED**, check versions and filenames. Never force a mismatched patch.
-4. In game load Journal and Boussole with `/addon load journal` and `/addon load boussole`. Type `/atlas show`, then close chat. Atlas runs inside them. Disable duplicate minimaps only after this works.
+1. Start with a working game, Ashita 4.30 and [Aether 0.7.41](../../AETHER-FOREVER-INSTALL.md). Install [Python 3.11 for Windows](https://www.python.org/downloads/release/python-3119/) with the Windows launcher. In a new Command Prompt type `py -3 --version` to check that Python starts.
+2. Open [Kxteel’s Journal V0.4.5 release](https://github.com/Kxteel/ffxi-journal/releases/tag/V0.4.5). Under **Assets** select **Journal.0.4.6.zip**. Its journal.lua reports **0.4.5**. Skip GitHub’s source archives. Extract the contents into `Ashita/addons/journal`. Check that `journal.lua`, `ui.lua`, `logic.lua` and the data folder sit directly there.
+3. For maps also install [looney’s Boussole 1.19](https://github.com/loonsies/boussole/tree/1.19) following the author’s instructions. Look for `Ashita/addons/boussole/boussole.lua` and its src folder. Avoid nested folders like journal/journal.
+4. In game try `/addon load journal`, then `/journal`. For maps try `/addon load boussole` too. Fix any upstream errors first. Close the game and Ashita. Back up those folders and config outside Ashita.
+5. Right-click the downloaded XI ZIP, choose **Extract All** outside Ashita and run the one launcher above. Enter your Ashita folder containing **addons**. Wait for **Completed** or **Already current**. Keep the printed backup location. If you see **STOPPED**, check the named file and version before trying again.
+6. Start the game. Load Aether, then `/addon load journal`, then optionally `/addon load boussole`. **Keep Journal loaded** for data refresh. Type `/journal atlas-export` after login. For maps try `/atlas show` and close chat. Disable duplicate minimaps only once this works.
+
+## Updating
+
+- Back up first. Update Aether, then use the same launcher as a fresh install. It checks original and integrated files before writing. It recognizes the earlier public Boussole hook and modules. Replace the previous 0.12 even if the number looks the same.
+- **Already using Journal 0.4.7, Controller V2 or a modified Journal?** Keep that setup if you don’t want to switch. To switch, move the entire old Journal folder outside Ashita and install a clean copy from step 2. Keep separate backups of settings and progress. Compatibility across upstream versions is unverified. Never mix the two versions or run Controller V2 on 0.4.5.
+- For unknown edits restore clean matching upstream folders first. Save local work separately. To preview without writing, open Command Prompt in the extracted folder and run `py -3 INSTALL-ATLAS.py --check` (add `--journal-only` for Journal alone).
+
+## Try a quest
+
+In Aether's main menu press **X/Square**. Choose Active objectives, a quest and a step. Use **Show this objective on Atlas**. In the original Journal open an objective sheet and press **Y/Triangle** for the map. Atlas can preview a destination zone if enough information is available. Treat grids and routes as hints. Unknown destinations may only show text.
+
+Use **B/Circle** to back out one level at a time. Check that the main menu takes input again after Journal, Atlas, Echo’s Ledger and Chronicle’s Lore. A map opened from the field returns to the field. If input sticks, close chat and try `/atlas hide`. Check that the shared Aether files are current. These are gameplay checks to try, not confirmed Windows results.
+
+Use `/atlas tracker on`, `/atlas tracker next` or `/atlas tracker off` for the compact display. Leave local xi-*.tsv files under config/addons private. They can contain character names, notes and progress.
 
 ## Controls
 
 - Field X/Square opens the map with a single available XInput pad, triggers released and menus closed. X in Aether’s main menu still opens Journal. Try `/atlas field off` if the shortcut conflicts. On DirectInput bind `/atlas show`.
-- D-pad pans. X switches focus to objectives. Up/down selects and left/right filters. A centers, LB/RB zoom, Y opens Journal and B backs out.
+- D-pad pans. X switches focus to objectives. Up/down selects and left/right filters. A centers or cycles destination floors, LB/RB zoom, Y opens Journal and B backs out.
 - `/atlas mini` toggles the minimap. Use `/atlas npc off` or `/atlas npc on` for NPCs. Try `/atlas refresh` and `/journal atlas-export` for stale data. Keep local progress snapshots private.
 - `/atlas hide` closes the large map. `/atlas redirect off` leaves slash /map to the original handler. Native menu dispatch may differ. `/atlas off` disables Atlas and `/atlas on` restores it.
 
 Use `/atlas status` to check readiness, input focus and field binding state. After `/atlas off`, type `/atlas on` to restore the minimap and slash redirect. Re-enable the X shortcut separately with `/atlas field on`.
 
-## Update and rollback
+## Rollback
 
-Close the game. If both main Lua files contain **XI ATLAS BRIDGE 0.4** (the integration marker), back up and replace only `addons/boussole/xi_atlas.lua` and `addons/journal/xi_atlas_export.lua` from this patch. Restore those copies to undo. If partly patched or on an older bridge, restore matching originals first. For a fresh patch rollback, copy the backed-up addons tree from `xi-atlas-backups` under Ashita back to its original locations and remove the two new modules. Keep character data and any separate Journal UI patch.
+Close the game. Run **RESTORE.cmd**. Enter the Ashita folder, then the full timestamp folder printed during installation under `xi-atlas-backups`. Undo multiple installs newest first. If a file changed afterward the tool stops. Use your manual backups for older installers or to return to another Journal version.
+
+Journal © Kxteel and contributors. Boussole by looney. Keep their original credits and license notices. I couldn’t verify a Journal redistribution license. This download contains integration edits and helpers only. You provide the original add-ons.

@@ -1,4 +1,8 @@
-# XI: Echo 0.3.46
+# XI: Echo 0.3.47
+
+I moved notices toward the left to leave more room for my character and the party display. Check your own layout with `/xecho settings`.
+
+**From 0.3.46** close the game, back up the folder and replace only `echo.lua`. The full update below is for older or incomplete installations.
 
 Open the **Adventure Ledger** with `/xecho summary` or LB/L1 in Aether’s main menu. Use `/xecho history` to revisit messages. Lifetime counters depend on what Echo has seen. Journal progress uses Atlas’s local export. Preserve the xi-ledger files under `config/addons`. If notices disappear, try `/xecho test` or restore normal routing with `/xecho off`.
 
@@ -12,7 +16,7 @@ I used to finish a fight and scroll back through a wall of combat text just to f
 
 Both the standalone ZIP and full collection include the required helper. Copy `aether/xi_focus.lua` to `Ashita/addons/aether/xi_focus.lua`, creating that folder if needed. You can skip loading Aether, Python and XIRML.
 
-1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Echo-0.3.46.zip), right-click it and choose **Extract All**. In the complete package, open the extracted `addons` folder instead.
+1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Echo-0.3.47.zip), right-click it and choose **Extract All**. In the complete package, open the extracted `addons` folder instead.
 2. Open the Ashita v4 folder your Forever launcher uses. Back up any existing `echo` folder outside Ashita. Copy the whole `echo` folder into `Ashita\addons`. Check for `Ashita\addons\echo\echo.lua` with only one `echo` folder.
 3. **When you play:** Load after Voices and other dialogue listeners. If XIRML is running, type `/xirml chat off` before loading Echo. After logging in, type `/addon load echo` in game chat and press Enter. Skip this command if your launcher already loads it.
 4. **Check it:** Close any menus, enter `/xecho test` and look for sample messages. Try `/xecho history` to review the session.

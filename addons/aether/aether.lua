@@ -1,6 +1,6 @@
--- XI: Aether 0.7.31 | Minzara & Asher
+-- XI: Aether 0.7.41 | Minzara & Asher
 -- XIRML party companion; optional controller management module. No packet injection or memory writes.
-addon.name='aether'; addon.author='Minzara and Asher'; addon.version='0.7.31';
+addon.name='aether'; addon.author='Minzara and Asher'; addon.version='0.7.41';
 addon.desc='Single-player party menu presentation for XI Forever.';
 require('common');
 local imgui=require('imgui'); local bit=require('bit'); local settings=require('settings');
@@ -454,7 +454,7 @@ local function fieldHint()
     return 'LB / L1', 'Squad commands', true
 end
 local function bridgeReady()
-    if foreignMenu() or not cfg.enabled or suppressed or inbattle or not sq.owner or #roster==0 then return false end
+    if foreignMenu() or not cfg.enabled or suppressed or not sq.owner or #roster==0 then return false end
     return ismain(readmenu())
 end
 local guideModule;
@@ -478,6 +478,7 @@ local function bridgeInit()
         return module.new({now=now,owner=function() return sq.owner end,ready=bridgeReady,log=menuLog,
             party=function() return roster end,fieldReady=fieldReady,fieldShortcut=fieldShortcut,zone=tacticalZone,enemyTarget=function() return targetInfo and targetInfo.enemy and (not targetInfo.hp or targetInfo.hp>0) and targetInfo.sid end,
             fieldGuide=fieldGuide,guideDetails=guideDetails,
+            itemJobs=function(id) local ok,v=pcall(function() local r=AshitaCore:GetResourceManager():GetItemById(id); return r and tonumber(r.Jobs) end); return ok and v or nil end,
             preferences=function(key,value)
                 if key=='battle' or key=='target' then if type(value)=='boolean' then cfg[key]=value; save() end; return cfg[key]~=false end
                 if key=='width' then if type(value)=='number' then cfg.width=clamp(value,.52,.84); save() end; return cfg.width end
@@ -489,7 +490,7 @@ local function bridgeInit()
             send=function(cmd) sq.lastSend=now(); sq.lastCommand=cmd; AshitaCore:GetChatManager():QueueCommand(1,cmd) end,
             external=function(cmd)
                 live=false; focus.release('aether')
-                if cmd=='/journal' or cmd=='/xecho summary' or cmd=='/chronicle lore compendium' then
+                if cmd:match('^/journal%s') or cmd=='/journal' or cmd:match('^/atlas%s') or cmd=='/xecho summary' or cmd=='/chronicle lore compendium' then
                     suppressed=false; externalUntil=now()+.55
                 else suppressed=true end
                 AshitaCore:GetChatManager():QueueCommand(-1,cmd)
@@ -760,7 +761,9 @@ local function renderer(sw,sh,mode,people)
         local pt='PLAY TIME  '..(mode=='preview' and '12:34:56' or playtime.format(playRecord.seconds));
         text(width*.40,100,pt,fit(pt,width*.34-12,19,11),C.gold);
         local avg,count=0,0; for _,m in ipairs(people) do if m.level and m.level>0 then avg=avg+m.level; count=count+1 end end
-        if count>0 then text(width*.76,100,'AVG. LEVEL  '..math.floor(avg/count+.5),fit('AVG. LEVEL  '..math.floor(avg/count+.5),width*.24-30,18,11),C.gold) end
+        local gil; pcall(function() local item=AshitaCore:GetMemoryManager():GetInventory():GetContainerItem(0,0); if item and tonumber(item.Id)==65535 then gil=tonumber(item.Count) end end)
+        local gs=gil and tostring(gil) or '--'; local rev=gs:reverse():gsub('(%d%d%d)','%1,'):reverse():gsub('^,',''); local gl='GIL  '..rev
+        text(width*.76,100,gl,fit(gl,width*.24-30,18,11),C.gold)
         local x0=28; local y0=129; local gap=10; local cw=(width-56-gap)/2; local ch=math.min(150,(hh-230-gap*2)/3);
         for k=1,6 do
             local col=(k-1)%2; local row=math.floor((k-1)/2); local x=x0+col*(cw+gap); local y=y0+row*(ch+gap); local m=people[k];
@@ -889,7 +892,7 @@ local function renderer(sw,sh,mode,people)
     if not ok then error(err) end
 end
 ashita.events.register('load','aether_load',function()
-    cfg=settings.load(cfg); init(); bridgeInit(); echoCompatAt=now()+2; echoCompatDone=false; menuLog('Command Deck 0.7.31 signature='..tostring(sig),true); say('Command Deck 0.7.31 loaded. Y/Triangle opens Squads; X/Square opens Journal. LB/L1 opens Ledger; RB/R1 opens Lore. Field LB/L1 opens Tactical Commands (XInput).');
+    cfg=settings.load(cfg); init(); bridgeInit(); echoCompatAt=now()+2; echoCompatDone=false; menuLog('Command Deck 0.7.41 signature='..tostring(sig),true); say('Command Deck 0.7.41 loaded. Y/Triangle opens Squads; X/Square opens Journal. LB/L1 opens Ledger; RB/R1 opens Lore. Field LB/L1 opens Tactical Commands (XInput).');
     if sig==0 then say('Main-menu signature unavailable. Use /aether open or /aether preview.'); end
 end);
 ashita.events.register('unload','aether_unload',function() focus.release('aether'); releaseTextures(); if gdip and gdipToken then pcall(function() gdip.GdiplusShutdown(gdipToken[0]) end); gdipToken=nil; gdip=nil end; save() end);
@@ -949,7 +952,7 @@ ashita.events.register('command','aether_command',function(e)
         elseif bridge and not bridge.active then if fieldReady() then bridgeSafe('openTactical') else tacticalPending=now()+12; say('Tactical queued. Close chat/log to open.') end
         else say('Close the active menu first.') end
     elseif c=='manage' then
-        if bridge then if bridge.active then bridgeSafe('close') elseif bridgeReady() then bridgeSafe('open') else say('Open your native main menu while out of combat first.') end else say('Command Deck module unavailable.') end
+        if bridge then if bridge.active then bridgeSafe('close') elseif bridgeReady() then bridgeSafe('open') else say('Open your native main menu first.') end else say('Command Deck module unavailable.') end
     elseif c=='playtime' then
         if playtime.sync(playRecord,now()) then playRecord.requested=now(); AshitaCore:GetChatManager():QueueCommand(-1,'/playtime') end
     elseif c=='ledger' then

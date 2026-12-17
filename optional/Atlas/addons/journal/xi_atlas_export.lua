@@ -44,6 +44,14 @@ local function resolve(npc,zone,step,zname)
  local a=list[1]; for i=2,#list do local b=list[i]; if b[1]~=a[1] or math.abs(b[2]-a[2])>1 or math.abs(b[3]-a[3])>1 or math.abs(b[4]-a[4])>1 then return nil end end
  return a
 end
+local zoneNames
+local function namedZone(step,zname)
+ if not normal or type(zname)~='function' then return nil end
+ if not zoneNames then zoneNames={}; for z=1,300 do local ok,n=pcall(zname,z); if ok and type(n)=='string' and #n>3 and not n:match('^Zone %d') then zoneNames[#zoneNames+1]={z,normal(n)} end end end
+ local hint=normal(step or ''); local best,len=nil,0
+ for _,v in ipairs(zoneNames) do if #v[2]>len and hint:find(v[2],1,true) then best,len=v[1],#v[2] end end
+ return best
+end
 local function rows(logic,zone)
  local out,seen={},{}
  index() -- initialize normalizer even if no named NPC was found
@@ -53,9 +61,7 @@ local function rows(logic,zone)
   if status=='available' and (not pos or pos[1]~=zone) then return end
   local rz,x,y,h,accuracy=0,'','','','unknown'
   if pos then rz,x,y,h,accuracy=pos[1],pos[2],pos[3],pos[4],'npc'
-  elseif grid and logic.GetCompassZoneName then
-   local zn=logic.GetCompassZoneName(zone)
-   if zn and #zn>2 and normal and normal(step or ''):find(normal(zn),1,true) then rz,accuracy=zone,'grid' end
+  else local target=namedZone(step,logic.GetCompassZoneName); if target then rz=target; accuracy=grid and 'grid' or 'zone' end
   end
   out[#out+1]={kind=kind,id=id,area=area,title=title,npc=npc,step=step,status=status,zone=rz,x=x,y=y,h=h,accuracy=accuracy,grid=grid}
  end
@@ -102,9 +108,38 @@ function M.open(logic,kind,id,area)
  end
  return false
 end
+local function exportDetails(logic,list,name)
+ local t=require('tracker'); local quests={}; for _,q in ipairs(t.GetQuestList() or {}) do quests[tostring(q.id)]=q end
+ local f=io.open(AshitaCore:GetInstallPath()..'config/addons/xi-journal-details.tsv.tmp','w'); if not f then return end
+ f:write('XIJDETAIL1\t',clean(name),'\t',os.time(),'\n')
+ for _,r in ipairs(list) do
+  local item=r.kind=='mission' and t.GetMission(r.area,r.id) or quests[tostring(r.id)]
+  if item and tostring(item.name)==tostring(r.title) then
+   local key=table.concat({r.kind,tostring(r.id),tostring(r.area or '')},'|')
+   local marks=logic.GetStepMarks(r.kind,tostring(r.id),item.name,item.steps or {}) or {}
+   local reward=item.reward; if type(reward)=='table' then local rr={}; for _,v in ipairs(reward) do if type(v)=='string' then rr[#rr+1]=v end end; reward=table.concat(rr,', ') end
+   f:write(table.concat({key,'META',clean(item.npc),clean(reward)},'\t'),'\n')
+   local previous=nil
+   for i,st in ipairs(item.steps or {}) do
+    local step=type(st)=='table' and st.text or st
+    if type(step)=='string' then
+     local npc,grid=logic.compass.ParseStep(step,logic.GetStyles()); local z=namedZone(step,logic.GetCompassZoneName); local pos=resolve(npc,z or previous or r.zone,step,logic.GetCompassZoneName)
+     if z and pos and pos[1]~=z then pos=nil end
+     local rz,x,y,h,acc=0,'','','','unknown'
+     if pos then rz,x,y,h,acc=pos[1],pos[2],pos[3],pos[4],'npc' elseif z then rz,acc=z,grid and 'grid' or 'zone' elseif grid and previous then rz,acc=previous,'grid' end
+     if rz>0 then previous=rz end
+     local fields={key,tostring(i),clean(step),marks[i] and 'done' or 'open',tostring(rz),tostring(x),tostring(y),tostring(h),acc,grid or '',clean(npc)}
+     f:write(table.concat(fields,'\t'),'\n')
+    end
+   end
+  end
+ end
+ f:write('END\n'); f:close(); local path=AshitaCore:GetInstallPath()..'config/addons/xi-journal-details.tsv'; os.remove(path); os.rename(path..'.tmp',path)
+end
 function M.export(logic)
  local name,zone=identity(); if name=='' or zone<=0 then return end
- pcall(progress,name); local list=rows(logic,zone)
+ pcall(function() local f=io.open(AshitaCore:GetInstallPath().."config/addons/xi-journal-notes.tsv","w"); if not f then return end; f:write(name,"\n"); for i=1,logic.notes.Count() do local n=logic.notes.Get(i); f:write(clean(n.title),"\t",tostring(n.text or ""):gsub("[\t\r\n]"," "),"\n") end; f:close() end)
+ pcall(progress,name); local list=rows(logic,zone); pcall(exportDetails,logic,list,name)
  local path=AshitaCore:GetInstallPath()..'config/addons/xi-atlas-current.tsv'
  local f=assert(io.open(path..'.tmp','w')); f:write('XIATLAS1\t',clean(name),'\t',zone,'\t',os.time(),'\n')
  for i,r in ipairs(list) do if i>500 then break end
@@ -113,4 +148,22 @@ function M.export(logic)
  end
  f:write('END\n'); f:close(); os.remove(path); assert(os.rename(path..'.tmp',path))
 end
+function M.navigate(logic,kind,item,i)
+ local name,zone=identity(); if name=='' or zone<=0 then return false end
+ local step=(item.steps or {})[i]; if type(step)=='table' then step=step.text end
+ if type(step)~='string' then print('[Journal] No objective selected'); return false end
+ index()
+ local npc,grid=logic.compass.ParseStep(step,logic.GetStyles())
+ local pos=resolve(npc,zone,step,logic.GetCompassZoneName)
+ local rz,x,y,h,accuracy=0,'','','','unknown'
+ if pos then rz,x,y,h,accuracy=pos[1],pos[2],pos[3],pos[4],'npc'
+ elseif grid and logic.GetCompassZoneName then
+  local zn=logic.GetCompassZoneName(zone); if zn and normal and normal(step):find(normal(zn),1,true) then rz,accuracy=zone,'grid' end
+ end
+ local destination=rz>0 and logic.GetCompassZoneName(rz) or step
+ local path=AshitaCore:GetInstallPath()..'config/addons/xi-quest-focus.tsv'
+ local f=assert(io.open(path,'w')); local fields={name,os.time(),rz,x,y,h,accuracy,grid or '',item.name or '',destination or step}
+ for j=1,10 do if j>1 then f:write('\t') end; f:write(clean(fields[j])) end; f:write('\n'); f:close(); return true
+end
+
 return M

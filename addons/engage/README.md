@@ -1,12 +1,14 @@
 # XI: Engage 0.2.4
 
+This is the **Targeting** update. Even if your older copy says 0.2.4, replace it once. The new scan excludes party and alliance IDs and checks enemy flags. In the field, leave A/Cross free for interaction by selecting the NPC. Test with `/engage scan` before attacking.
+
 I wanted to start a fight from the couch without cycling through targets. With Engage loaded, I press **A / Cross** in the field. This is on by default with one XInput controller. No tCrossBar setup or macro is required.
 
 ## Start here on Windows
 
-**For field attacks and prompts**, also copy `xi_focus.lua` and `field_shortcuts.lua` from the supplied aether folder to `Ashita/addons/aether`. Create that folder if needed. Skip this step if Aether 0.7.31 is installed. Without these helpers stick to slash commands.
+**For field attacks and prompts**, also copy `xi_focus.lua` and `field_shortcuts.lua` from the supplied aether folder to `Ashita/addons/aether`. Create that folder if needed. Skip this step if Aether 0.7.41 is installed. Without these helpers stick to slash commands.
 
-**Updating?** If you have Engage 0.2.4, skip the file copy. Otherwise close FFXI and Ashita, save a backup of the engage folder outside Ashita and replace only `Ashita\addons\engage\engage.lua` with the file from the extracted ZIP. Keep your settings. Continue at step 3.
+**Updating?** Close FFXI and Ashita, save a backup of the engage folder outside Ashita and replace only `Ashita\addons\engage\engage.lua` with the file from the extracted ZIP. Keep your settings. Continue at step 3.
 
 **Rollback:** Close the game and restore the saved Lua file and any settings you changed. On a first install, disable automatic loading and move the new folder out of Ashita.
 
@@ -14,7 +16,7 @@ I wanted to start a fight from the couch without cycling through targets. With E
 
 Start with a safe target check in chat.
 
-1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Engage-0.2.4.zip), right-click it and choose **Extract All**. In the complete package, open the extracted `addons` folder instead.
+1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Engage-0.2.4-Targeting.zip), right-click it and choose **Extract All**. In the complete package, open the extracted `addons` folder instead.
 2. Open the Ashita v4 folder your Forever launcher uses. Back up any existing `engage` folder outside Ashita. Copy the whole `engage` folder into `Ashita\addons`. Check for `Ashita\addons\engage\engage.lua` with only one `engage` folder.
 3. **When you play:** After logging in, type `/addon load engage` in game chat and press Enter. Skip this command if your launcher already loads it.
 4. **Check it:** Enter `/engage scan`. Look in chat for your selected target and nearest candidate. The scan does not attack. Seeing no candidate is normal when nothing eligible is nearby.

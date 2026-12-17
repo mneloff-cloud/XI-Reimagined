@@ -1,0 +1,129 @@
+{
+  "journal.lua": [
+    "a5eacf4f9749212c3354abd321effa7a2b78b4f6a2fdb6da98fa5e3c17d75f82",
+    "303a172698e95fca3c8be90262b85ea8a1b1fdd28eb9beb0f45a6cb707665e36",
+    [
+      [
+        61,
+        61,
+        "-- XI ATLAS BRIDGE 0.4\nlocal atlas_export = require('xi_atlas_export')\nlocal atlas_last = 0\nlocal atlas_error = false\nlocal function atlas_refresh()\n    local ok,err=pcall(atlas_export.export,logic)\n    if not ok and not atlas_error then atlas_error=true; print('[Atlas] Journal export: '..tostring(err)) end\nend\n"
+      ],
+      [
+        92,
+        92,
+        "    local args=e.command:args()\n    if (args[1] or ''):lower()=='/journal' and (args[2] or ''):lower()=='atlas-export' then e.blocked=true; atlas_last=os.time(); atlas_refresh(); return end\n    if (args[1] or ''):lower()=='/journal' and (args[2] or ''):lower()=='atlas-open' then e.blocked=true; local ok,opened=pcall(atlas_export.open,logic,args[3],args[4],args[5]); if not ok or not opened then logic.SetJournalMini(false); logic.SetJournalVisible(true) end; return end\n"
+      ],
+      [
+        105,
+        106,
+        "    if GetPlayerEntity() and os.time()-atlas_last>=15 then atlas_last=os.time(); atlas_refresh() end\n    -- Aether/Atlas owns the compact objective display; preserve pin data.\n"
+      ]
+    ]
+  ],
+  "ui.lua": [
+    "15db16cc9fddd50f987edafed62ff208cf76d8c2199550d368ef94e0556d33b1",
+    "0035942e7e8d7ad4ef86ccb38131edff32b3869d42f92c8d7a5895092f0d48fe",
+    [
+      [
+        264,
+        264,
+        "-- XI REIMAGINED JOURNAL CONTROLLER V1\n-- Keep controller state on the module to avoid Lua's 200-local limit.\nM.tvnav = { index = 1, scroll = false, page = 0, pad = {}, lastX = -100 }\nfunction M.tvnav.selected()\n    if not controller then return nil end\n    if sheet_kind == 'Mission' then return controller.GetSelectedMission() end\n    return controller.GetSelectedQuest()\nend\n-- XI QUEST NAV 1\nfunction M.tvnav.map()\n local item=M.tvnav.selected()\n if not item or not item.id then print('[Journal] Select a quest first'); return end\n local ok,result=pcall(function() return require('xi_atlas_export').navigate(controller,sheet_kind,item,M.tvnav.index or 1) end)\n if not ok then print('[Journal] Objective lookup: '..tostring(result)) end\n sheet_open=false\n controller.SetJournalVisible(false)\n pcall(function() local f=assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/xi_focus.lua'))(); f.release('journal') end)\n AshitaCore:GetChatManager():QueueCommand(-1,(ok and result) and '/atlas objective' or '/atlas show')\nend\nfunction M.tvnav.reset()\n    M.tvnav.index = 1; M.tvnav.scroll = true; M.tvnav.page = 0; M.tvnav.renderedId = nil\nend\nfunction M.tvnav.move(direction)\n    local item = M.tvnav.selected()\n    local n = item and #(item.steps or {}) or 0\n    if n > 0 then\n        M.tvnav.index = (M.tvnav.index - 1 + direction) % n + 1\n        M.tvnav.scroll = true\n    end\nend\nfunction M.tvnav.toggle()\n    local item = M.tvnav.selected()\n    if not item or not item.id or not controller.ToggleStepMark or not item.steps\n        or not item.steps[M.tvnav.index] then return end\n    if tostring(item.status or ''):lower() == 'completed' then return end\n    if M.tvnav.completed or M.tvnav.renderedId ~= item.id then return end\n    controller.ToggleStepMark(sheet_kind, item.id, item.name, item.steps, M.tvnav.index)\nend\nfunction M.tvnav.auxiliary()\n    return progress_open or (controller.GetActiveOpen and controller.GetActiveOpen())\n        or (controller.GetSettingsOpen and controller.GetSettingsOpen())\n        or (controller.GetGuideOpen and controller.GetGuideOpen())\n        or (controller.GetCampsOpen and controller.GetCampsOpen())\n        or (controller.GetFameOpen and controller.GetFameOpen())\nend\n\n"
+      ],
+      [
+        5235,
+        5235,
+        "            M.tvnav.completed = status == 'completed'; M.tvnav.renderedId = selected.id\n            M.tvnav.index = math.max(1, math.min(math.max(1, #steps), M.tvnav.index))\n            local marks = {}\n            if controller.GetStepMarks and selected.id then\n                marks = controller.GetStepMarks(kind, selected.id, selected.name, steps) or {}\n            end\n            imgui.TextColored(colors.gold, 'D-pad: objective / page   A: mark   X: pin   Y: map   B: back')\n            if imgui.Button('Show selected objective on map##xiquestnav') then M.tvnav.map() end\n            if M.tvnav.page ~= 0 and imgui.SetScrollY and imgui.GetScrollY then\n                imgui.SetScrollY(math.max(0, imgui.GetScrollY() + M.tvnav.page * math.max(100, height * 0.65)))\n                M.tvnav.page = 0\n            end\n"
+      ],
+      [
+        5236,
+        5237,
+        "                local state = 'pending' \n"
+      ],
+      [
+        5239,
+        5240,
+        "                    or marks[i] == true or (step and i < step) then\n"
+      ],
+      [
+        5246,
+        5251,
+        "                if i == M.tvnav.index then\n                    imgui.TextColored(colors.gold, '> SELECTED OBJECTIVE  ' .. tostring(i))\n                end\n                draw_sheet_step(i, text, state)\n                if i == M.tvnav.index and M.tvnav.scroll then\n                    if imgui.SetScrollHereY then imgui.SetScrollHereY(0.35) end\n                    M.tvnav.scroll = false\n                end\n"
+      ],
+      [
+        9458,
+        9458,
+        "            imgui.TextColored(colors.gold, 'D-pad: Browse | A: Open | B: Back | X: Pin | Y: Tab')\n"
+      ],
+      [
+        9565,
+        9565,
+        "    if sheet_open then M.tvnav.move(direction); return end\n    if controller and M.tvnav.auxiliary() then return end\n"
+      ],
+      [
+        9626,
+        9626,
+        "    if sheet_open then M.tvnav.page = M.tvnav.page + direction; return end\n    if controller and M.tvnav.auxiliary() then return end\n"
+      ],
+      [
+        9677,
+        9677,
+        "    if sheet_open then M.tvnav.toggle(); return end\n    if controller and M.tvnav.auxiliary() then return end\n"
+      ],
+      [
+        9701,
+        9701,
+        "    M.tvnav.reset()\n"
+      ],
+      [
+        9710,
+        9710,
+        "    if sheet_open and controller and controller.ToggleItemPin then\n        local item = M.tvnav.selected()\n        if item then controller.ToggleItemPin(sheet_kind, item) end\n        return\n    end\n"
+      ],
+      [
+        9748,
+        9748,
+        "-- XI LEGACY WINDOW CONTROLLER FIX\nfunction M.tvnav.legacy(close)\n    if not controller then return false end\n    local found=false\n    local function check(obj,get,set)\n        if obj and obj[get] and obj[get]() then\n            found=true; if close and obj[set] then obj[set](false) end\n        end\n    end\n    for _,name in ipairs({'Active','Settings','Guide','Camps','Fame','Profile','Compass'}) do\n        check(controller,'Get'..name..'Open','Set'..name..'Open')\n    end\n    for _,name in ipairs({'notes','items','monsters','zonelist','chat'}) do\n        check(controller[name],'GetOpen','SetOpen')\n    end\n    check(controller.chat,'GetPrivateOpen','SetPrivateOpen')\n    return found\nend\nfunction M.tvnav.focus(active)\n    if not M.tvnav.focusAPI then\n        local ok,f=pcall(function() return assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/xi_focus.lua'))() end)\n        if ok then M.tvnav.focusAPI=f end\n    end\n    local f=M.tvnav.focusAPI\n    if f then if active then f.hold('journal') else f.release('journal') end end\nend\n\n"
+      ],
+      [
+        9749,
+        9749,
+        "    if M.tvnav.legacy(true) then\n        reset_repeat(); close_popups(); M.tvnav.focus(false); return\n    end\n    if sheet_open then\n        sheet_open = false; M.tvnav.reset(); reset_repeat(); return\n    end\n    if progress_open then progress_open = false; reset_repeat(); return end\n"
+      ],
+      [
+        9900,
+        9900,
+        "    if M.tvnav.legacy(false) then return true end\n    if sheet_open and controller then return true end\n"
+      ],
+      [
+        9954,
+        9954,
+        "        M.tvnav.lastX = os.clock()\n"
+      ],
+      [
+        9956,
+        9956,
+        "        end\n        if M.tvnav.legacy(false) then\n            if e.button==BUTTON_B and e.state~=0 then controller_cancel() end\n            e.blocked=true; return\n"
+      ],
+      [
+        9993,
+        9993,
+        "        if e.button == 8 or e.button == 9 then -- LB / RB: page jump\n            local direction = e.button == 8 and -1 or 1\n            if sheet_open then M.tvnav.page = M.tvnav.page + direction\n            else for i = 1, 5 do controller_vertical(direction) end end\n            e.blocked = true; return\n        end\n        if e.button == 15 then -- Y / Triangle\n            if sheet_open then\n                local item = M.tvnav.selected()\n                M.tvnav.map()\n            elseif controller and not M.tvnav.auxiliary() then\n                close_popups(); controller.SetJournalMode(controller.GetJournalMode() == 1 and 2 or 1)\n            end\n            e.blocked = true; return\n        end\n"
+      ],
+      [
+        10013,
+        10013,
+        "\n-- DirectInput mapping matching the Aether controller bridge. XInput takes priority.\nashita.events.register('dinput_button', 'xi_journal_tv_dinput', function(e)\n    local id, value = tonumber(e.button), tonumber(e.state)\n    if not id or value == nil or os.clock() - M.tvnav.lastX < 0.30 then return end\n    local active = controller_enabled()\n    if M.tvnav.legacy(false) then\n        if id==50 and value==128 then controller_cancel() end\n        if id==32 or (id>=48 and id<=57) then e.blocked=true end\n        return\n    end\n    if id == 32 then\n        local direction = ({[0]=DPAD.UP,[9000]=DPAD.RIGHT,[18000]=DPAD.DOWN,[27000]=DPAD.LEFT})[value]\n        if active or M.tvnav.pad[32] ~= nil then e.blocked = true end\n        if active and direction ~= nil and M.tvnav.pad[32] ~= direction then\n            controller_move(direction); controller_repeat_button=direction; controller_repeat_time=os.clock()+controller_repeat_delay\n        elseif direction == nil and M.tvnav.pad[32] ~= nil then\n            controller_repeat_button=nil; controller_repeat_time=0\n        end\n        M.tvnav.pad[32]=active and direction or nil; return\n    end\n    if id ~= 48 and id ~= 49 and id ~= 50 and id ~= 51 then return end\n    if value ~= 128 then\n        if M.tvnav.pad[id] then e.blocked=true; M.tvnav.pad[id]=nil end\n        return\n    end\n    if not active then return end\n    e.blocked=true; if M.tvnav.pad[id] then return end; M.tvnav.pad[id]=true\n    if id==49 then controller_confirm()\n    elseif id==50 then controller_cancel()\n    elseif id==48 then controller_toggle_pin()\n    elseif sheet_open then\n        M.tvnav.map()\n    elseif controller and not M.tvnav.auxiliary() then\n        close_popups(); controller.SetJournalMode(controller.GetJournalMode()==1 and 2 or 1)\n    end\nend)\n"
+      ],
+      [
+        15683,
+        15683,
+        "    M.tvnav.focus(controller_enabled())\n"
+      ]
+    ]
+  ],
+  "logic.lua": [
+    "efc17159df895bb4ecbcf80c51b0126ec531cb3f4682c963cbf730ccc615030e",
+    "efc17159df895bb4ecbcf80c51b0126ec531cb3f4682c963cbf730ccc615030e",
+    []
+  ]
+}

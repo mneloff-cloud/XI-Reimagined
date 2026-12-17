@@ -2,7 +2,7 @@
 -- Original implementation. No server changes or input interception.
 addon.name = 'chronicle';
 addon.author = 'Matt and Asher';
-addon.version = '0.7.10';
+addon.version = '0.7.12';
 addon.desc = 'Classic JRPG dialogue panels and session dialogue history.';
 require('common');
 local imgui = require('imgui');
@@ -507,7 +507,8 @@ local loreBattleUntil=0
 local loreCombatAt=-1000; local loreCombatKnown=false
 local function loreSafe(st)
     if focus.other('lore') then return false end
-    if st~=0 or current or options_open[1] or history_open[1] then return false end
+    local manual=lore and lore.archive
+    if (st~=0 and not (manual and st==1)) or current or options_open[1] or history_open[1] then return false end
     local chatOK,typing=pcall(function() return AshitaCore:GetChatManager():IsInputOpen() end); if not chatOK or typing==nil or typing==true or (tonumber(typing) or 0)~=0 then return false end
     if clock()-loreCombatAt>=.25 then
         loreCombatAt=clock()
@@ -529,7 +530,7 @@ local function loreSafe(st)
         end)
         loreCombatKnown=ok; if ok and engaged then loreBattleUntil=clock()+4 end
     end
-    if not loreCombatKnown or clock()<loreBattleUntil then return false end
+    if not manual and (not loreCombatKnown or clock()<loreBattleUntil) then return false end
     local addr,menu=native_state(); if not addr then return false end
     if menu~='' then
         local id=tostring(menu):lower():match('(%S+)%s*$');
@@ -1055,7 +1056,7 @@ ashita.events.register('load','chronicle_load',function()
     load_dialogue_font();
     if story then local ok,err=pcall(story.init,imgui,bit); if not ok then story_load_error=tostring(err); story=nil end end
     settings.register('settings','chronicle_settings',function(s) if s then cfg=s; normalize(); renderer_ready=false; story_error=nil; pixel_error=nil; end end);
-    say('Loaded v0.7.10 Lorekeeper | '..tostring(addon.path)..' | renderer '..cfg.renderer..' | /chronicle test');
+    say('Loaded v0.7.12 Lorekeeper | '..tostring(addon.path)..' | renderer '..cfg.renderer..' | /chronicle test');
     diagnostic_log('Loaded; no dialogue rendered yet.');
     if native.disabled then say('Native UI signatures unavailable; cinematic hiding disabled.'); end
 end);
@@ -1139,11 +1140,11 @@ ashita.events.register('d3d_present','chronicle_render',function()
     if current and (not current.prompt or st~=4 or current.demo) and elapsed(current.at)>(current.demo and math.max(30,cfg.delay) or cfg.delay) then close(false); end
     -- Keep the native choice menu clear of our overlay as well.
     local menu;
-    if current and not current.demo and cfg.cinematic then local _, name=native_state(); menu=name; end
-    local choosing = menu and menu:match('menu%s+query') ~= nil;
+    if current and not current.demo then local _, name=native_state(); menu=name; end
+    local id=menu and menu:lower():match('(%S+)%s*$'); local shop={shop=true,money=true,evitem=true,trade=true,handover=true,iteminfo=true,moneyctr=true,inventor=true,bank=true,menuwind=true,subwindo=true,query=true}; local choosing = menu and (menu:lower():match('menu%s+query') ~= nil or shop[id] or menu:lower():find('shop',1,true)~=nil);
     if choosing and current then current.no_hide=true; end
     local ok,err=pcall(function()
-        if cfg.enabled and not choosing then local drawn=draw_dialogue(); if current then renderer_ready=(drawn==true); end else hide_fallback(); end
+        if cfg.enabled and not choosing then local drawn=draw_dialogue(); if current then renderer_ready=(drawn==true); end else renderer_ready=false; hide_fallback(); restore_native(); end
         if lore and cfg.enabled then
             local id,z=loreIdentity(); lore:tick(clock(),id,z,loreSafe(st),cfg,save,drawLore,loreVoice); if not lore.archive then focus.release('lore') elseif not focus.hold('lore') then lore:closeArchive() end
         elseif lore then lore:resetZone() end

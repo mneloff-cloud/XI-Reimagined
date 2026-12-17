@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $root = (Read-Host 'Ashita folder').Trim([char]34)
-if (!(Test-Path (Join-Path $root 'addons\aether\field_shortcuts.lua'))) { throw 'Install Aether 0.7.31 first and select the Ashita folder.' }
-if (!(Test-Path -LiteralPath (Join-Path $root 'addons/aether/xi_focus.lua') -PathType Leaf)) { throw 'Missing xi_focus.lua. Install Aether 0.7.31 first.' }
+if (!(Test-Path (Join-Path $root 'addons\aether\field_shortcuts.lua'))) { throw 'Install Aether 0.7.31 or newer first and select the Ashita folder.' }
+if (!(Test-Path -LiteralPath (Join-Path $root 'addons/aether/xi_focus.lua') -PathType Leaf)) { throw 'Missing xi_focus.lua. Install Aether 0.7.31 or newer first.' }
 $source = 'https://raw.githubusercontent.com/NaturalGhast/xihq/9c23868f41b89ab66ea2923c7d88521303827975/'
 $files = [ordered]@{
  'modules/jump/init.lua' = '74cc7fe393c4b526f3ba5a674f4109224b376d89'

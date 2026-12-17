@@ -1,4 +1,6 @@
-# XI: Impact 0.4.23
+# XI: Impact 0.4.28
+
+I’ve lightened routine hit effects and adjusted spacing so it’s easier to follow a busy fight. Try `/impact test ws` to check the layout. Performance still depends on your setup.
 
 Try `/impact test ws` for the updated weapon skill animations and outlined labels. Use `/impact test effects` or `/impact test defense` to preview other results. If labels overlap, adjust their size in `/impact settings`.
 
@@ -6,7 +8,7 @@ I wanted to feel the difference between a regular swing and landing a big weapon
 
 ## Start here on Windows
 
-**Updating?** If you have Impact 0.4.23, skip the file copy. Otherwise close FFXI and Ashita, save a backup of the impact folder outside Ashita and replace only `Ashita\addons\impact\impact.lua` with the file from the extracted ZIP. Keep your settings. Continue at step 3.
+**Updating?** If you have Impact 0.4.28, skip the file copy. Otherwise close FFXI and Ashita, save a backup of the impact folder outside Ashita and replace only `Ashita\addons\impact\impact.lua` with the file from the extracted ZIP. Keep your settings. Continue at step 3.
 
 **Rollback:** Close the game and restore the saved Lua file and any settings you changed. On a first install, disable automatic loading and move the new folder out of Ashita.
 
@@ -14,7 +16,7 @@ I wanted to feel the difference between a regular swing and landing a big weapon
 
 You can use this on its own. No Python or XIRML setup is needed.
 
-1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Impact-0.4.23.zip), right-click it and choose **Extract All**. In the complete package, open the extracted `addons` folder instead.
+1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Impact-0.4.28.zip), right-click it and choose **Extract All**. In the complete package, open the extracted `addons` folder instead.
 2. Open the Ashita v4 folder your Forever launcher uses. Back up any existing `impact` folder outside Ashita. Copy the whole `impact` folder into `Ashita\addons`. Check for `Ashita\addons\impact\impact.lua` with only one `impact` folder.
 3. **When you play:** After logging in, type `/addon load impact` in game chat and press Enter. Skip this command if your launcher already loads it.
 4. **Check it:** Enter `/impact test ws`. Look for sample damage numbers. Try `/impact settings` to change the size. Once real hits show up, you can set the game’s Damage Display to Log to avoid double numbers.
@@ -25,7 +27,7 @@ To stop it, type `/addon unload impact`. If your launcher loads it automatically
 
 After loading Impact, try `/impact test ws` and open `/impact settings`. Start with size and position so you can see the numbers without covering the enemy. If a busy fight gets hard to follow, shorten the display time, dial back the effects, or turn individual animations off. You can keep incoming damage and healing visible and decide separately whether to show party damage.
 
-Combat should feel satisfying without filling the screen with a damage meter. Personal hits, criticals, weapon skills, magic bursts, skillchains, ranged hits, healing and defensive results get differentiated text and animation. Version 0.4.23 adds stronger motion and uses black outlines around individual letters and numbers. Try `/impact boom off` to tone down movement, `/impact typeface off` for the previous font or `/impact contrast off` to reduce contrast.
+Combat should feel satisfying without filling the screen with a damage meter. Personal hits, criticals, weapon skills, magic bursts, skillchains, ranged hits, healing and defensive results get differentiated text and animation. Version 0.4.28 adds stronger motion and uses black outlines around individual letters and numbers. Try `/impact boom off` to tone down movement, `/impact typeface off` for the previous font or `/impact contrast off` to reduce contrast.
 
 ### Reading a hit
 

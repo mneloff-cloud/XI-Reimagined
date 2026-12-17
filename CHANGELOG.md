@@ -1,6 +1,14 @@
 # XI: Reimagined update history
 
-## Current documentation and launcher messages
+## December 17 • Aether 0.7.41 collection
+
+- Aether 0.7.41 brings Adventure Journal into the menu, updates the shared visual style and revises equipment filtering, combat menus and shortcut handling. [Upgrade a working setup](AETHER-FOREVER-INSTALL.md#update-a-working-installation).
+- Echo 0.3.47 moves notices away from the party display. Chronicle 0.7.12 adjusts manual Lore access and dialogue around native menus. Impact 0.4.28 lightens routine hits and adjusts spacing. No frame-rate benchmark yet.
+- Engage 0.2.4 Targeting filters friendly IDs and checks hostile flags. Replace the previous 0.2.4 once.
+- Atlas 0.12 Navigation adds destination previews, compact tracking and objective handoff from both Journal views. Replace the previous 0.12 using [the integration installer](optional/Atlas/README.md). Journal 0.4.5 and Boussole 1.19 come from their authors. Legacy Controller V2 stays separate.
+- Installer checks used local files and simulated folders. Windows, live controller returns, equipment speed and quest routes still need gameplay testing. Trade correction and Jump remain experimental.
+
+## Earlier documentation and launcher messages
 
 Updated the command lists and controller instructions for tactical orders, the Ledger, Lore and Atlas. Voices now points to the included Q4 launcher. The storage example matches the public 10 GB cap and 10 GB reserve. Existing local settings and gameplay are unchanged. [Current setup](README.md#installation) · [Previous development notes](docs/history/README.md)
 

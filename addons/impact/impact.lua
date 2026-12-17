@@ -1,5 +1,5 @@
 -- XI: Impact. Read-only action packet overlay for Ashita v4.
-addon.name='impact'; addon.author='Matt and Asher'; addon.version='0.4.23';
+addon.name='impact'; addon.author='Matt and Asher'; addon.version='0.4.28';
 addon.desc='JRPG-style floating personal damage, criticals and weapon skills.';
 require('common');
 local imgui=require('imgui'); local settings=require('settings'); local bit=require('bit');
@@ -232,7 +232,7 @@ local function queue(h,at)
         recent_chains[#recent_chains+1]=h;
         if #recent_chains>16 then table.remove(recent_chains,1) end
     end h.start=at; h.duration=(h.who and cfg.seconds or math.min(2.3,cfg.seconds));
-    if h.who and (h.kind=='truestrike' or h.kind=='critical' or h.kind=='ws' or h.kind=='chain' or h.kind=='burst') then h.duration=h.duration+(h.kind=='ws' and 1.8 or 1.2) end
+    if h.who and (h.kind=='truestrike' or h.kind=='critical' or h.kind=='ws' or h.kind=='chain' or h.kind=='burst') then h.duration=h.duration+(h.kind=='ws' and 1.4 or h.kind=='critical' and .9 or 1.2) end
     pending[#pending+1]=h;
     if #pending>64 then table.remove(pending,1) end
 end
@@ -654,6 +654,7 @@ local function ws_motion(h,t)
 end
 local function draw_hit(h,t,sw,sh)
     local scale=clamp(sh/1080,.55,2); local big=h.who;
+    local heavy=h.kind=='critical' or h.kind=='ws';
     if h.kind=='status' and not cfg.status_effects then return end
     local is_word=h.kind=='miss' or h.kind=='evade' or h.kind=='status';
     local px=(big and cfg.size or cfg.party_size)*scale;
@@ -680,10 +681,10 @@ local function draw_hit(h,t,sw,sh)
         -- Keep the right-side Echo lane clear. Two independent bounded
         -- lanes constrain actual measured text, including animated offsets.
         if cfg.spacing then
-            lo=math.ceil(sw*(h.slot==1 and .07 or .36));
-            hi=math.floor(sw*(h.slot==1 and .35 or .63));
+            lo=math.ceil(sw*(h.slot==1 and .28 or .49));
+            hi=math.floor(sw*(h.slot==1 and .49 or .72));
             w=math.min(w,hi-lo-4);
-            x=sw*(cfg.x+(h.slot==1 and -.24 or .015));
+            x=sw*(h.slot==1 and .385 or .605);
         end
         if cfg.motion and cfg.scroll then
             local dx,dy=scroll_offset(h,t);
@@ -699,7 +700,7 @@ local function draw_hit(h,t,sw,sh)
                 x=x+special_recoil[i]*scale*(h.slot==1 and -1 or 1);
             else y=y+(rise_offsets[4]-rise_offsets[i])*scale end
         end;
-    else x=sw*.16; y=sh*(.63+(h.slot-1)*.15) end
+    else x=sw*.39; y=sh*(.60+(h.slot-1)*.09); lo=sw*.28; hi=sw*.70; w=math.min(w,hi-lo-4) end
     local finale=finale_enabled(h);
     local fstyle=finale and finale_styles[h.kind] or nil;
     if not cfg.kinetic and (h.kind=='hit' or h.kind=='extra') then fstyle=nil end
@@ -718,9 +719,9 @@ local function draw_hit(h,t,sw,sh)
             alpha=alpha*(1-.15*exit);
         end
     end
-    local dx,dy,trail=drift_offset(h,t);
+    local dx,dy,trail=0,0,0; if not heavy then dx,dy,trail=drift_offset(h,t) end;
     x=x+dx*scale; y=y+dy*scale;
-    x=clamp(x,w/2+4,sw-w/2-4); y=clamp(y,sh*.16,sh*.72);
+    x=clamp(x,w/2+4,sw-w/2-4); y=clamp(y,sh*.30,sh*.72);
     local lx,ly=x,0;
     if big and cfg.spark and cfg.motion and cfg.flair and cfg.dazzle and cfg.pizzazz and special_kind[h.kind] then
         local phase=motion_step(h,t);
@@ -776,7 +777,7 @@ local function draw_hit(h,t,sw,sh)
     -- No extra ticks, texture passes or font allocations for normal hits.
     local effect_col={.79,.67,1};
     local effect=cfg.status_effects and h.effect_label or nil;
-    if fstyle and cfg.radiance and cfg.spark and cfg.afterglow then
+    if not heavy and fstyle and cfg.radiance and cfg.spark and cfg.afterglow then
         local elapsed=scroll_tick(h,t)/scroll_hz;
         local p=clamp((elapsed-entrance_duration(h))/1.15,0,1);
         if p>0 and p<1 then
@@ -863,7 +864,7 @@ local function draw_hit(h,t,sw,sh)
         outline=tint(outline or {.025,.035,.05},accent,flash*.75);
         if effect then effect_col=tint(effect_col,{1,.92,1},flash*.60) end
     end
-    local qx,qy,qflash=shock_offset(h,t);
+    local qx,qy,qflash=0,0,0; if not heavy then qx,qy,qflash=shock_offset(h,t) end;
     if qx~=0 or qy~=0 or qflash>0 then
         -- Translate the whole hit, with a small extra kick on the number.
         -- Native lane clamping and the original renderer remain in charge.
@@ -876,7 +877,7 @@ local function draw_hit(h,t,sw,sh)
             if effect then effect_col=tint(effect_col,{1,.92,1},qflash*.36) end
         end
     end
-    local tx,ty,tf=thunder_offset(h,t);
+    local tx,ty,tf=0,0,0; if not heavy then tx,ty,tf=thunder_offset(h,t) end;
     x=x+tx*scale; y=y+ty*scale;
     if label~='' then lx=lx+tx*.38*scale; ly=ly-ty*.10*scale end
     if tf>0 then
@@ -885,7 +886,7 @@ local function draw_hit(h,t,sw,sh)
     end
     local wx,wy,wflash=ws_motion(h,t); x=x+wx*scale; y=y+wy*scale; lx=lx+wx*.42*scale; ly=ly-wy*.18*scale
     if wflash>0 then value_col=tint(value_col,{1,.97,.82},wflash); outline=tint(outline or {.025,.035,.05},{1,.67,.26},wflash*.65) end
-    if cfg.boom then y=clamp(y,sh*.16,sh*.72) end
+    if cfg.boom then y=clamp(y,sh*.30,sh*.72) end
     local defense=(h.kind=='incoming' or h.kind=='heal' or h.kind=='evade');
     local lp=math.max(8,cfg.label_size*(big and (defense and 1.12 or 1) or .83)*scale);
     if cfg.contrast then lp=math.max(lp*1.10,(big and 12 or 10)*clamp(sh/720,.8,1.8)) end
@@ -940,7 +941,7 @@ ashita.events.register('load','impact_load',function()
     settings.register('settings','impact_settings',function(s)
         if s then cfg=s; normalize(); last_layout=nil; end
     end);
-    say('Loaded 0.4.23 Weapon Skill Flow. /impact test ws')
+    say('Loaded 0.4.28. /impact test ws')
 end);
 ashita.events.register('unload','impact_unload',function() clear(); destroy_native(); settings.save() end);
 ashita.events.register('packet_in','impact_packet',function(e)
