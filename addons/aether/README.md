@@ -76,6 +76,13 @@ Use Up/Down to move through the five visible rows and wrap around. Left/Right ju
 |---|---|
 | [![Squad roster and party members](../../docs/screenshots/aether/squad-members.png)](../../docs/screenshots/aether/squad-members.png) | [![Member commands and Gambits](../../docs/screenshots/aether/member-commands.png)](../../docs/screenshots/aether/member-commands.png) |
 
+<details>
+<summary>See how the roster highlights the selected member</summary>
+
+[![Selecting a different squad member](../../docs/screenshots/aether/member-selection.png)](../../docs/screenshots/aether/member-selection.png)
+
+</details>
+
 ### Check their equipment
 
 Choose Equipment, select a slot and review the available items. You can also manage supported jobs and character or combat settings from the member menu.

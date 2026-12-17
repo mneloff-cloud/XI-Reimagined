@@ -60,6 +60,13 @@ Use one line per button. You can ask for the action directly without pressing At
 
 Engage handles targeting and engagement where appropriate. You still need the usual TP, ammunition, and available recasts. Heals, buffs, and self-targeted actions keep their normal behavior. Engage won't choose your next action or pull another enemy after a kill. Native menu actions that never send a slash command may bypass it.
 
+<details>
+<summary>See the current target and party during a spell</summary>
+
+[![Battle magic and the six-member party HUD](../../docs/screenshots/combined/combat-magic.png)](../../docs/screenshots/combined/combat-magic.png)
+
+</details>
+
 ## How targeting works
 
 Uses native actions and targeting rules; no server changes or recast bypass. See [original detailed instructions](README.txt).

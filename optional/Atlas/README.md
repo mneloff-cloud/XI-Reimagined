@@ -16,6 +16,13 @@ I like being able to glance at my party’s direction on the minimap, then open 
 |---|---|
 | [![Nearby quest on the city map](../../docs/screenshots/atlas/quest-nearby.png)](../../docs/screenshots/atlas/quest-nearby.png) | [![Southern San d’Oria objectives and landmarks](../../docs/screenshots/atlas/city-map.png)](../../docs/screenshots/atlas/city-map.png) |
 
+<details>
+<summary>See the minimap while exploring the palm grove</summary>
+
+[![Running through the palms](../../docs/screenshots/combined/palms.png)](../../docs/screenshots/combined/palms.png)
+
+</details>
+
 ## New installation
 
 1. Use Ashita 4.30 and [Aether 0.7.31](../../AETHER-FOREVER-INSTALL.md). Get [Boussole 1.19 by looney](https://github.com/loonsies/boussole/tree/1.19) and [Kxteel’s Journal V0.4.7](https://github.com/Kxteel/ffxi-journal/tree/V0.4.7). Follow their installation guides. Keep upstream data, credits and licenses. Journal Controller V2 is optional.

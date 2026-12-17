@@ -39,6 +39,15 @@ Combat should feel satisfying without filling the screen with a damage meter. Pe
 
 [View the screenshot gallery](../../docs/screenshots/README.md)
 
+<details>
+<summary>See the battle display during spell effects</summary>
+
+| Casting in combat | Spell effects around the target |
+|---|---|
+| [![Spell effects beside the party](../../docs/screenshots/combined/battle-effects.png)](../../docs/screenshots/combined/battle-effects.png) | [![Battle effects around the target](../../docs/screenshots/combined/spell-effects.png)](../../docs/screenshots/combined/spell-effects.png) |
+
+</details>
+
 ## Commands
 
 Enter one command at a time in game chat. Pick one option where you see `|`. Leave out the brackets around optional choices. The numbers are examples.

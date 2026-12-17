@@ -14,6 +14,13 @@ I kept leaning forward to read NPC dialogue in the chat window. When I'm followi
 
 I can read the conversation in Chronicle and still use the game’s original choices.
 
+<details>
+<summary>See the Interact prompt before a conversation</summary>
+
+[![Field interaction prompt at the gate](../../docs/screenshots/combined/interact.png)](../../docs/screenshots/combined/interact.png)
+
+</details>
+
 ## Start here on Windows
 
 **Updating?** Close the game. Back up your add-on and settings outside Ashita. Merge every supplied Lua file in `chronicle` into `Ashita/addons/chronicle` and place the included `aether/xi_focus.lua` in `Ashita/addons/aether`. Keep all other files. Restore your copies to roll back. If the shared file is missing the add-on cannot start.
