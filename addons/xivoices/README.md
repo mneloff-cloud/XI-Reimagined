@@ -1,5 +1,13 @@
 # XI: Voices 0.5.4 — Q4 0.6.2 + Precache 0.1.0
 
+## Latest gameplay screenshots
+
+[![npc dialogue](../../docs/screenshots/current/npc-dialogue.jpg)](../../docs/screenshots/current/npc-dialogue.jpg)
+
+[![lore compendium](../../docs/screenshots/current/lore-compendium.jpg)](../../docs/screenshots/current/lore-compendium.jpg)
+
+
+
 [Project home](../../README.md) · [Gameplay gallery](../../docs/screenshots/README.md)
 
 ## A voiced adventure
