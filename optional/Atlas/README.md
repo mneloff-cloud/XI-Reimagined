@@ -1,5 +1,12 @@
 # XI: Atlas 0.12 and Journal 0.4.5
 
+[Project home](../../README.md) · [Gameplay gallery](../../docs/screenshots/README.md)
+
+## Exploration and objectives
+
+Use the minimap for heading and party direction, then open the larger map for supported Journal objectives.
+
+
 [Download XI-Atlas-0.12-Navigation-20261218.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Atlas-0.12-Navigation-20261218.zip) · Development preview for Windows and Forever Offline
 
 I like being able to glance at my party’s direction on the minimap, then open the bigger map to find an objective. Atlas adds player and party direction, nearby NPCs and Journal markers. Grid positions are approximate. Some objectives only have a zone name. This build doesn’t browse every zone.
