@@ -1,5 +1,10 @@
 # XI: Reimagined in game
 
+## Explore the collection by feature
+
+[Aether](../../addons/aether/README.md) · [Echo](../../addons/echo/README.md) · [Impact](../../addons/impact/README.md) · [Engage](../../addons/engage/README.md) · [Chronicle](../../addons/chronicle/README.md) · [Voices](../../addons/xivoices/README.md) · [Atlas](../../optional/Atlas/README.md) · [Jump](../../optional/Jump/README.md)
+
+
 [Back to the project](../../README.md) · [Field](#in-the-field) · [Atlas](#atlas) · [Squads](#squad-management) · [Echo](#echo-and-the-adventure-ledger) · [Combat](#combat) · [Chronicle](#chronicle) · [Jump](#experimental-jump) · [Earlier captures](#earlier-captures)
 
 These are screenshots from my Forever Offline setup. Select any image to see it at full size.
