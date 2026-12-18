@@ -16,6 +16,21 @@ I originally made these add-ons for myself and figured other people might enjoy 
 
 **[Download collection](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Collection-0.7.41-20261218.zip)** · [First installation](#installation) · [Update an existing installation](#update-an-existing-installation) · [Screenshots](docs/screenshots/README.md) · [Releases](https://github.com/mneloff-cloud/XI-Reimagined/releases)
 
+## A different way to experience Vana'diel
+
+XI: Reimagined is a modular, controller-first collection for FFXI Forever Offline. It brings party management, exploration, combat feedback and story presentation together without replacing the underlying game.
+
+| Explore and fight | Manage your adventure |
+|---|---|
+| [![Field controls and party HUD](docs/screenshots/combined/field-controls.png)](docs/screenshots/combined/field-controls.png) | [![Tactical commands](docs/screenshots/aether/tactical-commands.png)](docs/screenshots/aether/tactical-commands.png) |
+| [Engage](addons/engage/README.md) · [Impact](addons/impact/README.md) | [Aether](addons/aether/README.md) · Squads and Gambits |
+| [![Atlas world navigation](docs/screenshots/atlas/valkurm-dunes.png)](docs/screenshots/atlas/valkurm-dunes.png) | [![Chronicle NPC dialogue](docs/screenshots/chronicle/npc-dialogue.png)](docs/screenshots/chronicle/npc-dialogue.png) |
+| [Atlas and Journal](optional/Atlas/README.md) | [Chronicle](addons/chronicle/README.md) · [Voices](addons/xivoices/README.md) |
+| [![Adventure Ledger rewards](docs/screenshots/echo/ledger-rewards.png)](docs/screenshots/echo/ledger-rewards.png) | [![Combat effects](docs/screenshots/combined/battle-effects.png)](docs/screenshots/combined/battle-effects.png) |
+| [Echo](addons/echo/README.md) | [Impact](addons/impact/README.md) |
+
+[Browse the complete gameplay gallery](docs/screenshots/README.md) · [Choose your add-ons](#add-ons) · [Installation](#installation)
+
 ## Where to start
 
 **Already playing?** [Check the update table](#update-an-existing-installation) before copying files. If your versions match, keep playing. This guide refresh requires no reinstall.
