@@ -1,5 +1,19 @@
 # Streamlined Progression for XIFEdit 2.0.10
 
+## Latest gameplay screenshots
+
+[![progression menu](../../docs/screenshots/current/progression-menu.jpg)](../../docs/screenshots/current/progression-menu.jpg)
+
+[![progression categories](../../docs/screenshots/current/progression-categories.jpg)](../../docs/screenshots/current/progression-categories.jpg)
+
+[![inventory and titles](../../docs/screenshots/current/inventory-and-titles.jpg)](../../docs/screenshots/current/inventory-and-titles.jpg)
+
+[![currency](../../docs/screenshots/current/currency.jpg)](../../docs/screenshots/current/currency.jpg)
+
+[![connect](../../docs/screenshots/current/connect.jpg)](../../docs/screenshots/current/connect.jpg)
+
+
+
 I wanted the character editor within reach of the controller. This optional patch adds a menu to NaturalGhast’s **XI Forever Character Editor**. Use only on your own local Forever Offline world. The original client and matching server module are required. Skip this for hosted worlds, visitors and co-op.
 
 ## Before installing
