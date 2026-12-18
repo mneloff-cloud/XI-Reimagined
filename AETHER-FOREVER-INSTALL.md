@@ -1,6 +1,8 @@
 # Aether 0.7.41 on Forever Offline
 
-[Get Aether 0.7.41](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.41-20261218.zip) · [Commands and controller guide](addons/aether/README.md) · [Rollback](#rollback)
+**Menus stopped working after the December 18 update?** If XIRML and Aether were already installed, use [XI Compatibility Repair](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Compatibility-Repair.zip) and follow the [repair guide](tools/repair/README.md). New users can go straight to the normal installer below. It checks the contract and recognizes both validated 4,315,296-byte versions of `ROM/119/51.DAT`. Unknown fingerprints require validation first. The smaller alternate profile remains experimental. Skip the trade test on the new DAT.
+
+[Get Aether 0.7.41](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.41-Compatibility.zip) · [Commands and controller guide](addons/aether/README.md) · [Rollback](#rollback)
 
 - **First installation or missing menus** — [Start with step 1](#1-find-ashita-and-back-it-up). Use the latest ZIP only. Aether includes the XIRML theme and templates. You supply the compatible plugin.
 - **Working Aether installation** — Use the file list below. Earlier build names are versions of Aether. No patch chain is required.
@@ -204,6 +206,6 @@ Wait for **Restored**. This puts back the original files and removes new files r
 
 ## Compatibility details
 
-The installer checks the local DAT (4,315,296 bytes, SHA256 `df44e6c084723258fd8dc952f6289b39b6b6a39285f2ac1ad4f6d968569e523b`) and known contract fingerprints. It corrects Status artwork indices 843/844 to 845/846, updates the contract’s DAT fingerprint and adds the merchant, auction, delivery and string input layouts. Template settings route the main and battle menus. It sets `replace = all`, `theme = xi-aether`, panel templates and native chat exclusions. Passing this check doesn't test the plugin binary or guarantee every screen works. Recheck after Forever or XIRML updates.
+The installer checks the local DAT (4,315,296 bytes, December 18 SHA256 `3c3f0503e5e5b3b43c111514052b8975822c292108f5e928afc3db6c68d2bcae` or earlier SHA256 `df44e6c084723258fd8dc952f6289b39b6b6a39285f2ac1ad4f6d968569e523b`) and known contract fingerprints. It corrects Status artwork indices 843/844 to 845/846, updates the contract’s DAT fingerprint and adds the merchant, auction, delivery and string input layouts. Template settings route the main and battle menus. It sets `replace = all`, `theme = xi-aether`, panel templates and native chat exclusions. Passing this check doesn't test the plugin binary or guarantee every screen works. Recheck after Forever or XIRML updates.
 
 [Commands](addons/aether/README.md) · [Echo](https://github.com/mneloff-cloud/XI-Reimagined/tree/main/addons/echo) · [Credits and licensing](compatibility/xirml/CREDITS.md) · [Historical patch notes](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/AETHER-ECHO-CHANGELOG.md)

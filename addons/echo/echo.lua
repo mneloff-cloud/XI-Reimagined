@@ -1,5 +1,5 @@
 -- XI: Echo - transient chat and notifications; no command or packet injection.
-addon.name='echo'; addon.author='Matt and Asher'; addon.version='0.3.51';
+addon.name='echo'; addon.author='Matt and Asher'; addon.version='0.3.55';
 addon.desc='TV-friendly speech bubbles, notices and hidden chat history.';
 require('common'); local imgui=require('imgui'); local settings=require('settings'); local bit=require('bit');
 local focus=assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/xi_focus.lua'))()
@@ -242,9 +242,13 @@ local function menuQuiet(t)
 end
 local function transient(a) return lane(a.kind)=='battle' or a.kind=='combat' or a.kind=='status' end
 local function freshPopup(a) return transient(a) or a.kind=='defeat' or a.kind=='reward' or a.kind=='skill' end
+local function popupAge(a,t) return t-(a.receivedAt or a.time) end
+local function popupLimit(a) return freshPopup(a) and 1.5 or 3 end
 local function queueNotice(a)
+    if a.firstDraw then return end
+    for _,v in ipairs(deferred) do if v==a then return end end
     a.firstQueuedAt=a.firstQueuedAt or a.time;
-    if freshPopup(a) and now()-(a.receivedAt or a.time)>1.5 then return end
+    if popupAge(a,now())>popupLimit(a) then  return end
     if transient(a) then
         if now()-a.firstQueuedAt>0.65 then return end
         for i=#deferred,1,-1 do if transient(deferred[i]) then table.remove(deferred,i) end end
@@ -894,7 +898,7 @@ end
 local function draw(a,sw,sh,slot,placement)
     local sc=clamp(sh/1080,.65,2); local l=lane(a.kind);
     local small=(l=='xp' or l=='squad' or a.kind=='reward' or a.kind=='skill' or l=='battle' or a.kind=='status' or a.kind=='combat');
-    local px=math.max(18*sc,cfg.font*sc*(size_by_kind[a.kind] or 1));
+    local px=math.max(24,24*sc,cfg.font*sc*(size_by_kind[a.kind] or 1));
     local w=sw*(a.kind=='shout' and .36 or l=='party' and .32 or l=='xp' and .24 or l=='top' and .36 or l=='speech' and .40 or l=='battle' and .32 or l=='squad' and .34 or small and .30 or .38);
     local x,y,pivot; local ax,ay;
     if not placement and l=='speech' then ax,ay=project(a,sw,sh) end
@@ -910,7 +914,7 @@ local function draw(a,sw,sh,slot,placement)
         for _,v in ipairs(active) do if lane(v.kind)=='top' and now()-v.time<v.duration then topActive=true; break end end
         x,y=battlePosition(sw,sh,w,topActive); pivot={1,0};
     else x=sw*.5; y=sh*.82; pivot={.5,1}; end
-    if placement then x,y,w,pivot=placement.x,placement.y,placement.w,placement.pivot; px=math.min(px,placement.maxFont or px) else w=math.min(w,sw*.40); if pivot[1]==1 then x=math.min(x,sw*.72) elseif pivot[1]==.5 then x=math.min(x,sw*.72-w*.5) else x=math.min(x,sw*.72-w) end end
+    if placement then x,y,w,pivot=placement.x,placement.y,placement.w,placement.pivot; px=math.max(24,math.min(px,placement.maxFont or px)) else w=math.min(w,sw*.40); if pivot[1]==1 then x=math.min(x,sw*.72) elseif pivot[1]==.5 then x=math.min(x,sw*.72-w*.5) else x=math.min(x,sw*.72-w) end end
     local measured=0;
     local fade=clamp((a.duration-(now()-a.time))/.7,0,1); local c=colors[a.kind] or (a.kind=='skill' and colors.reward) or (l=='battle' and colors.status) or colors.system;
     local flags=bit.bor(ImGuiWindowFlags_NoTitleBar,ImGuiWindowFlags_NoResize,ImGuiWindowFlags_NoMove,ImGuiWindowFlags_NoSavedSettings,ImGuiWindowFlags_NoFocusOnAppearing,ImGuiWindowFlags_NoInputs,ImGuiWindowFlags_AlwaysAutoResize,ImGuiWindowFlags_NoCollapse,ImGuiWindowFlags_NoScrollbar);
@@ -922,7 +926,8 @@ local function draw(a,sw,sh,slot,placement)
     local bg=l=='party' and {.035,.093,.115,cfg.opacity*fade} or a.kind=='shout' and {.135,.085,.042,cfg.opacity*fade} or {.033,.059,.085,cfg.opacity*fade};
     imgui.PushStyleColor(ImGuiCol_WindowBg,bg); imgui.PushStyleColor(ImGuiCol_Border,rgba(c,fade*.75));
     if imgui.Begin('##echo_'..a.id,nil,flags) then
-        local p=font(px*.78,true); imgui.PushStyleColor(ImGuiCol_Text,rgba(c,fade));
+        if not a.firstDraw then a.firstDraw=now();  end
+        local p=font(math.max(24,px*.85),true); imgui.PushStyleColor(ImGuiCol_Text,rgba(c,fade));
         local heading=l=='party' and ('PARTY  /  '..(a.name or 'Member')) or a.kind=='shout' and ('SHOUT  /  '..(a.name or 'Announcement')) or a.name and (a.name..'  |  '..a.kind:upper()) or a.kind:upper();
         local labeled=not small or a.kind=='reward' or a.kind=='error' or a.kind=='defeat'; if a.kind=='reward' then local rewardText=tostring(a.text or ''):lower(); heading=(rewardText:find('treasure pool',1,true) or rewardText:find('monster was concealing',1,true)) and 'SPOILS OF BATTLE' or 'ADVENTURE REWARDS' elseif a.kind=='defeat' then heading='VICTORY' elseif a.kind=='error' then heading='NOTICE' elseif l=='speech' and a.name then heading=a.name end; if labeled then wrap(heading) end; imgui.PopStyleColor(); unfont(p); if labeled then if ImGuiCol_Separator then imgui.PushStyleColor(ImGuiCol_Separator,{c[1],c[2],c[3],fade*.45}); imgui.Separator(); imgui.PopStyleColor() else imgui.Separator() end end;
         p=font(px); imgui.PushStyleColor(ImGuiCol_Text,l=='xp' and rgba(c,fade) or {.98,.98,.96,fade}); local display=a.display or a.text; if #display>220 then local n=220; while n>1 and display:byte(n+1) and display:byte(n+1)>=128 and display:byte(n+1)<192 do n=n-1 end; display=display:sub(1,n)..' ...' end; wrap(display); imgui.PopStyleColor(); unfont(p);
@@ -993,12 +998,12 @@ local function render()
     if t>=(nextLedgerRender or 0) then nextLedgerRender=t+.5; pcall(ledgerSync) end
     local s=imgui.GetIO().DisplaySize; local quiet=menuQuiet(t);
     if quiet then
-        for _,a in ipairs(active) do if t-a.time<a.duration then queueNotice(a) end end; active={};
+        for _,a in ipairs(active) do if not a.firstDraw and t-a.time<a.duration then queueNotice(a) end end; active={};
     elseif cfg.enabled and not event_status() and not history_open[1] and not options_open[1] then
         -- Release at most one per frame, and never overwrite a live notification in the same lane.
         local busy={}; for _,a in ipairs(active) do if t-a.time<a.duration then busy[lane(a.kind)]=true end end
         for i=#deferred,1,-1 do
-            local a=deferred[i]; if (transient(a) and t-(a.firstQueuedAt or a.time)>0.65) or (freshPopup(a) and t-(a.receivedAt or a.time)>1.5) then table.remove(deferred,i) end
+            local a=deferred[i]; if (transient(a) and t-(a.firstQueuedAt or a.time)>0.65) or popupAge(a,t)>popupLimit(a) then  table.remove(deferred,i) end
         end
         -- Fresh reward/skill batches may replace older batches, never unrelated notices.
         for i,a in ipairs(deferred) do
@@ -1009,11 +1014,11 @@ local function render()
             end
             if ready and (not busy[l] or replace) then
                 if replace then table.remove(active,replace) end
-                table.remove(deferred,i); a.time=t; active[#active+1]=a; break
+                table.remove(deferred,i); a.time=t; active[#active+1]=a;  break
             end
         end
     end
-    if cfg.enabled and s.x>100 and s.y>100 and player_status()==0 and not history_open[1] and not options_open[1] then flush_conquest() end; for i=#active,1,-1 do if t-active[i].time>=active[i].duration then table.remove(active,i) end end
+    if cfg.enabled and s.x>100 and s.y>100 and player_status()==0 and not history_open[1] and not options_open[1] then flush_conquest() end; for i=#active,1,-1 do if t-active[i].time>=active[i].duration or (not active[i].firstDraw and popupAge(active[i],t)>popupLimit(active[i])) then table.remove(active,i) end end
     if cfg.enabled and not quiet and not focus.other('ledger') and s.x>100 and s.y>100 and (not event_status() or now()<testUntil) and not history_open[1] and not options_open[1] then
         if cfg.placement=='legacy' then for _,a in ipairs(active) do draw(a,s.x,s.y,1); diag.drawn=diag.drawn+1 end
         else
@@ -1024,8 +1029,8 @@ local function render()
             local partyX=s.x-336*scale-gap; local partyY=s.y-344*scale-gap
             local sc=clamp(s.y/1080,.65,2); local overflow={}
             local zones={
-                left={x=s.x*.025,y=s.y*.29,w=s.x*.25,bottom=s.y*.52},
-                bottom={x=s.x*.30,y=s.y*.81,w=math.max(0,math.min(s.x*.40,partyX-s.x*.30-gap)),bottom=s.y*.97},
+                left={x=s.x*.025,y=s.y*.29,w=s.x*.32,bottom=s.y*.72},
+                bottom={x=s.x*.30,y=s.y*.77,w=math.max(0,math.min(s.x*.40,partyX-s.x*.30-gap)),bottom=s.y*.97},
                 right={x=0,y=0,w=0,bottom=0},
                 upper={x=s.x*.025,y=s.y*.16,w=s.x*.27,bottom=s.y*.28},
             }
@@ -1034,11 +1039,12 @@ local function render()
                 local placed=false; local txt=tostring(a.display or a.text or ''):sub(1,220)
                 for _,key in ipairs(preferred) do
                     local z=zones[key]
-                    local px=math.min(cfg.font*sc*(size_by_kind[a.kind] or 1),s.y*.035)
+                    local px=math.max(24,24*sc,cfg.font*sc*(size_by_kind[a.kind] or 1))
                     local capacity=math.max(8,math.floor((z.w-42*sc)/(math.max(12,px)*.72))); local lines=0
                     for ln in (txt..'\n'):gmatch('(.-)\n') do lines=lines+math.max(1,math.ceil(#ln/capacity)) end
                     -- Include heading, separator, padding, and a conservative wrap margin.
-                    local estimate=(lines+1)*math.max(18,px)*1.35+28*sc
+                    local l=lane(a.kind); local small=(l=='xp' or l=='squad' or a.kind=='reward' or a.kind=='skill' or l=='battle' or a.kind=='status' or a.kind=='combat'); local labeled=not small or a.kind=='reward' or a.kind=='error' or a.kind=='defeat';
+                    local estimate=(lines+(labeled and 1 or 0))*px*1.35+(labeled and 28 or 16)*sc
                     if z.w>=s.x*.17 and z.y+estimate<=z.bottom then
                         local h=draw(a,s.x,s.y,1,{x=z.x,y=z.y,w=z.w,pivot={0,0},maxFont=px,maxHeight=z.bottom-z.y});
                         z.y=z.y+math.max(estimate,h or 0)+gap; placed=true; a.sideQueuedAt=nil; diag.drawn=diag.drawn+1; break
@@ -1046,7 +1052,7 @@ local function render()
                 end
                 if not placed then overflow[#overflow+1]=a end
             end
-            for _,a in ipairs(overflow) do for i=#active,1,-1 do if active[i]==a then table.remove(active,i); break end end; a.sideQueuedAt=a.sideQueuedAt or t; if not freshPopup(a) and t-(a.firstQueuedAt or a.sideQueuedAt)<12 then queueNotice(a) end end
+            for _,a in ipairs(overflow) do for i=#active,1,-1 do if active[i]==a then table.remove(active,i); break end end; a.sideQueuedAt=a.sideQueuedAt or t;  end
         end
     end
     if history_open[1] and not focus.hold('ledger') then history_open[1]=false end; if not history_open[1] then focus.release('ledger') end
@@ -1123,7 +1129,7 @@ ashita.events.register('command','echo_command',function(e)
     if not ({settings=true,history=true,summary=true,test=true,clear=true,on=true,off=true,hide=true,world=true,combat=true,compact=true,strict=true,system=true,status=true,emotes=true,font=true,seconds=true,opacity=true,height=true,battlex=true,battley=true,placement=true,reset=true,trace=true,diagnose=true,help=true})[k] then return end
     e.blocked=true;
     if k=='diagnose' then
-        local ok,st=pcall(player_status); local msg=('[Echo] v0.3.51 enabled=%s hide=%s ready=%s status=%s events=%d blocked=%d preblocked=%d frames=%d draws=%d fault=%s'):format(tostring(cfg.enabled),tostring(cfg.hide),tostring(render_ready),tostring(ok and st or 'unknown'),diag.events,diag.blocked,diag.preblocked,diag.render,diag.drawn,tostring(lastFault or 'none'));
+        local ok,st=pcall(player_status); local msg=('[Echo] v0.3.55 enabled=%s hide=%s ready=%s status=%s events=%d blocked=%d preblocked=%d frames=%d draws=%d fault=%s'):format(tostring(cfg.enabled),tostring(cfg.hide),tostring(render_ready),tostring(ok and st or 'unknown'),diag.events,diag.blocked,diag.preblocked,diag.render,diag.drawn,tostring(lastFault or 'none'));
         print(msg); pcall(function() local f=io.open(addon.path..'\\Echo-Diagnostics.log','w'); if f then f:write(msg..'\n'); f:close() end end); return
     end
     if k=='trace' then trace_known=v=='on'; print('[Echo] Known-notice trace '..(trace_known and 'ON' or 'OFF')); return end

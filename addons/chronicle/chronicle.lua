@@ -2,7 +2,7 @@
 -- Original implementation. No server changes or input interception.
 addon.name = 'chronicle';
 addon.author = 'Matt and Asher';
-addon.version = '0.7.14';
+addon.version = '0.7.15';
 addon.desc = 'Classic JRPG dialogue panels and session dialogue history.';
 require('common');
 local imgui = require('imgui');
@@ -264,9 +264,9 @@ function M.draw(args,pixels)
             local dx,dy=x+width-pad,bottom-14*sc; local cc=ui.GetColorU32(rgba(gold,1));
             if d.AddTriangleFilled then d:AddTriangleFilled({dx-12*sc,dy-5*sc},{dx,dy-5*sc},{dx-6*sc,dy+2*sc},cc) else rect(dx-10*sc,dy-4*sc,dx,dy,rgba(gold,1)) end
         end
-        local report=string.format('Chronicle 0.7.14 | %s | requested %d | body %.0f | panel %.0f | screen %.0fx%.0f',(pixels and 'GDI geometry' or 'measured widgets')..(compact and ' / compact' or ' / story'),requested,body_height or fitted,total,sw,sh);
+        local report=string.format('Chronicle 0.7.15 | %s | requested %d | body %.0f | panel %.0f | screen %.0fx%.0f',(pixels and 'GDI geometry' or 'measured widgets')..(compact and ' / compact' or ' / story'),requested,body_height or fitted,total,sw,sh);
         if args.diagnostic then
-        local mark='CHRONICLE / 0.7.14'; local msize=math.max(12,math.floor(15*sc));
+        local mark='CHRONICLE / 0.7.15'; local msize=math.max(12,math.floor(15*sc));
         local mx,my=x+width-pad,bottom-20*sc;
         if pixels then pixel_put(d,mark,mx-pixel_measure(mark,msize)-24*sc,my,msize,rgba(gold,.80));
         else local mok=pcall(font_begin,msize,true); if mok then local mw=measure(mark); cursor(mx-mw-24*sc,my); ui.PushStyleColor(ImGuiCol_Text,rgba(gold,.80)); color_pushed=true; ui.TextUnformatted(mark); ui.PopStyleColor(); color_pushed=false; font_end() end end
@@ -1061,7 +1061,7 @@ ashita.events.register('load','chronicle_load',function()
     load_dialogue_font();
     if story then local ok,err=pcall(story.init,imgui,bit); if not ok then story_load_error=tostring(err); story=nil end end
     settings.register('settings','chronicle_settings',function(s) if s then cfg=s; normalize(); renderer_ready=false; story_error=nil; pixel_error=nil; end end);
-    say('Loaded v0.7.14 Lorekeeper | '..tostring(addon.path)..' | renderer '..cfg.renderer..' | /chronicle test');
+    say('Loaded v0.7.15 Lorekeeper | '..tostring(addon.path)..' | renderer '..cfg.renderer..' | /chronicle test');
     diagnostic_log('Loaded; no dialogue rendered yet.');
     if native.disabled then say('Native UI signatures unavailable; cinematic hiding disabled.'); end
 end);
@@ -1155,12 +1155,14 @@ ashita.events.register('d3d_present','chronicle_render',function()
     local choice = merchant or id=='subwindo' or id=='comyn' or id=='yesno' or id=='evitem' or id=='evitem01';
     -- Only show the greeting at the Buy/Sell prompt. Never cover a live item list.
     local greeting=id=='shopmain' and current and current.name and not current.demo
-        and elapsed(current.at)<math.min(12,math.max(4,cfg.delay))
+        and not current.shop_transaction_seen
+    if current and merchant and id~="shopmain" then current.shop_transaction_seen=true; end
     local transaction = (merchant and not greeting) or id=='delivery' or id=='stringdl' or id=='post' or id=='post1' or id=='post2' or id=='mogpost' or id=='inventor' or id=='bank' or id=='trade' or id=='handover' or id=='iteminfo' or id=='itemctrl' or id=='menuwind' or id:match('^auc')~=nil or id=='shopbuy' or id=='shopsell';
-    local shop_dialogue=current and not current.demo and current.name and not transaction and (choice or (current.live_npc and target_matches(current.name) and (st==4 or current.prompt)));
-    if player_event and st~=4 and current and not current.demo and not shop_dialogue then close(true); last=nil; end
+    local shop_dialogue=current and not current.demo and current.name and not transaction and choice;
+    local live_dialogue=current and not current.demo and current.name and current.live_npc and target_matches(current.name) and (st==4 or current.prompt);
+    if player_event and st~=4 and current and not current.demo and not shop_dialogue and not live_dialogue then close(true); last=nil; end
     player_event=(st==4);
-    if current and not shop_dialogue and (not current.prompt or st~=4 or current.demo) and elapsed(current.at)>(current.demo and math.max(30,cfg.delay) or cfg.delay) then close(false); end
+    if current and not shop_dialogue and not live_dialogue and (not current.prompt or st~=4 or current.demo) and elapsed(current.at)>(current.demo and math.max(30,cfg.delay) or cfg.delay) then close(false); end
     local choosing=choice or transaction or shop_dialogue;
     if choosing and current then current.no_hide=true; restore_native(); end
     local ok,err=pcall(function()
@@ -1198,13 +1200,13 @@ ashita.events.register('command','chronicle_command',function(e)
     elseif cmd=='clear' then history={}; close(true); last=nil; say('History cleared.'); return;
     elseif cmd=='hide' then close(true); return;
     elseif cmd=='test' or cmd=='verify' then
-        if cmd=='verify' then cfg.renderer='pixels'; cfg.font=41; cfg.width=.88; cfg.bottom=.12; cfg.theme='sovereign'; cfg.layout='classic'; cfg.theater_revision=703; story_error=nil; pixel_error=nil; story.retry(); renderer_ready=false; last_logged_report=nil; save(); arg='size'; say('VERIFY 0.7.14: '..tostring(addon.path)); end
+        if cmd=='verify' then cfg.renderer='pixels'; cfg.font=41; cfg.width=.88; cfg.bottom=.12; cfg.theme='sovereign'; cfg.layout='classic'; cfg.theater_revision=703; story_error=nil; pixel_error=nil; story.retry(); renderer_ready=false; last_logged_report=nil; save(); arg='size'; say('VERIFY 0.7.15: '..tostring(addon.path)); end
         cfg.enabled=true;
         if arg=='comic' or arg=='compact' or arg=='classic' or arg=='auto' then cfg.layout=arg; end
         close(true); last=nil;
         show({name='Zeid',text='There is more to this world than what lies before your eyes. The road ahead will take us beyond the mountains, to places few have ever seen.',prompt=true},true);
         if cfg.layout=='comic' then show({name='Lion',text='Then let us see where this journey takes us.',prompt=true},true); end
-        if arg=='size' then current.text='CHRONICLE 0.7.14. Gilded story dialogue. The same working renderer, with refined proportions.'; current.diagnostic=true; end
+        if arg=='size' then current.text='CHRONICLE 0.7.15. Gilded story dialogue. The same working renderer, with refined proportions.'; current.diagnostic=true; end
         return;
     elseif cmd=='renderer' and (arg=='native' or arg=='imgui' or arg=='direct' or arg=='story' or arg=='pixels') then cfg.renderer=arg; story.retry(); renderer_ready=false; fallback_failed=false; direct_error=nil; native_error=nil; fallback_key=nil; story_error=nil; pixel_error=nil; hide_fallback();
     elseif cmd=='fontinfo' then say(font_report..(direct_error and (' | direct error: '..direct_error) or '')..(native_error and (' | native error: '..native_error) or '')..(story_error and (' | story error: '..story_error) or '')..(pixel_error and (' | pixel error: '..pixel_error) or '')); return;

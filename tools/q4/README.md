@@ -1,6 +1,8 @@
 # Voices Q4 Latency 0.6.2
 
-[Download XI-Voices-Q4-0.6.2-20261218.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Voices-Q4-0.6.2-20261218.zip) · Development preview for Windows and Forever Offline
+**December 18** · With Voices closed, update the whole Voices folder or copy the Q4 update over your existing Voices installation. Keep your local paths, casting, models and audio library. The updated engine can play cached WAVs sooner and interrupt stale generation. New lines can still take time. CPU is the default. Only try `XI_Q4_GPU=1` for the decoder if your ONNX Runtime already supports CUDA. Remove that variable to return to CPU.
+
+[Download XI-Voices-Q4-0.6.2-Compatibility.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Voices-Q4-0.6.2-Compatibility.zip) · Development preview for Windows and Forever Offline
 
 The December 18 build looks for exact matches in the configured Ogg library before synthesis. Replace nano_q4_latency.py even on 0.6.2.
 

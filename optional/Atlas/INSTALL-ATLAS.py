@@ -53,13 +53,23 @@ def build(root, journal):
             raise ValueError('Incompatible map API')
         get(a/'boussole/src/ui.lua')
         if 'function texture.load_map_texture' not in get(a/'boussole/src/texture.lua'): raise ValueError('Incompatible texture API')
+        before,after,ops=json.loads(get(HERE/'minimap-edits.json'))
+        p=a/'boussole/src/minimap.lua'
+        s=get(p)
+        if fingerprint(s)==before:
+            lines=s.splitlines(True)
+            for i,j,added in reversed(ops): lines[i:j]=[added]
+            result=''.join(lines)
+            if fingerprint(result)!=after: raise ValueError('Minimap patch failed verification')
+            changes[p]=result.encode()
+        elif fingerprint(s)!=after: raise ValueError('Expected matching Boussole 1.19 minimap.lua')
     for n,old in OLD.items():
         if journal and n.startswith('boussole/'): continue
         p=a/n
         new=get(HERE/'addons'/n)
         if p.exists():
             if get(p)==new: continue
-            if fingerprint(get(p)) not in (old,PREVIOUS[n]): raise ValueError('Unknown local edits in '+str(p))
+            if fingerprint(get(p)) not in (old,PREVIOUS[n],'1676aa680a152d6610043307acc0320f5a5a88ad32a26d7a2259906c645a90ea' if n=='boussole/xi_atlas.lua' else None): raise ValueError('Unknown local edits in '+str(p))
         changes[p]=new.encode()
     return changes
 
@@ -101,7 +111,7 @@ def restore(root,backup):
     if backup.parent!=root/'xi-atlas-backups': raise ValueError('Choose a timestamp folder in xi-atlas-backups')
     changes={}
     for n,(before,after) in json.loads(get(backup/'manifest.json')).items():
-        if n not in ('addons/journal/journal.lua','addons/journal/ui.lua','addons/boussole/boussole.lua','addons/boussole/xi_atlas.lua','addons/journal/xi_atlas_export.lua'):
+        if n not in ('addons/boussole/src/minimap.lua','addons/journal/journal.lua','addons/journal/ui.lua','addons/boussole/boussole.lua','addons/boussole/xi_atlas.lua','addons/journal/xi_atlas_export.lua'):
             raise ValueError('Unexpected backup path')
         p=root/n
         if (digest(p.read_bytes()) if p.exists() else None)!=after: raise ValueError('Changed since installation: '+n)

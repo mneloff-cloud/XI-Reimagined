@@ -1,9 +1,21 @@
--- XI: Atlas 0.12 | Independent map UI on a locally installed Boussole engine.
+-- XI: Atlas 0.13 | Independent map UI on a locally installed Boussole engine.
 local M={}
 local imgui=require('imgui'); local ffi=require('ffi'); local bit=require('bit')
 local focus=assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/xi_focus.lua'))()
 local shortcuts; pcall(function() shortcuts=assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/field_shortcuts.lua'))() end)
 local map=require('src.map'); local ui=require('src.ui'); local texture=require('src.texture')
+local clockLib,clockNext,clockLabel=nil,0,'Vana --:--'
+local clockDays={'Firesday','Earthsday','Watersday','Windsday','Iceday','Lightningday','Lightsday','Darksday'}
+local function vanaClock()
+ local t=os.time(); if t<clockNext then return clockLabel end; clockNext=t+1
+ if not clockLib then local ok,v=pcall(require,'ffxi.time'); if ok then clockLib=v else clockNext=t+10; return clockLabel end end
+ local ok,v=pcall(function()
+  local raw=clockLib.get_game_time_raw(); local h=tonumber(clockLib.get_game_hours(raw)); local m=tonumber(clockLib.get_game_minutes(raw)); local d=tonumber(clockLib.get_game_weekday(raw));
+  if not h or not m or not d or h<0 or h>23 or m<0 or m>59 or d<0 or d>7 then return 'Vana --:--' end
+  return string.format('%s %02d:%02d',clockDays[d+1],h,m)
+ end)
+ clockLabel=ok and v or 'Vana --:--'; return clockLabel
+end
 local preview=nil
 local function imageState() return preview or ui end
 local cfg={visible=false,mini=true,focus='map',zoom=1,centerX=.5,centerY=.5,selected=1,filter='all',rows={},drawRows={},lastRead=-100,lastRequest=-100,captured={},down={}}
@@ -244,7 +256,7 @@ local function draw()
  local titleLines,stepLines={},{}
  if objective then titleLines=wrap(objective.title,math.max(10,math.floor(186/(17*.57)))); stepLines=wrap(objective.step,math.max(10,math.floor(186/(17*.57)))) end
  local extra=objective and (12+math.min(2,#titleLines)*20+math.min(4,#stepLines)*19)*s or 0
- if full then x,y,w,h=math.floor(W*.015),math.floor(H*.025),math.floor(W*.97),math.floor(H*.95) else x,y,w,h=W-size-8*s,70*s,size,size+86*s+extra end
+ if full then x,y,w,h=math.floor(W*.015),math.floor(H*.025),math.floor(W*.97),math.floor(H*.95) else x,y,w,h=W-size-8*s,70*s,size,size+108*s+extra end
  imgui.SetNextWindowPos({x,y},ImGuiCond_Always); imgui.SetNextWindowSize({w,h},ImGuiCond_Always)
  local flags=bit.bor(ImGuiWindowFlags_NoTitleBar,ImGuiWindowFlags_NoResize,ImGuiWindowFlags_NoMove,ImGuiWindowFlags_NoScrollbar,ImGuiWindowFlags_NoSavedSettings,ImGuiWindowFlags_NoBackground,ImGuiWindowFlags_NoInputs)
  if imgui.Begin('##XIAtlas',nil,flags) then
@@ -259,12 +271,13 @@ local function draw()
    text(d,x+10*s,y+9*s,fit(zoneName(e),w-43*s,18*s),18*s,gold); text(d,x+w-26*s,y+9*s,'N',18*s,teal)
    drawMap(d,e,x+6*s,y+33*s,w-12*s,w-12*s,4.6,cfg.miniX,cfg.miniY,true,rows)
    d:AddRect(point(x+5*s,y+32*s),point(x+w-5*s,y+w+22*s),gold,3,0,1.5*s)
-   rect(d,x+5*s,y+w+26*s,w-10*s,54*s,color(.055,.115,.15),3)
+   rect(d,x+5*s,y+w+26*s,w-10*s,76*s,color(.055,.115,.15),3)
    local grid,world=location(e)
    text(d,x+10*s,y+w+27*s,grid,25*s,gold); text(d,x+91*s,y+w+31*s,'X / Sq',17*s,teal)
    text(d,x+10*s,y+w+56*s,fit(world,w-20*s,16*s),16*s,fg)
+   text(d,x+10*s,y+w+78*s,fit(vanaClock(),w-20*s,16*s),16*s,teal)
    if objective then
-    local ty=y+w+84*s; rect(d,x+5*s,ty,w-10*s,1*s,gold)
+    local ty=y+w+106*s; rect(d,x+5*s,ty,w-10*s,1*s,gold)
     for i=1,math.min(2,#titleLines) do text(d,x+10*s,ty+(5+(i-1)*20)*s,fit(titleLines[i],w-20*s,17*s),17*s,gold) end
     for i=1,math.min(4,#stepLines) do local line=stepLines[i]; if i==4 and #stepLines>4 then line=line..'...' end; text(d,x+10*s,ty+(5+math.min(2,#titleLines)*20+(i-1)*19)*s,fit(line,w-20*s,17*s),17*s,fg) end
    end

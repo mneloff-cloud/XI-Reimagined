@@ -1,4 +1,4 @@
-# XI: Chronicle 0.7.14
+# XI: Chronicle 0.7.15
 
 Merchant greetings can now stay in the dialogue panel while transaction screens and choices keep native input. From 0.7.12 back up and replace only `chronicle.lua` with the game closed.
 
@@ -35,7 +35,7 @@ I can read the conversation in Chronicle and still use the game’s original cho
 
 Both the standalone ZIP and full collection include the required helper. Copy `aether/xi_focus.lua` to `Ashita/addons/aether/xi_focus.lua`, creating that folder if needed. You can skip loading Aether, Python and XIRML.
 
-1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Chronicle-0.7.14.zip), right-click it and choose **Extract All**. Open the extracted `addons` folder in either download.
+1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Chronicle-0.7.15.zip), right-click it and choose **Extract All**. Open the extracted `addons` folder in either download.
 2. Open the Ashita v4 folder your Forever launcher uses. Back up any existing `chronicle` folder outside Ashita. Copy the whole `chronicle` folder into `Ashita\addons`. Check for `Ashita\addons\chronicle\chronicle.lua` with only one `chronicle` folder.
 3. **When you play:** If you use Voices, load it first. After logging in, type `/addon load chronicle` in game chat and press Enter. Skip this command if your launcher already loads it.
 4. **Check it:** Enter `/chronicle test`. A sample dialogue box should appear. Use `/chronicle settings` to adjust the text. Talk to an NPC with a choice and check that you can answer before trying cinematic mode.

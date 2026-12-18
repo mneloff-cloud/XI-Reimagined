@@ -42,7 +42,7 @@ I wanted to feel the difference between a regular swing and landing a big weapon
 
 You can use this on its own. No Python or XIRML setup is needed.
 
-1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Impact-0.4.30.zip), right-click it and choose **Extract All**. Open the extracted `addons` folder in either download.
+1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Impact-0.4.30-Compatibility.zip), right-click it and choose **Extract All**. Open the extracted `addons` folder in either download.
 2. Open the Ashita v4 folder your Forever launcher uses. Back up any existing `impact` folder outside Ashita. Copy the whole `impact` folder into `Ashita\addons`. Check for `Ashita\addons\impact\impact.lua` with only one `impact` folder.
 3. **When you play:** After logging in, type `/addon load impact` in game chat and press Enter. Skip this command if your launcher already loads it.
 4. **Check it:** Enter `/impact test ws`. Look for sample damage numbers. Try `/impact settings` to change the size. Once real hits show up, you can set the game’s Damage Display to Log to avoid double numbers.

@@ -1,0 +1,16 @@
+[
+  "96cad998b9532adc1850a3216300fcf3d10855fa98e5d2c9589488d5909e65c4",
+  "79cc2d190cc48fc04f6c94da333d4dabacd0f350f699cca711a185d9feba3a72",
+  [
+    [
+      16,
+      16,
+      "local clockLib, clockAttempted, clockText, clockNext = nil, false, nil, 0\nlocal days = {'Firesday','Earthsday','Watersday','Windsday','Iceday','Lightningday','Lightsday','Darksday'}\nlocal function vanaClock()\n    if not clockAttempted then clockAttempted=true; local ok,v=pcall(require,'ffxi.time'); if ok then clockLib=v end end\n    if not clockLib then return nil end\n    local t=os.clock(); if t<clockNext then return clockText end; clockNext=t+.25\n    local ok,v=pcall(function() local raw=clockLib.get_game_time_raw(); return string.format('%s %02d:%02d',days[clockLib.get_game_weekday(raw)+1] or 'Vana',clockLib.get_game_hours(raw),clockLib.get_game_minutes(raw)) end)\n    clockText=ok and v or nil; return clockText\nend\n"
+    ],
+    [
+      566,
+      566,
+      "            local clockLabel=vanaClock()\n            if clockLabel then\n                local ts=imgui.CalcTextSize(clockLabel)\n                local x=cx0+math.max(4,(availWidth-ts.x)/2); local y=cy1-ts.y-6\n                drawList:AddRectFilled({x-5,y-3},{x+ts.x+5,y+ts.y+3},0xDD17130E,4)\n                drawList:AddText({x,y},0xFFF1DFB7,clockLabel)\n            end\n"
+    ]
+  ]
+]

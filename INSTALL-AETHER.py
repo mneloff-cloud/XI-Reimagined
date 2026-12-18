@@ -2,6 +2,7 @@
 import argparse, hashlib, json, pathlib, re, shutil, datetime, sys
 ROOT=pathlib.Path(__file__).resolve().parent
 PATCH=json.loads((ROOT/'compatibility/xirml/contract-patch.json').read_text(encoding='utf-8'))
+DEC18=dict(PATCH['dat'],sha256='3c3f0503e5e5b3b43c111514052b8975822c292108f5e928afc3db6c68d2bcae',fnv1a64='b14a48303b1de895')
 def digest(d):
     return hashlib.sha256(json.dumps(d,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
 def patched_contract(d):
@@ -53,9 +54,13 @@ def main():
     dat=a.dat or root.parent/'Game/SquareEnix/FINAL FANTASY XI/ROM/119/51.DAT'
     if not dat.is_file(): raise ValueError('Cannot find the local ROM/119/51.DAT. Supply --dat with the correct full path.')
     raw=dat.read_bytes(); actual=hashlib.sha256(raw).hexdigest()
-    if actual!=PATCH['dat']['sha256'] or len(raw)!=PATCH['dat']['bytes']:
+    if (actual,len(raw)) not in {(d['sha256'],d['bytes']) for d in (PATCH['dat'],DEC18)}:
         raise ValueError(f'Local DAT does not match the known Forever fix (SHA256 {actual}, {len(raw)} bytes). No files changed. Do not force or replace the DAT.')
-    new=patched_contract(json.loads(cp.read_text(encoding='utf-8-sig')))
+    current=json.loads(cp.read_text(encoding='utf-8-sig'))
+    if actual==DEC18['sha256'] and current.get('provenance',{}).get('dat')==DEC18:
+        current['provenance']['dat']=PATCH['dat'].copy()
+    new=patched_contract(current)
+    if actual==DEC18['sha256']: new['provenance']['dat']=DEC18.copy()
     conf=merged_settings(ini.read_text(encoding='utf-8-sig'))
     for rel in ('addons/aether/aether.lua','addons/aether/controller_bridge.lua',
                 'addons/aether/xi_focus.lua','addons/aether/field_guide.lua',

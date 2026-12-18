@@ -1,4 +1,6 @@
-# XI: Atlas 0.12 and Journal 0.4.5
+# XI: Atlas 0.13 and Journal 0.4.5
+
+**December 18** · The map and minimap now show Vana’diel time using Ashita’s `addons/libs/ffxi/time.lua`. If the clock is missing, check your matching Ashita libraries. Rerun **INSTALL-ATLAS.cmd** to update both displays. Keep **minimap-edits.json** beside the installer. It backs up and patches the recognized Boussole 1.19 `src/minimap.lua`. If it reports an unknown file, save your edits and restore the matching upstream version before retrying. Journal-only installs leave the minimap alone. [Journal controls](JOURNAL.md)
 
 ## Atlas — maps and navigation
 
@@ -33,7 +35,7 @@
 Use the minimap for heading and party direction, then open the larger map for supported Journal objectives.
 
 
-[Download XI-Atlas-0.12-Navigation-20261218.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Atlas-0.12-Navigation-20261218.zip) · Development preview for Windows and Forever Offline
+[Download XI-Atlas-0.13.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Atlas-0.13.zip) · Development preview for Windows and Forever Offline
 
 I like being able to glance at my party’s direction on the minimap, then open the bigger map to find an objective. Atlas adds player and party direction, nearby NPCs and Journal markers. Grid positions are approximate. Some objectives only have a zone name. This build doesn’t browse every zone.
 
@@ -58,8 +60,8 @@ I like being able to glance at my party’s direction on the minimap, then open 
 
 ## Choose one download
 
-- **Maps and Journal** — [Atlas 0.12 Navigation](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Atlas-0.12-Navigation-20261218.zip) includes the Journal patch. Run **INSTALL-ATLAS.cmd** once. In the full collection look in `optional/Atlas`.
-- **Journal alone** — [Journal 0.4.5 integration](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Journal-0.4.5-Integration-20261218.zip) uses **INSTALL-JOURNAL.cmd**. Leave the Python file beside it. You can add Atlas later. Map buttons and compact tracking need Atlas. The integration hides the old floating pin display but keeps pin data.
+- **Maps and Journal** — [Atlas 0.13](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Atlas-0.13.zip) includes the Journal patch. Run **INSTALL-ATLAS.cmd** once. In the full collection look in `optional/Atlas`.
+- **Journal alone** — [Journal 0.4.5 integration](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Journal-0.4.5-Integration-Compatibility.zip) uses **INSTALL-JOURNAL.cmd**. Leave the Python file beside it. You can add Atlas later. Map buttons and compact tracking need Atlas. The integration hides the old floating pin display but keeps pin data.
 
 ## New installation
 
@@ -74,7 +76,7 @@ I like being able to glance at my party’s direction on the minimap, then open 
 
 **December 18** — Run the combined installer again even on Atlas 0.12. Journal hands launcher duties to Aether. The updated resolver uses named zones and grids through row 16, with approximate positions marked on the map. Previous public integrations are recognized. The standalone Journal installer updates only the Journal side.
 
-- Back up first. Update Aether, then use the same launcher as a fresh install. It checks original and integrated files before writing. It recognizes the earlier public Boussole hook and modules. Replace the previous 0.12 even if the number looks the same.
+- Back up first. Update Aether, then use the same launcher as a fresh install. It checks original and integrated files before writing. It recognizes the earlier public Boussole hook and modules. Upgrade from 0.12 to 0.13.
 - **Already using Journal 0.4.7, Controller V2 or a modified Journal?** Keep that setup if you don’t want to switch. To switch, move the entire old Journal folder outside Ashita and install a clean copy from step 2. Keep separate backups of settings and progress. Compatibility across upstream versions is unverified. Never mix the two versions or run Controller V2 on 0.4.5.
 - For unknown edits restore clean matching upstream folders first. Save local work separately. To preview without writing, open Command Prompt in the extracted folder and run `py -3 INSTALL-ATLAS.py --check` (add `--journal-only` for Journal alone).
 

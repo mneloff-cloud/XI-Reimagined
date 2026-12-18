@@ -59,7 +59,7 @@ def main():
     dat = (a.dat or root.parent / 'Game/SquareEnix/FINAL FANTASY XI/ROM/119/51.DAT').resolve()
     raw = dat.read_bytes()
     actual = hashlib.sha256(raw).hexdigest()
-    if (actual, len(raw)) not in {(ORIGINAL, 4315296), (ALTERNATE, 4283184)}:
+    if (actual, len(raw)) not in {('3c3f0503e5e5b3b43c111514052b8975822c292108f5e928afc3db6c68d2bcae', 4315296), (ORIGINAL, 4315296), (ALTERNATE, 4283184)}:
         raise ValueError(f'Unknown DAT fingerprint {actual} ({len(raw)} bytes). No files changed.')
     path = ROOT / 'INSTALL-AETHER.py'
     if not path.is_file():
@@ -76,7 +76,7 @@ def main():
         installer.patched_contract = alternate_contract
         print('Selected alternate 4,283,184-byte native menu profile (experimental).')
     else:
-        print('Selected original known Forever profile; original installer unchanged.')
+        print('Selected supported Forever profile.')
     # Use the original installer for preflight, backup, configuration merging, and installation.
     # Passing the same resolved DAT path makes its independent fingerprint check deterministic.
     sys.argv = [str(path), '--ashita', str(root), '--dat', str(dat)] + (['--apply'] if a.apply else [])

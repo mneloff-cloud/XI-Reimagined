@@ -1,5 +1,13 @@
 # XI: Reimagined update history
 
+## December 18 • Compatibility update
+
+- **Aether 0.7.41** retains its version. Fresh installs recognize both confirmed Forever fingerprints. The standalone [XI Compatibility Repair](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Compatibility-Repair.zip) updates existing contracts for the new DAT. See the [repair guide](tools/repair/README.md) for validation limits and rollback.
+- **Echo 0.3.55** adjusts notice placement, raises the minimum text size and drops stale queued popups.
+- **Chronicle 0.7.15** keeps live NPC dialogue visible and adjusts shop interactions. Positioning still awaits gameplay confirmation.
+- **Atlas 0.13** adds Vana’diel time to the map and minimap with a checked Boussole patch. Journal remains on 0.4.5.
+- **Voices 0.5.4 / Q4 0.6.2** updates cached playback and cancellation. Delays can still occur. No live Windows or gameplay verification of this combined package.
+
 ## December 18 • Public collection
 
 - Aether 0.7.41 now includes System on LT/L2, optional Streamlined Progression, item job eligibility, larger action rows and merchant layouts. Rerun the [installer](AETHER-FOREVER-INSTALL.md) even for the previous 0.7.41.

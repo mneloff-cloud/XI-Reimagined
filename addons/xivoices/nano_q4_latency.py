@@ -124,7 +124,13 @@ class Q4Engine:
             if active:
                 opts.add_session_config_entry('session.intra_op.spin_duration_us','1000')
                 opts.add_session_config_entry('session.intra_op.spin_backoff_max','8')
-            return ort.InferenceSession(str(MODEL/'onnx'/(name+'_q4.onnx')),sess_options=opts,providers=['CPUExecutionProvider'])
+            providers=['CPUExecutionProvider']
+            if name=='conditional_decoder' and os.environ.get('XI_Q4_GPU')=='1' and 'CUDAExecutionProvider' in ort.get_available_providers():
+                try:
+                    sess=ort.InferenceSession(str(MODEL/'onnx'/(name+'_q4.onnx')),sess_options=opts,providers=['CUDAExecutionProvider','CPUExecutionProvider'])
+                    LOG.info('Decoder providers: %s',sess.get_providers()); return sess
+                except Exception: LOG.warning('GPU decoder unavailable; falling back to CPU',exc_info=True)
+            return ort.InferenceSession(str(MODEL/'onnx'/(name+'_q4.onnx')),sess_options=opts,providers=providers)
         self.encoder=session('speech_encoder');self.embed=session('embed_tokens');self.lm=session('language_model');self.decoder=session('conditional_decoder')
         self.past_names=[f'past_key_values.{i}.{k}' for i in range(12) for k in ('key','value')]
         self.present_names=[f'present.{i}.{k}' for i in range(12) for k in ('key','value')]
@@ -229,7 +235,22 @@ class Q4Engine:
         if cancelled():raise Superseded()
         seq=np.concatenate([prompt.astype(np.int64),np.array([tokens+[4299]*3],dtype=np.int64)],axis=1)
         started=time.monotonic()
-        wav=self.decoder.run(['waveform'],dict(speech_tokens=seq,speaker_embeddings=speaker,speaker_features=features))[0].reshape(-1)
+        # ORT termination is cooperative; a kernel may finish before cancellation.
+        import threading, onnxruntime as ort
+        options=ort.RunOptions(); done=threading.Event()
+        def watch():
+            while not done.wait(.025):
+                if cancelled():
+                    options.terminate=True
+                    return
+        watcher=threading.Thread(target=watch,daemon=True); watcher.start()
+        try:
+            wav=self.decoder.run(['waveform'],dict(speech_tokens=seq,speaker_embeddings=speaker,speaker_features=features),run_options=options)[0].reshape(-1)
+        except Exception:
+            if cancelled(): raise Superseded()
+            raise
+        finally:
+            done.set(); watcher.join()
         LOG.info('Q4 waveform decoder %.2fs',time.monotonic()-started)
         if cancelled():raise Superseded()
         if not wav.size or not np.isfinite(wav).all():raise RuntimeError('Invalid Q4 waveform')
@@ -250,6 +271,13 @@ class Q4Engine:
                     return audio
             except Exception:
                 LOG.warning('Voice library read failed; using Q4 synthesis',exc_info=True)
+        return None
+
+    def cached_path(self,text,voice):
+        ref=self.refs_dir/(voice+'.wav'); digest=hashlib.sha256(ref.read_bytes()).hexdigest()
+        for folder,prefix in ((self.old_cache,'nano-v1'),(self.cache,'nano-q4-v1')):
+            path=folder/(hashlib.sha256((prefix+'|'+digest+'|'+text).encode()).hexdigest()+'.wav')
+            if path.is_file(): return path
         return None
 
     def generate(self,text,voice,cancelled=lambda:False,emit=None,force=False):
@@ -307,6 +335,8 @@ def main():
     with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as sock:
         sock.bind(('127.0.0.1',49154));sock.settimeout(.5)
         install();sys.path.insert(0,str(DEPS))
+        gpu_deps=BASE/'packages-gpu'
+        if os.environ.get('XI_Q4_GPU')=='1' and gpu_deps.is_dir(): sys.path.insert(0,str(gpu_deps))
         import voice_engine as base
         logging.basicConfig(level=logging.INFO,format='%(asctime)s %(message)s',handlers=[logging.StreamHandler(),logging.FileHandler(ROOT/'q4.log',encoding='utf-8')])
         refs=[r for r in base.read_json(assets/'available.json',[]) if (assets/'references'/(r['id']+'.wav')).is_file()]

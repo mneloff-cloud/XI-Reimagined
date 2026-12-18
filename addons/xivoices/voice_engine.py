@@ -274,7 +274,22 @@ class Service:
                 self.gen+=1; self.pending=None; self.clear_audio(); return
             name,words=split_dialogue(raw)
             if not words or len(words)>MAX_TEXT or re.match(r'^!hcicons(?:\s|$)',words,re.I):return
-            self.gen+=1; self.clear_audio(); self.pending=(self.gen,name,words,time.monotonic()); self.cv.notify_all()
+            self.gen+=1; self.clear_audio(); self.pending=None
+            received=time.monotonic()
+            try:
+                voice=self.casting.choose(name,0)
+                lookup=getattr(self.engine,'cached_path',None)
+                path=lookup(words,voice) if lookup else None
+                if path is not None:
+                    with wave.open(str(path),'rb') as w: duration=w.getnframes()/w.getframerate()
+                    if duration>0:
+                        os.utime(path,None)
+                        self.audio.append((self.gen,path,duration,False)); self.cv.notify_all()
+                        LOG.info('Immediate cache hit: %.2fs',time.monotonic()-received); return
+            except Exception:
+                LOG.warning('Immediate cache lookup failed; using worker',exc_info=True)
+                voice=None
+            self.pending=(self.gen,name,words,received,voice); self.cv.notify_all()
     def queue_audio(self,gen,path,duration,temporary=False):
         with self.cv:
             if self.running and gen==self.gen:
@@ -299,9 +314,11 @@ class Service:
             with self.cv:
                 self.cv.wait_for(lambda:self.pending is not None or not self.running)
                 if not self.running:return
-                gen,name,words,received=self.pending;self.pending=None
+                gen,name,words,received,voice=self.pending;self.pending=None
             try:
-                start=time.monotonic();voice=self.casting.choose(name,0); emitted=False
+                start=time.monotonic(); emitted=False
+                if voice is None:
+                    with self.cv: voice=self.casting.choose(name,0)
                 def cancelled():
                     with self.cv: return not self.running or gen!=self.gen
                 def emit(samples,sr):
@@ -322,7 +339,7 @@ class Service:
                 with self.cv:
                     # Cache pruning runs only after complete synthesis; don't delete other audio
                     # queued for playback (only current generation can queue a full cache file).
-                    prune_cache(self.engine.cache,512*1024*1024,path)
+                    if gen==self.gen: prune_cache(self.engine.cache,512*1024*1024,path)
             except Superseded:LOG.info('Skipped obsolete unfinished dialogue')
             except Exception:LOG.exception('Speech failed; game unaffected')
     def run(self):

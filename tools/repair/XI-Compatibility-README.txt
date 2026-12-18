@@ -1,0 +1,1 @@
+Extract into Ashita. Close game and double-click CMD. Supports the confirmed December 18 DAT only. Unknown hashes stop without edits; future hashes require review. Existing contract provenance is checked, not independently parsed menu structures. Windows runtime not tested. Backups in rollback.

@@ -13,7 +13,7 @@
 An optional local-offline movement experiment, not a requirement for the core experience.
 
 
-[Download XI-Jump-0.1.2-Experimental-20261218.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Jump-0.1.2-Experimental-20261218.zip) · Development preview for Windows and Forever Offline
+[Download XI-Jump-0.1.2-Experimental-20261218-Compatibility.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Jump-0.1.2-Experimental-20261218-Compatibility.zip) · Development preview for Windows and Forever Offline
 
 **Local Forever Offline only. Never use on retail or in co-op.** This uses native collision and character height routines. It can crash the game. Leave it unloaded if unsure and keep it out of automatic startup.
 
