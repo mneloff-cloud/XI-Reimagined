@@ -2,9 +2,7 @@
 
 *Preserve the world. Reimagine the experience.*
 
-[![Aether main menu showing all six party members in West Ronfaure](docs/screenshots/aether/full-party.png)](docs/screenshots/aether/full-party.png)
-
-My full party in West Ronfaure, shown in an earlier Aether layout. [See the full gameplay gallery](docs/screenshots/README.md)
+**A controller-first adventure through Vana’diel.** [See the gameplay gallery](docs/screenshots/README.md). Some captures show earlier development layouts; the current downloads and installation guides below take precedence.
 
 I love Final Fantasy XI. I want to keep Vana'diel, its story, and the way combat works. What I want to change is how it feels to play from the couch.
 
