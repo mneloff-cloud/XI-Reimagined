@@ -6,7 +6,10 @@
 
 ## Aether and party menus
 
-[![party portraits main menu](current/party-portraits-main-menu.jpg)](current/party-portraits-main-menu.jpg) [![inventory](current/inventory.jpg)](current/inventory.jpg)
+[![Full six-member Aether main menu](current/adventure-journal.jpg)](current/adventure-journal.jpg)
+
+
+[![Squad management menu](current/party-portraits-main-menu.jpg)](current/party-portraits-main-menu.jpg) [![inventory](current/inventory.jpg)](current/inventory.jpg)
 
 [![squad equipment](current/squad-equipment.jpg)](current/squad-equipment.jpg) [![equipment](current/equipment.jpg)](current/equipment.jpg)
 
@@ -66,7 +69,7 @@
 
 ## Adventure Journal
 
-[![adventure journal](current/adventure-journal.jpg)](current/adventure-journal.jpg) [![quest details](current/quest-details.jpg)](current/quest-details.jpg)
+[![quest details](current/quest-details.jpg)](current/quest-details.jpg)
 
 [![journal utilities](current/journal-utilities.jpg)](current/journal-utilities.jpg) [![item catalog](current/item-catalog.jpg)](current/item-catalog.jpg)
 
