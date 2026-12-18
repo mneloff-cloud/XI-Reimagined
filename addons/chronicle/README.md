@@ -1,5 +1,19 @@
 # XI: Chronicle 0.7.14
 
+## Latest gameplay screenshots
+
+[![npc dialogue](../../docs/screenshots/current/npc-dialogue.jpg)](../../docs/screenshots/current/npc-dialogue.jpg)
+
+[![lore compendium](../../docs/screenshots/current/lore-compendium.jpg)](../../docs/screenshots/current/lore-compendium.jpg)
+
+[![inn dialogue](../../docs/screenshots/current/inn-dialogue.jpg)](../../docs/screenshots/current/inn-dialogue.jpg)
+
+[![shop dialogue](../../docs/screenshots/current/shop-dialogue.jpg)](../../docs/screenshots/current/shop-dialogue.jpg)
+
+[![npc conversation](../../docs/screenshots/current/npc-conversation.jpg)](../../docs/screenshots/current/npc-conversation.jpg)
+
+
+
 [Project home](../../README.md) · [Gameplay gallery](../../docs/screenshots/README.md)
 
 ## Story and lore
