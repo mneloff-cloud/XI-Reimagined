@@ -7,7 +7,7 @@
 
 [Back to the project](../../README.md) · [Field](#in-the-field) · [Atlas](#atlas) · [Squads](#squad-management) · [Echo](#echo-and-the-adventure-ledger) · [Combat](#combat) · [Chronicle](#chronicle) · [Jump](#experimental-jump) · [Earlier captures](#earlier-captures)
 
-These are screenshots from my Forever Offline setup. Select any image to see it at full size.
+These are screenshots from my Forever Offline setup across development builds. Interface layouts may differ from the current downloads. Select any image to see it at full size.
 
 [![Aether main menu showing all six party members in West Ronfaure](aether/full-party.png)](aether/full-party.png)
 
