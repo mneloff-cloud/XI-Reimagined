@@ -1,5 +1,13 @@
 # XI: Impact 0.4.30
 
+[Project home](../../README.md) · [Gameplay gallery](../../docs/screenshots/README.md)
+
+## Make combat readable at a glance
+
+Distinguish ordinary hits, misses, defensive feedback and larger combat events with animated feedback.
+
+
+
 Busy fights now skip some secondary effects when several hits overlap. Check criticals and normal hits with your existing settings before changing them.
 
 I’ve lightened routine hit effects and adjusted spacing so it’s easier to follow a busy fight. Try `/impact test ws` to check the layout. Performance still depends on your setup.
