@@ -22,7 +22,7 @@
   ],
   "ui.lua": [
     "15db16cc9fddd50f987edafed62ff208cf76d8c2199550d368ef94e0556d33b1",
-    "0035942e7e8d7ad4ef86ccb38131edff32b3869d42f92c8d7a5895092f0d48fe",
+    "98aee6d74e530d4287a37476fab1141400f6d5e83623d90eba6140f35f0408d6",
     [
       [
         264,
@@ -118,6 +118,11 @@
         15683,
         15683,
         "    M.tvnav.focus(controller_enabled())\n"
+      ],
+      [
+        15708,
+        15709,
+        "    -- XI: Aether owns Journal launcher\n"
       ]
     ]
   ],
@@ -125,5 +130,16 @@
     "efc17159df895bb4ecbcf80c51b0126ec531cb3f4682c963cbf730ccc615030e",
     "efc17159df895bb4ecbcf80c51b0126ec531cb3f4682c963cbf730ccc615030e",
     []
+  ],
+  "upgrade": [
+    "0035942e7e8d7ad4ef86ccb38131edff32b3869d42f92c8d7a5895092f0d48fe",
+    "98aee6d74e530d4287a37476fab1141400f6d5e83623d90eba6140f35f0408d6",
+    [
+      [
+        15876,
+        15877,
+        "    -- XI: Aether owns Journal launcher\n"
+      ]
+    ]
   ]
 }

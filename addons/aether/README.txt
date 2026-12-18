@@ -1,5 +1,7 @@
 # XI: Aether 0.7.41 (development preview)
 
+Press **LT/L2** on XInput at the main menu or type `/aether system` there for Interface settings and optional [Streamlined Progression](../../optional/Progression/README.md). Equipment now shows eligible jobs for supported items. The wider action rows, merchant and market layouts come with the [menu update](../../AETHER-FOREVER-INSTALL.md#update-a-working-installation). Update even if your title already says 0.7.41.
+
 X/Square in the main menu opens Adventure Journal. Choose **Active objectives**, a quest and a step, then **Show this objective on Atlas**. [Set up Journal and Atlas](../../optional/Atlas/README.md) for live data and maps. LB/L1 opens Echo’s Ledger and RB/R1 opens Chronicle’s Lore. Back out with B/Circle one level at a time. Keep Journal loaded.
 
 [![Aether main menu showing all six party members in West Ronfaure](../../docs/screenshots/aether/full-party.png)](../../docs/screenshots/aether/full-party.png)
@@ -19,7 +21,7 @@ I wanted to spend more time looking at Vana’diel and less time digging through
 | Field with XInput | X / Square | Atlas map |
 | Field with XInput | Y / Triangle | Jump, if installed and enabled (experimental, local offline only) |
 
-Release both triggers and other buttons first. Each shortcut needs its add-on. Use `/engage fieldattack off` to disable the attack binding. Use `/engage attackhint off` to hide the prompt while keeping the binding active. Live button conflicts and custom layouts still need testing.
+Release both triggers for face-button shortcuts. For System, press LT by itself. Each shortcut needs its add-on. Use `/engage fieldattack off` to disable the attack binding. Use `/engage attackhint off` to hide the prompt while keeping the binding active. Live button conflicts and custom layouts still need testing.
 
 The Monster field guide under Adventure tools optionally reads [ThornyFFXI’s MobDB](https://github.com/ThornyFFXI/mobdb) zone files in `addons/mobdb/data`. It lists local reference data, not confirmed encounters. Missing data affects just that view.
 
@@ -29,12 +31,12 @@ I wanted the main menu to feel like a real single-player Final Fantasy party scr
 
 ## Start here on Windows
 
-**Already using Aether with working XIRML menus?** [Check which files to copy](../../AETHER-FOREVER-INSTALL.md#update-a-working-installation). Keep your settings, portraits and menu contract. To roll back, close the game and restore those files. No earlier releases are required.
+**Already using Aether with working XIRML menus?** [Run the menu upgrade](../../AETHER-FOREVER-INSTALL.md#update-a-working-installation). Save your settings and portraits. The installer backs up and updates the menu contract. Use RESTORE-AETHER.py to undo the installation. No earlier releases are required.
 
 ### Fresh installation
 
 1. **Before installing:** Back up Ashita. [XIRML](https://github.com/sruon/xirml/releases) draws the menu panels. If it's already working, keep it. Otherwise follow [the plugin walkthrough](../../AETHER-FOREVER-INSTALL.md#2-check-xirml-first) to match it to Ashita v4. I can't confirm a specific release for every Forever setup.
-2. **Once:** [Get Aether](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.41.zip) or use the full package. Extract outside Ashita. Follow the [installation and rollback guide](../../AETHER-FOREVER-INSTALL.md) to check Python, verify your menu files and run the installer. Copying just the Lua folder misses the fixes. Stop on a mismatch. Save your backup path and skip the older patches.
+2. **Once:** [Get Aether](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.41-20261218.zip) or use the full package. Extract outside Ashita. Follow the [installation and rollback guide](../../AETHER-FOREVER-INSTALL.md) to check Python, verify your menu files and run the installer. Copying just the Lua folder misses the fixes. Stop on a mismatch. Save your backup path and skip the older patches.
 3. **Each session:** [Start XIRML and Aether, then Echo if installed](../../AETHER-FOREVER-INSTALL.md#each-time-you-play). Disable HXUI if you see overlapping displays. Use `/aether status` and open the main menu to check the party panel. Other clients, resolutions and plugin revisions are unverified.
 4. **If something goes wrong:** Try `/aether off` for the overlay or `/xecho off` for chat. If menus still fail, close the game and [restore the installer backup](../../AETHER-FOREVER-INSTALL.md#rollback).
 
@@ -154,6 +156,7 @@ Type one command at a time in game chat. For example, type `/aether battle off` 
 | `/aether gambits` | Open existing Gambits editor |
 | `/aether squad` | Explain existing squad management; no automatic squad call |
 | `/addon unload aether` | Unload overlay |
+| `/aether system` | Main menu LT/L2 on XInput. Interface settings and optional local progression editor. |
 | `/aether journal` | Open Adventure Journal from the main menu. Use `/journal` for the original interface. |
 | `/aether manage` | Open/close Squad Management when native main menu is open out of combat |
 | `/aether deck on` / `off` | Enable/disable controller bridge for this session |

@@ -1,4 +1,4 @@
--- XI: Atlas 0.12 Wayfinder | Independent map UI on a locally installed Boussole engine.
+-- XI: Atlas 0.12 | Independent map UI on a locally installed Boussole engine.
 local M={}
 local imgui=require('imgui'); local ffi=require('ffi'); local bit=require('bit')
 local focus=assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/xi_focus.lua'))()
@@ -98,7 +98,7 @@ local function marker(e,r)
   return normalized(e,r.x,r.y,r.h)
  elseif r.accuracy=='grid' and r.grid then
   local ok,floors=pcall(map.get_floors_for_zone,e.ZoneId); if not ok or type(floors)~='table' or #floors~=1 then return end
-  local l,n=r.grid:match('^([A-P])%-(%d+)$'); n=tonumber(n); if l and n and n>=1 and n<=15 then local x,y=(l:byte()-64)/16,n/16*imageState().map_texture.width/imageState().map_texture.height; if x<=1 and y<=1 then return x,y end end
+  local l,n=r.grid:match('^([A-P])%-(%d+)$'); n=tonumber(n); if l and n and n>=1 and n<=16 then local x,y=(l:byte()-64)/16,n/16*imageState().map_texture.width/imageState().map_texture.height; if x<=1 and y<=1 then return x,y end end
  end
 end
 local function rowkey(r) return r and table.concat({r.kind,r.area,r.id,r.npc},'|') end
@@ -310,7 +310,7 @@ local function destinationMap(r, floor)
  cfg.centerX,cfg.centerY=.5,.5; cfg.zoom=1; cfg.focus='map'
  local x,y=marker(e,r); if x then cfg.centerX,cfg.centerY=x,y; cfg.zoom=2 end
  cfg.status=(#floors>1 and 'Floor '..tostring(f)..' | A next floor' or 'Destination map')
- if not x then cfg.status='Destination map | exact point unavailable' end
+ if not x then cfg.status='Destination map | exact point unavailable' elseif r.accuracy=='grid' then cfg.status='Approximate grid | '..r.grid end
  return true
 end
 local function action(a)
@@ -407,7 +407,7 @@ function M.update()
   local r=journalTarget; journalTarget=nil; local e=entry(); local x,y
   if e then x,y=marker(e,r) end
   if not x and r.zone and r.zone>0 and (not e or r.zone~=e.ZoneId or #map.get_floors_for_zone(r.zone)>1) then if destinationMap(r) then e=entry(); x,y=marker(e,r) end end
-  if x then cfg.centerX,cfg.centerY=x,y; cfg.zoom=2.5; cfg.status=r.title
+  if x then cfg.centerX,cfg.centerY=x,y; cfg.zoom=2.5; cfg.status=r.accuracy=='grid' and ('Approximate grid | '..r.grid) or r.title
   else cfg.status=r.zone and r.zone>0 and ('Destination: '..zoneName({ZoneId=r.zone})..(r.grid and r.grid~='' and (' / '..r.grid) or '')) or 'Destination not verified'; cfg.focus=preview and 'map' or 'list' end
   cfg.destination=r; local _,z=identity(); r.route=routeTo(z,r.zone)
  end

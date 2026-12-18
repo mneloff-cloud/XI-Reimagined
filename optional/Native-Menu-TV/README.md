@@ -1,8 +1,10 @@
 # Native menu enlargement • optional TV patch
 
-[Download XI-Native-Menu-TV.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Native-Menu-TV.zip) · Development preview for Windows and Forever Offline
+[Download XI-Native-Menu-TV-20261218.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Native-Menu-TV-20261218.zip) · Development preview for Windows and Forever Offline
 
 I use this for larger action rows on the TV. It changes the [Aether XIRML](../../compatibility/xirml/CREDITS.md) template only. It leaves combat, hotbars and trade alone.
+
+**Skip this on the December 18 Aether package.** It already includes these larger action rows. The instructions below are for older matching templates.
 
 ## Install or update
 

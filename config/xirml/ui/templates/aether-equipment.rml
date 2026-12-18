@@ -3,7 +3,9 @@
 <title>xirml equipment</title>
 <link type="text/template" href="xirml:theme"/>
 <link type="text/template" href="item-card.rml"/>
+<link type="text/rcss" href="item-jobs.rcss"/>
 <style>
+.job-line { display: none; }
 /* layout only: the client's 4x4 grid (main sub range ammo / head neck ear ear / body hands ring ring / back waist legs feet), then the detail card */
 /* The wider detail card sets the panel width; the gear grid stays compact and centred. */
 body { width: 100%; height: 100%; }

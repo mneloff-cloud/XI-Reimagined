@@ -1,4 +1,6 @@
-# XI: Impact 0.4.28
+# XI: Impact 0.4.30
+
+Busy fights now skip some secondary effects when several hits overlap. Check criticals and normal hits with your existing settings before changing them.
 
 I’ve lightened routine hit effects and adjusted spacing so it’s easier to follow a busy fight. Try `/impact test ws` to check the layout. Performance still depends on your setup.
 
@@ -8,7 +10,7 @@ I wanted to feel the difference between a regular swing and landing a big weapon
 
 ## Start here on Windows
 
-**Updating?** If you have Impact 0.4.28, skip the file copy. Otherwise close FFXI and Ashita, save a backup of the impact folder outside Ashita and replace only `Ashita\addons\impact\impact.lua` with the file from the extracted ZIP. Keep your settings. Continue at step 3.
+**Updating?** If you have Impact 0.4.30, skip the file copy. Otherwise close FFXI and Ashita, save a backup of the impact folder outside Ashita and replace only `Ashita\addons\impact\impact.lua` with the file from the extracted ZIP. Keep your settings. Continue at step 3.
 
 **Rollback:** Close the game and restore the saved Lua file and any settings you changed. On a first install, disable automatic loading and move the new folder out of Ashita.
 
@@ -16,7 +18,7 @@ I wanted to feel the difference between a regular swing and landing a big weapon
 
 You can use this on its own. No Python or XIRML setup is needed.
 
-1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Impact-0.4.28.zip), right-click it and choose **Extract All**. In the complete package, open the extracted `addons` folder instead.
+1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Impact-0.4.30.zip), right-click it and choose **Extract All**. Open the extracted `addons` folder in either download.
 2. Open the Ashita v4 folder your Forever launcher uses. Back up any existing `impact` folder outside Ashita. Copy the whole `impact` folder into `Ashita\addons`. Check for `Ashita\addons\impact\impact.lua` with only one `impact` folder.
 3. **When you play:** After logging in, type `/addon load impact` in game chat and press Enter. Skip this command if your launcher already loads it.
 4. **Check it:** Enter `/impact test ws`. Look for sample damage numbers. Try `/impact settings` to change the size. Once real hits show up, you can set the game’s Damage Display to Log to avoid double numbers.

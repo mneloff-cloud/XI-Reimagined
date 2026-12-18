@@ -1,6 +1,6 @@
 # XI: Atlas 0.12 and Journal 0.4.5
 
-[Download XI-Atlas-0.12-Navigation.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Atlas-0.12-Navigation.zip) · Development preview for Windows and Forever Offline
+[Download XI-Atlas-0.12-Navigation-20261218.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Atlas-0.12-Navigation-20261218.zip) · Development preview for Windows and Forever Offline
 
 I like being able to glance at my party’s direction on the minimap, then open the bigger map to find an objective. Atlas adds player and party direction, nearby NPCs and Journal markers. Grid positions are approximate. Some objectives only have a zone name. This build doesn’t browse every zone.
 
@@ -25,8 +25,8 @@ I like being able to glance at my party’s direction on the minimap, then open 
 
 ## Choose one download
 
-- **Maps and Journal** — [Atlas 0.12 Navigation](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Atlas-0.12-Navigation.zip) includes the Journal patch. Run **INSTALL-ATLAS.cmd** once. In the full collection look in `optional/Atlas`.
-- **Journal alone** — [Journal 0.4.5 integration](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Journal-0.4.5-Integration.zip) uses **INSTALL-JOURNAL.cmd**. Leave the Python file beside it. You can add Atlas later. Map buttons and compact tracking need Atlas. The integration hides the old floating pin display but keeps pin data.
+- **Maps and Journal** — [Atlas 0.12 Navigation](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Atlas-0.12-Navigation-20261218.zip) includes the Journal patch. Run **INSTALL-ATLAS.cmd** once. In the full collection look in `optional/Atlas`.
+- **Journal alone** — [Journal 0.4.5 integration](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Journal-0.4.5-Integration-20261218.zip) uses **INSTALL-JOURNAL.cmd**. Leave the Python file beside it. You can add Atlas later. Map buttons and compact tracking need Atlas. The integration hides the old floating pin display but keeps pin data.
 
 ## New installation
 
@@ -38,6 +38,8 @@ I like being able to glance at my party’s direction on the minimap, then open 
 6. Start the game. Load Aether, then `/addon load journal`, then optionally `/addon load boussole`. **Keep Journal loaded** for data refresh. Type `/journal atlas-export` after login. For maps try `/atlas show` and close chat. Disable duplicate minimaps only once this works.
 
 ## Updating
+
+**December 18** — Run the combined installer again even on Atlas 0.12. Journal hands launcher duties to Aether. The updated resolver uses named zones and grids through row 16, with approximate positions marked on the map. Previous public integrations are recognized. The standalone Journal installer updates only the Journal side.
 
 - Back up first. Update Aether, then use the same launcher as a fresh install. It checks original and integrated files before writing. It recognizes the earlier public Boussole hook and modules. Replace the previous 0.12 even if the number looks the same.
 - **Already using Journal 0.4.7, Controller V2 or a modified Journal?** Keep that setup if you don’t want to switch. To switch, move the entire old Journal folder outside Ashita and install a clean copy from step 2. Keep separate backups of settings and progress. Compatibility across upstream versions is unverified. Never mix the two versions or run Controller V2 on 0.4.5.

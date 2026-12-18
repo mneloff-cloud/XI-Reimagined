@@ -2,7 +2,6 @@ $ErrorActionPreference = 'Stop'
 $root = (Read-Host 'Ashita folder').Trim([char]34)
 if (!(Test-Path (Join-Path $root 'addons\aether\field_shortcuts.lua'))) { throw 'Install Aether 0.7.31 or newer first and select the Ashita folder.' }
 if (!(Test-Path -LiteralPath (Join-Path $root 'addons/aether/xi_focus.lua') -PathType Leaf)) { throw 'Missing xi_focus.lua. Install Aether 0.7.31 or newer first.' }
-$source = 'https://raw.githubusercontent.com/NaturalGhast/xihq/9c23868f41b89ab66ea2923c7d88521303827975/'
 $files = [ordered]@{
  'modules/jump/init.lua' = '74cc7fe393c4b526f3ba5a674f4109224b376d89'
  'modules/jump/probe.lua' = '48e3d77467659a2973420cee26634925d6179c74'
@@ -18,8 +17,7 @@ try {
  foreach ($item in $files.GetEnumerator()) {
   $dest = Join-Path $stage $item.Key
   New-Item -ItemType Directory -Path (Split-Path $dest) -Force | Out-Null
-  $remote = if ($item.Key -eq 'LICENSE') { 'LICENSE' } else { 'addon/xihq/' + $item.Key }
-  Invoke-WebRequest -UseBasicParsing -Uri ($source + $remote) -OutFile $dest
+  Copy-Item -LiteralPath (Join-Path (Join-Path $PSScriptRoot 'addons/xijump/upstream') $item.Key) -Destination $dest
   [byte[]]$bytes = [IO.File]::ReadAllBytes($dest)
   [byte[]]$head = [Text.Encoding]::ASCII.GetBytes(('blob ' + $bytes.Length + [char]0))
   $sha = [Security.Cryptography.SHA1]::Create()

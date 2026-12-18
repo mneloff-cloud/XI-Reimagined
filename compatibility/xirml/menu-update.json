@@ -1,0 +1,1367 @@
+{
+  "documents": {
+    "menuwind": "contract.rml",
+    "playermo": "contract.rml",
+    "shopsell": "merchant-choice.rml",
+    "socialme": "contract.rml",
+    "shop": "aether-merchant.rml",
+    "shopmain": "merchant-choice.rml",
+    "shopbuy": "merchant-choice.rml"
+  },
+  "additional": [
+    {
+      "id": "auclist",
+      "document": "market-list.rml",
+      "layout": "list",
+      "controls": [
+        {
+          "button": 0,
+          "shapes": [
+            {
+              "library": "menu    framesus",
+              "index": 17
+            },
+            {
+              "library": "anc     anc_auct",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "button": 1,
+          "area": [
+            0,
+            5,
+            356,
+            21
+          ],
+          "shapes": [
+            {
+              "library": "menu    windowps",
+              "index": 74
+            }
+          ]
+        },
+        {
+          "button": 2,
+          "area": [
+            0,
+            23,
+            356,
+            39
+          ],
+          "shapes": [
+            {
+              "library": "menu    windowps",
+              "index": 74
+            }
+          ]
+        },
+        {
+          "button": 3,
+          "area": [
+            0,
+            41,
+            356,
+            57
+          ],
+          "shapes": [
+            {
+              "library": "menu    windowps",
+              "index": 74
+            }
+          ]
+        },
+        {
+          "button": 4,
+          "area": [
+            0,
+            59,
+            356,
+            75
+          ],
+          "shapes": [
+            {
+              "library": "menu    windowps",
+              "index": 74
+            }
+          ]
+        },
+        {
+          "button": 5,
+          "area": [
+            0,
+            77,
+            356,
+            93
+          ],
+          "shapes": [
+            {
+              "library": "menu    windowps",
+              "index": 74
+            }
+          ]
+        },
+        {
+          "button": 6,
+          "area": [
+            0,
+            95,
+            356,
+            111
+          ],
+          "shapes": [
+            {
+              "library": "menu    windowps",
+              "index": 74
+            }
+          ]
+        },
+        {
+          "button": 7,
+          "area": [
+            0,
+            113,
+            356,
+            129
+          ],
+          "shapes": [
+            {
+              "library": "menu    windowps",
+              "index": 74
+            }
+          ]
+        },
+        {
+          "button": 8,
+          "area": [
+            0,
+            131,
+            356,
+            147
+          ],
+          "shapes": [
+            {
+              "library": "menu    windowps",
+              "index": 74
+            }
+          ]
+        },
+        {
+          "button": 9,
+          "area": [
+            0,
+            149,
+            356,
+            165
+          ],
+          "shapes": [
+            {
+              "library": "menu    windowps",
+              "index": 74
+            }
+          ]
+        },
+        {
+          "button": 10,
+          "area": [
+            0,
+            167,
+            356,
+            183
+          ],
+          "shapes": [
+            {
+              "library": "menu    windowps",
+              "index": 74
+            }
+          ]
+        }
+      ],
+      "slots": [
+        {
+          "button": 1,
+          "role": "row",
+          "fields": [
+            {
+              "source": "image",
+              "item": true,
+              "role": "image",
+              "area": [
+                -2,
+                -3,
+                20,
+                15
+              ],
+              "anchor": -1,
+              "optional": true
+            },
+            {
+              "source": "text",
+              "role": "label",
+              "area": [
+                -4,
+                -3,
+                240,
+                16
+              ],
+              "anchor": -1,
+              "maximum": 16,
+              "optional": true
+            },
+            {
+              "source": "text",
+              "role": "value",
+              "area": [
+                240,
+                -3,
+                360,
+                16
+              ],
+              "anchor": -1,
+              "maximum": 16,
+              "optional": true
+            }
+          ],
+          "reserve": true
+        },
+        {
+          "button": 2,
+          "role": "row",
+          "fields": [
+            {
+              "source": "image",
+              "item": true,
+              "role": "image",
+              "area": [
+                -2,
+                -3,
+                20,
+                15
+              ],
+              "anchor": -1,
+              "optional": true
+            },
+            {
+              "source": "text",
+              "role": "label",
+              "area": [
+                -4,
+                -3,
+                240,
+                16
+              ],
+              "anchor": -1,
+              "maximum": 16,
+              "optional": true
+            },
+            {
+              "source": "text",
+              "role": "value",
+              "area": [
+                240,
+                -3,
+                360,
+                16
+              ],
+              "anchor": -1,
+              "maximum": 16,
+              "optional": true
+            }
+          ],
+          "reserve": true
+        },
+        {
+          "button": 3,
+          "role": "row",
+          "fields": [
+            {
+              "source": "image",
+              "item": true,
+              "role": "image",
+              "area": [
+                -2,
+                -3,
+                20,
+                15
+              ],
+              "anchor": -1,
+              "optional": true
+            },
+            {
+              "source": "text",
+              "role": "label",
+              "area": [
+                -4,
+                -3,
+                240,
+                16
+              ],
+              "anchor": -1,
+              "maximum": 16,
+              "optional": true
+            },
+            {
+              "source": "text",
+              "role": "value",
+              "area": [
+                240,
+                -3,
+                360,
+                16
+              ],
+              "anchor": -1,
+              "maximum": 16,
+              "optional": true
+            }
+          ],
+          "reserve": true
+        },
+        {
+          "button": 4,
+          "role": "row",
+          "fields": [
+            {
+              "source": "image",
+              "item": true,
+              "role": "image",
+              "area": [
+                -2,
+                -3,
+                20,
+                15
+              ],
+              "anchor": -1,
+              "optional": true
+            },
+            {
+              "source": "text",
+              "role": "label",
+              "area": [
+                -4,
+                -3,
+                240,
+                16
+              ],
+              "anchor": -1,
+              "maximum": 16,
+              "optional": true
+            },
+            {
+              "source": "text",
+              "role": "value",
+              "area": [
+                240,
+                -3,
+                360,
+                16
+              ],
+              "anchor": -1,
+              "maximum": 16,
+              "optional": true
+            }
+          ],
+          "reserve": true
+        },
+        {
+          "button": 5,
+          "role": "row",
+          "fields": [
+            {
+              "source": "image",
+              "item": true,
+              "role": "image",
+              "area": [
+                -2,
+                -3,
+                20,
+                15
+              ],
+              "anchor": -1,
+              "optional": true
+            },
+            {
+              "source": "text",
+              "role": "label",
+              "area": [
+                -4,
+                -3,
+                240,
+                16
+              ],
+              "anchor": -1,
+              "maximum": 16,
+              "optional": true
+            },
+            {
+              "source": "text",
+              "role": "value",
+              "area": [
+                240,
+                -3,
+                360,
+                16
+              ],
+              "anchor": -1,
+              "maximum": 16,
+              "optional": true
+            }
+          ],
+          "reserve": true
+        },
+        {
+          "button": 6,
+          "role": "row",
+          "fields": [
+            {
+              "source": "image",
+              "item": true,
+              "role": "image",
+              "area": [
+                -2,
+                -3,
+                20,
+                15
+              ],
+              "anchor": -1,
+              "optional": true
+            },
+            {
+              "source": "text",
+              "role": "label",
+              "area": [
+                -4,
+                -3,
+                240,
+                16
+              ],
+              "anchor": -1,
+              "maximum": 16,
+              "optional": true
+            },
+            {
+              "source": "text",
+              "role": "value",
+              "area": [
+                240,
+                -3,
+                360,
+                16
+              ],
+              "anchor": -1,
+              "maximum": 16,
+              "optional": true
+            }
+          ],
+          "reserve": true
+        },
+        {
+          "button": 7,
+          "role": "row",
+          "fields": [
+            {
+              "source": "image",
+              "item": true,
+              "role": "image",
+              "area": [
+                -2,
+                -3,
+                20,
+                15
+              ],
+              "anchor": -1,
+              "optional": true
+            },
+            {
+              "source": "text",
+              "role": "label",
+              "area": [
+                -4,
+                -3,
+                240,
+                16
+              ],
+              "anchor": -1,
+              "maximum": 16,
+              "optional": true
+            },
+            {
+              "source": "text",
+              "role": "value",
+              "area": [
+                240,
+                -3,
+                360,
+                16
+              ],
+              "anchor": -1,
+              "maximum": 16,
+              "optional": true
+            }
+          ],
+          "reserve": true
+        },
+        {
+          "button": 8,
+          "role": "row",
+          "fields": [
+            {
+              "source": "image",
+              "item": true,
+              "role": "image",
+              "area": [
+                -2,
+                -3,
+                20,
+                15
+              ],
+              "anchor": -1,
+              "optional": true
+            },
+            {
+              "source": "text",
+              "role": "label",
+              "area": [
+                -4,
+                -3,
+                240,
+                16
+              ],
+              "anchor": -1,
+              "maximum": 16,
+              "optional": true
+            },
+            {
+              "source": "text",
+              "role": "value",
+              "area": [
+                240,
+                -3,
+                360,
+                16
+              ],
+              "anchor": -1,
+              "maximum": 16,
+              "optional": true
+            }
+          ],
+          "reserve": true
+        },
+        {
+          "button": 9,
+          "role": "row",
+          "fields": [
+            {
+              "source": "image",
+              "item": true,
+              "role": "image",
+              "area": [
+                -2,
+                -3,
+                20,
+                15
+              ],
+              "anchor": -1,
+              "optional": true
+            },
+            {
+              "source": "text",
+              "role": "label",
+              "area": [
+                -4,
+                -3,
+                240,
+                16
+              ],
+              "anchor": -1,
+              "maximum": 16,
+              "optional": true
+            },
+            {
+              "source": "text",
+              "role": "value",
+              "area": [
+                240,
+                -3,
+                360,
+                16
+              ],
+              "anchor": -1,
+              "maximum": 16,
+              "optional": true
+            }
+          ],
+          "reserve": true
+        },
+        {
+          "button": 10,
+          "role": "row",
+          "fields": [
+            {
+              "source": "image",
+              "item": true,
+              "role": "image",
+              "area": [
+                -2,
+                -3,
+                20,
+                15
+              ],
+              "anchor": -1,
+              "optional": true
+            },
+            {
+              "source": "text",
+              "role": "label",
+              "area": [
+                -4,
+                -3,
+                240,
+                16
+              ],
+              "anchor": -1,
+              "maximum": 16,
+              "optional": true
+            },
+            {
+              "source": "text",
+              "role": "value",
+              "area": [
+                240,
+                -3,
+                360,
+                16
+              ],
+              "anchor": -1,
+              "maximum": 16,
+              "optional": true
+            }
+          ],
+          "reserve": true
+        }
+      ]
+    },
+    {
+      "id": "delivery",
+      "document": "contract.rml",
+      "layout": "item-grid",
+      "controls": [
+        {
+          "button": 0,
+          "shapes": [
+            {
+              "library": "menu    framesus",
+              "index": 14
+            },
+            {
+              "library": "anc     anc_equi",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "button": 1,
+          "area": [
+            7,
+            22,
+            39,
+            54
+          ],
+          "shapes": [
+            {
+              "library": "menu    keytops3",
+              "index": 51
+            }
+          ]
+        },
+        {
+          "button": 2,
+          "area": [
+            41,
+            22,
+            73,
+            54
+          ],
+          "shapes": [
+            {
+              "library": "menu    keytops3",
+              "index": 51
+            }
+          ]
+        },
+        {
+          "button": 3,
+          "area": [
+            75,
+            22,
+            107,
+            54
+          ],
+          "shapes": [
+            {
+              "library": "menu    keytops3",
+              "index": 51
+            }
+          ]
+        },
+        {
+          "button": 4,
+          "area": [
+            109,
+            22,
+            141,
+            54
+          ],
+          "shapes": [
+            {
+              "library": "menu    keytops3",
+              "index": 51
+            }
+          ]
+        },
+        {
+          "button": 5,
+          "area": [
+            7,
+            56,
+            39,
+            88
+          ],
+          "shapes": [
+            {
+              "library": "menu    keytops3",
+              "index": 51
+            }
+          ]
+        },
+        {
+          "button": 6,
+          "area": [
+            41,
+            56,
+            73,
+            88
+          ],
+          "shapes": [
+            {
+              "library": "menu    keytops3",
+              "index": 51
+            }
+          ]
+        },
+        {
+          "button": 7,
+          "area": [
+            75,
+            56,
+            107,
+            88
+          ],
+          "shapes": [
+            {
+              "library": "menu    keytops3",
+              "index": 51
+            }
+          ]
+        },
+        {
+          "button": 8,
+          "area": [
+            109,
+            56,
+            141,
+            88
+          ],
+          "shapes": [
+            {
+              "library": "menu    keytops3",
+              "index": 51
+            }
+          ]
+        },
+        {
+          "button": 9,
+          "area": [
+            143,
+            22,
+            177,
+            56
+          ],
+          "shapes": [
+            {
+              "library": "menu    keytops3",
+              "index": 53
+            },
+            {
+              "library": "menu    keytops3",
+              "index": 54
+            }
+          ]
+        },
+        {
+          "button": 10,
+          "area": [
+            143,
+            56,
+            177,
+            90
+          ],
+          "shapes": [
+            {
+              "library": "menu    keytops3",
+              "index": 56
+            },
+            {
+              "library": "menu    keytops3",
+              "index": 57
+            }
+          ]
+        },
+        {
+          "button": 11,
+          "area": [
+            76,
+            7,
+            160,
+            23
+          ],
+          "shapes": [
+            {
+              "library": "menu    numctrl ",
+              "index": 0
+            }
+          ]
+        }
+      ],
+      "slots": [
+        {
+          "button": 1,
+          "role": "item-slot",
+          "reserve": true,
+          "fields": [
+            {
+              "source": "image",
+              "item": true,
+              "area": [
+                -2,
+                -2,
+                34,
+                34
+              ],
+              "anchor": -1,
+              "role": "image",
+              "optional": true
+            },
+            {
+              "source": "text",
+              "area": [
+                -2,
+                22,
+                34,
+                34
+              ],
+              "anchor": -1,
+              "role": "count",
+              "maximum": 4,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "button": 2,
+          "role": "item-slot",
+          "reserve": true,
+          "fields": [
+            {
+              "source": "image",
+              "item": true,
+              "area": [
+                -2,
+                -2,
+                34,
+                34
+              ],
+              "anchor": -1,
+              "role": "image",
+              "optional": true
+            },
+            {
+              "source": "text",
+              "area": [
+                -2,
+                22,
+                34,
+                34
+              ],
+              "anchor": -1,
+              "role": "count",
+              "maximum": 4,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "button": 3,
+          "role": "item-slot",
+          "reserve": true,
+          "fields": [
+            {
+              "source": "image",
+              "item": true,
+              "area": [
+                -2,
+                -2,
+                34,
+                34
+              ],
+              "anchor": -1,
+              "role": "image",
+              "optional": true
+            },
+            {
+              "source": "text",
+              "area": [
+                -2,
+                22,
+                34,
+                34
+              ],
+              "anchor": -1,
+              "role": "count",
+              "maximum": 4,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "button": 4,
+          "role": "item-slot",
+          "reserve": true,
+          "fields": [
+            {
+              "source": "image",
+              "item": true,
+              "area": [
+                -2,
+                -2,
+                34,
+                34
+              ],
+              "anchor": -1,
+              "role": "image",
+              "optional": true
+            },
+            {
+              "source": "text",
+              "area": [
+                -2,
+                22,
+                34,
+                34
+              ],
+              "anchor": -1,
+              "role": "count",
+              "maximum": 4,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "button": 5,
+          "role": "item-slot",
+          "reserve": true,
+          "fields": [
+            {
+              "source": "image",
+              "item": true,
+              "area": [
+                -2,
+                -2,
+                34,
+                34
+              ],
+              "anchor": -1,
+              "role": "image",
+              "optional": true
+            },
+            {
+              "source": "text",
+              "area": [
+                -2,
+                22,
+                34,
+                34
+              ],
+              "anchor": -1,
+              "role": "count",
+              "maximum": 4,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "button": 6,
+          "role": "item-slot",
+          "reserve": true,
+          "fields": [
+            {
+              "source": "image",
+              "item": true,
+              "area": [
+                -2,
+                -2,
+                34,
+                34
+              ],
+              "anchor": -1,
+              "role": "image",
+              "optional": true
+            },
+            {
+              "source": "text",
+              "area": [
+                -2,
+                22,
+                34,
+                34
+              ],
+              "anchor": -1,
+              "role": "count",
+              "maximum": 4,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "button": 7,
+          "role": "item-slot",
+          "reserve": true,
+          "fields": [
+            {
+              "source": "image",
+              "item": true,
+              "area": [
+                -2,
+                -2,
+                34,
+                34
+              ],
+              "anchor": -1,
+              "role": "image",
+              "optional": true
+            },
+            {
+              "source": "text",
+              "area": [
+                -2,
+                22,
+                34,
+                34
+              ],
+              "anchor": -1,
+              "role": "count",
+              "maximum": 4,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "button": 8,
+          "role": "item-slot",
+          "reserve": true,
+          "fields": [
+            {
+              "source": "image",
+              "item": true,
+              "area": [
+                -2,
+                -2,
+                34,
+                34
+              ],
+              "anchor": -1,
+              "role": "image",
+              "optional": true
+            },
+            {
+              "source": "text",
+              "area": [
+                -2,
+                22,
+                34,
+                34
+              ],
+              "anchor": -1,
+              "role": "count",
+              "maximum": 4,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "button": 9,
+          "role": "choice",
+          "fields": [
+            {
+              "source": "text",
+              "area": [
+                -4,
+                -4,
+                90,
+                34
+              ],
+              "anchor": -1,
+              "role": "label",
+              "label": "OK",
+              "maximum": 8,
+              "optional": false
+            },
+            {
+              "source": "art",
+              "area": [
+                0,
+                0,
+                34,
+                16
+              ],
+              "anchor": -1,
+              "role": "decoration",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "button": 10,
+          "role": "choice",
+          "fields": [
+            {
+              "source": "text",
+              "area": [
+                -4,
+                -4,
+                90,
+                34
+              ],
+              "anchor": -1,
+              "role": "label",
+              "label": "Cancel",
+              "maximum": 8,
+              "optional": false
+            },
+            {
+              "source": "art",
+              "area": [
+                0,
+                0,
+                34,
+                16
+              ],
+              "anchor": -1,
+              "role": "decoration",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "button": 11,
+          "role": "choice",
+          "fields": [
+            {
+              "source": "text",
+              "area": [
+                -4,
+                -4,
+                94,
+                16
+              ],
+              "anchor": -1,
+              "role": "value",
+              "maximum": 8,
+              "optional": true
+            },
+            {
+              "source": "frame",
+              "area": [
+                -2,
+                -3,
+                82,
+                13
+              ],
+              "anchor": 11,
+              "role": "decoration",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stringdl",
+      "document": "contract.rml",
+      "layout": "name-entry",
+      "controls": [
+        {
+          "button": 0,
+          "shapes": [
+            {
+              "library": "menu    framesus",
+              "index": 60
+            },
+            {
+              "library": "anc     anc_s   ",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "button": 1,
+          "area": [
+            20,
+            26,
+            164,
+            50
+          ],
+          "shapes": [
+            {
+              "library": "menu    framesus",
+              "index": 91
+            }
+          ]
+        },
+        {
+          "button": 2,
+          "area": [
+            96,
+            56,
+            130,
+            90
+          ],
+          "shapes": [
+            {
+              "library": "menu    keytops3",
+              "index": 53
+            }
+          ]
+        },
+        {
+          "button": 3,
+          "area": [
+            132,
+            56,
+            166,
+            90
+          ],
+          "shapes": [
+            {
+              "library": "menu    keytops3",
+              "index": 59
+            }
+          ]
+        }
+      ],
+      "slots": [
+        {
+          "button": 0,
+          "role": "heading",
+          "fields": [
+            {
+              "source": "text",
+              "role": "title",
+              "area": [
+                0,
+                0,
+                182,
+                25
+              ],
+              "maximum": 8,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "button": 1,
+          "role": "entry",
+          "reserve": true,
+          "fields": [
+            {
+              "source": "entry",
+              "role": "entry",
+              "area": [
+                18,
+                24,
+                166,
+                52
+              ],
+              "maximum": 24,
+              "framed": true,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "button": 2,
+          "role": "choice",
+          "fields": [
+            {
+              "source": "text",
+              "role": "label",
+              "area": [
+                0,
+                14,
+                34,
+                34
+              ],
+              "anchor": -1,
+              "maximum": 4,
+              "optional": false
+            },
+            {
+              "source": "art",
+              "area": [
+                0,
+                0,
+                34,
+                16
+              ],
+              "anchor": -1,
+              "role": "decoration",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "button": 3,
+          "role": "choice",
+          "fields": [
+            {
+              "source": "text",
+              "role": "label",
+              "area": [
+                0,
+                14,
+                34,
+                34
+              ],
+              "anchor": -1,
+              "maximum": 4,
+              "optional": false
+            },
+            {
+              "source": "art",
+              "area": [
+                0,
+                0,
+                34,
+                16
+              ],
+              "anchor": -1,
+              "role": "decoration",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "target": "33a1d6031166628873ad05ff0e847f387604262dce80d7c98ecafa49e2ee4296"
+}

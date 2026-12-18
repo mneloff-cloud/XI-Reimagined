@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "name": "XI: Aether - Vanguard",
-  "description": "Aether 0.5.2: battle HUD, local face portraits, compact action menu and larger status/equipment.",
+  "name": "XI: Aether",
+  "description": "Aether 0.7.41: battle HUD, local face portraits, compact action menu and larger status/equipment.",
   "extends": "modern",
   "order": 106,
   "preview": {

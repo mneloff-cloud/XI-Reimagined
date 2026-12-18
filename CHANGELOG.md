@@ -1,5 +1,13 @@
 # XI: Reimagined update history
 
+## December 18 • Public collection
+
+- Aether 0.7.41 now includes System on LT/L2, optional Streamlined Progression, item job eligibility, larger action rows and merchant layouts. Rerun the [installer](AETHER-FOREVER-INSTALL.md) even for the previous 0.7.41.
+- Echo 0.3.51 drops stale notices. Chronicle 0.7.14 separates shop greetings from transactions. Impact 0.4.30 reduces extra effects in crowds. Trace 0.1.3 buffers log writes and filters panel messages.
+- Atlas 0.12 and Journal 0.4.5 update grid navigation and launcher handling. Keep Journal loaded. Voices Q4 0.6.2 checks the local compressed library before generating speech.
+- Engage 0.2.4, Jump 0.1.2, tCrossBar TV V2 and the Voices bridge keep their existing controls. The original hotbar and editor are separate dependencies. The editor patch requires a local Forever world.
+- Offline package checks only. Windows DLL loading, controller navigation, editor changes and combat performance still need game testing. Jump and the trade correction remain experimental.
+
 ## December 17 • Aether 0.7.41 collection
 
 - Aether 0.7.41 brings Adventure Journal into the menu, updates the shared visual style and revises equipment filtering, combat menus and shortcut handling. [Upgrade a working setup](AETHER-FOREVER-INSTALL.md#update-a-working-installation).

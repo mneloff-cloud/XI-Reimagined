@@ -5,6 +5,8 @@ PATCH=json.loads((ROOT/'compatibility/xirml/contract-patch.json').read_text(enco
 def digest(d):
     return hashlib.sha256(json.dumps(d,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
 def patched_contract(d):
+    update=json.loads((ROOT/'compatibility/xirml/menu-update.json').read_text(encoding='utf-8'))
+    if digest(d)==update['target']: return d
     if digest(d) not in PATCH['source_hashes']:
         raise ValueError('Unrecognized XIRML contract revision. No files changed. Use the matching XIRML/Forever build; do not force this patch.')
     d=json.loads(json.dumps(d)); d['provenance']['dat']=PATCH['dat'].copy()
@@ -13,6 +15,9 @@ def patched_contract(d):
     for i,n in enumerate(PATCH['status_new_indices']): shapes[i]['index']=n
     for key,value in PATCH['screen_documents'].items(): screens[key]['document']=value
     if digest(d)!=PATCH['target_hash']: raise ValueError('Patched contract does not match the recovered working contract.')
+    for key,value in update['documents'].items(): screens[key]['document']=value
+    d['screens'].extend(update['additional'])
+    if digest(d)!=update['target']: raise ValueError('Unexpected merchant layout. No files changed.')
     return d
 
 def merged_settings(s):
@@ -62,6 +67,13 @@ def main():
                 'config/xirml/ui/templates/aether-status.rml',
                 'config/xirml/ui/templates/aether-target-hidden.rml',
                 'config/xirml/ui/templates/aether-vitals-hidden.rml',
+                'config/xirml/ui/templates/aether-merchant.rml',
+                'config/xirml/ui/templates/merchant-choice.rml',
+                'config/xirml/ui/templates/market-list.rml',
+                'config/xirml/ui/templates/item-card.rml',
+                'config/xirml/ui/templates/item-jobs.rcss',
+                'config/xirml/ui/templates/inventory.rml',
+                'config/xirml/ui/templates/equipment.rml',
                 'config/xirml/ui/templates/strip.rml',
                 'config/xirml/ui/themes/xi-aether/components.rcss',
                 'config/xirml/ui/themes/xi-aether/theme.json',

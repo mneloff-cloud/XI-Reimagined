@@ -1,6 +1,6 @@
 # Aether 0.7.41 on Forever Offline
 
-[Get Aether 0.7.41](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.41.zip) · [Commands and controller guide](addons/aether/README.md) · [Rollback](#rollback)
+[Get Aether 0.7.41](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.41-20261218.zip) · [Commands and controller guide](addons/aether/README.md) · [Rollback](#rollback)
 
 - **First installation or missing menus** — [Start with step 1](#1-find-ashita-and-back-it-up). Use the latest ZIP only. Aether includes the XIRML theme and templates. You supply the compatible plugin.
 - **Working Aether installation** — Use the file list below. Earlier build names are versions of Aether. No patch chain is required.
@@ -8,33 +8,16 @@
 
 ## Update a working installation
 
-**From 0.7.31 with working menus** save drafts, close the game and back up `Ashita/addons/aether`. Copy just `aether.lua` and `controller_bridge.lua` from the new aether folder into that folder. Keep your portraits, settings, theme and XIRML files. [Start the game](#each-time-you-play). For quest navigation follow the [separate Journal guide](optional/Atlas/README.md).
+**Even if the screen says 0.7.41**, this update includes merchant, inventory, job display and market layouts. The previous two-file shortcut will miss those changes.
 
-**Older or incomplete installations**
-
-If Aether and the modern xi-aether menus work, leave XIRML installed. You can skip Python, the installer, contract patching and portrait conversion for this update.
-
-1. Save your Gambit drafts. Close FFXI and Ashita. Extract the ZIP outside Ashita.
-2. Back up the following files outside Ashita. If a file is new, note its name so you can remove it during rollback.
-3. From the extracted package copy **all six Lua files** and the **party template** to the matching locations under Ashita. Choose Replace for these files only.
-
-```text
-addons/aether/aether.lua
-addons/aether/controller_bridge.lua
-addons/aether/field_guide.lua
-addons/aether/field_shortcuts.lua
-addons/aether/playtime.lua
-addons/aether/xi_focus.lua
-config/xirml/ui/templates/aether-party.rml
-```
-
-If you have a release older than 0.7.12 or are unsure, also back up and copy `theme.rcss` and `components.rcss` in `config/xirml/ui/themes/xi-aether`. Leave the action template alone to keep any optional TV enlargement.
-
-Keep settings.ini, your contract, portrait caches, macros and saved settings. [Start the game](#each-time-you-play). Check the selected party member, then open Camp and Party roles without saving any changes. If needed, close the game and restore the files you backed up. This manual route doesn't create an installer backup.
+1. Save drafts and close the game. Back up Ashita including config, macros and portraits outside the game. Undo any optional trade test with its own backup first.
+2. Keep your working XIRML plugin. Extract the new package outside Ashita. [Open Command Prompt in the package](#3-open-command-prompt-in-the-right-place) and run the check and apply steps below. Use the alternate installer only for its listed DAT. It keeps its separate experimental contract. The new market and delivery screens are verified against the standard contract only.
+3. Skip portrait preparation if your cache works. [Load Aether](#each-time-you-play), check equipment, open a shop without buying and back out. Try LT/L2 or `/aether system` from the main menu. The [optional editor](optional/Progression/README.md) requires its own local server component. Update [Journal and Atlas](optional/Atlas/README.md) separately.
+4. If a check fails, keep the backup and stop. [Restore the installer backup](#rollback) to undo an applied update.
 
 ## Fresh installation
 
-Forever’s menu files differ between builds. The original core fix worked on my system. The exact XIRML release is unknown. This public update needs Windows and in-game testing. The nation/rank profile and small coordinate readout are still unresolved.
+Forever’s menu files differ between builds. The original core fix worked on my system. I checked the file layout and stock contract in upstream build 635d532 for Ashita 4.30. The DLL used by the original installation was absent from the backup. This public update needs Windows and in-game testing. The nation/rank profile and small coordinate readout are still unresolved.
 
 ## 1. Find Ashita and back it up
 
@@ -53,7 +36,22 @@ If you don't have XIRML yet:
 2. Right-click the ZIP, choose **Extract All**, and open the extracted folder. Copy the contents containing the plugin and configuration folders into your Ashita folder, keeping the folders together. Check that the files landed under the existing `plugins` and `config` folders. Avoid an extra nested Ashita folder.
 3. Launch the game and type `/load xirml` in game chat if it isn't already loaded. Type `/xirml` to open settings. If the plugin fails to load, check the [upstream instructions](https://github.com/sruon/xirml#install) and your Ashita version first. Close FFXI and Ashita before continuing.
 
-Look for these inside Ashita:
+**Check the folder layout before patching.** For Ashita 4.30 the [upstream releases](https://github.com/sruon/xirml/releases) asset I checked was `xirml-635d532-ashita-4.30.zip`. Keep the whole matching bundle together, including licenses. The plugin itself is a separate download.
+
+```text
+Ashita/
+  plugins/xirml.dll
+  config/xirml/settings.ini
+  config/xirml/data/contracts/en-US.json
+  config/xirml/ui/templates/
+  config/xirml/ui/themes/
+  config/xirml/ui/fonts/
+  licenses/
+```
+
+The DLL sits directly beside other plugin DLLs. If it landed in `plugins/xirml/xirml.dll`, move it up one level. If the plugin loads with blank menus, check for a nested `config/config` folder and missing fonts, data or templates. Restore the full matching upstream bundle before running the Aether installer. Never overwrite a working settings file without a backup.
+
+Check these files again:
 
 - `config\xirml\settings.ini`
 - `config\xirml\data\contracts\en-US.json` (the menu layout file, also called a contract)
@@ -107,7 +105,7 @@ py -3 INSTALL-AETHER.py --ashita "%ASHITA%" --apply
 
 Save the **Backup** folder path printed in the window. Wait for **Installed**. If installation stops after printing the backup path, keep the game closed and see [rollback](#rollback).
 
-This installs all six Aether Lua files, including the controller bridge and shared helpers, eight templates, the xi-aether theme and the portrait tools. It updates your local contract and merges XIRML settings. It never writes to the DAT. **Echo is optional and installed separately.** [Update Echo separately](https://github.com/mneloff-cloud/XI-Reimagined/tree/main/addons/echo) for 0.3.47. The Aether installer leaves your Echo folder alone.
+This installs all six Aether Lua files, including the controller bridge and shared helpers, fourteen RML templates plus item-jobs.rcss, the xi-aether theme and the portrait tools. It updates your local contract and merges XIRML settings. It never writes to the DAT. **Echo is optional and installed separately.** [Update Echo separately](https://github.com/mneloff-cloud/XI-Reimagined/tree/main/addons/echo) for 0.3.47. The Aether installer leaves your Echo folder alone.
 
 ## 5. Prepare portraits once
 
@@ -206,6 +204,6 @@ Wait for **Restored**. This puts back the original files and removes new files r
 
 ## Compatibility details
 
-The installer checks the local DAT (4,315,296 bytes, SHA256 `df44e6c084723258fd8dc952f6289b39b6b6a39285f2ac1ad4f6d968569e523b`) and known contract fingerprints. It corrects Status artwork indices 843/844 to 845/846, updates the contract’s DAT fingerprint and directs `menuwind`, `socialme` and `playermo` to Aether templates. It sets `replace = all`, `theme = xi-aether`, panel templates and native chat exclusions. Passing this check doesn't test the plugin binary or guarantee every screen works. Recheck after Forever or XIRML updates.
+The installer checks the local DAT (4,315,296 bytes, SHA256 `df44e6c084723258fd8dc952f6289b39b6b6a39285f2ac1ad4f6d968569e523b`) and known contract fingerprints. It corrects Status artwork indices 843/844 to 845/846, updates the contract’s DAT fingerprint and adds the merchant, auction, delivery and string input layouts. Template settings route the main and battle menus. It sets `replace = all`, `theme = xi-aether`, panel templates and native chat exclusions. Passing this check doesn't test the plugin binary or guarantee every screen works. Recheck after Forever or XIRML updates.
 
 [Commands](addons/aether/README.md) · [Echo](https://github.com/mneloff-cloud/XI-Reimagined/tree/main/addons/echo) · [Credits and licensing](compatibility/xirml/CREDITS.md) · [Historical patch notes](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/AETHER-ECHO-CHANGELOG.md)

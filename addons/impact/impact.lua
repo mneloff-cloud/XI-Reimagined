@@ -1,5 +1,5 @@
 -- XI: Impact. Read-only action packet overlay for Ashita v4.
-addon.name='impact'; addon.author='Matt and Asher'; addon.version='0.4.28';
+addon.name='impact'; addon.author='Matt and Asher'; addon.version='0.4.30';
 addon.desc='JRPG-style floating personal damage, criticals and weapon skills.';
 require('common');
 local imgui=require('imgui'); local settings=require('settings'); local bit=require('bit');
@@ -234,10 +234,10 @@ local function queue(h,at)
     end h.start=at; h.duration=(h.who and cfg.seconds or math.min(2.3,cfg.seconds));
     if h.who and (h.kind=='truestrike' or h.kind=='critical' or h.kind=='ws' or h.kind=='chain' or h.kind=='burst') then h.duration=h.duration+(h.kind=='ws' and 1.4 or h.kind=='critical' and .9 or 1.2) end
     pending[#pending+1]=h;
-    if #pending>64 then table.remove(pending,1) end
+    if #pending>12 then local ix=1; for i,v in ipairs(pending) do if not v.who or v.kind=='hit' or v.kind=='miss' then ix=i; break end end; table.remove(pending,ix) end
 end
 local function insert(h,t)
-    local list=h.who and own or others; local cap=2;
+    local list=h.who and own or others; local cap=h.who and 2 or 1;
     if #list>=cap then
         -- Prefer replacing a normal hit rather than a critical/WS still on screen.
         local ix=1; for i,v in ipairs(list) do if v.kind=='hit' or v.kind=='miss' or v.kind=='extra' then ix=i; break end end
@@ -438,7 +438,7 @@ end
 -- Scroll uses the same two cached font objects. Quantize position updates to
 -- 24 Hz, interpolate entrance keyframes, then drift gently and hold. No
 -- changes to size, opacity, duration, packet handling or text selection.
-local scroll_hz=24;
+local scroll_hz=12;
 local function entrance_duration(h)
     local path=active_path(h);
     if path then return (#path.y-1)*(cfg.pizzazz and .065 or .075) end
@@ -655,6 +655,7 @@ end
 local function draw_hit(h,t,sw,sh)
     local scale=clamp(sh/1080,.55,2); local big=h.who;
     local heavy=h.kind=='critical' or h.kind=='ws';
+    local crowded=(#own+#others>=2 or #pending>=2);
     if h.kind=='status' and not cfg.status_effects then return end
     local is_word=h.kind=='miss' or h.kind=='evade' or h.kind=='status';
     local px=(big and cfg.size or cfg.party_size)*scale;
@@ -719,11 +720,11 @@ local function draw_hit(h,t,sw,sh)
             alpha=alpha*(1-.15*exit);
         end
     end
-    local dx,dy,trail=0,0,0; if not heavy then dx,dy,trail=drift_offset(h,t) end;
+    local dx,dy,trail=0,0,0; if not heavy and not crowded then dx,dy,trail=drift_offset(h,t) end;
     x=x+dx*scale; y=y+dy*scale;
     x=clamp(x,w/2+4,sw-w/2-4); y=clamp(y,sh*.30,sh*.72);
     local lx,ly=x,0;
-    if big and cfg.spark and cfg.motion and cfg.flair and cfg.dazzle and cfg.pizzazz and special_kind[h.kind] then
+    if not crowded and big and cfg.spark and cfg.motion and cfg.flair and cfg.dazzle and cfg.pizzazz and special_kind[h.kind] then
         local phase=motion_step(h,t);
         if phase==1 or phase==2 then
             col={col[1]+(1-col[1])*.62,col[2]+(1-col[2])*.62,col[3]+(1-col[3])*.62};
@@ -760,7 +761,7 @@ local function draw_hit(h,t,sw,sh)
     -- Afterglow: one restrained outline pulse and extra curved glide on
     -- already scheduled ticks. No extra fonts, measurement or animation ticks.
     local outline;
-    if fstyle and cfg.afterglow and cfg.spark then
+    if not crowded and fstyle and cfg.afterglow and cfg.spark then
         local elapsed=scroll_tick(h,t)/scroll_hz;
         local p=clamp((elapsed-entrance_duration(h))/1.15,0,1);
         if p>0 and p<1 then
@@ -777,7 +778,7 @@ local function draw_hit(h,t,sw,sh)
     -- No extra ticks, texture passes or font allocations for normal hits.
     local effect_col={.79,.67,1};
     local effect=cfg.status_effects and h.effect_label or nil;
-    if not heavy and fstyle and cfg.radiance and cfg.spark and cfg.afterglow then
+    if not heavy and not crowded and fstyle and cfg.radiance and cfg.spark and cfg.afterglow then
         local elapsed=scroll_tick(h,t)/scroll_hz;
         local p=clamp((elapsed-entrance_duration(h))/1.15,0,1);
         if p>0 and p<1 then
@@ -792,7 +793,7 @@ local function draw_hit(h,t,sw,sh)
             if label~='' then lx=lx-side*5*scale*wave end
         end
     end
-    if finale and cfg.kinetic and cfg.spark then
+    if not crowded and finale and cfg.kinetic and cfg.spark then
         local key=h.kind;
         if key=='hit' then
             if h.label and h.label:find('SQUARE HIT',1,true) then key='square'
@@ -813,7 +814,7 @@ local function draw_hit(h,t,sw,sh)
                 outline=tint(outline or {.025,.035,.05},k[5],pulse*.55);
             end
         end
-        if cfg.resonance then
+        if cfg.resonance and not crowded then
             local r=resonance_styles[key];
             if r then
                 local elapsed=scroll_tick(h,t)/scroll_hz;
@@ -864,7 +865,7 @@ local function draw_hit(h,t,sw,sh)
         outline=tint(outline or {.025,.035,.05},accent,flash*.75);
         if effect then effect_col=tint(effect_col,{1,.92,1},flash*.60) end
     end
-    local qx,qy,qflash=0,0,0; if not heavy then qx,qy,qflash=shock_offset(h,t) end;
+    local qx,qy,qflash=0,0,0; if not heavy and not crowded then qx,qy,qflash=shock_offset(h,t) end;
     if qx~=0 or qy~=0 or qflash>0 then
         -- Translate the whole hit, with a small extra kick on the number.
         -- Native lane clamping and the original renderer remain in charge.
@@ -877,7 +878,7 @@ local function draw_hit(h,t,sw,sh)
             if effect then effect_col=tint(effect_col,{1,.92,1},qflash*.36) end
         end
     end
-    local tx,ty,tf=0,0,0; if not heavy then tx,ty,tf=thunder_offset(h,t) end;
+    local tx,ty,tf=0,0,0; if not heavy and not crowded then tx,ty,tf=thunder_offset(h,t) end;
     x=x+tx*scale; y=y+ty*scale;
     if label~='' then lx=lx+tx*.38*scale; ly=ly-ty*.10*scale end
     if tf>0 then
@@ -941,7 +942,7 @@ ashita.events.register('load','impact_load',function()
     settings.register('settings','impact_settings',function(s)
         if s then cfg=s; normalize(); last_layout=nil; end
     end);
-    say('Loaded 0.4.28. /impact test ws')
+    say('Loaded 0.4.30 Responsive Combat. /impact test ws')
 end);
 ashita.events.register('unload','impact_unload',function() clear(); destroy_native(); settings.save() end);
 ashita.events.register('packet_in','impact_packet',function(e)

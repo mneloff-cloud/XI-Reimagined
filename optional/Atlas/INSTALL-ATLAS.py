@@ -11,6 +11,7 @@ def once(s,old,new,label):
 def get(p): return p.read_text(encoding='utf-8-sig')
 
 OLD={'boussole/xi_atlas.lua': 'a9e79a11a3ec7c2a39891803f50e8fcce06691ea7faf8a94099f1fdf1dfc4a46', 'journal/xi_atlas_export.lua': '968df8a701c8733065147f3ce7396ad168315adab5c8ee4a0550611ead70686f'}
+PREVIOUS={'boussole/xi_atlas.lua': 'e07f6a1f472fb7cb4789824639c4f3e1f8a0335dc81d674bf95e5c497366d042', 'journal/xi_atlas_export.lua': 'dd3110cd1557b7a9513c0bd9c6d5b5d371dad99c0139a713f70119497d2a83a3'}
 STOCK='0c8fa922ddafafdfa03bf9cd8f1546f353ff89b7b5de80fd58e737ea88401010'
 HOOKED='9ccfe703dd36a9d10823b2935e171f30249fd7a9054f8ed9ea4115967c17d240'
 
@@ -33,6 +34,8 @@ def build(root, journal):
         before,after,ops=edits[n]
         p=a/'journal'/n
         s=get(p)
+        if n=='ui.lua' and fingerprint(s)==edits['upgrade'][0]:
+            before,after,ops=edits['upgrade']
         if fingerprint(s)==after: continue
         if fingerprint(s)!=before: raise ValueError('Expected original Journal 0.4.5 file: '+str(p))
         lines=s.splitlines(True)
@@ -56,7 +59,7 @@ def build(root, journal):
         new=get(HERE/'addons'/n)
         if p.exists():
             if get(p)==new: continue
-            if fingerprint(get(p))!=old: raise ValueError('Unknown local edits in '+str(p))
+            if fingerprint(get(p)) not in (old,PREVIOUS[n]): raise ValueError('Unknown local edits in '+str(p))
         changes[p]=new.encode()
     return changes
 

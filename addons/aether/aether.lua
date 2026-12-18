@@ -17,6 +17,7 @@ local palette={steel={.39,.59,.81,1},ember={.76,.35,.28,1},ivory={.81,.79,.65,1}
 local C={bg={.025,.035,.050,1},panel={.045,.065,.088,1},card={.078,.115,.145,1},line={.25,.40,.45,1},gold={.89,.78,.55,1},teal={.37,.92,.80,1},text={.94,.95,.91,1},dim={.65,.75,.80,1},hp={.42,.79,.57,1},mp={.41,.65,.91,1},tp={.88,.69,.34,1},track={.16,.23,.29,1},red={.91,.38,.33,1}};
 local function say(s) print('[Aether] '..tostring(s)) end
 local function menuLog(message,reset)
+    if not cfg.trace then return end
     pcall(function()
         local path=addon.path..'\\Aether-Menus.log'; local f=io.open(path,reset and 'w' or 'a');
         if f then f:write(os.date('%H:%M:%S')..' '..tostring(message)..'\n'); f:close(); end
@@ -53,9 +54,10 @@ local function isaction(s)
 end
 local coveredMenus={inventor=true,bank=true,equip=true,inspect=true,persona=true,profile=true,joblevel=true,masterle=true,level=true,btlskill=true,mgcskill=true,trdskill=true,statcom2=true,shop=true,money=true,evitem=true,merit1=true,configwi=true,searchma=true,region=true,mogcont=true,cmbmenu=true,trade=true,handover=true};
 -- Native storage and sorting dialogs need their own unobstructed space.
-local storageMenus={mogcont=true,storage=true,mogpost=true,bank=true,bankmenu=true,mnstorag=true,inventor=true,itmsortw=true,itmsort2=true,sortyn=true,itemctrl=true,trade=true,handover=true,moneyctr=true,iteminfo=true,auclist=true,auc3=true,aucyn=true};
+local storageMenus={mogcont=true,storage=true,mogpost=true,bank=true,bankmenu=true,mnstorag=true,inventor=true,itmsortw=true,itmsort2=true,sortyn=true,itemctrl=true,trade=true,handover=true,moneyctr=true,iteminfo=true,auclist=true,auc3=true,aucyn=true,delivery=true,stringdl=true,post1=true,post2=true,shop=true,shopmain=true,shopbuy=true,shopsell=true,guildsho=true};
 local function isStorageMenu(s)
-    return type(s)=='string' and storageMenus[s:lower():match('(%S+)%s*$')]==true
+    local id=type(s)=='string' and s:lower():match('(%S+)%s*$') or ''
+    return storageMenus[id]==true or id:sub(1,3)=='auc'
 end
 local function covered(s)
     return ismain(s) or (type(s)=='string' and coveredMenus[s:lower():match('(%S+)%s*$')]==true);
@@ -435,6 +437,13 @@ local function fieldReady()
         return true,'ready'
     end); if not ok then return false,'read failure: '..tostring(yes) end; return yes,why
 end
+local systemTrigger=false
+local function pollSystemTrigger()
+    if not tacticalXlib then return end
+    local ok,pressed=pcall(function() local pad=require("ffi").new("XIAetherTacticalPad[1]"); local count,down=0,false; for i=0,3 do if tacticalXlib.XInputGetState(i,pad)==0 then count=count+1; down=pad[0].lt>100 and pad[0].rt<30 end end; return count==1 and down end)
+    local edge=ok and pressed and not systemTrigger; systemTrigger=ok and pressed or false
+    return edge
+end
 local function fieldPad(clear)
     if not tacticalXlib then return false end
     local ok,yes=pcall(function()
@@ -503,6 +512,64 @@ local function bridgeSafe(method,...)
     local ok,err=pcall(bridge[method],bridge,...);
     if not ok then pcall(bridge.close,bridge); bridge.enabled=false; menuLog('Command Deck error: '..tostring(err)); say('Command Deck disabled safely; normal menu unchanged.') end
 end
+
+-- Independent of the ImGui canvas. Never take input or cover a trade picker.
+local jobDisplay={trade=false}
+function jobDisplay.hide()
+    if jobDisplay.font and jobDisplay.shown then
+        jobDisplay.font.visible=false
+        jobDisplay.shown=false
+    end
+end
+function jobDisplay.update(id,allow)
+    local j=jobDisplay
+    if id=='trade' or id=='handover' then j.trade=true
+    elseif id=='equip' then j.trade=false
+    elseif id~='inventor' and id~='mnstorag' and id~='iteminfo' and id~='itemctrl' then
+        j.trade=false
+    end
+    if not allow or j.trade or (id~='equip' and id~='inventor' and id~='inspect' and id~='bank') then
+        return j.hide()
+    end
+    local inv=AshitaCore:GetMemoryManager():GetInventory()
+    local key=tonumber(inv:GetSelectedItemId())
+    if not key or key<=0 or key>=65535 then return j.hide() end
+    local size=imgui.GetIO().DisplaySize
+    local w,h=tonumber(size.x),tonumber(size.y)
+    if j.shown and key==j.key and w==j.w and h==j.h then return end
+    local item=AshitaCore:GetResourceManager():GetItemById(key)
+    local mask=item and tonumber(item.Jobs)
+    if not mask or mask==0 or (tonumber(item.Slots) or 0)==0 then return j.hide() end
+    local allowed={}
+    for index,abbr in ipairs(jobs) do
+        if bit.band(mask,bit.lshift(1,index))~=0 then allowed[#allowed+1]=abbr end
+    end
+    if #allowed==0 then return j.hide() end
+    local ok,label=pcall(function() return item.Name[1] end)
+    if not ok or type(label)~='string' or not label:find('%S') then label='Item #'..key end
+    local lines={label:sub(1,36)..'   |   Eligible jobs'}
+    if #allowed==#jobs then lines[2]='All jobs'
+    else
+        for first=1,#allowed,7 do
+            lines[#lines+1]=table.concat(allowed,'  ',first,math.min(first+6,#allowed))
+        end
+    end
+    if not j.font then
+        j.font=require('fonts').new(T{
+            visible=false,can_focus=false,locked=true,auto_resize=true,
+            font_family='Segoe UI',bold=true,color=0xFFFFE8AB,
+            color_outline=0xFF08101C,padding=0.35,
+            background=T{visible=true,color=0xF2111D2D,can_focus=false,locked=true}
+        })
+    end
+    local f=j.font
+    f.font_height=math.max(11,math.floor(math.min(w/96,h/54)))
+    f.position_x=math.floor(w*.46)
+    f.position_y=math.floor(h*.17)
+    f.text=table.concat(lines,'\n')
+    f.visible=true
+    j.key,j.w,j.h,j.shown=key,w,h,true
+end
 local function renderer(sw,sh,mode,people)
     local flags=bit.bor(ImGuiWindowFlags_NoTitleBar,ImGuiWindowFlags_NoResize,ImGuiWindowFlags_NoMove,ImGuiWindowFlags_NoSavedSettings,ImGuiWindowFlags_NoFocusOnAppearing,ImGuiWindowFlags_NoInputs,ImGuiWindowFlags_NoCollapse,ImGuiWindowFlags_NoScrollbar,ImGuiWindowFlags_NoBackground);
     imgui.SetNextWindowPos({0,0},ImGuiCond_Always); imgui.SetNextWindowSize({sw,sh},ImGuiCond_Always);
@@ -510,7 +577,12 @@ local function renderer(sw,sh,mode,people)
     local began=imgui.Begin(mode=='tactical' and '##aether_tactical_canvas' or mode=='tactical_hint' and '##aether_tactical_hint' or '##aether_canvas',nil,flags);
     local ok,err=pcall(function()
         if not began then return end
-        local d=imgui.GetWindowDrawList(); local font=imgui.GetFont(); local base=math.max(1,tonumber(imgui.GetFontSize()) or 16);
+        local d=imgui.GetWindowDrawList()
+        if mode=='eligibility' and imgui.GetForegroundDrawList then
+            local ok,front=pcall(imgui.GetForegroundDrawList)
+            if ok and front then d=front end
+        end
+        local font=imgui.GetFont(); local base=math.max(1,tonumber(imgui.GetFontSize()) or 16);
         local s=math.min(sw/1280,sh/720); local ox=(sw-1280*s)/2; local oy=(sh-720*s)/2;
         -- At wider aspect ratios use the actual left edge; leave native right-side commands free.
         ox=0; local ww=sw/s; local hh=sh/s; oy=0;
@@ -519,7 +591,35 @@ local function renderer(sw,sh,mode,people)
         local function line(x,y,w,c) rect(x,y,w,1,c) end
         local explicit=pcall(function() d:AddText(font,16*s,p(0,0),0,' ') end);
         local function text(x,y,t,z,c)
-            t=tostring(t or '—'); if explicit then d:AddText(font,z*s,p(x,y),u(c or C.text),t) else d:AddText(p(x,y),u(c or C.text),t) end
+            t=tostring(t or '—'); if explicit and mode~='eligibility' then d:AddText(font,z*s,p(x,y),u(c or C.text),t) else d:AddText(p(x,y),u(c or C.text),t) end
+        end
+        if mode=='eligibility' then
+            local inv=AshitaCore:GetMemoryManager():GetInventory()
+            local id=tonumber(inv:GetSelectedItemId())
+            if not id or id<=0 or id>=65535 then return end
+            local item=AshitaCore:GetResourceManager():GetItemById(id)
+            local mask=item and tonumber(item.Jobs)
+            if not mask or mask==0 or (tonumber(item.Slots) or 0)==0 then return end
+            local JOB={'WAR','MNK','WHM','BLM','RDM','THF','PLD','DRK','BST','BRD','RNG','SAM','NIN','DRG','SMN','BLU','COR','PUP','DNC','SCH','GEO','RUN'}
+            local names={}
+            for i,j in ipairs(JOB) do if bit.band(mask,bit.lshift(1,i))~=0 then names[#names+1]=j end end
+            if #names==0 then return end
+            local label=inv:GetSelectedItemName()
+            if type(label)~='string' or not label:find('%S') then
+                if jobDisplay.trade then return end
+                local ok,name=pcall(function() return item.Name[1] end)
+                label=ok and type(name)=='string' and name:find('%S') and name or ('Item #'..id)
+            end
+            local all=#names==#JOB
+            local second=not all and #names>11
+            local x=math.floor((ww-480)/2)
+            local y=math.floor(hh*.16)
+            rect(x,y,480,second and 76 or 56,C.panel,6)
+            line(x+5,y,470,C.teal)
+            text(x+12,y+6,'Eligible jobs  /  '..label:sub(1,38),16,C.gold)
+            text(x+12,y+28,all and 'All jobs' or table.concat(names,'  ',1,math.min(11,#names)),16,C.text)
+            if second then text(x+12,y+48,table.concat(names,'  ',12),16,C.text) end
+            return
         end
         local function poly(a,b,c,col) if d.AddTriangleFilled then d:AddTriangleFilled(p(a[1],a[2]),p(b[1],b[2]),p(c[1],c[2]),u(col)) end end
         local function diamond(x,y,r,c1,c2)
@@ -870,7 +970,7 @@ local function renderer(sw,sh,mode,people)
             rect(bx+1,fy,bw-2,1,{.42,.56,.54,1});
             rect(bx+1,fy+bh-1,bw-2,1,C.line);
             if bridge and bridge.enabled then
-                local gap=6; local half=(bw-3*gap)/4;
+                local gap=6; local half=(bw-4*gap)/5;
                 local function shortcut(xx,ww,key,label)
                     rect(xx+3,fy+3,ww-6,bh-6,{.095,.19,.23,1},3);
                     local ks=fit(key,ww-18,20,15); local ls=fit(label,ww-18,25,18);
@@ -884,6 +984,7 @@ local function renderer(sw,sh,mode,people)
                 shortcut(bx+2*(half+gap),half,'LB / L1','Ledger');
                 rect(bx+3*half+gap*2.5,fy+4,1,bh-8,C.line);
                 shortcut(bx+3*(half+gap),half,'RB / R1','Lore');
+                shortcut(bx+4*(half+gap),half,'LT / L2','System');
             else text(bx+10,fy+2,'Gambits: /gambits',22,C.text) end
         end
 
@@ -895,9 +996,9 @@ ashita.events.register('load','aether_load',function()
     cfg=settings.load(cfg); init(); bridgeInit(); echoCompatAt=now()+2; echoCompatDone=false; menuLog('Command Deck 0.7.41 signature='..tostring(sig),true); say('Command Deck 0.7.41 loaded. Y/Triangle opens Squads; X/Square opens Journal. LB/L1 opens Ledger; RB/R1 opens Lore. Field LB/L1 opens Tactical Commands (XInput).');
     if sig==0 then say('Main-menu signature unavailable. Use /aether open or /aether preview.'); end
 end);
-ashita.events.register('unload','aether_unload',function() focus.release('aether'); releaseTextures(); if gdip and gdipToken then pcall(function() gdip.GdiplusShutdown(gdipToken[0]) end); gdipToken=nil; gdip=nil end; save() end);
+ashita.events.register('unload','aether_unload',function() if jobDisplay.font then pcall(function() jobDisplay.font:destroy() end) end; focus.release('aether'); releaseTextures(); if gdip and gdipToken then pcall(function() gdip.GdiplusShutdown(gdipToken[0]) end); gdipToken=nil; gdip=nil end; save() end);
 ashita.events.register('d3d_present','aether_render',function()
-    if not cfg.enabled then bridgeSafe('close'); return end
+    if not cfg.enabled then pcall(jobDisplay.hide); bridgeSafe('close'); return end
     local ok,err=pcall(function()
         local t=now();
         if not echoCompatDone and echoCompatAt and t>=echoCompatAt then
@@ -914,11 +1015,29 @@ ashita.events.register('d3d_present','aether_render',function()
         if preview and t>=previewUntil then preview=false end
         local external=foreignMenu(); local full=not external and (live or (cfg.auto and not suppressed and ismain(menu)));
         local mode=preview and 'preview' or (full and #roster>0 and 'party') or ((not full) and cfg.battle and inbattle and #roster>0 and 'battle') or ((not full) and #roster>0 and (isaction(menu) or t<actionUntil or subtarget) and 'field') or ((not full) and cfg.target~=false and targetInfo and 'target');
-        if isStorageMenu(menu) and not preview then actionUntil=0; live=false; if bridge and bridge.active then bridgeSafe('close') end; return end
+        local currentId=(readmenu() or menu or ''):match('(%S+)%s*$') or ''
+        local fontOK,fontError=pcall(jobDisplay.update,currentId,not external and not preview)
+        if not fontOK then
+            pcall(jobDisplay.hide)
+        end
+        local gear=currentId=='inventor' or currentId=='equip' or currentId=='inspect' or currentId=='bank'
+        if (isStorageMenu(currentId) or gear) and not preview then
+            actionUntil=0; live=false
+            if bridge and bridge.active then bridgeSafe('close'); focus.release('aether') end
+            if gear and not external and not fontOK and not jobDisplay.trade then
+                local size=imgui.GetIO().DisplaySize
+                if size.x>=640 and size.y>=420 then
+                    local success,reason=pcall(renderer,size.x,size.y,'eligibility',roster)
+                    if not success and not storageMenus.jobError then storageMenus.jobError=true; menuLog('Eligibility: '..tostring(reason)) end
+                end
+            end
+            return
+        end
         if tacticalPending then
             if t>tacticalPending then tacticalPending=nil; say('Tactical request expired: close chat/log or other menus, then use the field shortcut.')
             elseif bridge and not bridge.active and fieldReady() then tacticalPending=nil; bridgeSafe('openTactical') end
         end
+        if pollSystemTrigger() and bridge and not bridge.active and bridgeReady() then bridgeSafe('openSystem') end
         if bridge and bridge.active then
             if not focus.hold('aether') then bridgeSafe('close') else bridgeSafe('tick') end
         else focus.release('aether') end
@@ -951,6 +1070,7 @@ ashita.events.register('command','aether_command',function(e)
         elseif bridge and bridge.active and bridge.tactical then bridgeSafe('close')
         elseif bridge and not bridge.active then if fieldReady() then bridgeSafe('openTactical') else tacticalPending=now()+12; say('Tactical queued. Close chat/log to open.') end
         else say('Close the active menu first.') end
+    elseif c=='system' then if bridgeReady() and bridge and not bridge.active then bridgeSafe('openSystem') else say('Open the adventure menu first.') end
     elseif c=='manage' then
         if bridge then if bridge.active then bridgeSafe('close') elseif bridgeReady() then bridgeSafe('open') else say('Open your native main menu first.') end else say('Command Deck module unavailable.') end
     elseif c=='playtime' then

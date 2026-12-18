@@ -1,6 +1,8 @@
 # Voices Q4 Latency 0.6.2
 
-[Download XI-Voices-Q4-0.6.2.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Voices-Q4-0.6.2.zip) · Development preview for Windows and Forever Offline
+[Download XI-Voices-Q4-0.6.2-20261218.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Voices-Q4-0.6.2-20261218.zip) · Development preview for Windows and Forever Offline
+
+The December 18 build looks for exact matches in the configured Ogg library before synthesis. Replace nano_q4_latency.py even on 0.6.2.
 
 ## New installation
 

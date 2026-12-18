@@ -1,4 +1,4 @@
--- XI: Atlas 0.4 | Journal bridge. Uses installed Journal data, not copied quest content.
+-- XI: Atlas 0.12 | Journal bridge. Uses installed Journal data, not copied quest content.
 local M={}
 -- Track the actual Journal window, not its always-on tracker/compass.
 local focus=assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/xi_focus.lua'))()
@@ -52,17 +52,29 @@ local function namedZone(step,zname)
  for _,v in ipairs(zoneNames) do if #v[2]>len and hint:find(v[2],1,true) then best,len=v[1],#v[2] end end
  return best
 end
+-- Shared resolver for tracker, objective list and legacy navigation.
+local function locate(logic,step,previous)
+ step=tostring(step or '')
+ local npc,grid=logic.compass.ParseStep(step,logic.GetStyles())
+ local l,n=step:upper():match('%f[%a]([A-P])%s*%-%s*(%d%d?)%f[^%d]')
+ if not grid and l and tonumber(n)>=1 and tonumber(n)<=16 then grid=l..'-'..tonumber(n) end
+ local z=namedZone(step,logic.GetCompassZoneName)
+ local pos=resolve(npc,z or previous,step,logic.GetCompassZoneName)
+ if z and pos and pos[1]~=z then pos=nil end
+ if pos then return pos[1],pos[2],pos[3],pos[4],'npc',grid,npc end
+ if z or (grid and previous) then return z or previous,'','','',grid and 'grid' or 'zone',grid,npc end
+ return 0,'','','','unknown',grid,npc
+end
 local function rows(logic,zone)
  local out,seen={},{}
  index() -- initialize normalizer even if no named NPC was found
  local function add(kind,id,area,title,npc,step,status,grid)
   local key=table.concat({kind,tostring(area or ''),tostring(id or ''),tostring(npc or '')},':'); if seen[key] then return end; seen[key]=true
-  local pos=resolve(npc,zone,step,logic.GetCompassZoneName)
-  if status=='available' and (not pos or pos[1]~=zone) then return end
-  local rz,x,y,h,accuracy=0,'','','','unknown'
-  if pos then rz,x,y,h,accuracy=pos[1],pos[2],pos[3],pos[4],'npc'
-  else local target=namedZone(step,logic.GetCompassZoneName); if target then rz=target; accuracy=grid and 'grid' or 'zone' end
-  end
+  local rz,x,y,h,accuracy
+  if status=='available' then
+   local pos=resolve(npc,zone,step,logic.GetCompassZoneName); if not pos or pos[1]~=zone then return end
+   rz,x,y,h,accuracy=pos[1],pos[2],pos[3],pos[4],'npc'
+  else rz,x,y,h,accuracy,grid,npc=locate(logic,step,nil) end
   out[#out+1]={kind=kind,id=id,area=area,title=title,npc=npc,step=step,status=status,zone=rz,x=x,y=y,h=h,accuracy=accuracy,grid=grid}
  end
  local pins={}; for _,p in ipairs(logic.GetPins() or {}) do pins[tostring(p.kind):lower()..':'..tostring(p.id)..':'..tostring(p.name)] = p end
@@ -123,10 +135,7 @@ local function exportDetails(logic,list,name)
    for i,st in ipairs(item.steps or {}) do
     local step=type(st)=='table' and st.text or st
     if type(step)=='string' then
-     local npc,grid=logic.compass.ParseStep(step,logic.GetStyles()); local z=namedZone(step,logic.GetCompassZoneName); local pos=resolve(npc,z or previous or r.zone,step,logic.GetCompassZoneName)
-     if z and pos and pos[1]~=z then pos=nil end
-     local rz,x,y,h,acc=0,'','','','unknown'
-     if pos then rz,x,y,h,acc=pos[1],pos[2],pos[3],pos[4],'npc' elseif z then rz,acc=z,grid and 'grid' or 'zone' elseif grid and previous then rz,acc=previous,'grid' end
+     local rz,x,y,h,acc,grid,npc=locate(logic,step,previous)
      if rz>0 then previous=rz end
      local fields={key,tostring(i),clean(step),marks[i] and 'done' or 'open',tostring(rz),tostring(x),tostring(y),tostring(h),acc,grid or '',clean(npc)}
      f:write(table.concat(fields,'\t'),'\n')
@@ -153,12 +162,12 @@ function M.navigate(logic,kind,item,i)
  local step=(item.steps or {})[i]; if type(step)=='table' then step=step.text end
  if type(step)~='string' then print('[Journal] No objective selected'); return false end
  index()
- local npc,grid=logic.compass.ParseStep(step,logic.GetStyles())
- local pos=resolve(npc,zone,step,logic.GetCompassZoneName)
- local rz,x,y,h,accuracy=0,'','','','unknown'
- if pos then rz,x,y,h,accuracy=pos[1],pos[2],pos[3],pos[4],'npc'
- elseif grid and logic.GetCompassZoneName then
-  local zn=logic.GetCompassZoneName(zone); if zn and normal and normal(step):find(normal(zn),1,true) then rz,accuracy=zone,'grid' end
+ local previous=nil
+ local rz,x,y,h,accuracy,grid
+ for j=1,i do
+  local st=item.steps[j]; if type(st)=='table' then st=st.text end
+  rz,x,y,h,accuracy,grid=locate(logic,st,previous)
+  if rz>0 then previous=rz end
  end
  local destination=rz>0 and logic.GetCompassZoneName(rz) or step
  local path=AshitaCore:GetInstallPath()..'config/addons/xi-quest-focus.tsv'

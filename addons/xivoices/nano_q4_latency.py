@@ -238,6 +238,20 @@ class Q4Engine:
         LOG.info('Q4 watermark %.2fs',time.monotonic()-started)
         if not wav.size or not np.isfinite(wav).all():raise RuntimeError('Invalid watermarked waveform')
         return wav
+    def library_audio(self,keys):
+        # Only accept exact voice + text matches from the existing local precache.
+        library=pathlib.Path(os.environ.get('XI_VOICE_LIBRARY') or pathlib.Path.home()/'XI-Reimagined'/'Voices')/'audio'
+        for key in keys:
+            source=library/key[:2]/(key+'.ogg')
+            try:
+                if not source.is_file():continue
+                audio,sr=self.sf.read(str(source),dtype='float32')
+                if sr==self.sr and audio.ndim==1 and audio.size and self.np.isfinite(audio).all():
+                    return audio
+            except Exception:
+                LOG.warning('Voice library read failed; using Q4 synthesis',exc_info=True)
+        return None
+
     def generate(self,text,voice,cancelled=lambda:False,emit=None,force=False):
         from voice_engine import dialogue_pieces,Superseded
         ref=self.refs_dir/(voice+'.wav');digest=hashlib.sha256(ref.read_bytes()).hexdigest()
@@ -247,6 +261,20 @@ class Q4Engine:
             for candidate in (old,path):
                 if candidate.is_file():
                     os.utime(candidate,None);LOG.info('Audio cache hit');return candidate
+            audio=self.library_audio((path.stem,old.stem))
+            if audio is not None:
+                if cancelled():raise Superseded()
+                tmp=path.with_suffix('.library.tmp')
+                try:
+                    self.sf.write(str(tmp),audio,self.sr,format='WAV',subtype='PCM_16')
+                    os.replace(tmp,path)
+                    LOG.info('Precache library hit')
+                    return path
+                except OSError:
+                    LOG.warning('Library WAV could not be saved',exc_info=True)
+                finally:
+                    try:tmp.unlink(missing_ok=True)
+                    except OSError:pass
         chunks=[];pieces=early_pieces(text,emit is not None)
         for piece in pieces:
             if cancelled():raise Superseded()
@@ -257,7 +285,9 @@ class Q4Engine:
                 if sr!=self.sr:raise RuntimeError('Unexpected cached segment sample rate')
                 os.utime(part,None)
             else:
-                wav=self.synth(piece,ref,digest,cancelled)
+                wav=self.library_audio((part.stem,)) if not force and part!=path else None
+                if wav is None:wav=self.synth(piece,ref,digest,cancelled)
+                else:LOG.info('Precache segment hit')
                 if part!=path and not cancelled():
                     tmp=part.with_suffix('.tmp.wav');self.sf.write(str(tmp),wav,self.sr,subtype='PCM_16');os.replace(tmp,part)
             chunks.append(wav)

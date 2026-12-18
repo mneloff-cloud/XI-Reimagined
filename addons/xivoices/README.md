@@ -1,6 +1,8 @@
 # XI: Voices 0.5.4 — Q4 0.6.2 + Precache 0.1.0
 
-The 0.5.4 bridge adds automatic Chronicle lore narration. If the companion already works, close the game, back up and replace just `xivoices.lua`. Keep assets, overrides and the library. Try `/xiv test` before enabling `/chronicle lore voice on`. Use `/xiv stop` to interrupt playback.
+**Q4 update even on 0.6.2** — Close the companion, back up and replace `nano_q4_latency.py`. The engine now checks your configured `XI_VOICE_LIBRARY` audio folder for matching compressed lines and segments. If no match is usable it generates the line locally. Preserve your model folder, casting and library.
+
+The 0.5.4 bridge adds automatic Chronicle lore narration. If the companion already works, close the game, back up and replace `xivoices.lua` if older than 0.5.4 and update Q4 above. Keep assets, overrides and the library. Try `/xiv test` before enabling `/chronicle lore voice on`. Use `/xiv stop` to interrupt playback.
 
 I love hearing familiar characters speak when I come back to a town in an RPG. I wanted that feeling in Vana'diel. Voices tries to give each NPC a voice I'll recognize next time. If a voice feels wrong, I can correct the assignment.
 
@@ -18,7 +20,7 @@ Voices has two parts. A window on your desktop makes the speech. The add-on insi
 
 ### 1. Get set up once
 
-- [Download Voices](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Voices-0.5.4.zip), right-click the ZIP and choose **Extract All**. Copy the extracted `xivoices` folder into `Ashita\addons`. In the complete package, look inside `addons` for that folder. Make sure you have `Ashita\addons\xivoices\xivoices.lua`. If you see two xivoices folders nested inside each other, move the inner one up.
+- [Download Voices](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Voices-0.5.4-20261218.zip), right-click the ZIP and choose **Extract All**. Copy the extracted `addons/xivoices` folder into `Ashita\addons`. In the complete package, look inside `addons` for that folder. Make sure you have `Ashita\addons\xivoices\xivoices.lua`. If you see two xivoices folders nested inside each other, move the inner one up.
 - You can keep Python 3.14. This setup also needs **64-bit Python 3.11**. To check, press Windows + R, type `cmd`, press Enter and paste this line.
 
 ```bat
@@ -69,7 +71,7 @@ This is a development preview. The public setup still needs fresh Windows testin
 
 ## Updating and rolling back
 
-If you already use Lua 0.5.4, Q4 0.6.2 and Precache 0.1.0, skip this update. Otherwise close the game and companion, back up the xivoices folder and external library, then copy the supplied files into the existing folder. Leave `VOICE-PATHS.local.cmd`, casting overrides, voice assets and caches in place. Start one companion and test with `/xiv test`. To undo the update, close both programs and put the saved folder back. Restore the library only if you also changed it.
+For older builds, close the game and companion, back up the xivoices folder and external library, then copy the supplied files into the existing folder. Leave `VOICE-PATHS.local.cmd`, casting overrides, voice assets and caches in place. Start one companion and test with `/xiv test`. To undo the update, close both programs and put the saved folder back. Restore the library only if you also changed it.
 
 ## Optional precaching and existing installations
 

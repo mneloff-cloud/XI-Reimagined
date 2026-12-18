@@ -7,6 +7,8 @@
    native list's, so the list grows upward like the native one. */
 body { width: 100%; height: 100%; }
 .glass { display: block; width: var(--party-width); height: auto; right: auto; bottom: auto; padding-bottom: 4dp; }
+/* Selection fill stays; no detached party cursor marker. */
+.member .pointer { display: none; }
 </style>
 </head>
 <body data-model="party">
@@ -21,7 +23,6 @@ body { width: 100%; height: 100%; }
 	<div class="rule"/>
 	<div class="member" data-for="m : members" data-class-selected="it_index + 1 == cursor" data-class-target="m.target" data-class-low="m.hpPercent | low_hp(m.away)" data-class-away="m.away" data-class-tp-ready="m.tp >= 1000"
 		data-event-mousedown="press(it_index + 1)" data-event-dblclick="confirm(it_index + 1)">
-		<div class="pointer"/>
 		<div class="member-head">
 			<div data-attr-class="'icon role-icon ' + (m.job | role)" data-if="(m.job | job) != '' &amp;&amp; (m.job | role) != 'none'">{{ ((m.job | role) != 'none' ? (m.job | role) : '') | icon }}</div>
 			<div data-attr-class="'badge ' + (m.job | role)" data-if="(m.job | job) != ''">{{m.job | job}}<span data-if="m.level > 0">{{m.level}}</span></div>

@@ -106,10 +106,11 @@ function M.new(ctx)
         for _,entry in ipairs(B.parked) do if matching(entry,m) and entry.draft.num==num then return entry end end
     end
     function B:close()
+        if self.page=='progression' then AshitaCore:GetChatManager():QueueCommand(-1,'/xiprogbridge close') end
         -- A forced close during a transmitted write must not silently encourage retrying it.
         abandonRequests()
         if self.page=='name' and self.draft and self.nameDraft~=self.draft.name then self.draft.pendingName=self.nameDraft end
-        parkDraft(); self.hubRead=nil; self.active=false; self.tactical=false; self.tacticalZone=nil; self.confirm=nil; cancelRequests(); self.mate=nil; self.sheet=nil; self.items=nil; self.sets=nil; self.setChoice=nil; self.options=nil; self.ws=nil; self.pref=nil; self.rulesOrigin=nil; self.quickWS=nil; self.quickReturn=nil; self.quickAfterLoad=nil
+        parkDraft(); self.hubRead=nil; self.active=false; self.systemOrigin=nil; self.tactical=false; self.tacticalZone=nil; self.confirm=nil; cancelRequests(); self.mate=nil; self.sheet=nil; self.items=nil; self.sets=nil; self.setChoice=nil; self.options=nil; self.ws=nil; self.pref=nil; self.rulesOrigin=nil; self.quickWS=nil; self.quickReturn=nil; self.quickAfterLoad=nil
     end
     local function request(kind,command,meta)
         if B.request or B.queued then say('Still waiting for the server.'); return false end
@@ -303,6 +304,10 @@ function M.new(ctx)
     function B:openTactical()
         if self.active or not self.enabled or not ctx.fieldReady or not ctx.fieldReady() then return false end
         self.tactical=true; self.active=true; self.owner=ctx.owner(); self.tacticalZone=ctx.zone and ctx.zone(); self.camp=nil; self.campRefresh=nil; self.mates={}; self.rosterLoaded=false; self.rosterComplete=false; self.hubRead=nil; self.confirm=nil; self.notice='Choose an order. Reading camp status...'; cancelRequests(); view('tactical'); askCamp(); return true
+    end
+    function B:openSystem()
+        if self.active or not self.enabled or not ready() then return false end
+        self.active=true; self.owner=ctx.owner(); self.tactical=false; self.notice="System settings"; view("system"); return true
     end
     function B:open()
         if not self.enabled or not ready() then return false end
@@ -689,8 +694,22 @@ function M.new(ctx)
             row(a,'Back to quest','All objectives and rewards',function() view('journaldetail') end)
         end
     end
+    local progPath=AshitaCore:GetInstallPath()..'addons/xifedit/xi_progression_state.txt'
+    local function progSend(cmd) AshitaCore:GetChatManager():QueueCommand(-1,'/xiprogbridge '..cmd) end
+    local function progRead()
+        local f=io.open(progPath,'r'); if not f then return nil end
+        local header=f:read('*l') or ''; local token,page,name,count=header:match('^(%d+)\t([^\t]+)\t([^\t]*)\t(%d+)$'); local rows={}; for line in f:lines() do local a,b=line:match('^([^\t]*)\t(.*)$'); if a then rows[#rows+1]={a,b} end end; f:close(); if token then return {token=token,page=page,name=name,count=count,rows=rows} end
+    end
     function B:rows()
         local a={}; local m=liveMate(); local d=self.sheet
+        if self.page=='progression' then
+            local p=progRead(); self.progressData=p
+            if p and p.token~=self.progressWait then
+                if self.progressPage~=p.page then self.selected=1; self.scroll=1; self.progressPage=p.page end
+                for i,v in ipairs(p.rows) do local idx=i; row(a,v[1],v[2],function() self.progressWait=p.token; progSend('select '..p.token..' '..idx) end) end
+            else row(a,'Connecting / updating','Wait for Character Editor; B returns to System',function() progSend('refresh') end) end
+            return a
+        end
         local function draftRows(origin)
             for _,entry in ipairs(self.parked) do
                 if matching(entry,m) then local e=entry; local draft=e.draft
@@ -913,6 +932,10 @@ function M.new(ctx)
             row(a,'Adventure tools','Field guide, TP readiness and adventure record',function() view('adventuretools') end)
             row(a,'Interface settings','Display controls and add-on settings shortcuts',function() view('interface') end)
             row(a,'Return to adventure menu','Native game commands',function() self:close() end)
+        elseif self.page=='system' then
+            row(a,'Streamlined Progression','Optional offline character customization',function() os.remove(progPath); self.progressWait=nil; self.progressPage=nil; view('progression'); progSend('open') end)
+            row(a,'Interface settings','HUD and add-on settings',function() self.systemOrigin=true; view('interface') end)
+            row(a,'Return to adventure menu','Close system settings',function() self:close() end)
         elseif self.page=='adventuretools' then
             row(a,'Monster field guide','Browse local MobDB data for this zone',function()
                 self.guideRows,self.guideError,self.guideZone,self.guideTarget=nil,nil,nil,nil
@@ -1196,6 +1219,7 @@ function M.new(ctx)
         return a
     end
     function B:back()
+        if self.page=='progression' then local p=progRead(); if not p or p.page=='home' then progSend('close'); view('system') else self.progressWait=p.token; progSend('back') end; return end
         if self.confirm then self.confirm=nil; self.selected=1; return end
         if self.tactical then
             if self.page=='tactical' then self:close(); return end
@@ -1211,6 +1235,8 @@ function M.new(ctx)
         if self.page=='journallist' then view('journalhome'); return end
         if self.page=='journalstep' then view('journaldetail'); return end
         if self.page=='journaldetail' then view('journallist'); return end
+        if self.page=='system' then self:close(); return end
+        if self.page=='interface' and self.systemOrigin then self.systemOrigin=nil; view('system'); return end
         if self.page=='hub' then self:close(); return end
         self.hubRead=nil
         if self.page=='members' then view('hub'); return end
@@ -1260,6 +1286,7 @@ function M.new(ctx)
         if action=='open' then self:close(); return true end
         if action=='back' then self:back(); return true end
         local rows=self:rows(); if #rows==0 then return true end
+        if self.page=='progression' and (action=='left' or action=='right') and self.selected==1 and self.progressData and (self.progressData.page=='level' or self.progressData.page=='gil') then progSend('adjust '..action); return true end
         if action=='up' then self.selected=((self.selected-2)%#rows)+1
         elseif action=='down' then self.selected=(self.selected%#rows)+1
         elseif action=='left' then self.selected=math.max(1,self.selected-(self.visibleRows or 5))
@@ -1350,6 +1377,27 @@ function M.new(ctx)
             end
             out[#out+1]=rest; return out
         end
+        if self.page=='progression' then
+            local gold=C.gold; local dim=C.dim; local x=24; local w=width-48; local p=self.progressData
+            rect(0,0,width,hh,C.bg); rect(12,12,width-24,hh-24,C.panel,6)
+            for j=0,7 do local v=j/7; rect(14,14+j*6,width-28,6,{.085-.026*v,.145-.045*v,.175-.045*v,1}) end
+            rect(12,12,width-24,2,C.gold); rect(12,12,3,hh-24,C.teal)
+            corner(24,24,1,1,24,gold); corner(width-24,24,-1,1,24,gold)
+            diamond(x+22,43,15,C.teal,C.gold); bound(x+48,24,'STREAMLINED PROGRESSION',w-60,34,23,gold)
+            bound(x+12,68,(p and (p.name..'  /  '..p.page:upper()..'  /  '..p.count..' PENDING') or 'Connecting'),w-24,24,18,C.teal)
+            local y=108; local footer=hh-55; local rh=74; local visible=math.max(1,math.floor((footer-y)/rh)); self.visibleRows=visible
+            if self.selected<self.scroll then self.scroll=self.selected elseif self.selected>=self.scroll+visible then self.scroll=self.selected-visible+1 end
+            self.scroll=math.max(1,math.min(self.scroll,math.max(1,#rows-visible+1)))
+            for i=self.scroll,math.min(#rows,self.scroll+visible-1) do local q=rows[i]; local yy=y+(i-self.scroll)*rh; local sel=i==self.selected
+                rect(x,yy,w,rh-4,sel and {.12,.27,.30,1} or C.card,4)
+                for j=0,4 do local v=j/4; rect(x+5,yy+2+j*((rh-9)/5),w-10,(rh-9)/5,sel and {.15-.05*v,.32-.09*v,.34-.08*v,1} or {.080-.022*v,.115-.027*v,.145-.025*v,1}) end
+                rect(x+5,yy+rh-6,w-10,1,sel and gold or C.line); if sel then rect(x,yy,4,rh-4,C.teal); rect(x+4,yy+1,w-8,1,gold); corner(x+w-4,yy+4,-1,1,10,gold) end
+                diamond(x+26,yy+30,15,C.panel,C.teal); icon(rect,x+17,yy+21,q,self.page,C.teal,3)
+                bound(x+53,yy+5,q.label,w-70,31,23,sel and gold or C.text); bound(x+53,yy+39,q.detail,w-70,24,18,q.detail:match("^PENDING") and gold or dim)
+            end
+            if #rows>visible then local th=visible*rh-4; local h=math.max(12,th*visible/#rows); rect(width-19,y,3,th,C.track,1); rect(width-19,y+(th-h)*(self.scroll-1)/math.max(1,#rows-visible),3,h,C.teal,1) end
+            rect(x,footer,w,42,C.panel,4); rect(x,footer,w,1,gold); bound(x,footer+10,self.swap and 'D-PAD Browse / Circle Select / Cross Back' or 'D-PAD Browse / A Select / B Back',w-100,23,17,C.teal); bound(x+w-95,footer+10,self.selected..' / '..#rows,95,22,16,dim); return
+        end
         if journalPage then
             local gold={.94,.77,.45,1}; local teal={.59,.83,.79,1}; local dim={.67,.72,.75,1}; local x=24; local w=width-48
             rect(0,0,width,hh,{.035,.038,.052,1}); rect(12,12,width-24,hh-24,{.075,.065,.065,1},8)
@@ -1402,7 +1450,7 @@ function M.new(ctx)
         diamond(39,39,15,C.teal,C.gold)
         bound(63,21,journalPage and "VANA'DIEL  /  JOURNAL" or "VANA'DIEL  /  SQUAD",width-245,30,17,C.gold)
         local count=0; for _,entry in ipairs(self.parked) do if entry.owner==self.owner then count=count+1 end end; local state=dirty() and 'UNSAVED DRAFT' or (count>0 and (count..' PARKED DRAFT'..(count==1 and '' or 'S')) or (journalPage and 'QUEST LOG' or 'ADVENTURE MENU')); rect(width-188,24,161,43,{.035,.075,.095,1},4); rect(width-188,24,2,43,dirty() and C.gold or C.teal); bound(width-177,30,state,150,17,12,dirty() and C.gold or C.teal)
-        local title=({journalhome='Adventure Journal',journallist='Quest objectives',journaldetail='Objective details',campformation='Party call order',campformationmove='Move member',adventuretools='Adventure tools',fieldguide='Monster field guide',fielddetail='Monster information',readiness='Weapon skill readiness',interface='Interface settings',interfacewidth='Menu width',hub='Squad management',members='Squad members',campgroup='Squad commands',campcombat='Combat orders',campbehavior='Squad behavior',camppresets='Party presets',partyroles='Party roles',roleedit='Assign roles',camp='Camp management',camppuller='Choose puller',campenemy='Choose enemies',campvalue='Adjust camp setting',campopener='Pull opener',campspell='Choose opener spell',member='Member commands',equipment='Equipment',gear='Choose equipment',gambits='Gambits / Rule sets',rulepreset='Add a rule',wsquick='Weapon skill setup',wsquickmode='Combat strategy',wsquicktp='Choose TP threshold',wsquickskill='Choose weapon skill',jobs='Job selection',mainjob='Main job',subjob='Support job',set='Saved Gambit set',rules='Gambit rules',rule='Edit rule',number='Adjust value',settings='Character settings',setting='Choose setting',target='Select target',condition='Select condition',actiontype='Select action type',actionlist='Select action',name='Name rule set',wsmodern='Weapon skill rules',wstemplate='Weapon skill presets',wspref='Preferred weapon skills',wpadd='Add preferred skill',wpedit='Change skill priority',wsrulechoice='Choose weapon skill',ws='Weapon skill settings',wsmode='Skillchain mode',wstp='TP threshold',wschoice='Select weapon skill'})[self.page] or self.page
+        local title=({system='System settings',journalhome='Adventure Journal',journallist='Quest objectives',journaldetail='Objective details',campformation='Party call order',campformationmove='Move member',adventuretools='Adventure tools',fieldguide='Monster field guide',fielddetail='Monster information',readiness='Weapon skill readiness',interface='Interface settings',interfacewidth='Menu width',hub='Squad management',members='Squad members',campgroup='Squad commands',campcombat='Combat orders',campbehavior='Squad behavior',camppresets='Party presets',partyroles='Party roles',roleedit='Assign roles',camp='Camp management',camppuller='Choose puller',campenemy='Choose enemies',campvalue='Adjust camp setting',campopener='Pull opener',campspell='Choose opener spell',member='Member commands',equipment='Equipment',gear='Choose equipment',gambits='Gambits / Rule sets',rulepreset='Add a rule',wsquick='Weapon skill setup',wsquickmode='Combat strategy',wsquicktp='Choose TP threshold',wsquickskill='Choose weapon skill',jobs='Job selection',mainjob='Main job',subjob='Support job',set='Saved Gambit set',rules='Gambit rules',rule='Edit rule',number='Adjust value',settings='Character settings',setting='Choose setting',target='Select target',condition='Select condition',actiontype='Select action type',actionlist='Select action',name='Name rule set',wsmodern='Weapon skill rules',wstemplate='Weapon skill presets',wspref='Preferred weapon skills',wpadd='Add preferred skill',wpedit='Change skill priority',wsrulechoice='Choose weapon skill',ws='Weapon skill settings',wsmode='Skillchain mode',wstp='TP threshold',wschoice='Select weapon skill'})[self.page] or self.page
         local selected=current; if self.page=='members' and not self.confirm then selected=self.mates[self.selected] end
         local x=27; local rw=width-54; local hy=66; local headerH=98
         rect(x,hy,rw,headerH,C.card,5); for j=0,9 do local v=j/9; rect(x+3,hy+3+j*9,rw-6,9,{.09-.035*v,.15-.06*v,.18-.065*v,1}) end; rect(x,hy,3,headerH,C.teal); rect(x+3,hy,rw-6,1,C.gold); rect(x+5,hy+headerH-2,rw-10,1,C.line)

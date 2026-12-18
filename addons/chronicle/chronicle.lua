@@ -2,7 +2,7 @@
 -- Original implementation. No server changes or input interception.
 addon.name = 'chronicle';
 addon.author = 'Matt and Asher';
-addon.version = '0.7.12';
+addon.version = '0.7.14';
 addon.desc = 'Classic JRPG dialogue panels and session dialogue history.';
 require('common');
 local imgui = require('imgui');
@@ -264,9 +264,9 @@ function M.draw(args,pixels)
             local dx,dy=x+width-pad,bottom-14*sc; local cc=ui.GetColorU32(rgba(gold,1));
             if d.AddTriangleFilled then d:AddTriangleFilled({dx-12*sc,dy-5*sc},{dx,dy-5*sc},{dx-6*sc,dy+2*sc},cc) else rect(dx-10*sc,dy-4*sc,dx,dy,rgba(gold,1)) end
         end
-        local report=string.format('Chronicle 0.7.8 | %s | requested %d | body %.0f | panel %.0f | screen %.0fx%.0f',(pixels and 'GDI geometry' or 'measured widgets')..(compact and ' / compact' or ' / story'),requested,body_height or fitted,total,sw,sh);
+        local report=string.format('Chronicle 0.7.14 | %s | requested %d | body %.0f | panel %.0f | screen %.0fx%.0f',(pixels and 'GDI geometry' or 'measured widgets')..(compact and ' / compact' or ' / story'),requested,body_height or fitted,total,sw,sh);
         if args.diagnostic then
-        local mark='CHRONICLE / 0.7.8'; local msize=math.max(12,math.floor(15*sc));
+        local mark='CHRONICLE / 0.7.14'; local msize=math.max(12,math.floor(15*sc));
         local mx,my=x+width-pad,bottom-20*sc;
         if pixels then pixel_put(d,mark,mx-pixel_measure(mark,msize)-24*sc,my,msize,rgba(gold,.80));
         else local mok=pcall(font_begin,msize,true); if mok then local mw=measure(mark); cursor(mx-mw-24*sc,my); ui.PushStyleColor(ImGuiCol_Text,rgba(gold,.80)); color_pushed=true; ui.TextUnformatted(mark); ui.PopStyleColor(); color_pushed=false; font_end() end end
@@ -925,7 +925,7 @@ local function diagnostic_log(report)
         f:write('Chronicle '..addon.version..'\nLoaded from: '..tostring(addon.path)..'\nConfigured renderer: '..tostring(cfg.renderer)..'\n'..tostring(report)..'\n'); f:close();
     end);
 end
-local function draw_dialogue()
+local function draw_dialogue(shop_dialogue)
     if not current then hide_fallback(); return; end
     local screen=imgui.GetIO().DisplaySize;
     local sw,sh=screen.x,screen.y;
@@ -936,6 +936,11 @@ local function draw_dialogue()
     local width=math.floor(sw*cfg.width*(comic and .83 or (compact and .72 or 1)));
     local x=comic and (current.side==0 and sw*.06 or sw*.94-width) or (sw-width)/2;
     local y=sh*(1-cfg.bottom);
+    -- Shop choices occupy the lower screen. Render dialogue above them without taking input.
+    if shop_dialogue then
+        comic=false; compact=true;
+        width=math.floor(sw*.66); x=(sw-width)/2; y=sh*.43;
+    end
     if cfg.renderer=='story' or cfg.renderer=='pixels' then
         hide_fallback(); last_story_good=false;
         if story then
@@ -1056,7 +1061,7 @@ ashita.events.register('load','chronicle_load',function()
     load_dialogue_font();
     if story then local ok,err=pcall(story.init,imgui,bit); if not ok then story_load_error=tostring(err); story=nil end end
     settings.register('settings','chronicle_settings',function(s) if s then cfg=s; normalize(); renderer_ready=false; story_error=nil; pixel_error=nil; end end);
-    say('Loaded v0.7.12 Lorekeeper | '..tostring(addon.path)..' | renderer '..cfg.renderer..' | /chronicle test');
+    say('Loaded v0.7.14 Lorekeeper | '..tostring(addon.path)..' | renderer '..cfg.renderer..' | /chronicle test');
     diagnostic_log('Loaded; no dialogue rendered yet.');
     if native.disabled then say('Native UI signatures unavailable; cinematic hiding disabled.'); end
 end);
@@ -1085,6 +1090,7 @@ ashita.events.register('text_in','chronicle_text',function(e)
     if lore and cfg.lore_enabled~=false and not e.injected and line.name and (matched or (st==4 and lore:knownPerson(line.name))) then
         local id,z=loreIdentity(); if id and z then lore:bind(id,cfg); lore:encounter(line.name,z,cfg,save); lore:context(line.text) end
     end
+    line.live_npc=matched;
     show(line,false);
     if mode==142 then restore_native(); return; end
     -- Only suppress text already admitted to Chronicle; never suppress prompt/control frames.
@@ -1107,21 +1113,27 @@ ashita.events.register('packet_in','chronicle_zone',function(e)
     if e.id==0x00A or e.id==0x00B then close(true); last=nil; if lore then lore:resetZone() end;
     elseif e.id==0x052 then close(true); last=nil; end
 end);
-local function dismiss(e)
+local function merchant_context(menu)
+    local id=(menu or ''):lower():match('(%S+)%s*$') or '';
+    return id:find('shop',1,true)~=nil or id=='query' or id=='guildsho' or id=='money' or id=='moneyctr';
+end
+local function dismiss(e, cancel)
     if not e.blocked and not e.injected and current then
         -- Restore before the game's normal confirm/cancel handler. No simulated input.
         restore_native(); current.no_hide=true;
-        if cfg.dismiss then close(false); end
+        local _, menu=native_state(); local id=menu and menu:lower():match('(%S+)%s*$');
+        local merchant=merchant_context(menu);
+        if cfg.dismiss and (cancel or (not merchant and not (current.name and (current.live_npc or status()==4)))) then close(false); end
     end
 end
 ashita.events.register('key_data','chronicle_key',function(e)
     if e.down then local actions={[0x01]='back',[0x1C]='confirm',[0x9C]='confirm',[0xCB]='left',[0xCD]='right',[0xC8]='up',[0xD0]='down'}; if actions[e.key] and loreInput(e,actions[e.key]) then return end end
-    if e.down and (e.key==0x01 or e.key==0x1C or e.key==0x9C or e.key==0x35) then dismiss(e); end
+    if e.down and (e.key==0x01 or e.key==0x1C or e.key==0x9C or e.key==0x35) then dismiss(e,e.key==0x01); end
 end);
 ashita.events.register('xinput_button','chronicle_xinput',function(e)
     local key='x:'..tostring(e.button); if e.state==0 and loreCaptured[key] then loreCaptured[key]=nil; e.blocked=true; return end
     if e.state==1 then local a={[0]='up',[1]='down',[2]='left',[3]='right',[8]='left',[9]='right',[12]='confirm',[13]='back'}; if loreCaptured[key] then e.blocked=true; return end; if a[e.button] and loreInput(e,a[e.button]) then loreCaptured[key]=true; return end; if lore and lore.archive and not focus.other('lore') then loreCaptured[key]=true; e.blocked=true; return end end
-    if e.state==1 and (e.button==12 or e.button==13) then dismiss(e); end
+    if e.state==1 and (e.button==12 or e.button==13) then dismiss(e,e.button==13); end
 end);
 ashita.events.register('dinput_button','chronicle_dinput',function(e)
     if e.button==32 then
@@ -1131,20 +1143,28 @@ ashita.events.register('dinput_button','chronicle_dinput',function(e)
         lorePov=a; if loreCaptured.pov then e.blocked=true end; return
     end
     local key='d:'..tostring(e.button); if e.state~=128 and loreCaptured[key] then loreCaptured[key]=nil; e.blocked=true; return end
-    if e.state==128 then if loreCaptured[key] then e.blocked=true; return end; local a=({[49]='confirm',[50]='back',[52]='left',[53]='right'})[e.button]; if a and loreInput(e,a) then loreCaptured[key]=true; return end; if lore and lore.archive and not focus.other('lore') then loreCaptured[key]=true; e.blocked=true; return end; if e.button==49 or e.button==50 then dismiss(e) end end
+    if e.state==128 then if loreCaptured[key] then e.blocked=true; return end; local a=({[49]='confirm',[50]='back',[52]='left',[53]='right'})[e.button]; if a and loreInput(e,a) then loreCaptured[key]=true; return end; if lore and lore.archive and not focus.other('lore') then loreCaptured[key]=true; e.blocked=true; return end; if e.button==49 or e.button==50 then dismiss(e,e.button==50) end end
 end);
+
 ashita.events.register('d3d_present','chronicle_render',function()
     local st=status();
-    if player_event and st~=4 and current and not current.demo then close(true); last=nil; end
-    player_event=(st==4);
-    if current and (not current.prompt or st~=4 or current.demo) and elapsed(current.at)>(current.demo and math.max(30,cfg.delay) or cfg.delay) then close(false); end
-    -- Keep the native choice menu clear of our overlay as well.
     local menu;
     if current and not current.demo then local _, name=native_state(); menu=name; end
-    local id=menu and menu:lower():match('(%S+)%s*$'); local shop={shop=true,money=true,evitem=true,trade=true,handover=true,iteminfo=true,moneyctr=true,inventor=true,bank=true,menuwind=true,subwindo=true,query=true}; local choosing = menu and (menu:lower():match('menu%s+query') ~= nil or shop[id] or menu:lower():find('shop',1,true)~=nil);
-    if choosing and current then current.no_hide=true; end
+    local id=(menu or ''):lower():match('(%S+)%s*$') or '';
+    local merchant=merchant_context(menu);
+    local choice = merchant or id=='subwindo' or id=='comyn' or id=='yesno' or id=='evitem' or id=='evitem01';
+    -- Only show the greeting at the Buy/Sell prompt. Never cover a live item list.
+    local greeting=id=='shopmain' and current and current.name and not current.demo
+        and elapsed(current.at)<math.min(12,math.max(4,cfg.delay))
+    local transaction = (merchant and not greeting) or id=='delivery' or id=='stringdl' or id=='post' or id=='post1' or id=='post2' or id=='mogpost' or id=='inventor' or id=='bank' or id=='trade' or id=='handover' or id=='iteminfo' or id=='itemctrl' or id=='menuwind' or id:match('^auc')~=nil or id=='shopbuy' or id=='shopsell';
+    local shop_dialogue=current and not current.demo and current.name and not transaction and (choice or (current.live_npc and target_matches(current.name) and (st==4 or current.prompt)));
+    if player_event and st~=4 and current and not current.demo and not shop_dialogue then close(true); last=nil; end
+    player_event=(st==4);
+    if current and not shop_dialogue and (not current.prompt or st~=4 or current.demo) and elapsed(current.at)>(current.demo and math.max(30,cfg.delay) or cfg.delay) then close(false); end
+    local choosing=choice or transaction or shop_dialogue;
+    if choosing and current then current.no_hide=true; restore_native(); end
     local ok,err=pcall(function()
-        if cfg.enabled and not choosing then local drawn=draw_dialogue(); if current then renderer_ready=(drawn==true); end else renderer_ready=false; hide_fallback(); restore_native(); end
+        if cfg.enabled and (not choosing or (shop_dialogue and not transaction)) then local drawn=draw_dialogue(shop_dialogue); if current then renderer_ready=(drawn==true); end else renderer_ready=false; hide_fallback(); restore_native(); end
         if lore and cfg.enabled then
             local id,z=loreIdentity(); lore:tick(clock(),id,z,loreSafe(st),cfg,save,drawLore,loreVoice); if not lore.archive then focus.release('lore') elseif not focus.hold('lore') then lore:closeArchive() end
         elseif lore then lore:resetZone() end
@@ -1154,7 +1174,7 @@ ashita.events.register('d3d_present','chronicle_render',function()
     -- Hide only after rendering succeeds. Menus and all non-dialogue states restore it.
     if (cfg.renderer=='story' or cfg.renderer=='pixels') then
         if renderer_ready and last_story_good and not choosing then update_native(st) else restore_native() end
-    elseif fallback_failed or direct_error or not renderer_ready then restore_native(); else update_native(st); end;
+    elseif choosing or fallback_failed or direct_error or not renderer_ready then restore_native(); else update_native(st); end;
 end);
 ashita.events.register('command','chronicle_command',function(e)
     local a=e.command:args();
@@ -1178,13 +1198,13 @@ ashita.events.register('command','chronicle_command',function(e)
     elseif cmd=='clear' then history={}; close(true); last=nil; say('History cleared.'); return;
     elseif cmd=='hide' then close(true); return;
     elseif cmd=='test' or cmd=='verify' then
-        if cmd=='verify' then cfg.renderer='pixels'; cfg.font=41; cfg.width=.88; cfg.bottom=.12; cfg.theme='sovereign'; cfg.layout='classic'; cfg.theater_revision=703; story_error=nil; pixel_error=nil; story.retry(); renderer_ready=false; last_logged_report=nil; save(); arg='size'; say('VERIFY 0.7.8: '..tostring(addon.path)); end
+        if cmd=='verify' then cfg.renderer='pixels'; cfg.font=41; cfg.width=.88; cfg.bottom=.12; cfg.theme='sovereign'; cfg.layout='classic'; cfg.theater_revision=703; story_error=nil; pixel_error=nil; story.retry(); renderer_ready=false; last_logged_report=nil; save(); arg='size'; say('VERIFY 0.7.14: '..tostring(addon.path)); end
         cfg.enabled=true;
         if arg=='comic' or arg=='compact' or arg=='classic' or arg=='auto' then cfg.layout=arg; end
         close(true); last=nil;
         show({name='Zeid',text='There is more to this world than what lies before your eyes. The road ahead will take us beyond the mountains, to places few have ever seen.',prompt=true},true);
         if cfg.layout=='comic' then show({name='Lion',text='Then let us see where this journey takes us.',prompt=true},true); end
-        if arg=='size' then current.text='CHRONICLE 0.7.8. Gilded story dialogue. The same working renderer, with refined proportions.'; current.diagnostic=true; end
+        if arg=='size' then current.text='CHRONICLE 0.7.14. Gilded story dialogue. The same working renderer, with refined proportions.'; current.diagnostic=true; end
         return;
     elseif cmd=='renderer' and (arg=='native' or arg=='imgui' or arg=='direct' or arg=='story' or arg=='pixels') then cfg.renderer=arg; story.retry(); renderer_ready=false; fallback_failed=false; direct_error=nil; native_error=nil; fallback_key=nil; story_error=nil; pixel_error=nil; hide_fallback();
     elseif cmd=='fontinfo' then say(font_report..(direct_error and (' | direct error: '..direct_error) or '')..(native_error and (' | native error: '..native_error) or '')..(story_error and (' | story error: '..story_error) or '')..(pixel_error and (' | pixel error: '..pixel_error) or '')); return;

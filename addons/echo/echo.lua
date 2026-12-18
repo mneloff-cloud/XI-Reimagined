@@ -1,5 +1,5 @@
 -- XI: Echo - transient chat and notifications; no command or packet injection.
-addon.name='echo'; addon.author='Matt and Asher'; addon.version='0.3.47';
+addon.name='echo'; addon.author='Matt and Asher'; addon.version='0.3.51';
 addon.desc='TV-friendly speech bubbles, notices and hidden chat history.';
 require('common'); local imgui=require('imgui'); local settings=require('settings'); local bit=require('bit');
 local focus=assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/xi_focus.lua'))()
@@ -149,6 +149,7 @@ local recovered_status={bound=true,poisoned=true,paralyzed=true,silenced=true,bl
 local function compact_kind(mode,s)
     if channels[mode] or mode==142 or mode==144 or mode==150 or mode==152 then return nil end
     local l=s:lower(); local actor="^[%w%s%-']+ ";
+    if l:match("^[%w%s%-']+'s spikes deal [%d,]+ points? of damage to [%w%s%-']+[%.!]?$") then return 'battle' end
     if l:match(actor..'starts casting .+[%.!]$') or l:match(actor..'begins casting .+[%.!]$') or l:match(actor..'parries .+ attack with h[ie][sr] weapon[%.!]$') or l:match(actor.."parries .+'s attack with .+ weapon[%.!]$") then return 'battle' end
     if l:match("^[%w_%-]+'s [%w%s%-']+ effect wears off[%.!]?$") then return 'battle' end
     if chain_name(s) or l:match(actor.."attack is countered by .+%. .+ takes? [%d,]+ points? of damage[%.!]?$" )
@@ -239,20 +240,29 @@ local function menuQuiet(t)
     end);
     menuCovered=ok and quietMenus[id]==true or false; return menuCovered;
 end
+local function transient(a) return lane(a.kind)=='battle' or a.kind=='combat' or a.kind=='status' end
+local function freshPopup(a) return transient(a) or a.kind=='defeat' or a.kind=='reward' or a.kind=='skill' end
 local function queueNotice(a)
+    a.firstQueuedAt=a.firstQueuedAt or a.time;
+    if freshPopup(a) and now()-(a.receivedAt or a.time)>1.5 then return end
+    if transient(a) then
+        if now()-a.firstQueuedAt>0.65 then return end
+        for i=#deferred,1,-1 do if transient(deferred[i]) then table.remove(deferred,i) end end
+    end
     -- Keep original lines in session history; cap pending popups to avoid an endless backlog.
-    if #deferred>=48 then table.remove(deferred,1) end
+    if #deferred>=24 then local ix=1; for i,v in ipairs(deferred) do if transient(v) then ix=i; break end end; table.remove(deferred,ix) end
     deferred[#deferred+1]=a;
 end
-local function lootLine(a)
-    if a.kind~='reward' then return false end
-    local s=a.raw:lower(); return s:match('^you obtain ') or s:match('^[%w_%-]+ obtains ') or s:match('^you find ');
-end
-local function combineLoot(a,list)
-    if not lootLine(a) then return false end
-    local last=list[#list]; if not last or not lootLine(last) or a.time-(last.lastLoot or last.time)>1.8 then return false end
-    local content=last.display or last.text; if #content+#a.text+1>205 then return false end
-    last.display=content..'\n'..a.text; last.lastLoot=a.time; last.time=a.time; last.duration=math.max(last.duration,a.duration,6); return true;
+-- Batch only reward and skill popups; history keeps the original events.
+local function batchable(a) return a.kind=='reward' or a.kind=='skill' end
+local function combineBatch(a,list)
+    if not batchable(a) then return false end
+    local last=list[#list];
+    if not last or last.kind~=a.kind or not last.batchCount or last.batchCount>=3 or a.time-(last.batchLast or last.time)>.30 then return false end
+    local content=last.display or last.text;
+    if #content+#a.text+1>205 then return false end
+    last.display=content..'\n'..a.text; last.batchCount=last.batchCount+1; last.batchLast=a.time;
+    return true;
 end
 local playtime=assert(loadfile(addon.path..'\\playtime.lua'))(); local playRecord=playtime.new()
 local record=assert(loadfile(addon.path..'\\adventure_record.lua'))(); local life=record.new(AshitaCore:GetInstallPath()); local tab=1; local tabs={'Overview','Combat','Progress','Exploration','Rewards','History'}; local ledger={}; local ledgerPage=1; local pageSize=4
@@ -267,11 +277,13 @@ end
 local function characterOverview()
     local ok,v=pcall(function() local p=AshitaCore:GetMemoryManager():GetParty(); local jobs={'WAR','MNK','WHM','BLM','RDM','THF','PLD','DRK','BST','BRD','RNG','SAM','NIN','DRG','SMN','BLU','COR','PUP','DNC','SCH','GEO','RUN'}; local function job(id) return jobs[tonumber(id)] or '—' end; return job(p:GetMemberMainJob(0))..' Lv.'..p:GetMemberMainJobLevel(0)..' / '..job(p:GetMemberSubJob(0))..' Lv.'..p:GetMemberSubJobLevel(0)..'   HP '..p:GetMemberHP(0)..'   MP '..p:GetMemberMP(0) end); return ok and v or 'Character stats not available'
 end
+local ledgerCheckedAt=-100; local ledgerCachedId=nil
 local function ledgerSync()
+    local t=now(); if t-ledgerCheckedAt<.15 then return ledgerCachedId end; ledgerCheckedAt=t
     local old=playRecord.owner; local id=playtime.sync(playRecord,now())
     if old~=id then resetLedger(); history={}; confirmClear=false end
     local z; if id then local ok,v=pcall(function() return AshitaCore:GetMemoryManager():GetParty():GetMemberZone(0) end); z=ok and tonumber(v) or nil; if z and z>0 and not ledger.zones[z] then ledger.zones[z]=true; ledger.zoneCount=ledger.zoneCount+1 end end; record.sync(life,id,now(),z)
-    return id
+    ledgerCachedId=id; return id
 end
 local function ledgerRecord(a)
     if a.demo or not ledgerSync() then return end
@@ -286,15 +298,27 @@ end
 local function push(k,s,mode,hold)
     local n,t=speaker(s); if k=='emote' and not n then n,t=s:match('^([%w_%-]+)%s+(.+)$'); t=t or s end; if internal(s) or (t and internal(t)) then return end; if lane(k)~='speech' and k~='party' and k~='shout' then n=nil; t=s end
     serial=serial+1; local a={id=serial,kind=k,text=t,name=n,raw=s,mode=mode,time=now(),stamp=os.date('%H:%M:%S'),demo=demoRecording};
+    a.receivedAt=a.time;
     pcall(ledgerRecord,a); history[#history+1]=a; if #history>600 then table.remove(history,1) end
     local compact_battle=k=='action' or k=='battle';
     local personal_status=k=='status' and (s:lower():match('^you are ') or s:lower():match('^you fall ') or s:lower():match('^you cannot '));
     if fault or not cfg.enabled or (compact_battle and cfg.compact==false) or k=='story' or (k=='combat' and not cfg.combat) or (k=='system' and not cfg.system and mode~=0) or (k=='status' and not cfg.status and not personal_status) or (k=='emote' and not cfg.emotes) then return end
     if not compact_battle and not cfg.status and not personal_status and noisy_status(s) and k~='say' and k~='party' and k~='shout' and k~='tell' then return end
     a.duration=math.min(20,math.max(cfg.seconds,#s/22+1.5)+(k=='shout' and 2 or 0));
-    if compact_battle then a.duration=math.min(6,math.max(3,#s/24+1)) end
-    if hold or menuQuiet(now()) then if not combineLoot(a,deferred) then queueNotice(a) end; return true end
-    if combineLoot(a,active) then return true end
+    if transient(a) then a.duration=math.min(1.65,math.max(0.85,#s/65+0.5)) end
+    if batchable(a) then
+        -- Separate presentation from the immutable history entry.
+        local popup={}; for key,value in pairs(a) do popup[key]=value end; a=popup;
+        a.batchCount=1; a.batchLast=a.time; a.duration=2.2;
+        if not combineBatch(a,deferred) then queueNotice(a) end;
+        return true;
+    end
+    if k=='defeat' then
+        a.duration=1.8;
+        for i=#deferred,1,-1 do if deferred[i].kind=='defeat' or transient(deferred[i]) then table.remove(deferred,i) end end
+        for i=#active,1,-1 do if active[i].kind=='defeat' or transient(active[i]) then table.remove(active,i) end end
+    end
+    if hold or menuQuiet(now()) then queueNotice(a); return true end
     local l=lane(k); local count=0; for i=#active,1,-1 do local v=active[i]; if lane(v.kind)==l then
         if v.kind==k and v.raw==s and k~='xp' then return true end
         if l=='speech' and n and v.name==n then table.remove(active,i) else count=count+1; if count>=1 then table.remove(active,i) end end
@@ -396,6 +420,7 @@ end
 local function early_combat(mode,s,prior)
     if channels[mode] then return end
     local l=s:lower(); local actor="^[%w%s%-']+ ";
+    if l:match("^[%w%s%-']+'s spikes deal [%d,]+ points? of damage to [%w%s%-']+[%.!]?$") then return 'battle' end
     if chain_name(s) then return 'chain' end
     if prior and now()-prior.time<=2 and damage_line(s) then return 'chain_damage' end
     if l:match("^[%w_%-]+'s [%w%s%-']+ effect wears off[%.!]$")
@@ -962,18 +987,31 @@ local function summarize(list)
     end end
     return r
 end
+local nextLedgerRender=0;
 local function render()
-    pcall(ledgerSync);
-    local s=imgui.GetIO().DisplaySize; local t=now(); local quiet=menuQuiet(t);
+    local t=now();
+    if t>=(nextLedgerRender or 0) then nextLedgerRender=t+.5; pcall(ledgerSync) end
+    local s=imgui.GetIO().DisplaySize; local quiet=menuQuiet(t);
     if quiet then
         for _,a in ipairs(active) do if t-a.time<a.duration then queueNotice(a) end end; active={};
     elseif cfg.enabled and not event_status() and not history_open[1] and not options_open[1] then
         -- Release at most one per frame, and never overwrite a live notification in the same lane.
         local busy={}; for _,a in ipairs(active) do if t-a.time<a.duration then busy[lane(a.kind)]=true end end
         for i=#deferred,1,-1 do
-            local a=deferred[i]; if lane(a.kind)=='battle' and t-a.time>8 then table.remove(deferred,i) end
+            local a=deferred[i]; if (transient(a) and t-(a.firstQueuedAt or a.time)>0.65) or (freshPopup(a) and t-(a.receivedAt or a.time)>1.5) then table.remove(deferred,i) end
         end
-        for i,a in ipairs(deferred) do if not busy[lane(a.kind)] then table.remove(deferred,i); a.time=t; active[#active+1]=a; break end end
+        -- Fresh reward/skill batches may replace older batches, never unrelated notices.
+        for i,a in ipairs(deferred) do
+            local l=lane(a.kind); local ready=not batchable(a) or t-(a.batchLast or a.time)>=.25 or a.batchCount>=3;
+            local replace=nil;
+            if ready and batchable(a) and busy[l] then
+                for j,v in ipairs(active) do if batchable(v) and lane(v.kind)==l and t-v.time>=.65 then replace=j; break end end
+            end
+            if ready and (not busy[l] or replace) then
+                if replace then table.remove(active,replace) end
+                table.remove(deferred,i); a.time=t; active[#active+1]=a; break
+            end
+        end
     end
     if cfg.enabled and s.x>100 and s.y>100 and player_status()==0 and not history_open[1] and not options_open[1] then flush_conquest() end; for i=#active,1,-1 do if t-active[i].time>=active[i].duration then table.remove(active,i) end end
     if cfg.enabled and not quiet and not focus.other('ledger') and s.x>100 and s.y>100 and (not event_status() or now()<testUntil) and not history_open[1] and not options_open[1] then
@@ -1008,7 +1046,7 @@ local function render()
                 end
                 if not placed then overflow[#overflow+1]=a end
             end
-            for _,a in ipairs(overflow) do for i=#active,1,-1 do if active[i]==a then table.remove(active,i); break end end; a.sideQueuedAt=a.sideQueuedAt or t; if t-a.sideQueuedAt<20 then queueNotice(a) end end
+            for _,a in ipairs(overflow) do for i=#active,1,-1 do if active[i]==a then table.remove(active,i); break end end; a.sideQueuedAt=a.sideQueuedAt or t; if not freshPopup(a) and t-(a.firstQueuedAt or a.sideQueuedAt)<12 then queueNotice(a) end end
         end
     end
     if history_open[1] and not focus.hold('ledger') then history_open[1]=false end; if not history_open[1] then focus.release('ledger') end
@@ -1085,7 +1123,7 @@ ashita.events.register('command','echo_command',function(e)
     if not ({settings=true,history=true,summary=true,test=true,clear=true,on=true,off=true,hide=true,world=true,combat=true,compact=true,strict=true,system=true,status=true,emotes=true,font=true,seconds=true,opacity=true,height=true,battlex=true,battley=true,placement=true,reset=true,trace=true,diagnose=true,help=true})[k] then return end
     e.blocked=true;
     if k=='diagnose' then
-        local ok,st=pcall(player_status); local msg=('[Echo] v0.3.47 enabled=%s hide=%s ready=%s status=%s events=%d blocked=%d preblocked=%d frames=%d draws=%d fault=%s'):format(tostring(cfg.enabled),tostring(cfg.hide),tostring(render_ready),tostring(ok and st or 'unknown'),diag.events,diag.blocked,diag.preblocked,diag.render,diag.drawn,tostring(lastFault or 'none'));
+        local ok,st=pcall(player_status); local msg=('[Echo] v0.3.51 enabled=%s hide=%s ready=%s status=%s events=%d blocked=%d preblocked=%d frames=%d draws=%d fault=%s'):format(tostring(cfg.enabled),tostring(cfg.hide),tostring(render_ready),tostring(ok and st or 'unknown'),diag.events,diag.blocked,diag.preblocked,diag.render,diag.drawn,tostring(lastFault or 'none'));
         print(msg); pcall(function() local f=io.open(addon.path..'\\Echo-Diagnostics.log','w'); if f then f:write(msg..'\n'); f:close() end end); return
     end
     if k=='trace' then trace_known=v=='on'; print('[Echo] Known-notice trace '..(trace_known and 'ON' or 'OFF')); return end

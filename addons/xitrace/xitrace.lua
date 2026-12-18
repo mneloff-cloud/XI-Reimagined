@@ -1,7 +1,7 @@
 -- XI: Trace - passive incoming text diagnostics for Echo. No filtering or UI.
 addon.name = 'xitrace';
 addon.author = 'Matt and Asher';
-addon.version = '0.1.2';
+addon.version = '0.1.3';
 addon.desc = 'Records targeted chat leakage to a diagnostic file.';
 
 local path = addon.path .. 'XI-Trace.log';
@@ -10,6 +10,7 @@ if not addon.path:match('[\\/]$') then path = addon.path .. '/XI-Trace.log' end
 local file, size = nil, 0;
 local limit = 8 * 1024 * 1024;
 local sequence = 0;
+local last_flush = 0;
 local damage_sample={};
 local chains = {'light','darkness','gravitation','fragmentation','distortion','fusion','compression','liquefaction','induration','reverberation','transfixion','scission','detonation','impaction','radiance','umbra','cosmic elucidation'};
 local function close_file()
@@ -18,6 +19,7 @@ end
 local function open_file()
     file=io.open(path,'ab');
     if not file then return false end
+    file:setvbuf('full', 16384);
     size=file:seek('end') or 0;
     return true;
 end
@@ -32,7 +34,7 @@ local function write_line(s)
     local ok=file:write(s,'\n');
     if not ok then close_file(); return end
     size=size+#s+1;
-    file:flush();
+
 end
 local function escape(s)
     if type(s)~='string' then return '<unavailable>' end
@@ -50,6 +52,7 @@ end
 -- presumed message modes; this addon NEVER changes an event.
 local function detect(s)
     if s:find('skillchain',1,true) or s:find('skill chain',1,true) then return 'chain' end
+    if s:find('interrupt',1,true) and (s:find('spell',1,true) or s:find('casting',1,true)) then return 'interrupt' end
     local trimmed=s:match('^%s*(.-)%s*$');
     if trimmed:match('^you throw away ') or trimmed:match('^you do not meet the requirements to obtain ')
         or trimmed:match(' lost[%.!]$') then return 'inventory' end
@@ -101,13 +104,16 @@ local function on_text(e)
     if type(a)~='string' and type(b)~='string' then return end
     -- Skip ordinary player conversation channels; do not collect private chat.
     if player_channel(e.mode) or player_channel(e.mode_modified) then return end
-    local p,q=plain(a),plain(b);
+    -- Internal panel transport is not gameplay chat.
+    if (type(a)=='string' and a:find('squadpanel:',1,true)) or (type(b)=='string' and b:find('squadpanel:',1,true)) then return end
+    local p=plain(a);
+    local q=(a==b) and p or plain(b);
     local kind=detect(p) or detect(q);
     if not kind then return end
     -- Limit already-filtered routine damage to one sample per mode per minute.
     -- All unblocked damage and every other targeted category are retained.
     if kind=='damage' and e.blocked==true then
-        local m=tostring(e.mode); local t=os.time();
+        local m=(tonumber(e.mode) or -1)%256; local t=os.time();
         if damage_sample[m] and t-damage_sample[m]<60 then return end
         damage_sample[m]=t;
     end
@@ -116,10 +122,19 @@ local function on_text(e)
         os.date('%Y-%m-%d %H:%M:%S'),sequence,kind,tostring(e.mode),tostring((tonumber(e.mode) or -1)%256),tostring(e.mode_modified),tostring(e.blocked),tostring(e.injected),player_status(),escape(a),escape(b)));
 end
 ashita.events.register('load','xitrace_load',function()
-    pcall(function() if open_file() then write_line('=== XI: Trace 0.1.2 loaded '..os.date('%Y-%m-%d %H:%M:%S')..' ===') end end);
+    pcall(function() if open_file() then write_line('=== XI: Trace 0.1.3 loaded '..os.date('%Y-%m-%d %H:%M:%S')..' ===') end end);
 end);
 ashita.events.register('text_in','xitrace_text',function(e)
     local ok=pcall(on_text,e); if not ok then close_file() end
+end);
+ashita.events.register('d3d_present','xitrace_flush',function()
+    if not file then return end
+    local now=os.time();
+    if now-last_flush>=3 then
+        last_flush=now;
+        local ok,result=pcall(function() return file:flush() end);
+        if not ok or not result then close_file() end
+    end
 end);
 ashita.events.register('unload','xitrace_unload',function()
     pcall(function() write_line('=== XI: Trace unloaded ===') end); close_file();
