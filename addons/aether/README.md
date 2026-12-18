@@ -1,5 +1,41 @@
 # XI: Aether 0.7.41 (development preview)
 
+## Latest gameplay screenshots
+
+[![party portraits main menu](../../docs/screenshots/current/party-portraits-main-menu.jpg)](../../docs/screenshots/current/party-portraits-main-menu.jpg)
+
+[![squad management](../../docs/screenshots/current/squad-management.jpg)](../../docs/screenshots/current/squad-management.jpg)
+
+[![tactical commands](../../docs/screenshots/current/tactical-commands.jpg)](../../docs/screenshots/current/tactical-commands.jpg)
+
+[![camp management](../../docs/screenshots/current/camp-management.jpg)](../../docs/screenshots/current/camp-management.jpg)
+
+[![camp options](../../docs/screenshots/current/camp-options.jpg)](../../docs/screenshots/current/camp-options.jpg)
+
+[![squad equipment](../../docs/screenshots/current/squad-equipment.jpg)](../../docs/screenshots/current/squad-equipment.jpg)
+
+[![equipment](../../docs/screenshots/current/equipment.jpg)](../../docs/screenshots/current/equipment.jpg)
+
+[![inventory](../../docs/screenshots/current/inventory.jpg)](../../docs/screenshots/current/inventory.jpg)
+
+[![magic list](../../docs/screenshots/current/magic-list.jpg)](../../docs/screenshots/current/magic-list.jpg)
+
+[![system settings](../../docs/screenshots/current/system-settings.jpg)](../../docs/screenshots/current/system-settings.jpg)
+
+[![pull targets](../../docs/screenshots/current/pull-targets.jpg)](../../docs/screenshots/current/pull-targets.jpg)
+
+[![select puller](../../docs/screenshots/current/select-puller.jpg)](../../docs/screenshots/current/select-puller.jpg)
+
+[![squad members](../../docs/screenshots/current/squad-members.jpg)](../../docs/screenshots/current/squad-members.jpg)
+
+[![combat skills](../../docs/screenshots/current/combat-skills.jpg)](../../docs/screenshots/current/combat-skills.jpg)
+
+[![magic categories](../../docs/screenshots/current/magic-categories.jpg)](../../docs/screenshots/current/magic-categories.jpg)
+
+[![shop](../../docs/screenshots/current/shop.jpg)](../../docs/screenshots/current/shop.jpg)
+
+
+
 [Project home](../../README.md) · [Gameplay gallery](../../docs/screenshots/README.md)
 
 ## Party management and controller-first menus
@@ -12,7 +48,6 @@ Press **LT/L2** on XInput at the main menu or type `/aether system` there for In
 
 X/Square in the main menu opens Adventure Journal. Choose **Active objectives**, a quest and a step, then **Show this objective on Atlas**. [Set up Journal and Atlas](../../optional/Atlas/README.md) for live data and maps. LB/L1 opens Echo’s Ledger and RB/R1 opens Chronicle’s Lore. Back out with B/Circle one level at a time. Keep Journal loaded.
 
-[![Aether main menu showing all six party members in West Ronfaure](../../docs/screenshots/aether/full-party.png)](../../docs/screenshots/aether/full-party.png)
 
 *An earlier version of my party menu. I wanted to see everyone’s jobs, HP, MP and TP from the couch.*
 
