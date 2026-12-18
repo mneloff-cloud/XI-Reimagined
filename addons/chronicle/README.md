@@ -1,5 +1,12 @@
 # XI: Chronicle 0.7.14
 
+[Project home](../../README.md) · [Gameplay gallery](../../docs/screenshots/README.md)
+
+## Story and lore
+
+Read NPC dialogue, revisit discoveries in the Lore Compendium and optionally hear narration through Voices.
+
+
 Merchant greetings can now stay in the dialogue panel while transaction screens and choices keep native input. From 0.7.12 back up and replace only `chronicle.lua` with the game closed.
 
 You can open the Lore archive manually in battle. Automatic entries still have combat checks. This update also adjusts dialogue handling around shops and trade.
