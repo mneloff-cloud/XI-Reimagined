@@ -16,8 +16,6 @@
 
 ## Journal 0.4.5 — adventure planning
 
-[![adventure journal](../../docs/screenshots/current/adventure-journal.jpg)](../../docs/screenshots/current/adventure-journal.jpg)
-
 [![quest details](../../docs/screenshots/current/quest-details.jpg)](../../docs/screenshots/current/quest-details.jpg)
 
 [![journal utilities](../../docs/screenshots/current/journal-utilities.jpg)](../../docs/screenshots/current/journal-utilities.jpg)
