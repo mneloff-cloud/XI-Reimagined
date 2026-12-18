@@ -1,5 +1,23 @@
 # XI: Echo 0.3.51
 
+## Latest gameplay screenshots
+
+[![party message](../../docs/screenshots/current/party-message.jpg)](../../docs/screenshots/current/party-message.jpg)
+
+[![party dialogue](../../docs/screenshots/current/party-dialogue.jpg)](../../docs/screenshots/current/party-dialogue.jpg)
+
+[![pull notification](../../docs/screenshots/current/pull-notification.jpg)](../../docs/screenshots/current/pull-notification.jpg)
+
+[![combat notification](../../docs/screenshots/current/combat-notification.jpg)](../../docs/screenshots/current/combat-notification.jpg)
+
+[![level notification](../../docs/screenshots/current/level-notification.jpg)](../../docs/screenshots/current/level-notification.jpg)
+
+[![party feedback](../../docs/screenshots/current/party-feedback.jpg)](../../docs/screenshots/current/party-feedback.jpg)
+
+[![quest notification](../../docs/screenshots/current/quest-notification.jpg)](../../docs/screenshots/current/quest-notification.jpg)
+
+
+
 [Project home](../../README.md) · [Gameplay gallery](../../docs/screenshots/README.md)
 
 ## Adventure feedback without the chat wall
