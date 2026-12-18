@@ -1,6 +1,6 @@
 # XI: Atlas 0.12 and Journal 0.4.5
 
-## Latest gameplay screenshots
+## Atlas — maps and navigation
 
 [![minimap](../../docs/screenshots/current/minimap.jpg)](../../docs/screenshots/current/minimap.jpg)
 
@@ -14,13 +14,19 @@
 
 [![nearby quest](../../docs/screenshots/current/nearby-quest.jpg)](../../docs/screenshots/current/nearby-quest.jpg)
 
+## Journal 0.4.5 — adventure planning
+
 [![adventure journal](../../docs/screenshots/current/adventure-journal.jpg)](../../docs/screenshots/current/adventure-journal.jpg)
 
 [![quest details](../../docs/screenshots/current/quest-details.jpg)](../../docs/screenshots/current/quest-details.jpg)
 
+[![journal utilities](../../docs/screenshots/current/journal-utilities.jpg)](../../docs/screenshots/current/journal-utilities.jpg)
+
+[![item catalog](../../docs/screenshots/current/item-catalog.jpg)](../../docs/screenshots/current/item-catalog.jpg)
+
+[![side quests](../../docs/screenshots/current/side-quests.jpg)](../../docs/screenshots/current/side-quests.jpg)
+
 [![expedition planner](../../docs/screenshots/current/expedition-planner.jpg)](../../docs/screenshots/current/expedition-planner.jpg)
-
-
 
 [Project home](../../README.md) · [Gameplay gallery](../../docs/screenshots/README.md)
 
