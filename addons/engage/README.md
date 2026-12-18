@@ -1,5 +1,15 @@
 # XI: Engage 0.2.4
 
+## Latest gameplay screenshots
+
+[![controller targeting](../../docs/screenshots/current/controller-targeting.jpg)](../../docs/screenshots/current/controller-targeting.jpg)
+
+[![hotbar](../../docs/screenshots/current/hotbar.jpg)](../../docs/screenshots/current/hotbar.jpg)
+
+[![magic combat](../../docs/screenshots/current/magic-combat.jpg)](../../docs/screenshots/current/magic-combat.jpg)
+
+
+
 [Project home](../../README.md) · [Gameplay gallery](../../docs/screenshots/README.md)
 
 ## Controller-first field targeting
