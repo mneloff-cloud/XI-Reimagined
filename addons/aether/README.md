@@ -2,7 +2,11 @@
 
 ## Latest gameplay screenshots
 
-[![party portraits main menu](../../docs/screenshots/current/party-portraits-main-menu.jpg)](../../docs/screenshots/current/party-portraits-main-menu.jpg)
+[![Full six-member Aether party main menu](../../docs/screenshots/current/adventure-journal.jpg)](../../docs/screenshots/current/adventure-journal.jpg)
+
+All six party portraits, jobs, HP, MP, TP and controller shortcuts.
+
+[![Squad management menu](../../docs/screenshots/current/party-portraits-main-menu.jpg)](../../docs/screenshots/current/party-portraits-main-menu.jpg)
 
 [![squad management](../../docs/screenshots/current/squad-management.jpg)](../../docs/screenshots/current/squad-management.jpg)
 
