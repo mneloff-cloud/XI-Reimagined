@@ -1,5 +1,27 @@
 # XI: Atlas 0.12 and Journal 0.4.5
 
+## Latest gameplay screenshots
+
+[![minimap](../../docs/screenshots/current/minimap.jpg)](../../docs/screenshots/current/minimap.jpg)
+
+[![selbina minimap](../../docs/screenshots/current/selbina-minimap.jpg)](../../docs/screenshots/current/selbina-minimap.jpg)
+
+[![upper jeuno map](../../docs/screenshots/current/upper-jeuno-map.jpg)](../../docs/screenshots/current/upper-jeuno-map.jpg)
+
+[![world map zoom](../../docs/screenshots/current/world-map-zoom.jpg)](../../docs/screenshots/current/world-map-zoom.jpg)
+
+[![selbina map objectives](../../docs/screenshots/current/selbina-map-objectives.jpg)](../../docs/screenshots/current/selbina-map-objectives.jpg)
+
+[![nearby quest](../../docs/screenshots/current/nearby-quest.jpg)](../../docs/screenshots/current/nearby-quest.jpg)
+
+[![adventure journal](../../docs/screenshots/current/adventure-journal.jpg)](../../docs/screenshots/current/adventure-journal.jpg)
+
+[![quest details](../../docs/screenshots/current/quest-details.jpg)](../../docs/screenshots/current/quest-details.jpg)
+
+[![expedition planner](../../docs/screenshots/current/expedition-planner.jpg)](../../docs/screenshots/current/expedition-planner.jpg)
+
+
+
 [Project home](../../README.md) · [Gameplay gallery](../../docs/screenshots/README.md)
 
 ## Exploration and objectives
