@@ -2,7 +2,7 @@
 
 *Preserve the world. Reimagine the experience.*
 
-[![Current Aether party portrait menu](docs/screenshots/current/party-portraits-main-menu.jpg)](docs/screenshots/current/party-portraits-main-menu.jpg)
+[![Current Aether party portrait menu](docs/screenshots/current/adventure-journal.jpg)](docs/screenshots/current/adventure-journal.jpg)
 
 **A controller-first adventure through Vana’diel.** [See the gameplay gallery](docs/screenshots/README.md). Some captures show earlier development layouts; the current downloads and installation guides below take precedence.
 
