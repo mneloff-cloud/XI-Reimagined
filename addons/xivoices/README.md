@@ -1,5 +1,15 @@
 # XI: Voices 0.5.4 — Q4 0.6.2 + Precache 0.1.0
 
+[Project home](../../README.md) · [Gameplay gallery](../../docs/screenshots/README.md)
+
+## A voiced adventure
+
+Voices works alongside Chronicle to bring local NPC speech and optional lore narration to the dialogue experience. The screenshot below shows Chronicle's text interface, not audio playback.
+
+[![A voiced adventure](../../docs/screenshots/chronicle/npc-dialogue.png)](../../docs/screenshots/chronicle/npc-dialogue.png)
+
+
+
 **Q4 update even on 0.6.2** — Close the companion, back up and replace `nano_q4_latency.py`. The engine now checks your configured `XI_VOICE_LIBRARY` audio folder for matching compressed lines and segments. If no match is usable it generates the line locally. Preserve your model folder, casting and library.
 
 The 0.5.4 bridge adds automatic Chronicle lore narration. If the companion already works, close the game, back up and replace `xivoices.lua` if older than 0.5.4 and update Q4 above. Keep assets, overrides and the library. Try `/xiv test` before enabling `/chronicle lore voice on`. Use `/xiv stop` to interrupt playback.
