@@ -1,5 +1,21 @@
 # XI: Impact 0.4.30
 
+## Latest gameplay screenshots
+
+[![impact damage](../../docs/screenshots/current/impact-damage.jpg)](../../docs/screenshots/current/impact-damage.jpg)
+
+[![impact multiple hits](../../docs/screenshots/current/impact-multiple-hits.jpg)](../../docs/screenshots/current/impact-multiple-hits.jpg)
+
+[![impact weapon skill](../../docs/screenshots/current/impact-weapon-skill.jpg)](../../docs/screenshots/current/impact-weapon-skill.jpg)
+
+[![evade effect](../../docs/screenshots/current/evade-effect.jpg)](../../docs/screenshots/current/evade-effect.jpg)
+
+[![impact hit](../../docs/screenshots/current/impact-hit.jpg)](../../docs/screenshots/current/impact-hit.jpg)
+
+[![combat effects hotbar](../../docs/screenshots/current/combat-effects-hotbar.jpg)](../../docs/screenshots/current/combat-effects-hotbar.jpg)
+
+
+
 [Project home](../../README.md) · [Gameplay gallery](../../docs/screenshots/README.md)
 
 ## Make combat readable at a glance
