@@ -16,6 +16,12 @@ I originally made these add-ons for myself and figured other people might enjoy 
 
 **[Download collection](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Collection-0.7.41-20261218.zip)** · [First installation](#installation) · [Update an existing installation](#update-an-existing-installation) · [Screenshots](docs/screenshots/README.md) · [Releases](https://github.com/mneloff-cloud/XI-Reimagined/releases)
 
+## Gameplay showcase
+
+[![Watch XI: Reimagined gameplay on YouTube](https://i.ytimg.com/vi/0RyMWM3Vqwc/hqdefault.jpg)](https://youtu.be/0RyMWM3Vqwc)
+
+[Watch the gameplay showcase on YouTube](https://youtu.be/0RyMWM3Vqwc) — see the controller-first interface and tactical party commands in action.
+
 ## A different way to experience Vana'diel
 
 XI: Reimagined is a modular, controller-first collection for FFXI Forever Offline. It brings party management, exploration, combat feedback and story presentation together without replacing the underlying game.
