@@ -1,3 +1,93 @@
+# XI: Reimagined — current gameplay gallery
+
+[Project home](../../README.md)
+
+59 screenshots from the latest personal gameplay capture set. Public development builds may differ. Select an image to enlarge it.
+
+## Aether and party menus
+
+[![party portraits main menu](current/party-portraits-main-menu.jpg)](current/party-portraits-main-menu.jpg) [![inventory](current/inventory.jpg)](current/inventory.jpg)
+
+[![squad equipment](current/squad-equipment.jpg)](current/squad-equipment.jpg) [![equipment](current/equipment.jpg)](current/equipment.jpg)
+
+[![pull targets](current/pull-targets.jpg)](current/pull-targets.jpg) [![tactical commands](current/tactical-commands.jpg)](current/tactical-commands.jpg)
+
+[![camp options](current/camp-options.jpg)](current/camp-options.jpg) [![magic categories](current/magic-categories.jpg)](current/magic-categories.jpg)
+
+[![magic list](current/magic-list.jpg)](current/magic-list.jpg) [![camp management](current/camp-management.jpg)](current/camp-management.jpg)
+
+[![squad members](current/squad-members.jpg)](current/squad-members.jpg) [![select puller](current/select-puller.jpg)](current/select-puller.jpg)
+
+[![combat skills](current/combat-skills.jpg)](current/combat-skills.jpg) [![shop](current/shop.jpg)](current/shop.jpg)
+
+[![system settings](current/system-settings.jpg)](current/system-settings.jpg) [![squad management](current/squad-management.jpg)](current/squad-management.jpg)
+
+## Combat and controller gameplay
+
+[![hotbar](current/hotbar.jpg)](current/hotbar.jpg) [![impact damage](current/impact-damage.jpg)](current/impact-damage.jpg)
+
+[![impact multiple hits](current/impact-multiple-hits.jpg)](current/impact-multiple-hits.jpg) [![controller targeting](current/controller-targeting.jpg)](current/controller-targeting.jpg)
+
+[![spell effects](current/spell-effects.jpg)](current/spell-effects.jpg) [![impact weapon skill](current/impact-weapon-skill.jpg)](current/impact-weapon-skill.jpg)
+
+[![combat effects hotbar](current/combat-effects-hotbar.jpg)](current/combat-effects-hotbar.jpg) [![evade effect](current/evade-effect.jpg)](current/evade-effect.jpg)
+
+[![magic combat](current/magic-combat.jpg)](current/magic-combat.jpg) [![impact hit](current/impact-hit.jpg)](current/impact-hit.jpg)
+
+[![combat finale](current/combat-finale.jpg)](current/combat-finale.jpg) [![treasure casket](current/treasure-casket.jpg)](current/treasure-casket.jpg)
+
+## Echo and notifications
+
+[![level notification](current/level-notification.jpg)](current/level-notification.jpg) [![party message](current/party-message.jpg)](current/party-message.jpg)
+
+[![party dialogue](current/party-dialogue.jpg)](current/party-dialogue.jpg) [![pull notification](current/pull-notification.jpg)](current/pull-notification.jpg)
+
+[![combat notification](current/combat-notification.jpg)](current/combat-notification.jpg) [![party feedback](current/party-feedback.jpg)](current/party-feedback.jpg)
+
+[![quest notification](current/quest-notification.jpg)](current/quest-notification.jpg)
+
+## Atlas and exploration
+
+[![selbina minimap](current/selbina-minimap.jpg)](current/selbina-minimap.jpg) [![minimap](current/minimap.jpg)](current/minimap.jpg)
+
+[![upper jeuno map](current/upper-jeuno-map.jpg)](current/upper-jeuno-map.jpg) [![world map zoom](current/world-map-zoom.jpg)](current/world-map-zoom.jpg)
+
+[![selbina map objectives](current/selbina-map-objectives.jpg)](current/selbina-map-objectives.jpg) [![nearby quest](current/nearby-quest.jpg)](current/nearby-quest.jpg)
+
+[![party in town](current/party-in-town.jpg)](current/party-in-town.jpg)
+
+## Chronicle and Voices
+
+[![inn dialogue](current/inn-dialogue.jpg)](current/inn-dialogue.jpg) [![npc dialogue](current/npc-dialogue.jpg)](current/npc-dialogue.jpg)
+
+[![lore compendium](current/lore-compendium.jpg)](current/lore-compendium.jpg) [![shop dialogue](current/shop-dialogue.jpg)](current/shop-dialogue.jpg)
+
+[![npc conversation](current/npc-conversation.jpg)](current/npc-conversation.jpg)
+
+## Adventure Journal
+
+[![adventure journal](current/adventure-journal.jpg)](current/adventure-journal.jpg) [![quest details](current/quest-details.jpg)](current/quest-details.jpg)
+
+[![journal utilities](current/journal-utilities.jpg)](current/journal-utilities.jpg) [![item catalog](current/item-catalog.jpg)](current/item-catalog.jpg)
+
+[![side quests](current/side-quests.jpg)](current/side-quests.jpg) [![expedition planner](current/expedition-planner.jpg)](current/expedition-planner.jpg)
+
+## Optional progression
+
+[![progression categories](current/progression-categories.jpg)](current/progression-categories.jpg) [![progression menu](current/progression-menu.jpg)](current/progression-menu.jpg)
+
+[![inventory and titles](current/inventory-and-titles.jpg)](current/inventory-and-titles.jpg) [![currency](current/currency.jpg)](current/currency.jpg)
+
+[![connect](current/connect.jpg)](current/connect.jpg)
+
+## Experimental Jump
+
+[![jump](current/jump.jpg)](current/jump.jpg)
+
+
+<details>
+<summary>Earlier development screenshots</summary>
+
 # XI: Reimagined in game
 
 ## Explore the collection by feature
@@ -139,3 +229,4 @@ I kept these for the party dashboard, rewards and XIRML menus. Some details have
 | Equipment and inventory | Magic and spell selection |
 |---|---|
 | [![Equipment and inventory](xirml/01-equipment-and-inventory.png)](xirml/01-equipment-and-inventory.png) | [![Magic and spell selection](xirml/03-magic-list.png)](xirml/03-magic-list.png) |
+</details>
