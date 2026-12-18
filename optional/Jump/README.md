@@ -1,5 +1,11 @@
 # XI: Jump 0.1.2 • experimental
 
+## Latest gameplay screenshots
+
+[![jump](../../docs/screenshots/current/jump.jpg)](../../docs/screenshots/current/jump.jpg)
+
+
+
 [Project home](../../README.md) · [Gameplay gallery](../../docs/screenshots/README.md)
 
 ## Experimental movement
