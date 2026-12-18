@@ -2,6 +2,8 @@
 
 *Preserve the world. Reimagine the experience.*
 
+[![Current Aether party portrait menu](docs/screenshots/current/party-portraits-main-menu.jpg)](docs/screenshots/current/party-portraits-main-menu.jpg)
+
 **A controller-first adventure through Vana’diel.** [See the gameplay gallery](docs/screenshots/README.md). Some captures show earlier development layouts; the current downloads and installation guides below take precedence.
 
 I love Final Fantasy XI. I want to keep Vana'diel, its story, and the way combat works. What I want to change is how it feels to play from the couch.
@@ -20,11 +22,11 @@ XI: Reimagined is a modular, controller-first collection for FFXI Forever Offlin
 
 | Explore and fight | Manage your adventure |
 |---|---|
-| [![Field controls and party HUD](docs/screenshots/combined/field-controls.png)](docs/screenshots/combined/field-controls.png) | [![Tactical commands](docs/screenshots/aether/tactical-commands.png)](docs/screenshots/aether/tactical-commands.png) |
+| [![Field controls and party HUD](docs/screenshots/current/controller-targeting.jpg)](docs/screenshots/current/controller-targeting.jpg) | [![Tactical commands](docs/screenshots/current/tactical-commands.jpg)](docs/screenshots/current/tactical-commands.jpg) |
 | [Engage](addons/engage/README.md) · [Impact](addons/impact/README.md) | [Aether](addons/aether/README.md) · Squads and Gambits |
-| [![Atlas world navigation](docs/screenshots/atlas/valkurm-dunes.png)](docs/screenshots/atlas/valkurm-dunes.png) | [![Chronicle NPC dialogue](docs/screenshots/chronicle/npc-dialogue.png)](docs/screenshots/chronicle/npc-dialogue.png) |
+| [![Atlas world navigation](docs/screenshots/current/selbina-map-objectives.jpg)](docs/screenshots/current/selbina-map-objectives.jpg) | [![Chronicle NPC dialogue](docs/screenshots/current/npc-dialogue.jpg)](docs/screenshots/current/npc-dialogue.jpg) |
 | [Atlas and Journal](optional/Atlas/README.md) | [Chronicle](addons/chronicle/README.md) · [Voices](addons/xivoices/README.md) |
-| [![Adventure Ledger rewards](docs/screenshots/echo/ledger-rewards.png)](docs/screenshots/echo/ledger-rewards.png) | [![Combat effects](docs/screenshots/combined/battle-effects.png)](docs/screenshots/combined/battle-effects.png) |
+| [![Adventure Ledger rewards](docs/screenshots/echo/ledger-rewards.png)](docs/screenshots/echo/ledger-rewards.png) | [![Combat effects](docs/screenshots/current/combat-effects-hotbar.jpg)](docs/screenshots/current/combat-effects-hotbar.jpg) |
 | [Echo](addons/echo/README.md) | [Impact](addons/impact/README.md) |
 
 [Browse the complete gameplay gallery](docs/screenshots/README.md) · [Choose your add-ons](#add-ons) · [Installation](#installation)
@@ -193,7 +195,7 @@ When Combo lands, I want it to look different from an ordinary hit. [Impact](add
 
 | Hit and miss feedback | Damage from consecutive hits |
 |---|---|
-| [![Hit and miss feedback](docs/screenshots/impact/hit-and-miss.png)](docs/screenshots/impact/hit-and-miss.png) | [![Damage from consecutive hits](docs/screenshots/impact/paired-hits.png)](docs/screenshots/impact/paired-hits.png) |
+| [![Hit and miss feedback](docs/screenshots/current/impact-hit.jpg)](docs/screenshots/current/impact-hit.jpg) | [![Damage from consecutive hits](docs/screenshots/current/impact-multiple-hits.jpg)](docs/screenshots/current/impact-multiple-hits.jpg) |
 
 After the fight, I want to see what I earned without digging through damage messages. [Echo](addons/echo/README.md) separates conversation, combat alerts, and status changes from things like XP, learned spells and abilities, loot, purchases, inventory updates, and system notices. My goal is to rarely need the chat log. I can still type slash commands, adjust `/xecho settings`, or check `/xecho history`. If messages go missing, `/xecho off` restores normal chat routing.
 
@@ -211,7 +213,7 @@ I use [Atlas](optional/Atlas/README.md) to check my heading on the minimap, then
 
 | Exploring Valkurm Dunes | Valkurm Dunes map and objectives |
 |---|---|
-| [![Exploring Valkurm Dunes](docs/screenshots/combined/exploration.png)](docs/screenshots/combined/exploration.png) | [![Valkurm Dunes map and objectives](docs/screenshots/atlas/valkurm-dunes.png)](docs/screenshots/atlas/valkurm-dunes.png) |
+| [![Exploring Valkurm Dunes](docs/screenshots/combined/exploration.png)](docs/screenshots/combined/exploration.png) | [![Valkurm Dunes map and objectives](docs/screenshots/current/selbina-map-objectives.jpg)](docs/screenshots/current/selbina-map-objectives.jpg) |
 
 | Nearby quest on the city map | Southern San d’Oria objectives and landmarks |
 |---|---|
@@ -225,7 +227,7 @@ I use [Atlas](optional/Atlas/README.md) to check my heading on the minimap, then
 
 | Location discovery and lore in Southern San d’Oria | Speaking with a gate guard |
 |---|---|
-| [![Location discovery and lore in Southern San d’Oria](docs/screenshots/chronicle/location-discovery.png)](docs/screenshots/chronicle/location-discovery.png) | [![Speaking with a gate guard](docs/screenshots/chronicle/npc-dialogue.png)](docs/screenshots/chronicle/npc-dialogue.png) |
+| [![Location discovery and lore in Southern San d’Oria](docs/screenshots/chronicle/location-discovery.png)](docs/screenshots/chronicle/location-discovery.png) | [![Speaking with a gate guard](docs/screenshots/current/npc-dialogue.jpg)](docs/screenshots/current/npc-dialogue.jpg) |
 
 In town, [Chronicle](addons/chronicle/README.md) puts the NPC's name and dialogue in a box I can read from the couch. I can adjust the layout and type in `/chronicle settings` and still use the game's own choices.
 
@@ -237,7 +239,7 @@ If I get an item but never see the notification, I use [Trace](addons/xitrace/RE
 
 ### Checking the party with Aether
 
-[![Tactical commands in the field](docs/screenshots/aether/tactical-commands.png)](docs/screenshots/aether/tactical-commands.png)
+[![Tactical commands in the field](docs/screenshots/current/tactical-commands.jpg)](docs/screenshots/current/tactical-commands.jpg)
 
 I can set up camp and give squad orders right from the beach in Valkurm Dunes.
 
@@ -255,11 +257,11 @@ I use [Camp and Party roles](addons/aether/README.md#camp-and-party-roles) to ch
 
 | Squad roster and party members | Saved Gambit rule sets |
 |---|---|
-| [![Squad roster and party members](docs/screenshots/aether/squad-members.png)](docs/screenshots/aether/squad-members.png) | [![Saved Gambit rule sets](docs/screenshots/aether/gambit-sets.png)](docs/screenshots/aether/gambit-sets.png) |
+| [![Squad roster and party members](docs/screenshots/current/squad-members.jpg)](docs/screenshots/current/squad-members.jpg) | [![Saved Gambit rule sets](docs/screenshots/aether/gambit-sets.png)](docs/screenshots/aether/gambit-sets.png) |
 
 | Member commands and Gambits | Camp placement and puller |
 |---|---|
-| [![Member commands and Gambits](docs/screenshots/aether/member-commands.png)](docs/screenshots/aether/member-commands.png) | [![Camp placement and puller](docs/screenshots/aether/camp-management.png)](docs/screenshots/aether/camp-management.png) |
+| [![Member commands and Gambits](docs/screenshots/aether/member-commands.png)](docs/screenshots/aether/member-commands.png) | [![Camp placement and puller](docs/screenshots/current/camp-management.jpg)](docs/screenshots/current/camp-management.jpg) |
 
 ### Browsing the XIRML menus
 
