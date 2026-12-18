@@ -1,5 +1,13 @@
 # XI: Engage 0.2.4
 
+[Project home](../../README.md) · [Gameplay gallery](../../docs/screenshots/README.md)
+
+## Controller-first field targeting
+
+Start eligible fights with A/Cross while retaining normal NPC interaction and combat restrictions.
+
+
+
 The current field binding remains **A/Cross**. If you already have the 0.2.4 Targeting build and both helpers, no update is needed.
 
 This is the **Targeting** update. Even if your older copy says 0.2.4, replace it once. The new scan excludes party and alliance IDs and checks enemy flags. In the field, leave A/Cross free for interaction by selecting the NPC. Test with `/engage scan` before attacking.
