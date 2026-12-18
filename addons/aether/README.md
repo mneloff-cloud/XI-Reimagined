@@ -1,5 +1,13 @@
 # XI: Aether 0.7.41 (development preview)
 
+[Project home](../../README.md) · [Gameplay gallery](../../docs/screenshots/README.md)
+
+## Party management and controller-first menus
+
+Manage your party, review equipment, choose roles, configure Gambits and issue tactical orders. Aether is the central interface for the integrated experience.
+
+
+
 Press **LT/L2** on XInput at the main menu or type `/aether system` there for Interface settings and optional [Streamlined Progression](../../optional/Progression/README.md). Equipment now shows eligible jobs for supported items. The wider action rows, merchant and market layouts come with the [menu update](../../AETHER-FOREVER-INSTALL.md#update-a-working-installation). Update even if your title already says 0.7.41.
 
 X/Square in the main menu opens Adventure Journal. Choose **Active objectives**, a quest and a step, then **Show this objective on Atlas**. [Set up Journal and Atlas](../../optional/Atlas/README.md) for live data and maps. LB/L1 opens Echo’s Ledger and RB/R1 opens Chronicle’s Lore. Back out with B/Circle one level at a time. Keep Journal loaded.
