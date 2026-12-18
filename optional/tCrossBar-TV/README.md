@@ -2,7 +2,7 @@
 
 I made the binding window easier to read from the couch. This changes the editor text, buttons and panels. It leaves your hotbar icon scale, palettes and macro bindings alone. Advanced appearance controls still use the mouse.
 
-[![Hotbar and combat commands](../../docs/screenshots/combined/combat-hotbar.png)](../../docs/screenshots/combined/combat-hotbar.png)
+[![Hotbar and combat commands](../../docs/screenshots/current/combat-effects-hotbar.jpg)](../../docs/screenshots/current/combat-effects-hotbar.jpg)
 
 This shows the hotbar during combat. The TV patch enlarges the binding editor.
 
