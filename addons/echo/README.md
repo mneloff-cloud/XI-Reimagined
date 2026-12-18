@@ -1,5 +1,13 @@
 # XI: Echo 0.3.51
 
+[Project home](../../README.md) · [Gameplay gallery](../../docs/screenshots/README.md)
+
+## Adventure feedback without the chat wall
+
+Follow battle alerts, party dialogue, rewards and your Adventure Ledger while keeping the field visible.
+
+
+
 I shortened the wait for temporary notices and drop stale ones when a menu closes. Keep the Ledger files. From 0.3.47 replace only `echo.lua` with the game closed.
 
 I moved notices toward the left to leave more room for my character and the party display. Check your own layout with `/xecho settings`.
