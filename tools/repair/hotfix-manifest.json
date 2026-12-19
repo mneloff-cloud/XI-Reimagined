@@ -1,0 +1,20 @@
+[
+  {
+    "path": "addons/aether/aether.lua",
+    "before": "03a3c8a357572730c1d39f5655496271043ce9a160a6224ff07a53646d4bba9e",
+    "after": "1d8c5ebe88c31e753940424b8c55a1be1ff3582c98823dbcacc6aca435e1afd5",
+    "old": "local function get(o,k,i) local ok,v=pcall(function() if i==nil then return o[k](o) else return o[k](o,i) end end); if ok then return v end end\n",
+    "new": "local function get(o,k,i) local ok,v=pcall(function() if i==nil then return o[k](o) else return o[k](o,i) end end); if ok then return v end return nil end\n",
+    "oldVersion": "0.7.41",
+    "newVersion": "0.7.42"
+  },
+  {
+    "path": "addons/xijump/xijump.lua",
+    "before": "520b2815c091e78718618778830ed23b560cc73ccc89fb4268f17ed40d61eb80",
+    "after": "8645ef935cd10d09c71a03e780089fba34c69e1113a21a2668e618f347a4690a",
+    "old": "  local fn,reason=probe.fallTest(); if not fn then lastReason=tostring(reason or 'Collision routine unavailable'); say(lastReason); return end\n",
+    "new": "  local fn,reason=probe.fallTest()\n  -- Unsupported fall call only: let the engine use its existing map/arc landing.\n  if not fn and reason~= ('FFXiMain+%06X is not the fall test call in this game build'):format(probe.FALL.call) then\n   lastReason=tostring(reason or 'Collision routine unavailable'); say(lastReason); return\n  end\n",
+    "oldVersion": "0.1.2",
+    "newVersion": "0.1.3"
+  }
+]

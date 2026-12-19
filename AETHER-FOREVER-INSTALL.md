@@ -1,8 +1,10 @@
-# Aether 0.7.41 on Forever Offline
+# Aether 0.7.42 on Forever Offline
 
-**Menus stopped working after the December 18 update?** If XIRML and Aether were already installed, use [XI Compatibility Repair](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Compatibility-Repair.zip) and follow the [repair guide](tools/repair/README.md). New users can go straight to the normal installer below. It checks the contract and recognizes both validated 4,315,296-byte versions of `ROM/119/51.DAT`. Unknown fingerprints require validation first. The smaller alternate profile remains experimental. Skip the trade test on the new DAT.
+**Hotfix 2** · Already using the December 18 public 0.7.41 package? Close the game and follow [Recovery v2](tools/repair/README.md) to update just the Lua file. A failed lookup now returns nil explicitly. Fresh installs already include this change.
 
-[Get Aether 0.7.41](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.41-Compatibility.zip) · [Commands and controller guide](addons/aether/README.md) · [Rollback](#rollback)
+**Menus stopped working after the December 18 update?** If XIRML and Aether were already installed, use [XI Compatibility Repair](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Compatibility-Repair-v2.zip) and follow the [repair guide](tools/repair/README.md). New users can go straight to the normal installer below. It checks the contract and recognizes both validated 4,315,296-byte versions of `ROM/119/51.DAT`. Unknown fingerprints require validation first. The smaller alternate profile remains experimental. Skip the trade test on the new DAT.
+
+[Get Aether 0.7.42](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.42.zip) · [Commands and controller guide](addons/aether/README.md) · [Rollback](#rollback)
 
 - **First installation or missing menus** — [Start with step 1](#1-find-ashita-and-back-it-up). Use the latest ZIP only. Aether includes the XIRML theme and templates. You supply the compatible plugin.
 - **Working Aether installation** — Use the file list below. Earlier build names are versions of Aether. No patch chain is required.

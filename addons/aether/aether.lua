@@ -1,6 +1,6 @@
--- XI: Aether 0.7.41 | Minzara & Asher
+-- XI: Aether 0.7.42 | Minzara & Asher
 -- XIRML party companion; optional controller management module. No packet injection or memory writes.
-addon.name='aether'; addon.author='Minzara and Asher'; addon.version='0.7.41';
+addon.name='aether'; addon.author='Minzara and Asher'; addon.version='0.7.42';
 addon.desc='Single-player party menu presentation for XI Forever.';
 require('common');
 local imgui=require('imgui'); local bit=require('bit'); local settings=require('settings');
@@ -24,7 +24,7 @@ local function menuLog(message,reset)
     end)
 end
 local function clamp(n,a,b) return math.max(a,math.min(b,n)) end
-local function get(o,k,i) local ok,v=pcall(function() if i==nil then return o[k](o) else return o[k](o,i) end end); if ok then return v end end
+local function get(o,k,i) local ok,v=pcall(function() if i==nil then return o[k](o) else return o[k](o,i) end end); if ok then return v end return nil end
 local function nget(o,k,i) local v=tonumber(get(o,k,i)); if v and v>=0 and v<1e9 then return v end end
 local function init()
     local ok,v=pcall(ashita.memory.find,'FFXiMain.dll',0,'8B480C85C974??8B510885D274??3B05',16,0);
@@ -993,7 +993,7 @@ local function renderer(sw,sh,mode,people)
     if not ok then error(err) end
 end
 ashita.events.register('load','aether_load',function()
-    cfg=settings.load(cfg); init(); bridgeInit(); echoCompatAt=now()+2; echoCompatDone=false; menuLog('Command Deck 0.7.41 signature='..tostring(sig),true); say('Command Deck 0.7.41 loaded. Y/Triangle opens Squads; X/Square opens Journal. LB/L1 opens Ledger; RB/R1 opens Lore. Field LB/L1 opens Tactical Commands (XInput).');
+    cfg=settings.load(cfg); init(); bridgeInit(); echoCompatAt=now()+2; echoCompatDone=false; menuLog('Command Deck 0.7.42 signature='..tostring(sig),true); say('Command Deck 0.7.42 loaded. Y/Triangle opens Squads; X/Square opens Journal. LB/L1 opens Ledger; RB/R1 opens Lore. Field LB/L1 opens Tactical Commands (XInput).');
     if sig==0 then say('Main-menu signature unavailable. Use /aether open or /aether preview.'); end
 end);
 ashita.events.register('unload','aether_unload',function() if jobDisplay.font then pcall(function() jobDisplay.font:destroy() end) end; focus.release('aether'); releaseTextures(); if gdip and gdipToken then pcall(function() gdip.GdiplusShutdown(gdipToken[0]) end); gdipToken=nil; gdip=nil end; save() end);

@@ -1,8 +1,15 @@
 # XI: Reimagined update history
 
+## December 18 • Compatibility Hotfix 2
+
+- Aether 0.7.42 returns an explicit nil when a menu lookup fails so numeric conversion can handle missing data. The cause of the zoning issue remains unconfirmed.
+- Jump 0.1.3 allows the existing map and arc landing fallback for one specific unsupported fall call. Experimental, local Forever Offline only. Collision safety is still uncertain.
+- [Recovery v2](tools/repair/README.md) checks the December 18 DAT and exact public Lua files before patching. Contract and Lua backups are separate.
+- I tested the personal fixes in game. The public builds and Windows launchers still need gameplay confirmation.
+
 ## December 18 • Compatibility update
 
-- **Aether 0.7.41** retains its version. Fresh installs recognize both confirmed Forever fingerprints. The standalone [XI Compatibility Repair](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Compatibility-Repair.zip) updates existing contracts for the new DAT. See the [repair guide](tools/repair/README.md) for validation limits and rollback.
+- **Aether 0.7.41** retains its version. Fresh installs recognize both confirmed Forever fingerprints. The standalone [XI Compatibility Repair](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Compatibility-Repair-v2.zip) updates existing contracts for the new DAT. See the [repair guide](tools/repair/README.md) for validation limits and rollback.
 - **Echo 0.3.55** adjusts notice placement, raises the minimum text size and drops stale queued popups.
 - **Chronicle 0.7.15** keeps live NPC dialogue visible and adjusts shop interactions. Positioning still awaits gameplay confirmation.
 - **Atlas 0.13** adds Vana’diel time to the map and minimap with a checked Boussole patch. Journal remains on 0.4.5.

@@ -1,4 +1,6 @@
-# XI: Jump 0.1.2 • experimental
+# XI: Jump 0.1.3 • experimental
+
+**Hotfix 2** · For a known unsupported fall call, Jump uses the existing map and arc landing path. Other probe errors still stop the jump. With the game closed, back up and replace the xijump folder or use [Recovery v2](../../tools/repair/README.md) on the exact public 0.1.2 build. Keep Jump optional and local to Forever Offline.
 
 ## Latest gameplay screenshots
 
@@ -13,7 +15,7 @@
 An optional local-offline movement experiment, not a requirement for the core experience.
 
 
-[Download XI-Jump-0.1.2-Experimental-20261218-Compatibility.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Jump-0.1.2-Experimental-20261218-Compatibility.zip) · Development preview for Windows and Forever Offline
+[Download XI-Jump-0.1.3-Experimental.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Jump-0.1.3-Experimental.zip) · Development preview for Windows and Forever Offline
 
 **Local Forever Offline only. Never use on retail or in co-op.** This uses native collision and character height routines. It can crash the game. Leave it unloaded if unsure and keep it out of automatic startup.
 

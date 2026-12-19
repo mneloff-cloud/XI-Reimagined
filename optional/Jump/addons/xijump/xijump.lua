@@ -1,4 +1,4 @@
-addon.name='xijump'; addon.author='Minzara / XI:HQ jump engine by NaturalGhast'; addon.version='0.1.2'; addon.desc='Optional local Forever Offline jump';
+addon.name='xijump'; addon.author='Minzara / XI:HQ jump engine by NaturalGhast'; addon.version='0.1.3'; addon.desc='Optional local Forever Offline jump';
 require('common'); local ffi=require('ffi'); local bit=require('bit'); local img=require('imgui')
 local base=AshitaCore:GetInstallPath(); local folder=base..'addons/xijump/upstream/'
 local allowed={['modules.jump.init']=true,['modules.jump.probe']=true,['modules.jump.hop']=true,['lib.navfloor']=true,['lib.debug']=true,['lib.xifoworld']=true,['lib.safemode']=true}
@@ -62,7 +62,11 @@ local function update()
   request=false
   if not safeField(false) then return end
   local why=jump.unsafe(); if why then lastReason=why; return end
-  local fn,reason=probe.fallTest(); if not fn then lastReason=tostring(reason or 'Collision routine unavailable'); say(lastReason); return end
+  local fn,reason=probe.fallTest()
+  -- Unsupported fall call only: let the engine use its existing map/arc landing.
+  if not fn and reason~= ('FFXiMain+%06X is not the fall test call in this game build'):format(probe.FALL.call) then
+   lastReason=tostring(reason or 'Collision routine unavailable'); say(lastReason); return
+  end
   local started,r=jump.press(); lastReason=started and 'Jumping' or tostring(r); if started then
    lastZoneAtJump=zone
    -- Native motion request; FFXI can decline it while running or in combat. No motion-data patch.
