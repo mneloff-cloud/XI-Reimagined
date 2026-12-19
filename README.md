@@ -2,24 +2,26 @@
 
 [Start here for installation, updates and rollback](https://github.com/mneloff-cloud/XI-Reimagined#installation). Use the links below for the current development previews. Other files on this branch are historical. No earlier patches required.
 
-**[Complete collection](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Dec18-Hotfix2.zip)** · [Checksums](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/SHA256SUMS-Dec18-Hotfix2.txt)
+**[Complete collection](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Dec18-Interface-Collection.zip)** · [Checksums](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/SHA256SUMS-Dec18-Interface.txt)
+
+[Four-file update for Hotfix 2](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Dec18-Interface-Update.zip)
 
 ## Add-ons
 
-- [XI-Aether-0.7.42.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.42.zip)
-- [XI-Echo-0.3.55.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Echo-0.3.55.zip)
+- [XI-Aether-0.7.43.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.43.zip)
+- [XI-Echo-0.3.57.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Echo-0.3.57.zip)
 - [XI-Chronicle-0.7.15.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Chronicle-0.7.15.zip)
 - [XI-Impact-0.4.30-Compatibility.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Impact-0.4.30-Compatibility.zip)
 - [XI-Engage-0.2.4-Targeting-20261218-Compatibility.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Engage-0.2.4-Targeting-20261218-Compatibility.zip)
 - [XI-Voices-0.5.4-Compatibility.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Voices-0.5.4-Compatibility.zip)
-- [XI-Atlas-0.13.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Atlas-0.13.zip)
+- [XI-Atlas-0.14.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Atlas-0.14.zip)
 
 ## Optional tools for existing installations
 
 - [XI-Compatibility-Repair-v2.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Compatibility-Repair-v2.zip)
 - [XI-Progression-XIFEdit-2.0.10-Compatibility.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Progression-XIFEdit-2.0.10-Compatibility.zip)
 - [Ashita-Shared-Lua-Compatibility.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Ashita-Shared-Lua-Compatibility.zip)
-- [Journal-0.4.5-Integration-Compatibility.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Journal-0.4.5-Integration-Compatibility.zip)
+- [Journal-0.4.5-Interface.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Journal-0.4.5-Interface.zip)
 - [tCrossBar-2.21-TV-V2-Compatibility.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/tCrossBar-2.21-TV-V2-Compatibility.zip)
 - [XI-Native-Menu-TV-20261218.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Native-Menu-TV-20261218.zip)
 - [XI-Voices-Q4-0.6.2-Compatibility.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Voices-Q4-0.6.2-Compatibility.zip)
