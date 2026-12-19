@@ -1,0 +1,3 @@
+# Public-only experimental tactical menu scaling
+
+For public Aether 0.7.42 only. Not a personal build or mandatory update. Back up both original Lua files in addons/aether, close Ashita, replace them with these two files, then restart. Use `/aether scale 80` (80–140), or System > Interface > Tactical menu scale. Default 100 retains existing rendering. Larger sizes are capped to fit the viewport; custom font scaling must be supported by the client. This changes the tactical command panel only; existing adventure menu width controls remain available. Native XIRML menus and other HUDs are unchanged. Restore both backed-up files to roll back. Experimental: source edits reviewed, no Lua runtime or gameplay validation performed.
