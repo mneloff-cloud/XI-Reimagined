@@ -1,6 +1,11 @@
-# XI: Aether 0.7.42 (development preview)
+# XI: Aether 0.7.43 (development preview)
 
-**Hotfix 2** · Already using the December 18 public 0.7.41 package? Close the game and follow [Recovery v2](../../tools/repair/README.md) to update just the Lua file. A failed lookup now returns nil explicitly. Fresh installs already include this change.
+Aether 0.7.43 reorganizes Squad Management and adds Camp level ranges and a reference level. Open a member’s **Character & equipment** screen to browse slots, read available item descriptions and manage Auto-equip locks. Use the Lore and Ledger buttons to switch members. Advanced gear management still uses the native squad interface. Full attributes and equipment textures aren’t included.
+
+Under **Add-on settings**, choose **Tactical menu size** (80–130%). This affects the field panel. The build also adjusts the Journal layout and allows mounted access in supported states.
+
+Developmental public update. Independent Windows and in-game confirmation is pending. [Four-file update for Hotfix 2](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Dec18-Interface-Update.zip) · [Update and rollback instructions](../../INTERFACE-UPDATE-README.md)
+
 
 If menus stopped working after Forever updated, check the [December 18 repair guide](../../tools/repair/README.md) before reinstalling. The standard installer now handles both confirmed DAT revisions.
 
@@ -87,7 +92,7 @@ I wanted the main menu to feel like a real single-player Final Fantasy party scr
 ### Fresh installation
 
 1. **Before installing:** Back up Ashita. [XIRML](https://github.com/sruon/xirml/releases) draws the menu panels. If it's already working, keep it. Otherwise follow [the plugin walkthrough](../../AETHER-FOREVER-INSTALL.md#2-check-xirml-first) to match it to Ashita v4. I can't confirm a specific release for every Forever setup.
-2. **Once:** [Get Aether](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.42.zip) or use the full package. Extract outside Ashita. Follow the [installation and rollback guide](../../AETHER-FOREVER-INSTALL.md) to check Python, verify your menu files and run the installer. Copying just the Lua folder misses the fixes. Stop on a mismatch. Save your backup path and skip the older patches.
+2. **Once:** [Get Aether](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.43.zip) or use the full package. Extract outside Ashita. Follow the [installation and rollback guide](../../AETHER-FOREVER-INSTALL.md) to check Python, verify your menu files and run the installer. Copying just the Lua folder misses the fixes. Stop on a mismatch. Save your backup path and skip the older patches.
 3. **Each session:** [Start XIRML and Aether, then Echo if installed](../../AETHER-FOREVER-INSTALL.md#each-time-you-play). Disable HXUI if you see overlapping displays. Use `/aether status` and open the main menu to check the party panel. Other clients, resolutions and plugin revisions are unverified.
 4. **If something goes wrong:** Try `/aether off` for the overlay or `/xecho off` for chat. If menus still fail, close the game and [restore the installer backup](../../AETHER-FOREVER-INSTALL.md#rollback).
 

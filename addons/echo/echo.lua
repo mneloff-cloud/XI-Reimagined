@@ -1,5 +1,5 @@
 -- XI: Echo - transient chat and notifications; no command or packet injection.
-addon.name='echo'; addon.author='Matt and Asher'; addon.version='0.3.55';
+addon.name='echo'; addon.author='Matt and Asher'; addon.version='0.3.57';
 addon.desc='TV-friendly speech bubbles, notices and hidden chat history.';
 require('common'); local imgui=require('imgui'); local settings=require('settings'); local bit=require('bit');
 local focus=assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/xi_focus.lua'))()
@@ -453,6 +453,43 @@ local function on_text(e)
         if forever_wire(modified) or forever_wire(m_body) then return end
     end
     local st=player_status();
+    -- Exact recruitment receipts may carry terminal control tokens or arrive in story modes.
+    -- Never match named speech, wire records, or arbitrary system messages.
+    local recruitName,recruitAction=s:match('^%[Recruit%]%s+([%w_%-]+)%s+(.+)$');
+    if recruitName and (recruitAction=='is with you already.' or recruitAction=='goes home.' or recruitAction=='is on the way.' or recruitAction=='joined your party.')
+        and not e.blocked and not history_open[1] and not options_open[1]
+        and (not channels[mode] or e.injected) then
+        if render_ready and st~=nil and st~=4 then
+            local shown=push('squad',s,mode,true);
+            if shown and cfg.hide then e.blocked=true end
+        end
+        return
+    end
+    -- Dec18: narrowly route complete informational lines, not command/help output.
+    -- Strip only the known terminal display marker; preserve interactive controls.
+    if not e.blocked and render_ready and not history_open[1] and not options_open[1]
+        and st~=nil and st~=4 then
+        local raw=e.message:gsub('%z+$',''):gsub('\1271$','');
+        local l=clean(raw):lower(); local kind;
+        if plain_notice(raw) and not raw:find('[\007\010\013]') then
+            if (not channels[mode] or (mode==1 and e.injected)) and mode~=142 and mode~=144 and mode~=150 and mode~=152 then
+                local recruit=l:match('^%[recruit%] [%w_%-]+ (.+)$');
+                if recruit=='is with you already.' or recruit=='goes home.' or recruit=='is on the way.' or recruit=='joined your party.' then kind='squad' end
+                if not e.injected then
+                    local ok,p=pcall(GetPlayerEntity); local actor=ok and p and type(p.Name)=='string' and p.Name:lower();
+                    local who=l:match("^([%w_%-]+)'s lot for .+: %d+ points%.$");
+                    if actor and who==actor then kind='battle' end
+                    if (mode==38 or mode==44) and l:match("^[%w_%-]+ was defeated by [%w %-'_]+%.$") then kind='defeat' end
+                    if l:match('^total time played is: %d+ days?, %d+ hours?, %d+ minutes? and %d+ seconds?%.$') then kind='squad' end
+                end
+            end
+            if kind then
+                local shown=push(kind,clean(raw),mode);
+                if shown and cfg.hide then e.blocked=true end
+                return
+            end
+        end
+    end
     -- Local diagnostics: only the exact known benign fallback format / sound path.
     -- Do not suppress genuine errors, player dialogue, or the server wire protocol.
     local low=s:lower();
@@ -969,7 +1006,7 @@ local function draw(a,sw,sh,slot,placement)
         pcall(function() local a,b=real_imgui.GetWindowSize(); local h=type(a)=='number' and b or (a.y or a[2]); measured=tonumber(h) or 0 end)
     end; imgui.End(); imgui.PopStyleColor(2); imgui.PopStyleVar(3); return measured
 end
-local function test() demoRecording=true; testUntil=now()+12; push('party','Party member: I will take this one!',5); push('shout','Adventurer: Anyone heading to Valkurm Dunes?',2); push('xp','+240 XP',131); push('learn','Adventurer learns Blade: Rin!',131); push('action','The Seeker Bats use Sonic Boom.',20); demoRecording=false end
+local function test() demoRecording=true; testUntil=now()+12; push('party','Ally: I will take this one!',5); push('shout','Adventurer: Anyone heading to Valkurm Dunes?',2); push('xp','+240 XP',131); push('learn','Adventurer learns Blade: Rin!',131); push('action','The Seeker Bats use Sonic Boom.',20); demoRecording=false end
 local help='Commands: test, settings, history, summary, clear, on/off, hide on/off, world on/off, combat on/off, compact on/off, system/status/emotes on/off, font 24-64, seconds 3-20, opacity .6-1, height .3-4, battlex 35-99, battley 6-65, placement side/legacy, reset, trace on/off, diagnose, help.';
 ashita.events.register('load','echo_load',function() initMenu(); cfg=settings.load(defaults); norm(); load_fonts(); settings.register('settings','echo_settings',function(s) if s then cfg=s; norm() end end); push('system','Echo ready. /xecho help or /xecho history.',0) end);
 ashita.events.register('unload','echo_unload',function() focus.release('ledger'); pcall(record.save,life); local lines=conquest_pending; conquest_pending={}; for _,line in ipairs(lines) do print(line) end; settings.save() end);
@@ -1129,7 +1166,7 @@ ashita.events.register('command','echo_command',function(e)
     if not ({settings=true,history=true,summary=true,test=true,clear=true,on=true,off=true,hide=true,world=true,combat=true,compact=true,strict=true,system=true,status=true,emotes=true,font=true,seconds=true,opacity=true,height=true,battlex=true,battley=true,placement=true,reset=true,trace=true,diagnose=true,help=true})[k] then return end
     e.blocked=true;
     if k=='diagnose' then
-        local ok,st=pcall(player_status); local msg=('[Echo] v0.3.55 enabled=%s hide=%s ready=%s status=%s events=%d blocked=%d preblocked=%d frames=%d draws=%d fault=%s'):format(tostring(cfg.enabled),tostring(cfg.hide),tostring(render_ready),tostring(ok and st or 'unknown'),diag.events,diag.blocked,diag.preblocked,diag.render,diag.drawn,tostring(lastFault or 'none'));
+        local ok,st=pcall(player_status); local msg=('[Echo] v0.3.57 enabled=%s hide=%s ready=%s status=%s events=%d blocked=%d preblocked=%d frames=%d draws=%d fault=%s'):format(tostring(cfg.enabled),tostring(cfg.hide),tostring(render_ready),tostring(ok and st or 'unknown'),diag.events,diag.blocked,diag.preblocked,diag.render,diag.drawn,tostring(lastFault or 'none'));
         print(msg); pcall(function() local f=io.open(addon.path..'\\Echo-Diagnostics.log','w'); if f then f:write(msg..'\n'); f:close() end end); return
     end
     if k=='trace' then trace_known=v=='on'; print('[Echo] Known-notice trace '..(trace_known and 'ON' or 'OFF')); return end

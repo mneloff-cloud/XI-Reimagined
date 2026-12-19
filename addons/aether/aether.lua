@@ -1,10 +1,10 @@
--- XI: Aether 0.7.42 | Minzara & Asher
+-- XI: Aether 0.7.43 - Adventure Record | Minzara & Asher
 -- XIRML party companion; optional controller management module. No packet injection or memory writes.
-addon.name='aether'; addon.author='Minzara and Asher'; addon.version='0.7.42';
+addon.name='aether'; addon.author='Minzara and Asher'; addon.version='0.7.43';
 addon.desc='Single-player party menu presentation for XI Forever.';
 require('common');
 local imgui=require('imgui'); local bit=require('bit'); local settings=require('settings');
-local cfg=T{enabled=true,auto=true,width=.725,trace=false,battle=true,target=true,layoutVersion=7,dock=100,dim=0,echoCompat=true,tacticalField=true,tacticalFieldRevision=1,tacticalHint=true,faces=T{}};
+local cfg=T{enabled=true,auto=true,width=.725,trace=false,battle=true,target=true,layoutVersion=7,dock=100,dim=0,echoCompat=true,tacticalField=true,tacticalFieldRevision=1,tacticalHint=true,tacticalScale=100,faces=T{}};
 local sig=0; local menu=nil; local lastmenu=nil; local preview=false; local live=false;
 local err_once=false; local suppressed=false; local previewUntil=0; local roster={}; local nextPoll=0; local inbattle=false; local battleUntil=0;
 local zoneName=nil; local targetInfo=nil; local secondaryTarget=nil; local hasTarget=false; local subtarget=false; local selectedSid=nil; local actionUntil=0; local echoCompatAt=nil; local echoCompatDone=false; local faceCache={}; local portraitStatus={}; local now=os.clock;
@@ -424,7 +424,7 @@ local function fieldReady()
     local ok,yes,why=pcall(function()
         local mm=AshitaCore:GetMemoryManager(); local me=GetPlayerEntity(); local state=me and tonumber(me.Status)
         local zone=tacticalZone()
-        if (state~=0 and state~=1) or nget(mm:GetPlayer(),'GetLoginStatus')~=2 or nget(mm:GetParty(),'GetMemberServerId',0)~=sq.owner or not zone or zone==0 then return false,'player unavailable' end
+        if (state~=0 and state~=1 and state~=5 and state~=85) or nget(mm:GetPlayer(),'GetLoginStatus')~=2 or nget(mm:GetParty(),'GetMemberServerId',0)~=sq.owner or not zone or zone==0 then return false,'player unavailable' end
         local native=readmenu()
         local root=type(native)=='string' and native:match('(%S+)%s*$') or nil
         -- Allow only empty field or the ordinary engaged battle command root.
@@ -487,9 +487,19 @@ local function bridgeInit()
         return module.new({now=now,owner=function() return sq.owner end,ready=bridgeReady,log=menuLog,
             party=function() return roster end,fieldReady=fieldReady,fieldShortcut=fieldShortcut,zone=tacticalZone,enemyTarget=function() return targetInfo and targetInfo.enemy and (not targetInfo.hp or targetInfo.hp>0) and targetInfo.sid end,
             fieldGuide=fieldGuide,guideDetails=guideDetails,
+            itemInfo=function(id)
+                if not id or id<=0 then return nil end
+                local ok,r=pcall(function() return AshitaCore:GetResourceManager():GetItemById(id) end)
+                if not ok or not r then return nil end
+                local function field(k,i) local good,v=pcall(function() local v=r[k]; if i then return v[i] end; return tonumber(v) end); return good and v or nil end
+                return {description=field('Description',1),level=field('Level'),damage=field('Damage'),delay=field('Delay')}
+            end,
             itemJobs=function(id) local ok,v=pcall(function() local r=AshitaCore:GetResourceManager():GetItemById(id); return r and tonumber(r.Jobs) end); return ok and v or nil end,
             preferences=function(key,value)
-                if key=='battle' or key=='target' then if type(value)=='boolean' then cfg[key]=value; save() end; return cfg[key]~=false end
+                if key=='battle' or key=='target' or key=='tacticalHint' or key=='tacticalField' then if type(value)=='boolean' then cfg[key]=value; save() end; return cfg[key]~=false end
+                if key=='tacticalScale' then if type(value)=='number' then cfg.tacticalScale=clamp(value,80,130); save() end; return tonumber(cfg.tacticalScale) or 100 end
+                if key=='dim' then if type(value)=='number' then cfg.dim=clamp(value,0,.35); save() end; return tonumber(cfg.dim) or 0 end
+                if key=='dock' then if type(value)=='number' then cfg.dock=clamp(value,50,100); save() end; return tonumber(cfg.dock) or 100 end
                 if key=='width' then if type(value)=='number' then cfg.width=clamp(value,.52,.84); save() end; return cfg.width end
             end,
             typing=function()
@@ -583,7 +593,7 @@ local function renderer(sw,sh,mode,people)
             if ok and front then d=front end
         end
         local font=imgui.GetFont(); local base=math.max(1,tonumber(imgui.GetFontSize()) or 16);
-        local s=math.min(sw/1280,sh/720); local ox=(sw-1280*s)/2; local oy=(sh-720*s)/2;
+        local s=math.min(sw/1280,sh/720); if mode=='tactical' then s=s*clamp((tonumber(cfg.tacticalScale) or 100)/100,.8,1.3) end; local ox=(sw-1280*s)/2; local oy=(sh-720*s)/2;
         -- At wider aspect ratios use the actual left edge; leave native right-side commands free.
         ox=0; local ww=sw/s; local hh=sh/s; oy=0;
         local function p(x,y) return {ox+x*s,oy+y*s} end
@@ -993,7 +1003,7 @@ local function renderer(sw,sh,mode,people)
     if not ok then error(err) end
 end
 ashita.events.register('load','aether_load',function()
-    cfg=settings.load(cfg); init(); bridgeInit(); echoCompatAt=now()+2; echoCompatDone=false; menuLog('Command Deck 0.7.42 signature='..tostring(sig),true); say('Command Deck 0.7.42 loaded. Y/Triangle opens Squads; X/Square opens Journal. LB/L1 opens Ledger; RB/R1 opens Lore. Field LB/L1 opens Tactical Commands (XInput).');
+    cfg=settings.load(cfg); init(); bridgeInit(); echoCompatAt=now()+2; echoCompatDone=false; menuLog('Command Deck 0.7.43 signature='..tostring(sig),true); say('Command Deck 0.7.43 loaded. Y/Triangle opens Squads; X/Square opens Journal. LB/L1 opens Ledger; RB/R1 opens Lore. Field LB/L1 opens Tactical Commands (XInput).');
     if sig==0 then say('Main-menu signature unavailable. Use /aether open or /aether preview.'); end
 end);
 ashita.events.register('unload','aether_unload',function() if jobDisplay.font then pcall(function() jobDisplay.font:destroy() end) end; focus.release('aether'); releaseTextures(); if gdip and gdipToken then pcall(function() gdip.GdiplusShutdown(gdipToken[0]) end); gdipToken=nil; gdip=nil end; save() end);

@@ -1,4 +1,4 @@
--- XI: Atlas 0.13 | Independent map UI on a locally installed Boussole engine.
+-- XI: Atlas 0.14 Wayfinder | Independent map UI on a locally installed Boussole engine.
 local M={}
 local imgui=require('imgui'); local ffi=require('ffi'); local bit=require('bit')
 local focus=assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/xi_focus.lua'))()
@@ -41,7 +41,7 @@ local function fieldSafe(allowRoot)
  if focus.other('atlas') then return false end
  if not boussole or boussole.zoning or boussole.visible[1] or (nativeMenu()~='' and not (allowRoot and rootMenu())) then return false end
  local ok,safe=pcall(function()
-  local me=GetPlayerEntity(); if not me or tonumber(me.Status)~=0 then return false end
+  local me=GetPlayerEntity(); local state=me and tonumber(me.Status); if state~=0 and state~=5 and state~=85 then return false end
   local typing=AshitaCore:GetChatManager():IsInputOpen(); if typing==nil or typing==true or (tonumber(typing) or 0)~=0 then return false end
   local mm=AshitaCore:GetMemoryManager(); local p=mm:GetParty(); if mm:GetPlayer():GetLoginStatus()~=2 then return false end
   for i=1,5 do local idx=p:GetMemberTargetIndex(i); if idx and idx>0 then local e=GetEntity(idx); if e and tonumber(e.Status)==1 then return false end end end
@@ -287,8 +287,8 @@ local function draw()
    text(d,x+w-445*s,y+6*s,grid,28*s,gold); text(d,x+w-340*s,y+8*s,world,19*s,fg)
    text(d,x+w-445*s,y+32*s,(preview and 'DESTINATION PREVIEW / OBJECTIVE' or 'YOU / PARTY / NPC / OBJECTIVE'),15*s,teal); text(d,x+w-145*s,y+32*s,'N  '..string.format('%.1fx',view.z),15*s,muted)
    rect(d,x+16*s,y+51*s,w-32*s,1.5*s,teal)
-   local bodyY=y+62*s; local bodyH=h-112*s; local mw=w*.61; local rx=x+mw+15*s; local rw=w-mw-31*s
-   rect(d,x+12*s,bodyY-3*s,mw-14*s,bodyH+6*s,gold,4)
+   local bodyY=y+62*s; local bodyH=h-132*s; local mw=w*.61; local rx=x+mw+15*s; local rw=w-mw-31*s
+   rect(d,x+12*s,bodyY-3*s,mw-14*s,bodyH+6*s,cfg.focus=='map' and teal or gold,4)
    if e then drawMap(d,e,x+14*s,bodyY,mw-18*s,bodyH,view.z,view.x,view.y,false,rows) else text(d,x+20*s,bodyY+20*s,'Map unavailable. Wait after zoning.',22*s,muted) end
    rect(d,rx-7*s,bodyY-3*s,rw+14*s,bodyH+6*s,color(.055,.11,.15),5)
    rect(d,rx-7*s,bodyY-3*s,3*s,bodyH+6*s,cfg.focus=='list' and teal or gold)
@@ -304,8 +304,9 @@ local function draw()
    end
    if #rows==0 then text(d,rx+5*s,bodyY+72*s,'No matching Journal objectives.',21*s,muted) end
    local r=cfg.destination or rows[cfg.selected]; if r then local yy=bodyY+66*s+count*lh+6*s; rect(d,rx,yy,rw,1,teal); text(d,rx+5*s,yy+8*s,cfg.destination and 'SELECTED QUEST DESTINATION' or ('CURRENT STEP  '..cfg.selected..' / '..#rows),19*s,gold); local description=r.step or r.title; if r.route and #r.route>0 then local names={}; for _,z in ipairs(r.route) do names[#names+1]=zoneName({ZoneId=z}) end; description='Next: '..names[1]..' | Route: '..table.concat(names,' > ')..' | '..description end; for i,line in ipairs(wrap(description,math.max(12,math.floor((rw-12*s)/(20*s*.57))))) do if yy+30*s+i*24*s>bodyY+bodyH then break end; text(d,rx+5*s,yy+9*s+i*24*s,line,20*s,fg) end end
+   text(d,x+18*s,y+h-65*s,'Blue arrow: You   |   Party arrows   |   Teal: Active quest   |   Gold: Available / destination   |   ~ Approximate',16*s,muted)
    rect(d,x+16*s,y+h-44*s,w-32*s,1,teal)
-   text(d,x+18*s,y+h-35*s,'D-pad '..(cfg.focus=='list' and 'select/filter' or 'pan')..'  |  X focus  |  A '..(preview and #preview.floors>1 and 'next floor' or 'center')..'  |  LB/RB zoom  |  Y Journal  |  B back',21*s,fg)
+   local controls='D-pad '..(cfg.focus=='list' and 'select/filter' or 'pan')..'  |  X switch focus  |  A '..(preview and #preview.floors>1 and 'next floor' or 'center/select')..'  |  LB/RB zoom  |  Y Journal  |  B back'; text(d,x+18*s,y+h-35*s,fit(controls,w-36*s,20*s),20*s,fg)
   end
  end; imgui.End()
 end

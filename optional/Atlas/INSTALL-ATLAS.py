@@ -25,8 +25,8 @@ def hook(bs):
 def build(root, journal):
     a=root/'addons'
     changes={}
-    if "addon.version='0.7.41'" not in get(a/'aether/aether.lua'):
-        raise ValueError('Install Aether 0.7.41 first')
+    if not re.search(r"(?m)^addon\.name='aether';[^\n]*addon\.version='0\.7\.4[123]';",get(a/'aether/aether.lua')):
+        raise ValueError('Expected public Aether 0.7.41, 0.7.42 or 0.7.43. Install Aether 0.7.43 first.')
     for n in ('aether/xi_focus.lua','aether/controller_bridge.lua','journal/data/npc_positions.lua','journal/data/zone_links.lua'):
         if not (a/n).is_file(): raise ValueError('Missing '+n)
     edits=json.loads(get(HERE/'journal-edits.json'))
@@ -69,7 +69,7 @@ def build(root, journal):
         new=get(HERE/'addons'/n)
         if p.exists():
             if get(p)==new: continue
-            if fingerprint(get(p)) not in (old,PREVIOUS[n],'1676aa680a152d6610043307acc0320f5a5a88ad32a26d7a2259906c645a90ea' if n=='boussole/xi_atlas.lua' else None): raise ValueError('Unknown local edits in '+str(p))
+            if fingerprint(get(p)) not in (old,PREVIOUS[n],'2f79869d7d469e68fb933eaa421e82c1bd818a74d173122863374b5857c5e63c' if n=='boussole/xi_atlas.lua' else None,'1676aa680a152d6610043307acc0320f5a5a88ad32a26d7a2259906c645a90ea' if n=='boussole/xi_atlas.lua' else None): raise ValueError('Unknown local edits in '+str(p))
         changes[p]=new.encode()
     return changes
 

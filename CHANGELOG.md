@@ -1,5 +1,19 @@
 # XI: Reimagined update history
 
+## XI: Reimagined — The Interface & Party Management Update
+
+Developmental public update. Independent Windows and in-game confirmation is pending. [Four-file update for Hotfix 2](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Dec18-Interface-Update.zip) · [Instructions](INTERFACE-UPDATE-README.md)
+
+Aether 0.7.43 reorganizes Squad Management and adds Camp level ranges and a reference level. Open a member’s **Character & equipment** screen to browse slots, read available item descriptions and manage Auto-equip locks. Use the Lore and Ledger buttons to switch members. Advanced gear management still uses the native squad interface. Full attributes and equipment textures aren’t included.
+
+Under **Add-on settings**, choose **Tactical menu size** (80–130%). This affects the field panel. The build also adjusts the Journal layout and allows mounted access in supported states.
+
+Echo 0.3.57 routes recognized recruitment receipts, including arrivals and departures, to squad notices. If you miss one, check `/xecho history` or use `/xecho off` to compare native chat.
+
+Atlas 0.14 adds a map legend, a clearer focus border and updated controller hints. Press X to switch between the map and list. The D-pad pans or selects according to focus. Mounted access depends on the game state. The Journal objective handoff remains available.
+
+Hotfix 2 and the December 18 DAT correction remain in place. Recovery v2 stays separate.
+
 ## December 18 • Compatibility Hotfix 2
 
 - Aether 0.7.42 returns an explicit nil when a menu lookup fails so numeric conversion can handle missing data. The cause of the zoning issue remains unconfirmed.

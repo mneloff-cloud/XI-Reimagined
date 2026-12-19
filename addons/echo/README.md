@@ -1,4 +1,8 @@
-# XI: Echo 0.3.55
+# XI: Echo 0.3.57
+
+Echo 0.3.57 routes recognized recruitment receipts, including arrivals and departures, to squad notices. If you miss one, check `/xecho history` or use `/xecho off` to compare native chat.
+
+Developmental public update. Independent Windows and in-game confirmation is pending. [Four-file update for Hotfix 2](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Dec18-Interface-Update.zip) · [Update and rollback instructions](../../INTERFACE-UPDATE-README.md)
 
 **December 18** · Side notices have more room and larger minimum text. When a menu closes, Echo skips expired notices and avoids replaying ones already shown. Check `/xecho history` if you missed a message.
 
@@ -46,7 +50,7 @@ I used to finish a fight and scroll back through a wall of combat text just to f
 
 Both the standalone ZIP and full collection include the required helper. Copy `aether/xi_focus.lua` to `Ashita/addons/aether/xi_focus.lua`, creating that folder if needed. You can skip loading Aether, Python and XIRML.
 
-1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Echo-0.3.55.zip), right-click it and choose **Extract All**. Open the extracted `addons` folder in either download.
+1. **Once:** Close the game. [Download the ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Echo-0.3.57.zip), right-click it and choose **Extract All**. Open the extracted `addons` folder in either download.
 2. Open the Ashita v4 folder your Forever launcher uses. Back up any existing `echo` folder outside Ashita. Copy the whole `echo` folder into `Ashita\addons`. Check for `Ashita\addons\echo\echo.lua` with only one `echo` folder.
 3. **When you play:** Load after Voices and other dialogue listeners. If XIRML is running, type `/xirml chat off` before loading Echo. After logging in, type `/addon load echo` in game chat and press Enter. Skip this command if your launcher already loads it.
 4. **Check it:** Close any menus, enter `/xecho test` and look for sample messages. Try `/xecho history` to review the session.

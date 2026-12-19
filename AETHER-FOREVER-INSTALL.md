@@ -1,10 +1,15 @@
-# Aether 0.7.42 on Forever Offline
+# Aether 0.7.43 on Forever Offline
 
-**Hotfix 2** · Already using the December 18 public 0.7.41 package? Close the game and follow [Recovery v2](tools/repair/README.md) to update just the Lua file. A failed lookup now returns nil explicitly. Fresh installs already include this change.
+Aether 0.7.43 reorganizes Squad Management and adds Camp level ranges and a reference level. Open a member’s **Character & equipment** screen to browse slots, read available item descriptions and manage Auto-equip locks. Use the Lore and Ledger buttons to switch members. Advanced gear management still uses the native squad interface. Full attributes and equipment textures aren’t included.
+
+Under **Add-on settings**, choose **Tactical menu size** (80–130%). This affects the field panel. The build also adjusts the Journal layout and allows mounted access in supported states.
+
+Developmental public update. Independent Windows and in-game confirmation is pending. [Four-file update for Hotfix 2](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Dec18-Interface-Update.zip) · [Update and rollback instructions](INTERFACE-UPDATE-README.md)
+
 
 **Menus stopped working after the December 18 update?** If XIRML and Aether were already installed, use [XI Compatibility Repair](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Compatibility-Repair-v2.zip) and follow the [repair guide](tools/repair/README.md). New users can go straight to the normal installer below. It checks the contract and recognizes both validated 4,315,296-byte versions of `ROM/119/51.DAT`. Unknown fingerprints require validation first. The smaller alternate profile remains experimental. Skip the trade test on the new DAT.
 
-[Get Aether 0.7.42](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.42.zip) · [Commands and controller guide](addons/aether/README.md) · [Rollback](#rollback)
+[Get Aether 0.7.43](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.43.zip) · [Commands and controller guide](addons/aether/README.md) · [Rollback](#rollback)
 
 - **First installation or missing menus** — [Start with step 1](#1-find-ashita-and-back-it-up). Use the latest ZIP only. Aether includes the XIRML theme and templates. You supply the compatible plugin.
 - **Working Aether installation** — Use the file list below. Earlier build names are versions of Aether. No patch chain is required.
