@@ -955,6 +955,13 @@ function M.new(ctx)
             row(a,'Saved party presets','Save and recall party configurations',function() enter('camppresets',function() self.camp=nil; askCamp() end) end)
             row(a,'Party call order','Change call order; combat positions remain in member settings',function() enter('campformation',function() self.camp=nil; askCamp() end) end)
             row(a,'Combat reference','Monster field guide and party TP readiness',function() view('adventuretools') end)
+            -- External launcher only: the library owns its own screen and controller focus.
+            row(a,'Gambit Library','Import downloaded builds for any squad member',function()
+                local q=self.request or self.queued
+                if busy() and (self.pending or not q or q.kind~='mates') then say('Wait for the current change to finish.'); return end
+                if not ctx.external then say('Gambit Library launcher unavailable.'); return end
+                self:close(); ctx.external('/xigambits frommenu')
+            end)
             row(a,'Return to adventure menu','Native game commands',function() self:close() end)
         elseif self.page=='system' then
             row(a,'Streamlined Progression','Optional offline character customization',function() os.remove(progPath); self.progressWait=nil; self.progressPage=nil; view('progression'); progSend('open') end)

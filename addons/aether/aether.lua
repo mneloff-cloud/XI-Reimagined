@@ -1,6 +1,6 @@
--- XI: Aether 0.7.44 - Adventure Record | Minzara & Asher
+-- XI: Aether 0.7.45 - Adventure Record | Minzara & Asher
 -- XIRML party companion; optional controller management module. No packet injection or memory writes.
-addon.name='aether'; addon.author='Minzara and Asher'; addon.version='0.7.44';
+addon.name='aether'; addon.author='Minzara and Asher'; addon.version='0.7.45';
 addon.desc='Single-player party menu presentation for XI Forever.';
 require('common');
 local imgui=require('imgui'); local bit=require('bit'); local settings=require('settings');
@@ -524,7 +524,11 @@ local function bridgeInit()
             send=function(cmd) sq.lastSend=now(); sq.lastCommand=cmd; AshitaCore:GetChatManager():QueueCommand(1,cmd) end,
             external=function(cmd)
                 live=false; focus.release('aether')
-                if cmd:match('^/journal%s') or cmd=='/journal' or cmd:match('^/atlas%s') or cmd=='/xecho summary' or cmd=='/chronicle lore compendium' then
+                if cmd=='/xigambits frommenu' then
+                    -- Same external-command handoff as Journal/Lore. Keep the native menu
+                    -- available underneath and suspend Aether until the library takes focus.
+                    suppressed=false; externalUntil=now()+1.25
+                elseif cmd:match('^/journal%s') or cmd=='/journal' or cmd:match('^/atlas%s') or cmd=='/xecho summary' or cmd=='/chronicle lore compendium' then
                     suppressed=false; externalUntil=now()+.55
                 else suppressed=true end
                 AshitaCore:GetChatManager():QueueCommand(-1,cmd)
@@ -1019,7 +1023,7 @@ local function renderer(sw,sh,mode,people)
     if not ok then error(err) end
 end
 ashita.events.register('load','aether_load',function()
-    cfg=settings.load(cfg); init(); bridgeInit(); echoCompatAt=now()+2; echoCompatDone=false; menuLog('Command Deck 0.7.44 signature='..tostring(sig),true); say('Command Deck 0.7.44 loaded. Y/Triangle opens Squads; X/Square opens Journal. LB/L1 opens Ledger; RB/R1 opens Lore. Field LB/L1 opens Tactical Commands (XInput).');
+    cfg=settings.load(cfg); init(); bridgeInit(); echoCompatAt=now()+2; echoCompatDone=false; menuLog('Command Deck 0.7.45 signature='..tostring(sig),true); say('Command Deck 0.7.45 loaded. Y/Triangle opens Squads; X/Square opens Journal. LB/L1 opens Ledger; RB/R1 opens Lore. Field LB/L1 opens Tactical Commands (XInput).');
     if sig==0 then say('Main-menu signature unavailable. Use /aether open or /aether preview.'); end
 end);
 ashita.events.register('unload','aether_unload',function() if jobDisplay.font then pcall(function() jobDisplay.font:destroy() end) end; focus.release('aether'); releaseTextures(); if gdip and gdipToken then pcall(function() gdip.GdiplusShutdown(gdipToken[0]) end); gdipToken=nil; gdip=nil end; save() end);

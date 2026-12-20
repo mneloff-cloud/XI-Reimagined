@@ -1,15 +1,17 @@
-# Aether 0.7.44 on Forever Offline
+# Aether 0.7.45 on Forever Offline
 
-Aether 0.7.44 reorganizes Squad Management and adds Camp level ranges and a reference level. Open a member’s **Character & equipment** screen to browse slots, read available item descriptions and manage Auto-equip locks. Use the Lore and Ledger buttons to switch members. Advanced gear management still uses the native squad interface. Full attributes and equipment textures aren’t included.
+**December 20** adds Gambit Library under Squad Management. Install the separate xigambits folder and load it after Forever Gambits for this entry. [Installation and rollback](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/DEC20-UPDATE.md).
+
+Aether 0.7.44 reorganized Squad Management and adds Camp level ranges and a reference level. Open a member’s **Character & equipment** screen to browse slots, read available item descriptions and manage Auto-equip locks. Use the Lore and Ledger buttons to switch members. Advanced gear management still uses the native squad interface. Full attributes and equipment textures aren’t included.
 
 Under **Add-on settings**, choose **Tactical menu size** (80–130%). This affects the field panel. The build also adjusts the Journal layout and allows mounted access in supported states.
 
-Developmental public update. Independent Windows and in-game confirmation is pending. [December 19 update for current December 18 installs](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Dec19-Update.zip) · [Update and rollback instructions](DEC19-UPDATE.md)
+Developmental public update. Independent Windows and in-game confirmation is pending. [December 20 update for December 19 installs](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Dec20-Update.zip) · [Update and rollback instructions](DEC20-UPDATE.md)
 
 
 **Menus stopped working after the December 18 update?** If XIRML and Aether were already installed, use [XI Compatibility Repair](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Compatibility-Repair-v2.zip) and follow the [repair guide](tools/repair/README.md). New users can go straight to the normal installer below. It checks the contract and recognizes both validated 4,315,296-byte versions of `ROM/119/51.DAT`. Unknown fingerprints require validation first. The smaller alternate profile remains experimental. Skip the trade test on the new DAT.
 
-[Get Aether 0.7.44](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.44.zip) · [Commands and controller guide](addons/aether/README.md) · [Rollback](#rollback)
+[Get Aether 0.7.45](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.45.zip) · [Commands and controller guide](addons/aether/README.md) · [Rollback](#rollback)
 
 - **First installation or missing menus** — [Start with step 1](#1-find-ashita-and-back-it-up). Use the latest ZIP only. Aether includes the XIRML theme and templates. You supply the compatible plugin.
 - **Working Aether installation** — Use the file list below. Earlier build names are versions of Aether. No patch chain is required.

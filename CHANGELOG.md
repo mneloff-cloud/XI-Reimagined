@@ -1,5 +1,13 @@
 # XI: Reimagined update history
 
+## December 20 · Gambit Library 1.1.1 and Aether 0.7.45
+
+- Open the library from Squad Management. Aether releases controller focus before the library opens. Existing field shortcuts stay unchanged.
+- Browse builds by job, inspect rules and check an existing assignment. Save a separate copy or use guided assignment. Unsupported imports show a reason.
+- Preserve December 19 Atlas tracking, HUD settings, XP notifications and staged Impact startup. Private builds and character settings are excluded.
+
+[Setup and rollback](DEC20-UPDATE.md)
+
 ## December 19 · XP Impact and interface controls
 
 Development preview. Windows and live gameplay checks are still pending. [Upgrade and rollback](DEC19-UPDATE.md)

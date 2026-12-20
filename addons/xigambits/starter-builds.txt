@@ -1,0 +1,1 @@
+# Add one complete GS share code per line. Use imports/ for personal files so updates do not replace them.
