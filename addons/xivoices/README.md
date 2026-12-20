@@ -1,5 +1,7 @@
 # XI: Voices 0.5.4 — Q4 0.6.2 + Precache 0.1.0
 
+**December 19** · Keep the existing 0.5.4 bridge and Q4 0.6.2 if already up to date. Cached playback and cancellation remain enabled. Keep your local casting and audio library. Use `START-VOICES-Q4-LATENCY.cmd` for Q4. Uncached dialogue can still take time. [Update guide](../../DEC19-UPDATE.md)
+
 **December 18** · With Voices closed, update the whole Voices folder or copy the Q4 update over your existing Voices installation. Keep your local paths, casting, models and audio library. The updated engine can play cached WAVs sooner and interrupt stale generation. New lines can still take time. CPU is the default. Only try `XI_Q4_GPU=1` for the decoder if your ONNX Runtime already supports CUDA. Remove that variable to return to CPU.
 
 ## Latest gameplay screenshots
@@ -40,7 +42,7 @@ Voices has two parts. A window on your desktop makes the speech. The add-on insi
 
 ### 1. Get set up once
 
-- [Download Voices](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Voices-0.5.4-Compatibility.zip), right-click the ZIP and choose **Extract All**. Copy the extracted `addons/xivoices` folder into `Ashita\addons`. In the complete package, look inside `addons` for that folder. Make sure you have `Ashita\addons\xivoices\xivoices.lua`. If you see two xivoices folders nested inside each other, move the inner one up.
+- [Download Voices](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Voices-0.5.4-Dec19.zip), right-click the ZIP and choose **Extract All**. Copy the extracted `addons/xivoices` folder into `Ashita\addons`. In the complete package, look inside `addons` for that folder. Make sure you have `Ashita\addons\xivoices\xivoices.lua`. If you see two xivoices folders nested inside each other, move the inner one up.
 - You can keep Python 3.14. This setup also needs **64-bit Python 3.11**. To check, press Windows + R, type `cmd`, press Enter and paste this line.
 
 ```bat

@@ -1,5 +1,15 @@
 # XI: Reimagined update history
 
+## December 19 · XP Impact and interface controls
+
+Development preview. Windows and live gameplay checks are still pending. [Upgrade and rollback](DEC19-UPDATE.md)
+
+- Aether 0.7.44 groups settings and adds party slot visibility, position, opacity and size controls. Squads remain part of Aether.
+- Echo 0.3.64 adds animated XP and LP notices, progressive chain feedback and notification controls in Aether.
+- Atlas 0.15 adds map and minimap customization. The installer recognizes Aether 0.7.44 and Atlas 0.14.
+- Impact 0.4.31 stages font setup during idle frames.
+- Chronicle 0.7.15 and Voices 0.5.4 / Q4 0.6.2 retain the existing public fixes. XIRML, Jump and Recovery v2 remain unchanged.
+
 ## XI: Reimagined — The Interface & Party Management Update
 
 Developmental public update. Independent Windows and in-game confirmation is pending. [Four-file update for Hotfix 2](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Dec18-Interface-Update.zip) · [Instructions](INTERFACE-UPDATE-README.md)

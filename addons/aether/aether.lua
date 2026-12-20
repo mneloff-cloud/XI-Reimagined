@@ -1,6 +1,6 @@
--- XI: Aether 0.7.43 - Adventure Record | Minzara & Asher
+-- XI: Aether 0.7.44 - Adventure Record | Minzara & Asher
 -- XIRML party companion; optional controller management module. No packet injection or memory writes.
-addon.name='aether'; addon.author='Minzara and Asher'; addon.version='0.7.43';
+addon.name='aether'; addon.author='Minzara and Asher'; addon.version='0.7.44';
 addon.desc='Single-player party menu presentation for XI Forever.';
 require('common');
 local imgui=require('imgui'); local bit=require('bit'); local settings=require('settings');
@@ -495,7 +495,22 @@ local function bridgeInit()
                 return {description=field('Description',1),level=field('Level'),damage=field('Damage'),delay=field('Delay')}
             end,
             itemJobs=function(id) local ok,v=pcall(function() local r=AshitaCore:GetResourceManager():GetItemById(id); return r and tonumber(r.Jobs) end); return ok and v or nil end,
+            echoControl=function(key,value)
+                local f=io.open(AshitaCore:GetInstallPath()..'config/addons/xi-echo-controls.txt','r'); if not f then return nil end
+                local current; for line in f:lines() do local k,v=line:match('^(%w+)=(.+)$'); if k==key then current=tonumber(v); if k=='placement' and (v=='side' or v=='legacy') then current=v end; if v=='true' then current=true elseif v=='false' then current=false end; break end end; f:close()
+                if current~=nil and value~=nil then AshitaCore:GetChatManager():QueueCommand(-1,'/xecho '..key..' '..(type(value)=='boolean' and (value and 'on' or 'off') or tostring(value))) end
+                return current
+            end,
             preferences=function(key,value)
+                local atlasKeys={atlasMini=100,atlasInfo=100,atlasZoom=46,atlasTheme=1,atlasFull=100,atlasMarker=100,atlasParty=100,atlasOpacity=97,atlasSpeed=118,atlasX=100,atlasY=10}
+                if atlasKeys[key] then
+                    local file=AshitaCore:GetInstallPath()..'config/addons/xi-atlas-visual.txt'
+                    local vals={100,100,46,1,100,100,100,97,118,100,10}; local keys={'atlasMini','atlasInfo','atlasZoom','atlasTheme','atlasFull','atlasMarker','atlasParty','atlasOpacity','atlasSpeed','atlasX','atlasY'}
+                    pcall(function() local f=io.open(file,'r'); if f then for i=1,#keys do vals[i]=f:read('*n') or vals[i] end; f:close() end end)
+                    for i,k in ipairs(keys) do if k==key then if type(value)=='number' then vals[i]=value; local f=io.open(file,'w'); if f then f:write(table.concat(vals,' ')); f:close() end end; return vals[i] end end
+                end
+                local extra={partyX=100,partyY=100,partyOpacity=96,partyMask=63}; if extra[key] then if type(value)=='number' then cfg[key]=value; save() end; return tonumber(cfg[key]) or extra[key] end
+                if key=='partyScale' then if type(value)=='number' then cfg.partyScale=clamp(value,75,110); save() end; return tonumber(cfg.partyScale) or 100 end
                 if key=='battle' or key=='target' or key=='tacticalHint' or key=='tacticalField' then if type(value)=='boolean' then cfg[key]=value; save() end; return cfg[key]~=false end
                 if key=='tacticalScale' then if type(value)=='number' then cfg.tacticalScale=clamp(value,80,130); save() end; return tonumber(cfg.tacticalScale) or 100 end
                 if key=='dim' then if type(value)=='number' then cfg.dim=clamp(value,0,.35); save() end; return tonumber(cfg.dim) or 0 end
@@ -593,7 +608,7 @@ local function renderer(sw,sh,mode,people)
             if ok and front then d=front end
         end
         local font=imgui.GetFont(); local base=math.max(1,tonumber(imgui.GetFontSize()) or 16);
-        local s=math.min(sw/1280,sh/720); if mode=='tactical' then s=s*clamp((tonumber(cfg.tacticalScale) or 100)/100,.8,1.3) end; local ox=(sw-1280*s)/2; local oy=(sh-720*s)/2;
+        local s=math.min(sw/1280,sh/720); if mode=='battle' or mode=='field' then s=s*clamp((tonumber(cfg.partyScale) or 100)/100,.75,1.1) end; if mode=='tactical' then s=s*clamp((tonumber(cfg.tacticalScale) or 100)/100,.8,1.3) end; local ox=(sw-1280*s)/2; local oy=(sh-720*s)/2;
         -- At wider aspect ratios use the actual left edge; leave native right-side commands free.
         ox=0; local ww=sw/s; local hh=sh/s; oy=0;
         local function p(x,y) return {ox+x*s,oy+y*s} end
@@ -701,7 +716,7 @@ local function renderer(sw,sh,mode,people)
             local w=380; local x=(ww-w)/2; local y=72;
             local function targetBar(t,yy,secondary)
                 local col=t.enemy and C.red or C.teal;
-                rect(x,yy,w,64,{.025,.039,.057,.96},6); rect(x,yy,3,64,col,1);
+                rect(x,yy,w,64,{.025,.039,.057,(tonumber(cfg.partyOpacity) or 96)/100},6); rect(x,yy,3,64,col,1);
                 line(x+9,yy+1,w-18,C.gold); corner(x+5,yy+5,1,1,10,C.gold); corner(x+w-5,yy+59,-1,-1,10,C.gold);
                 local name=(secondary and '> ' or '')..t.name;
                 text(x+13,yy+4,name,math.min(22,258/(math.max(5,#name)*.56)),C.text);
@@ -725,8 +740,9 @@ local function renderer(sw,sh,mode,people)
         if mode=='target' then return end
         if mode=='battle' or mode=='field' then
             -- Compact footprint, larger type, one dedicated name/job line and one vitals line.
-            local w=322; local rowh=50; local h=30+#people*rowh+6; local x=ww-w-14; local y=hh-h-8;
-            rect(x,y,w,h,{.025,.039,.057,.96},6); rect(x,y,3,h,C.teal,1);
+            local filtered={}; for i,m in ipairs(people) do if math.floor((tonumber(cfg.partyMask) or 63)/2^(i-1))%2==1 then filtered[#filtered+1]=m end end; people=filtered; if #people==0 then return end
+            local w=322; local rowh=50; local h=30+#people*rowh+6; local x=math.max(0,ww-w-14)*(tonumber(cfg.partyX) or 100)/100; local y=math.max(0,hh-h-8)*(tonumber(cfg.partyY) or 100)/100;
+            rect(x,y,w,h,{.025,.039,.057,(tonumber(cfg.partyOpacity) or 96)/100},6); rect(x,y,3,h,C.teal,1);
             line(x+9,y+28,w-18,C.line); line(x+8,y+1,w-16,C.gold); corner(x+5,y+5,1,1,10,C.gold); corner(x+w-5,y+h-5,-1,-1,10,C.gold); text(x+12,y+5,mode=='field' and 'FIELD  /  PARTY' or 'BATTLE  /  PARTY',18,C.gold);
             for i,m in ipairs(people) do
                 local yy=y+30+(i-1)*rowh; local xx=x+10;
@@ -1003,7 +1019,7 @@ local function renderer(sw,sh,mode,people)
     if not ok then error(err) end
 end
 ashita.events.register('load','aether_load',function()
-    cfg=settings.load(cfg); init(); bridgeInit(); echoCompatAt=now()+2; echoCompatDone=false; menuLog('Command Deck 0.7.43 signature='..tostring(sig),true); say('Command Deck 0.7.43 loaded. Y/Triangle opens Squads; X/Square opens Journal. LB/L1 opens Ledger; RB/R1 opens Lore. Field LB/L1 opens Tactical Commands (XInput).');
+    cfg=settings.load(cfg); init(); bridgeInit(); echoCompatAt=now()+2; echoCompatDone=false; menuLog('Command Deck 0.7.44 signature='..tostring(sig),true); say('Command Deck 0.7.44 loaded. Y/Triangle opens Squads; X/Square opens Journal. LB/L1 opens Ledger; RB/R1 opens Lore. Field LB/L1 opens Tactical Commands (XInput).');
     if sig==0 then say('Main-menu signature unavailable. Use /aether open or /aether preview.'); end
 end);
 ashita.events.register('unload','aether_unload',function() if jobDisplay.font then pcall(function() jobDisplay.font:destroy() end) end; focus.release('aether'); releaseTextures(); if gdip and gdipToken then pcall(function() gdip.GdiplusShutdown(gdipToken[0]) end); gdipToken=nil; gdip=nil end; save() end);

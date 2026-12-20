@@ -1,8 +1,10 @@
-# XI: Atlas 0.14 and Journal 0.4.5
+# XI: Atlas 0.15 and Journal 0.4.5
 
-Atlas 0.14 adds a map legend, a clearer focus border and updated controller hints. Press X to switch between the map and list. The D-pad pans or selects according to focus. Mounted access depends on the game state. The Journal objective handoff remains available.
+**December 19** · In Aether’s **Add-on settings**, use **Atlas main map & theme** for marker sizes, theme, opacity and zoom speed. **Atlas minimap** controls size, position, zoom and information text. Atlas reads these preferences from `Ashita/config/addons/xi-atlas-visual.txt`. Keep your existing file. The Journal handoff and optional objective tracker remain available. [Update guide](../../DEC19-UPDATE.md)
 
-Developmental public update. Independent Windows and in-game confirmation is pending. [Four-file update for Hotfix 2](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Dec18-Interface-Update.zip) · [Update and rollback instructions](../../INTERFACE-UPDATE-README.md)
+Atlas 0.15 adds a map legend, a clearer focus border and updated controller hints. Press X to switch between the map and list. The D-pad pans or selects according to focus. Mounted access depends on the game state. The Journal objective handoff remains available.
+
+Developmental public update. Independent Windows and in-game confirmation is pending. [December 19 update for current December 18 installs](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Dec19-Update.zip) · [Update and rollback instructions](../../DEC19-UPDATE.md)
 
 **December 18** · The map and minimap now show Vana’diel time using Ashita’s `addons/libs/ffxi/time.lua`. If the clock is missing, check your matching Ashita libraries. Rerun **INSTALL-ATLAS.cmd** to update both displays. Keep **minimap-edits.json** beside the installer. It backs up and patches the recognized Boussole 1.19 `src/minimap.lua`. If it reports an unknown file, save your edits and restore the matching upstream version before retrying. Journal-only installs leave the minimap alone. [Journal controls](JOURNAL.md)
 
@@ -39,7 +41,7 @@ Developmental public update. Independent Windows and in-game confirmation is pen
 Use the minimap for heading and party direction, then open the larger map for supported Journal objectives.
 
 
-[Download XI-Atlas-0.14.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Atlas-0.14.zip) · Development preview for Windows and Forever Offline
+[Download XI-Atlas-0.15.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Atlas-0.15.zip) · Development preview for Windows and Forever Offline
 
 I like being able to glance at my party’s direction on the minimap, then open the bigger map to find an objective. Atlas adds player and party direction, nearby NPCs and Journal markers. Grid positions are approximate. Some objectives only have a zone name. This build doesn’t browse every zone.
 
@@ -64,12 +66,12 @@ I like being able to glance at my party’s direction on the minimap, then open 
 
 ## Choose one download
 
-- **Maps and Journal** — [Atlas 0.14](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Atlas-0.14.zip) includes the Journal patch. Run **INSTALL-ATLAS.cmd** once. In the full collection look in `optional/Atlas`.
-- **Journal alone** — [Journal 0.4.5 integration](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Journal-0.4.5-Interface.zip) uses **INSTALL-JOURNAL.cmd**. Leave the Python file beside it. You can add Atlas later. Map buttons and compact tracking need Atlas. The integration hides the old floating pin display but keeps pin data.
+- **Maps and Journal** — [Atlas 0.15](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Atlas-0.15.zip) includes the Journal patch. Run **INSTALL-ATLAS.cmd** once. In the full collection look in `optional/Atlas`.
+- **Journal alone** — [Journal 0.4.5 integration](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Journal-0.4.5-Dec19.zip) uses **INSTALL-JOURNAL.cmd**. Leave the Python file beside it. You can add Atlas later. Map buttons and compact tracking need Atlas. The integration hides the old floating pin display but keeps pin data.
 
 ## New installation
 
-1. Start with a working game, Ashita 4.30 and [Aether 0.7.43](../../AETHER-FOREVER-INSTALL.md). Install [Python 3.11 for Windows](https://www.python.org/downloads/release/python-3119/) with the Windows launcher. In a new Command Prompt type `py -3 --version` to check that Python starts.
+1. Start with a working game, Ashita 4.30 and [Aether 0.7.44](../../AETHER-FOREVER-INSTALL.md). Install [Python 3.11 for Windows](https://www.python.org/downloads/release/python-3119/) with the Windows launcher. In a new Command Prompt type `py -3 --version` to check that Python starts.
 2. Open [Kxteel’s Journal V0.4.5 release](https://github.com/Kxteel/ffxi-journal/releases/tag/V0.4.5). Under **Assets** select **Journal.0.4.6.zip**. Its journal.lua reports **0.4.5**. Skip GitHub’s source archives. Extract the contents into `Ashita/addons/journal`. Check that `journal.lua`, `ui.lua`, `logic.lua` and the data folder sit directly there.
 3. For maps also install [looney’s Boussole 1.19](https://github.com/loonsies/boussole/tree/1.19) following the author’s instructions. Look for `Ashita/addons/boussole/boussole.lua` and its src folder. Avoid nested folders like journal/journal.
 4. In game try `/addon load journal`, then `/journal`. For maps try `/addon load boussole` too. Fix any upstream errors first. Close the game and Ashita. Back up those folders and config outside Ashita.
@@ -80,7 +82,7 @@ I like being able to glance at my party’s direction on the minimap, then open 
 
 **December 18** — Run the combined installer again even on Atlas 0.12. Journal hands launcher duties to Aether. The updated resolver uses named zones and grids through row 16, with approximate positions marked on the map. Previous public integrations are recognized. The standalone Journal installer updates only the Journal side.
 
-- Back up first. Update Aether, then use the same launcher as a fresh install. It checks original and integrated files before writing. It recognizes the earlier public Boussole hook and modules. Upgrade from 0.12 or 0.13 to 0.14.
+- Back up first. Update Aether, then use the same launcher as a fresh install. It checks original and integrated files before writing. It recognizes the earlier public Boussole hook and modules. Upgrade from 0.12 or 0.13 to 0.15.
 - **Already using Journal 0.4.7, Controller V2 or a modified Journal?** Keep that setup if you don’t want to switch. To switch, move the entire old Journal folder outside Ashita and install a clean copy from step 2. Keep separate backups of settings and progress. Compatibility across upstream versions is unverified. Never mix the two versions or run Controller V2 on 0.4.5.
 - For unknown edits restore clean matching upstream folders first. Save local work separately. To preview without writing, open Command Prompt in the extracted folder and run `py -3 INSTALL-ATLAS.py --check` (add `--journal-only` for Journal alone).
 

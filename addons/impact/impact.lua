@@ -1,5 +1,5 @@
 -- XI: Impact. Read-only action packet overlay for Ashita v4.
-addon.name='impact'; addon.author='Matt and Asher'; addon.version='0.4.30';
+addon.name='impact'; addon.author='Matt and Asher'; addon.version='0.4.31';
 addon.desc='JRPG-style floating personal damage, criticals and weapon skills.';
 require('common');
 local imgui=require('imgui'); local settings=require('settings'); local bit=require('bit');
@@ -318,14 +318,43 @@ end
 local function argb(c,a)
     return math.floor(clamp(a,0,1)*255+.5)*16777216+math.floor(c[1]*255+.5)*65536+math.floor(c[2]*255+.5)*256+math.floor(c[3]*255+.5);
 end
-local function native_line(key,text,px,col,alpha,x,y,maxw,heavy,lo,hi,outline)
-    local size=math.max(6,math.floor(px+.5));
+local function ensure_native(key,size,heavy)
     local entry=native_fonts[key];
     local family=cfg.typeface and (heavy and (modern_heavy or heavy_family) or modern_family) or (heavy and heavy_family or 'Arial');
     if not entry then
         local f=require('fonts').new({visible=false,can_focus=false,locked=true,lockedz=true,font_family=family,bold=true,font_height=size,padding=0,auto_resize=true,color=0xFFFFFFFF,color_outline=0xFF10131B,background={visible=false,can_focus=false,locked=true,lockedz=true,color=0x00000000}});
         entry={f=f,visible=false,font_height=size,font_family=family}; native_fonts[key]=entry;
     end
+    return entry,family;
+end
+local warm_index,warm_next=1,0;
+local fallback_font_pending=true;
+local warm_keys={'own1value','own1label','own2value','own2label','own1word','own2word','own1effect','own2effect','party1value','party1label','party2value','party2label','party1word','party2word','party1effect','party2effect'};
+local function warm_native(t)
+    if native_failed or not cfg.enabled or t<warm_next or warm_index>#warm_keys then return end
+    local screen=imgui.GetIO().DisplaySize;
+    if screen.x<=100 or screen.y<=100 then return end
+    local key=warm_keys[warm_index]; warm_index=warm_index+1; warm_next=t+.25;
+    if native_fonts[key] then return end
+    local party=key:sub(1,5)=='party';
+    local value=key:sub(-5)=='value'; local word=key:sub(-4)=='word';
+    local scale=clamp(screen.y/1080,.55,2);
+    local px=(value and (party and cfg.party_size or cfg.size) or word and cfg.miss_size or cfg.label_size*(party and .83 or 1))*scale;
+    if cfg.contrast then
+        local tv=clamp(screen.y/720,.8,1.8);
+        px=math.max(px*((value or word) and 1.15 or 1.10),(party and 10 or ((value or word) and 14 or 12))*tv);
+    end
+    if value and not party and cfg.boom and cfg.style=='impact' then px=px*1.08 end
+    local ok,err=pcall(function()
+        local entry=ensure_native(key,math.max(6,math.floor(px+.5)),value);
+        set_native(entry,'text',value and '0123456789+-' or word and 'MISS EVADE' or 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz');
+        entry.f:get_text_size();
+    end);
+    if not ok and debug_mode then say('Warmup skipped: '..tostring(err)) end
+end
+local function native_line(key,text,px,col,alpha,x,y,maxw,heavy,lo,hi,outline)
+    local size=math.max(6,math.floor(px+.5));
+    local entry,family=ensure_native(key,size,heavy);
     if entry.font_family~=family then set_native(entry,'font_family',family); entry.measured_text=nil end
     if entry.measured_text~=text or entry.requested_size~=size or entry.maxw~=maxw then
         set_native(entry,'text',text); set_native(entry,'font_height',size);
@@ -938,11 +967,11 @@ local function draw_options()
     end; imgui.End()
 end
 ashita.events.register('load','impact_load',function()
-    cfg=settings.load(defaults); normalize(); settings.save(); load_font();
+    cfg=settings.load(defaults); normalize(); settings.save(); warm_next=now()+2;
     settings.register('settings','impact_settings',function(s)
         if s then cfg=s; normalize(); last_layout=nil; end
     end);
-    say('Loaded 0.4.30 Responsive Combat. /impact test ws')
+    say('Loaded 0.4.31 Staged Font Warmup. /impact test ws')
 end);
 ashita.events.register('unload','impact_unload',function() clear(); destroy_native(); settings.save() end);
 ashita.events.register('packet_in','impact_packet',function(e)
@@ -1034,6 +1063,11 @@ ashita.events.register('d3d_present','impact_render',function()
         else hide_native(false); last_layout=nil end
     elseif had_active then hide_native(false); last_layout=nil end
     had_active=active;
+    if not active and #pending==0 and cfg.enabled then
+        if fallback_font_pending and t>=warm_next then
+            fallback_font_pending=false; warm_next=t+.25; load_font();
+        else warm_native(t) end
+    end
     draw_options()
 end);
 ashita.events.register('command','impact_command',function(e)

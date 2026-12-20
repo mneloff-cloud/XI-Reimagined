@@ -985,25 +985,75 @@ function M.new(ctx)
             for _,v in ipairs(ctx.party and ctx.party() or {}) do local tp=tonumber(v.tp); local hp=tonumber(v.hp); row(a,v.name,(hp==0 and 'KO' or (tp and tp>=1000 and 'TP READY' or 'Building TP'))..' / '..tostring(tp or '?')..' TP / HP '..tostring(hp or '?'),function() end) end
             row(a,'About readiness','1000 TP is not a guarantee of an available or compatible skillchain',function() end)
         elseif self.page=='interface' then
+            for _,v in ipairs({{'Display & target HUD','display','Adventure menu, shading and target information'},{'Party HUD','party','Size, position and member visibility'},{'Atlas main map & theme','map','Map size, markers, colors and zoom speed'},{'Atlas minimap','mini','Footprint, position, coordinates and clock'},{'Tactical & controller','tactical','Field shortcuts and panel size'},{'Echo notifications','echocontrols','Message categories, size and placement'},{'Other add-ons','other','Existing add-on configuration windows'}}) do local label,page,desc=v[1],v[2],v[3]; row(a,label,desc,function() view(page=='echocontrols' and page or 'cfg_'..page) end) end
+        elseif self.page:match('^cfg_') then
             local function toggle(key,label,desc)
                 local current=ctx.preferences(key); row(a,label,(current and 'ON' or 'OFF')..' / '..desc,function() ctx.preferences(key,not current) end)
             end
             local function numeric(key,label,desc,values,mult)
-                local current=ctx.preferences(key); row(a,label,math.floor(current*mult+.5)..'% / '..desc,function() self.uiChoice={key=key,label=label,values=values,mult=mult}; view('interfacewidth') end)
+                local current=ctx.preferences(key); row(a,label,math.floor(current*mult+.5)..'% / '..desc,function() self.uiChoice={key=key,label=label,values=values,mult=mult}; self.uiParent=self.page; view('interfacewidth') end); a[#a].adjust=function(delta) local v=ctx.preferences(key); local best=1; for i,x in ipairs(values) do if math.abs(x-v)<math.abs(values[best]-v) then best=i end end; ctx.preferences(key,values[math.max(1,math.min(#values,best+delta))]) end
             end
             if ctx.preferences then
+                if self.page=='cfg_display' then
                 numeric('width','Adventure menu width','Width of main and controller menus',{.55,.60,.65,.70,.725,.78,.82},100)
-                numeric('tacticalScale','Tactical menu size','Scale the field command panel',{80,90,100,110,120,130},1)
                 numeric('dim','Command-side shading','Darken native command area',{0,.05,.10,.15,.20,.25,.35},100)
                 numeric('dock','Command passthrough height','100% preserves native command area',{50,60,70,80,90,100},1)
-                toggle('battle','Battle party HUD','Show party overlay during combat')
                 toggle('target','Target HUD','Show target information')
+                    row(a,'Restore category defaults','Open reset confirmation',function() self.cfgReset={width=.725,dim=0,dock=100,target=true}; self.cfgParent=self.page; view('cfg_reset') end)
+                elseif self.page=='cfg_party' then
+                numeric('partyX','Party HUD horizontal position','0 left / 100 right',{0,25,50,75,100},1)
+                numeric('partyY','Party HUD vertical position','0 top / 100 bottom',{0,25,50,75,100},1)
+                numeric('partyOpacity','Party HUD background opacity','Panel background',{50,65,80,96,100},1)
+                for i=1,6 do local n=i; local mask=ctx.preferences('partyMask'); local on=math.floor(mask/2^(n-1))%2==1; row(a,'Party HUD slot '..n,on and 'Visible / A to hide' or 'Hidden / A to show',function() local v=ctx.preferences('partyMask'); local bit=2^(n-1); ctx.preferences('partyMask',v+(math.floor(v/bit)%2==1 and -bit or bit)) end) end
+                numeric('partyScale','Party HUD size','Scale combat and field party display',{75,85,90,100,110},1)
+                toggle('battle','Battle party HUD','Show party overlay during combat')
+                    row(a,'Restore category defaults','Open reset confirmation',function() self.cfgReset={partyX=100,partyY=100,partyOpacity=96,partyMask=63,partyScale=100,battle=true}; self.cfgParent=self.page; view('cfg_reset') end)
+                elseif self.page=='cfg_map' then
+                numeric('atlasFull','Atlas main map size','Full map window scale',{85,90,95,100},1)
+                numeric('atlasMarker','Atlas player and objective markers','Marker size',{70,85,100,115,140},1)
+                numeric('atlasParty','Atlas party markers','0 hides party arrows',{0,70,85,100,115,140},1)
+                numeric('atlasOpacity','Atlas panel opacity','Background opacity',{50,65,80,97,100},1)
+                numeric('atlasSpeed','Atlas zoom step','Higher means faster zoom',{105,110,118,125,135},1)
+                row(a,'Atlas color theme','Current theme: '..({'Classic','Sapphire','Amber','Amethyst'})[ctx.preferences('atlasTheme')],function() self.uiChoice={key='atlasTheme',label='Atlas color theme',values={1,2,3,4},mult=1,names={'Classic','Sapphire','Amber','Amethyst'}}; self.uiParent=self.page; view('interfacewidth') end)
+                    row(a,'Restore category defaults','Open reset confirmation',function() self.cfgReset={atlasFull=100,atlasMarker=100,atlasParty=100,atlasOpacity=97,atlasSpeed=118,atlasTheme=1}; self.cfgParent=self.page; view('cfg_reset') end)
+                elseif self.page=='cfg_mini' then
+                numeric('atlasX','Minimap horizontal position','0 left / 100 right',{0,25,50,75,100},1)
+                numeric('atlasY','Minimap vertical position','Adjust top offset',{0,5,10,20,40,100},1)
+                numeric('atlasMini','Atlas minimap size','Adjust map footprint',{70,80,90,100,110,120},1)
+                numeric('atlasInfo','Atlas position and clock text','Increase information text',{100,105,115,125,135},1)
+                numeric('atlasZoom','Atlas minimap zoom','Adjust map magnification',{25,35,46,55,65},1)
+                    row(a,'Restore category defaults','Open reset confirmation',function() self.cfgReset={atlasX=100,atlasY=10,atlasMini=100,atlasInfo=100,atlasZoom=46}; self.cfgParent=self.page; view('cfg_reset') end)
+                elseif self.page=='cfg_tactical' then
+                numeric('tacticalScale','Tactical menu size','Scale the field command panel',{80,90,100,110,120,130},1)
                 toggle('tacticalHint','Tactical shortcut hint','Show field button reminder')
                 toggle('tacticalField','Field tactical shortcut','Enable LB/L1 in field (XInput)')
+                    row(a,'Restore category defaults','Open reset confirmation',function() self.cfgReset={tacticalScale=100,tacticalHint=true,tacticalField=true}; self.cfgParent=self.page; view('cfg_reset') end)
+                elseif self.page=='cfg_reset' then
+                    row(a,'Keep current settings','Return without changes',function() view(self.cfgParent or 'interface') end)
+                    row(a,'Restore defaults','Reset this category only',function() for k,v in pairs(self.cfgReset or {}) do ctx.preferences(k,v) end; view(self.cfgParent or 'interface') end)
+                end
             end
-            for _,v in ipairs({{'Echo settings','/xecho settings'},{'Chronicle settings','/chronicle settings'},{'Impact settings','/impact settings'},{'Journal settings','/journal settings'},{'tCrossBar settings','/tc'}}) do local label,cmd=v[1],v[2]; row(a,label,'Open existing settings (some controls require mouse)',function() if ctx.external then self:close(); ctx.external(cmd) end end) end
+            if self.page=='cfg_other' then
+            for _,v in ipairs({{'Chronicle settings','/chronicle settings'},{'Impact settings','/impact settings'},{'Journal settings','/journal settings'},{'tCrossBar settings','/tc'}}) do local label,cmd=v[1],v[2]; row(a,label,'Open existing settings (some controls require mouse)',function() if ctx.external then self:close(); ctx.external(cmd) end end) end
+            end
+        elseif self.page=='echocontrols' then
+            local function control(key,label,values)
+                local v=ctx.echoControl(key); if v==nil then return end
+                local function adjust(delta) local cur=ctx.echoControl(key); if type(cur)~='number' then return end; local best=1; for i,x in ipairs(values) do if math.abs(x-cur)<math.abs(values[best]-cur) then best=i end end; ctx.echoControl(key,values[math.max(1,math.min(#values,best+delta))]) end
+                row(a,label,tostring(v)..' / Left or right to adjust',function() adjust(1) end); a[#a].adjust=adjust
+            end
+            if ctx.echoControl and ctx.echoControl('font')~=nil then
+                control('font','Notification font',{24,28,32,36,40,44,48,52,56,60,64})
+                control('seconds','Notification duration (seconds)',{3,4,5,6,8,10,15,20})
+                control('opacity','Notification opacity',{.6,.7,.8,.9,.96,1})
+                control('height','Notification height',{.3,.5,1,1.5,1.8,2,3,4})
+                control('battlex','Legacy battle horizontal position',{35,45,55,65,75,85,95,99})
+                control('battley','Legacy battle vertical position',{6,15,25,35,48,55,65})
+                local placement=ctx.echoControl('placement'); if placement then row(a,'Notification placement',placement=='legacy' and 'Legacy / adjustable battle position' or 'Side / automatic layout',function() ctx.echoControl('placement',placement=='legacy' and 'side' or 'legacy') end) end
+                for _,k in ipairs({'hide','world','combat','compact','system','status','emotes'}) do local key=k; local v=ctx.echoControl(key); if type(v)=='boolean' then row(a,key:sub(1,1):upper()..key:sub(2),v and 'ON' or 'OFF',function() ctx.echoControl(key,not ctx.echoControl(key)) end) end end
+            else row(a,'Echo settings unavailable','Load Echo before adjusting',function() end) end
         elseif self.page=='interfacewidth' then
-            local q=self.uiChoice; if q then for _,v in ipairs(q.values) do local value=v; row(a,math.floor(value*q.mult+.5)..'%',math.abs(ctx.preferences(q.key)-value)<.001 and 'CURRENT' or q.label,function() ctx.preferences(q.key,value); view('interface') end) end end
+            local q=self.uiChoice; if q then for _,v in ipairs(q.values) do local value=v; row(a,q.names and q.names[value] or math.floor(value*q.mult+.5)..'%',math.abs(ctx.preferences(q.key)-value)<.001 and 'CURRENT' or q.label,function() ctx.preferences(q.key,value); view(self.uiParent or 'interface') end) end end
         elseif self.page=='members' then
             for _,v in ipairs(self.mates) do local mate=v; row(a,mate.name,(mate.job or '?')..' Lv.'..tostring(mate.level or '?')..(mate.out and '   /   In party' or '   /   Away'),function() if busy() then abandonRequests() end; self.mate=mate; self.sheet=nil; self.items=nil; self.options=nil; self.sets=nil; self.setChoice=nil; self.catalog=nil; self.ws=nil; self.pref=nil; self.quickWS=nil; view('member') end) end
             row(a,'Refresh squad','Read the roster from Forever',function() if not busy() then askMates() end end)
@@ -1285,7 +1335,9 @@ function M.new(ctx)
         if self.page=='adventuretools' or self.page=='interface' then local from=self.page; view('hub'); self.selected=from=='adventuretools' and 7 or 8; return end
         if self.page=='fieldguide' or self.page=='readiness' then view('adventuretools'); return end
         if self.page=='fielddetail' then view('fieldguide'); return end
-        if self.page=='interfacewidth' then view('interface'); return end
+        if self.page=='interfacewidth' then view(self.uiParent or 'interface'); return end
+        if self.page=='cfg_reset' then view(self.cfgParent or 'interface'); return end
+        if self.page:match('^cfg_') or self.page=='echocontrols' then view('interface'); return end
         if self.page=='campformationmove' then view('campformation'); return end
         local unverified=abandonRequests()
         self.copyRequested=nil; self.quickAfterLoad=nil
@@ -1336,6 +1388,7 @@ function M.new(ctx)
         if action=='open' then self:close(); return true end
         if action=='back' then self:back(); return true end
         local rows=self:rows(); if #rows==0 then return true end
+        if (self.page=='interface' or self.page:match('^cfg_') or self.page=='echocontrols') and (action=='left' or action=='right') and rows[self.selected] and rows[self.selected].adjust then rows[self.selected].adjust(action=='left' and -1 or 1); return true end
         if self.page=='progression' and (action=='left' or action=='right') and self.selected==1 and self.progressData and (self.progressData.page=='level' or self.progressData.page=='gil') then progSend('adjust '..action); return true end
         if self.page=='campvalue' and (action=='left' or action=='right') then self.selected=math.max(1,math.min(#rows,self.selected+(action=='left' and -1 or 1))); return true end
         if self.page=='camplevels' and self.levelDraft and (action=='left' or action=='right') and self.selected<=2 then
@@ -1538,9 +1591,9 @@ function M.new(ctx)
         rect(12,12,width-24,2,C.gold); rect(12,12,3,hh-24,C.teal)
         corner(19,19,1,1,20,C.gold); corner(width-20,hh-20,-1,-1,20,C.gold)
         diamond(39,39,15,C.teal,C.gold)
-        bound(63,21,journalPage and "VANA'DIEL  /  JOURNAL" or (self.page=='system' or self.page=='interface' or self.page=='interfacewidth') and "VANA'DIEL  /  SYSTEM" or "VANA'DIEL  /  SQUAD",width-245,30,17,C.gold)
+        bound(63,21,journalPage and "VANA'DIEL  /  JOURNAL" or (self.page=='system' or self.page=='interface' or self.page=='interfacewidth' or self.page:match('^cfg_') or self.page=='echocontrols') and "VANA'DIEL  /  SYSTEM" or "VANA'DIEL  /  SQUAD",width-245,30,17,C.gold)
         local count=0; for _,entry in ipairs(self.parked) do if entry.owner==self.owner then count=count+1 end end; local state=dirty() and 'UNSAVED DRAFT' or (count>0 and (count..' PARKED DRAFT'..(count==1 and '' or 'S')) or (journalPage and 'QUEST LOG' or 'ADVENTURE MENU')); rect(width-188,24,161,43,{.035,.075,.095,1},4); rect(width-188,24,2,43,dirty() and C.gold or C.teal); bound(width-177,30,state,150,17,12,dirty() and C.gold or C.teal)
-        local title=({system='System settings',journalhome='Adventure Journal',journallist='Quest objectives',journaldetail='Objective details',campformation='Party call order',campformationmove='Move member',adventuretools='Adventure tools',fieldguide='Monster field guide',fielddetail='Monster information',readiness='Weapon skill readiness',interface='Interface settings',interfacewidth='Adjust display setting',hub='Squad management',members='Squad members',campgroup='Squad commands',campcombat='Combat orders',campbehavior='Squad behavior',camppresets='Party presets',partyroles='Party roles',roleedit='Assign roles',camp='Camp management',camppuller='Choose puller',campenemy='Choose enemies',campvalue='Adjust camp setting',camplevels='Enemy level range',campopener='Pull opener',campspell='Choose opener spell',member='Member commands',equipment='Equipment',gear='Choose equipment',gambits='Gambits / Rule sets',rulepreset='Add a rule',wsquick='Weapon skill setup',wsquickmode='Combat strategy',wsquicktp='Choose TP threshold',wsquickskill='Choose weapon skill',jobs='Job selection',mainjob='Main job',subjob='Support job',set='Saved Gambit set',rules='Gambit rules',rule='Edit rule',number='Adjust value',settings='Character settings',setting='Choose setting',target='Select target',condition='Select condition',actiontype='Select action type',actionlist='Select action',name='Name rule set',wsmodern='Weapon skill rules',wstemplate='Weapon skill presets',wspref='Preferred weapon skills',wpadd='Add preferred skill',wpedit='Change skill priority',wsrulechoice='Choose weapon skill',ws='Weapon skill settings',wsmode='Skillchain mode',wstp='TP threshold',wschoice='Select weapon skill'})[self.page] or self.page
+        local title=({system='System settings',journalhome='Adventure Journal',journallist='Quest objectives',journaldetail='Objective details',campformation='Party call order',campformationmove='Move member',adventuretools='Adventure tools',fieldguide='Monster field guide',fielddetail='Monster information',readiness='Weapon skill readiness',interface='Add-on settings',cfg_display='Display & target HUD',cfg_party='Party HUD',cfg_map='Atlas main map & theme',cfg_mini='Atlas minimap',cfg_tactical='Tactical & controller',cfg_other='Other add-ons',cfg_reset='Restore category defaults',echocontrols='Echo settings',interfacewidth='Adjust display setting',hub='Squad management',members='Squad members',campgroup='Squad commands',campcombat='Combat orders',campbehavior='Squad behavior',camppresets='Party presets',partyroles='Party roles',roleedit='Assign roles',camp='Camp management',camppuller='Choose puller',campenemy='Choose enemies',campvalue='Adjust camp setting',camplevels='Enemy level range',campopener='Pull opener',campspell='Choose opener spell',member='Member commands',equipment='Equipment',gear='Choose equipment',gambits='Gambits / Rule sets',rulepreset='Add a rule',wsquick='Weapon skill setup',wsquickmode='Combat strategy',wsquicktp='Choose TP threshold',wsquickskill='Choose weapon skill',jobs='Job selection',mainjob='Main job',subjob='Support job',set='Saved Gambit set',rules='Gambit rules',rule='Edit rule',number='Adjust value',settings='Character settings',setting='Choose setting',target='Select target',condition='Select condition',actiontype='Select action type',actionlist='Select action',name='Name rule set',wsmodern='Weapon skill rules',wstemplate='Weapon skill presets',wspref='Preferred weapon skills',wpadd='Add preferred skill',wpedit='Change skill priority',wsrulechoice='Choose weapon skill',ws='Weapon skill settings',wsmode='Skillchain mode',wstp='TP threshold',wschoice='Select weapon skill'})[self.page] or self.page
         local selected=current; if self.page=='members' and not self.confirm then selected=self.mates[self.selected] end
         local x=27; local rw=width-54; local hy=72; local headerH=98
         rect(x,hy,rw,headerH,C.card,5); for j=0,9 do local v=j/9; rect(x+3,hy+3+j*9,rw-6,9,{.09-.035*v,.15-.06*v,.18-.065*v,1}) end; rect(x,hy,3,headerH,C.teal); rect(x+3,hy,rw-6,1,C.gold); rect(x+5,hy+headerH-2,rw-10,1,C.line)

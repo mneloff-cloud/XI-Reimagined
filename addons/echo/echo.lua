@@ -1,5 +1,5 @@
 -- XI: Echo - transient chat and notifications; no command or packet injection.
-addon.name='echo'; addon.author='Matt and Asher'; addon.version='0.3.57';
+addon.name='echo'; addon.author='Matt and Asher'; addon.version='0.3.64';
 addon.desc='TV-friendly speech bubbles, notices and hidden chat history.';
 require('common'); local imgui=require('imgui'); local settings=require('settings'); local bit=require('bit');
 local focus=assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/xi_focus.lua'))()
@@ -13,7 +13,10 @@ local function fail(where,err)
 end
 local function clamp(v,a,b) return math.max(a,math.min(b,v)) end
 local function norm() if cfg.placement~="legacy" then cfg.placement="side" end; if cfg.compact==nil then cfg.compact=true end; cfg.font=clamp(tonumber(cfg.font) or 36,24,64); cfg.seconds=clamp(tonumber(cfg.seconds) or 5,3,20); cfg.opacity=clamp(tonumber(cfg.opacity) or .96,.6,1); cfg.height=clamp(tonumber(cfg.height) or 1.8,.3,4); cfg.battlex=clamp(tonumber(cfg.battlex) or 97,35,99); cfg.battley=clamp(tonumber(cfg.battley) or 36,6,65) end
-local function save() norm(); settings.save() end
+local function exportControls()
+ pcall(function() local f=assert(io.open(AshitaCore:GetInstallPath()..'config/addons/xi-echo-controls.txt','w')); for _,k in ipairs({'font','seconds','opacity','height','battlex','battley','placement','hide','world','combat','compact','system','status','emotes'}) do f:write(k,'=',tostring(cfg[k]),'\n') end; f:close() end)
+end
+local function save() norm(); settings.save(); exportControls() end
 local decode = function(s) return (s:gsub('[\128-\255]', '')); end;
 local okffi, ffi = pcall(require, 'ffi');
 if okffi then
@@ -22,7 +25,7 @@ if okffi then
         int __stdcall MultiByteToWideChar(unsigned int, unsigned long, const char*, int, wchar_t*, int);
         int __stdcall WideCharToMultiByte(unsigned int, unsigned long, const wchar_t*, int, char*, int, const char*, int*);]];
         local kernel = ffi.load('kernel32');
-        
+
         decode = function(s)
             if #s == 0 then return s; end
             local n = kernel.MultiByteToWideChar(932, 0, s, #s, nil, 0);
@@ -222,7 +225,7 @@ local function speaker(s)
 end
 local function lane(k) if k=='xp' then return 'xp' elseif k=='squad' then return 'squad' elseif k=='action' or k=='battle' then return 'battle' elseif k=='shout' or k=='level' or k=='defeat' then return 'top' elseif k=='party' then return 'party' elseif k=='say' or k=='emote' then return 'speech' else return 'notice' end end
 -- Same read-only menu signature used by Aether; no dependence on shared Lua globals.
-local menuSig=0; local menuNext=0; local menuCovered=false; local deferred={};
+local menuSig=0; local menuNext=0; local menuCovered=false; local deferred={}; local xpDisplay={};
 local quietMenus={playermo=true,magic=true,ability=true,abimenu=true,abiselec=true,mgcmenu=true,magselec=true,commenu=true,comgenre=true,iuse=true,muse=true,ause=true,ut_menu=true,subwindo=true,menuwind=true,socialme=true,inventor=true,bank=true,equip=true,inspect=true,persona=true,profile=true,joblevel=true,masterle=true,level=true,btlskill=true,mgcskill=true,trdskill=true,statcom2=true,shop=true,money=true,evitem=true,merit1=true,configwi=true,searchma=true,region=true,mogcont=true,cmbmenu=true,trade=true,handover=true,moneyctr=true,iteminfo=true,bankmenu=true,mnstorag=true,storage=true,mogpost=true,itmsortw=true,itmsort2=true,sortyn=true,itemctrl=true,auclist=true,auc3=true,aucyn=true};
 local function initMenu()
     local ok,v=pcall(function() return ashita.memory.find('FFXiMain.dll',0,'8B480C85C974??8B510885D274??3B05',16,0) end);
@@ -243,7 +246,7 @@ end
 local function transient(a) return lane(a.kind)=='battle' or a.kind=='combat' or a.kind=='status' end
 local function freshPopup(a) return transient(a) or a.kind=='defeat' or a.kind=='reward' or a.kind=='skill' end
 local function popupAge(a,t) return t-(a.receivedAt or a.time) end
-local function popupLimit(a) return freshPopup(a) and 1.5 or 3 end
+local function popupLimit(a) return a.kind=='xp' and math.huge or (freshPopup(a) and 1.5 or 3) end
 local function queueNotice(a)
     if a.firstDraw then return end
     for _,v in ipairs(deferred) do if v==a then return end end
@@ -254,8 +257,8 @@ local function queueNotice(a)
         for i=#deferred,1,-1 do if transient(deferred[i]) then table.remove(deferred,i) end end
     end
     -- Keep original lines in session history; cap pending popups to avoid an endless backlog.
-    if #deferred>=24 then local ix=1; for i,v in ipairs(deferred) do if transient(v) then ix=i; break end end; table.remove(deferred,ix) end
-    deferred[#deferred+1]=a;
+    if #deferred>=24 then local ix=nil; for i,v in ipairs(deferred) do if v.kind~='xp' then ix=ix or i; if transient(v) then ix=i; break end end end; if ix then table.remove(deferred,ix) elseif a.kind~='xp' then return end end
+    if a.kind=='xp' then local i=1; while deferred[i] and deferred[i].kind=='xp' do i=i+1 end; table.insert(deferred,i,a) else deferred[#deferred+1]=a end;
 end
 -- Batch only reward and skill popups; history keeps the original events.
 local function batchable(a) return a.kind=='reward' or a.kind=='skill' end
@@ -322,6 +325,10 @@ local function push(k,s,mode,hold)
         for i=#deferred,1,-1 do if deferred[i].kind=='defeat' or transient(deferred[i]) then table.remove(deferred,i) end end
         for i=#active,1,-1 do if active[i].kind=='defeat' or transient(active[i]) then table.remove(active,i) end end
     end
+    if k=='xp' then
+        a.duration=math.max(4,a.duration); a.time=now();
+        xpDisplay[#xpDisplay+1]=a;  return true
+    end
     if hold or menuQuiet(now()) then queueNotice(a); return true end
     local l=lane(k); local count=0; for i=#active,1,-1 do local v=active[i]; if lane(v.kind)==l then
         if v.kind==k and v.raw==s and k~='xp' then return true end
@@ -341,13 +348,29 @@ local function xp_notice(amount,kind,source,chain)
     local t=now(); local found;
     for i=#xp_recent,1,-1 do if t-xp_recent[i].time>2 then table.remove(xp_recent,i) end end
     for i,v in ipairs(xp_recent) do if v.source~=source and v.amount==amount and v.kind==kind then found=i; break end end
-    if found then table.remove(xp_recent,found); return true end
+    if found then
+        local prior=table.remove(xp_recent,found);
+        if chain and chain>0 and prior.notice then
+            local a=prior.notice; local display='+'..tostring(amount)..' '..kind..'  |  Chain '..chain;
+            a.text=display; a.raw=display;
+        end
+        return true
+    end
     local label=kind=='LP' and 'LP' or 'XP';
     local display=('+'..tostring(amount)..' '..label)..(chain and chain>0 and ('  |  Chain '..chain) or '');
     if not push('xp',display,131) then return false end
-    xp_recent[#xp_recent+1]={source=source,amount=amount,kind=kind,time=t};
+    xp_recent[#xp_recent+1]={source=source,amount=amount,kind=kind,time=t,notice=xpDisplay[#xpDisplay]};
     if #xp_recent>32 then table.remove(xp_recent,1) end
     return true;
+end
+local function xp_text_receipt(s,actor)
+    local l=s:lower(); local chain,body=l:match('^exp chain #(%d+)!%s*(.+)$');
+    if not chain then chain,body=l:match('^limit chain #(%d+)!%s*(.+)$') end
+    l=body or l;
+    local who,amount,kind=l:match('^([%w_%-]+) gains? ([%d,]+) (%a+) points?[%.!]$');
+    if who and (who=='you' or who==actor) and (kind=='experience' or kind=='limit') then
+        return tonumber((amount:gsub(',',''))),kind=='limit' and 'LP' or 'XP',tonumber(chain)
+    end
 end
 local function u16(s,o) local a,b=s:byte(o+1,o+2); return a+b*256 end
 local function u32(s,o) return u16(s,o)+u16(s,o+2)*65536 end
@@ -453,6 +476,26 @@ local function on_text(e)
         if forever_wire(modified) or forever_wire(m_body) then return end
     end
     local st=player_status();
+    -- Exact personal XP receipt before any combat/menu routing.
+    if not e.injected and not channels[mode] then
+        local ok,p=pcall(GetPlayerEntity); local actor=ok and p and p.Name and p.Name:lower() or '';
+        local amount,kind,chain=xp_text_receipt(s,actor);
+        if amount then
+            local shown=xp_notice(amount,kind,'text',chain);
+            if shown and render_ready and cfg.hide then e.blocked=true end; return
+        end
+    end
+    -- Complete, distinctive receipts only. Field manual interactive pages remain native.
+    if not e.blocked and render_ready and st~=nil and st~=4 and not history_open[1] and not options_open[1] and not channels[mode] then
+        local msg=s:gsub('^[-= ]+[Ss]ystem[Mm]essage%s*[-= ]+%s*',''); local l=msg:lower(); local k
+        if l=='your trusts and squad mates have been dismissed.' or l=='your squad breaks off.' or l=='pulling starts.' or l:match('^your party has room for %d+ more, so .+ stay home%.') then k='squad'
+        elseif l:match('^[%w_%-]+ was defeated by [%w %-]+%.$') then k='defeat'
+        elseif l:match('^you do not meet the requirements to obtain the .+%.$') then k='error'
+        elseif l:match('^the lock.s combination is %d+%.$') then k='quest'
+        elseif l:match('^total time played is: %d+ days?, %d+ hours?, %d+ minutes? and %d+ seconds?%.$') then k='squad'
+        elseif l=='training regime canceled.' or l=='training regime cancelled.' then k='quest' end
+        if k then local shown=push(k,msg,mode); if shown and cfg.hide then e.blocked=true end; return end
+    end
     -- Exact recruitment receipts may carry terminal control tokens or arrive in story modes.
     -- Never match named speech, wire records, or arbitrary system messages.
     local recruitName,recruitAction=s:match('^%[Recruit%]%s+([%w_%-]+)%s+(.+)$');
@@ -915,7 +958,7 @@ end
 local function unfont(p) if p then imgui.PopFont() elseif imgui.SetWindowFontScale then imgui.SetWindowFontScale(1) end end
 local function wrap(s,w) imgui.PushTextWrapPos(w or 0); imgui.TextUnformatted(s); imgui.PopTextWrapPos() end
 local function rgba(c,a) return {c[1],c[2],c[3],a} end
-local size_by_kind={party=.94,shout=.93,xp=.93,learn=.88,tell=1.03,linkshell=.98,unity=.98,say=.96,level=1.05,quest=.94,error=.88,defeat=.88,ranged=.87,status=.80,combat=.80,action=.82,battle=.78,skill=.76,reward=.72,system=.82,squad=.80,emote=.92};
+local size_by_kind={party=.94,shout=.93,xp=.93,learn=.88,tell=1.03,linkshell=.98,unity=.98,say=.96,level=1.05,quest=.94,error=.88,defeat=.88,ranged=.87,status=.92,combat=.92,action=.94,battle=.90,skill=.87,reward=.83,system=.94,squad=.92,emote=.92};
 -- The party bubble ends at 34.5% of the viewport. Keep result banners in a
 -- separate corridor (36%-72%) and clear of the right-hand minimap and party HUD.
 -- The combat lane is bounded even when an old saved battlex value was 97.
@@ -934,6 +977,12 @@ local function sideLane(a)
 end
 local function draw(a,sw,sh,slot,placement)
     local sc=clamp(sh/1080,.65,2); local l=lane(a.kind);
+    local xp=a.kind=='xp'; local tier=0; local age=0; local pulse=0;
+    if xp then
+        tier=math.min(10,tonumber((a.text or ''):match('Chain (%d+)')) or 0);
+        age=a.firstDraw and math.max(0,now()-a.firstDraw) or 0;
+        pulse=math.max(0,1-age/.38);
+    end
     local small=(l=='xp' or l=='squad' or a.kind=='reward' or a.kind=='skill' or l=='battle' or a.kind=='status' or a.kind=='combat');
     local px=math.max(24,24*sc,cfg.font*sc*(size_by_kind[a.kind] or 1));
     local w=sw*(a.kind=='shout' and .36 or l=='party' and .32 or l=='xp' and .24 or l=='top' and .36 or l=='speech' and .40 or l=='battle' and .32 or l=='squad' and .34 or small and .30 or .38);
@@ -952,8 +1001,10 @@ local function draw(a,sw,sh,slot,placement)
         x,y=battlePosition(sw,sh,w,topActive); pivot={1,0};
     else x=sw*.5; y=sh*.82; pivot={.5,1}; end
     if placement then x,y,w,pivot=placement.x,placement.y,placement.w,placement.pivot; px=math.max(24,math.min(px,placement.maxFont or px)) else w=math.min(w,sw*.40); if pivot[1]==1 then x=math.min(x,sw*.72) elseif pivot[1]==.5 then x=math.min(x,sw*.72-w*.5) else x=math.min(x,sw*.72-w) end end
+    if xp then px=math.min(76,math.max(30,math.floor((px*(1.22+tier*.055+pulse*.25))/2)*2)) end
     local measured=0;
-    local fade=clamp((a.duration-(now()-a.time))/.7,0,1); local c=colors[a.kind] or (a.kind=='skill' and colors.reward) or (l=='battle' and colors.status) or colors.system;
+    local fade=(a.kind=='xp' and not a.firstDraw) and 1 or clamp((a.duration-(now()-a.time))/.7,0,1); local c=colors[a.kind] or (a.kind=='skill' and colors.reward) or (l=='battle' and colors.status) or colors.system;
+    if xp then c=tier>=8 and {1,.57,.24} or tier>=5 and {1,.76,.32} or tier>=2 and {1,.87,.49} or {.98,.93,.65} end
     local flags=bit.bor(ImGuiWindowFlags_NoTitleBar,ImGuiWindowFlags_NoResize,ImGuiWindowFlags_NoMove,ImGuiWindowFlags_NoSavedSettings,ImGuiWindowFlags_NoFocusOnAppearing,ImGuiWindowFlags_NoInputs,ImGuiWindowFlags_AlwaysAutoResize,ImGuiWindowFlags_NoCollapse,ImGuiWindowFlags_NoScrollbar);
     imgui.SetNextWindowPos({x,y},ImGuiCond_Always,pivot); imgui.SetNextWindowSize({w,0},ImGuiCond_Always);
     if placement and placement.maxHeight and real_imgui.SetNextWindowSizeConstraints then
@@ -961,13 +1012,21 @@ local function draw(a,sw,sh,slot,placement)
     end
     imgui.PushStyleVar(ImGuiStyleVar_WindowPadding,{(small and 12 or (l=='party' or a.kind=='shout') and 16 or 20)*sc,(small and 6 or (l=='party' or a.kind=='shout') and 10 or 13)*sc}); imgui.PushStyleVar(ImGuiStyleVar_WindowRounding,(a.kind=='shout' and 3 or l=='party' and 5 or 6)*sc); imgui.PushStyleVar(ImGuiStyleVar_WindowBorderSize,(l=='party' or a.kind=='shout') and 2.5*sc or 1.5*sc);
     local bg=l=='party' and {.035,.093,.115,cfg.opacity*fade} or a.kind=='shout' and {.135,.085,.042,cfg.opacity*fade} or {.033,.059,.085,cfg.opacity*fade};
-    imgui.PushStyleColor(ImGuiCol_WindowBg,bg); imgui.PushStyleColor(ImGuiCol_Border,rgba(c,fade*.75));
+    if xp then bg={.025,.035,.055,.38*fade} end
+    imgui.PushStyleColor(ImGuiCol_WindowBg,bg); imgui.PushStyleColor(ImGuiCol_Border,rgba(c,fade*(xp and .35 or .75)));
     if imgui.Begin('##echo_'..a.id,nil,flags) then
-        if not a.firstDraw then a.firstDraw=now();  end
+        if not a.firstDraw then a.firstDraw=now(); if a.kind=='xp' then a.time=a.firstDraw end;  end
         local p=font(math.max(24,px*.85),true); imgui.PushStyleColor(ImGuiCol_Text,rgba(c,fade));
         local heading=l=='party' and ('PARTY  /  '..(a.name or 'Member')) or a.kind=='shout' and ('SHOUT  /  '..(a.name or 'Announcement')) or a.name and (a.name..'  |  '..a.kind:upper()) or a.kind:upper();
         local labeled=not small or a.kind=='reward' or a.kind=='error' or a.kind=='defeat'; if a.kind=='reward' then local rewardText=tostring(a.text or ''):lower(); heading=(rewardText:find('treasure pool',1,true) or rewardText:find('monster was concealing',1,true)) and 'SPOILS OF BATTLE' or 'ADVENTURE REWARDS' elseif a.kind=='defeat' then heading='VICTORY' elseif a.kind=='error' then heading='NOTICE' elseif l=='speech' and a.name then heading=a.name end; if labeled then wrap(heading) end; imgui.PopStyleColor(); unfont(p); if labeled then if ImGuiCol_Separator then imgui.PushStyleColor(ImGuiCol_Separator,{c[1],c[2],c[3],fade*.45}); imgui.Separator(); imgui.PopStyleColor() else imgui.Separator() end end;
-        p=font(px); imgui.PushStyleColor(ImGuiCol_Text,l=='xp' and rgba(c,fade) or {.98,.98,.96,fade}); local display=a.display or a.text; if #display>220 then local n=220; while n>1 and display:byte(n+1) and display:byte(n+1)>=128 and display:byte(n+1)<192 do n=n-1 end; display=display:sub(1,n)..' ...' end; wrap(display); imgui.PopStyleColor(); unfont(p);
+        p=font(px); imgui.PushStyleColor(ImGuiCol_Text,l=='xp' and rgba(c,fade) or {.98,.98,.96,fade}); local display=a.display or a.text; if #display>220 then local n=220; while n>1 and display:byte(n+1) and display:byte(n+1)>=128 and display:byte(n+1)<192 do n=n-1 end; display=display:sub(1,n)..' ...' end; if xp then
+            local amount=display:match('^(%+[%d,]+ %u+)') or display;
+            wrap(amount); imgui.PopStyleColor(); unfont(p);
+            if tier>0 then
+                p=font(math.max(24,math.floor(px*.65)),true); imgui.PushStyleColor(ImGuiCol_Text,rgba(c,fade));
+                wrap('CHAIN '..(display:match('Chain (%d+)') or tostring(tier))); imgui.PopStyleColor(); unfont(p);
+            end
+        else wrap(display); imgui.PopStyleColor(); unfont(p); end
         if ax and ay and pivot[2]==1 and l=='speech' then local q=font(20*sc); imgui.PushStyleColor(ImGuiCol_Text,rgba(c,fade)); imgui.TextUnformatted('▼'); imgui.PopStyleColor(); unfont(q) end
         -- Optional decoration only. No changes to routing, filtering, timing or text layout.
         -- All drawing is guarded: unsupported draw-list bindings cannot disable Echo.
@@ -978,6 +1037,17 @@ local function draw(a,sw,sh,slot,placement)
             if not lx or not ly or not lw or not lh or lw<32 or lh<12 then return end
             local function stroke(x1,y1,x2,y2,col) dl:AddRectFilled({x1,y1},{x2,y2},real_imgui.GetColorU32(col),0) end
             local k=math.max(1,sc); local accent=rgba(c,fade*.85);
+            if xp then
+                local burst=math.max(0,1-age/.75)*fade;
+                local count=math.min(12,4+tier);
+                for j=1,count do
+                    local f=j/(count+1); local xx=lx+lw*f; local yy=ly+3*k+((j%2)*3*k);
+                    local r=(1+tier*.12)*k;
+                    stroke(xx-r,yy-r,xx+r,yy+r,rgba(c,burst));
+                end
+                stroke(lx+4*k,ly+lh-3*k,lx+4*k+(lw-8*k)*math.min(1,.22+tier*.085),ly+lh-k,rgba(c,fade*.8));
+                return
+            end
             stroke(lx+2*k,ly+5*k,lx+5*k,ly+lh-5*k,accent); stroke(lx+6*k,ly+5*k,lx+7*k,ly+lh-5*k,rgba(c,fade*.24)); stroke(lx+8*k,ly+lh-2*k,lx+lw-8*k,ly+lh-1*k,{.89,.78,.55,fade*.27});
             stroke(lx+8*k,ly+2*k,lx+math.min(lw*.25,60*k),ly+3*k,rgba(c,fade*.60));
             stroke(lx+lw-19*k,ly+lh-3*k,lx+lw-6*k,ly+lh-2*k,rgba(c,fade*.52));
@@ -1006,12 +1076,12 @@ local function draw(a,sw,sh,slot,placement)
         pcall(function() local a,b=real_imgui.GetWindowSize(); local h=type(a)=='number' and b or (a.y or a[2]); measured=tonumber(h) or 0 end)
     end; imgui.End(); imgui.PopStyleColor(2); imgui.PopStyleVar(3); return measured
 end
-local function test() demoRecording=true; testUntil=now()+12; push('party','Ally: I will take this one!',5); push('shout','Adventurer: Anyone heading to Valkurm Dunes?',2); push('xp','+240 XP',131); push('learn','Adventurer learns Blade: Rin!',131); push('action','The Seeker Bats use Sonic Boom.',20); demoRecording=false end
+local function test() demoRecording=true; testUntil=now()+12; push('party','Adventurer: I will take this one!',5); push('shout','Adventurer: Anyone heading to Valkurm Dunes?',2); push('xp','+240 XP',131); push('learn','Adventurer learns Blade: Rin!',131); push('action','The Seeker Bats use Sonic Boom.',20); demoRecording=false end
 local help='Commands: test, settings, history, summary, clear, on/off, hide on/off, world on/off, combat on/off, compact on/off, system/status/emotes on/off, font 24-64, seconds 3-20, opacity .6-1, height .3-4, battlex 35-99, battley 6-65, placement side/legacy, reset, trace on/off, diagnose, help.';
-ashita.events.register('load','echo_load',function() initMenu(); cfg=settings.load(defaults); norm(); load_fonts(); settings.register('settings','echo_settings',function(s) if s then cfg=s; norm() end end); push('system','Echo ready. /xecho help or /xecho history.',0) end);
+ashita.events.register('load','echo_load',function() initMenu(); cfg=settings.load(defaults); norm(); exportControls(); load_fonts(); settings.register('settings','echo_settings',function(s) if s then cfg=s; norm(); exportControls() end end); push('system','Echo ready. /xecho help or /xecho history.',0) end);
 ashita.events.register('unload','echo_unload',function() focus.release('ledger'); pcall(record.save,life); local lines=conquest_pending; conquest_pending={}; for _,line in ipairs(lines) do print(line) end; settings.save() end);
 ashita.events.register('text_in','echo_text',function(e) pcall(function() ledgerSync(); local mode=tonumber(e.mode) and bit.band(tonumber(e.mode),0xff) or 0; if not channels[mode] and mode~=142 and mode~=144 and mode~=150 and mode~=151 and mode~=152 then playtime.captureEvent(playRecord,e,now()); if not e.injected then local ok,p=pcall(GetPlayerEntity); if ok and p then pcall(record.combat,life,clean(e.message),p.Name) end end end end); guarded_text(e) end);
-ashita.events.register('packet_in','echo_zone',function(e) if e.id==0x00A or e.id==0x00B then active={}; deferred={}; menuNext=0; menuCovered=false; crafting_actors={}; pending_chain=nil; pending_region=nil; xp_recent={} else local ok,err=pcall(xp_packet,e); if not ok and trace_known then print('[Echo] XP packet skipped: '..tostring(err)) end end end);
+ashita.events.register('packet_in','echo_zone',function(e) if e.id==0x00A or e.id==0x00B then active={}; deferred={}; menuNext=0; menuCovered=false; crafting_actors={}; pending_chain=nil; pending_region=nil; xp_recent={}; xpDisplay={} else local ok,err=pcall(xp_packet,e); if not ok and trace_known then print('[Echo] XP packet skipped: '..tostring(err)) end end end);
 -- Summarize recorded messages only; never infer a kill or a net gil balance.
 local function summarize(list)
     local r={xp=0,lp=0,gil=0,rewards=0,learned=0,levels=0,notices=0,entries={}}
@@ -1034,8 +1104,20 @@ local function render()
     local t=now();
     if t>=(nextLedgerRender or 0) then nextLedgerRender=t+.5; pcall(ledgerSync) end
     local s=imgui.GetIO().DisplaySize; local quiet=menuQuiet(t);
+    -- XP is independent of native menu detection, combat state and side layout.
+    if cfg.enabled and s.x>100 and s.y>100 then
+        for i=#xpDisplay,1,-1 do local a=xpDisplay[i]; if a.firstDraw and t-a.time>=a.duration then table.remove(xpDisplay,i) end end
+        for i=1,math.min(3,#xpDisplay) do
+            local a=xpDisplay[i]; local ax,ay=project({name='you'},s.x,s.y);
+            local age=a.firstDraw and math.max(0,t-a.firstDraw) or 0;
+            local w=math.min(s.x*.34,math.max(s.x*.25,220));
+            local x=clamp(ax or s.x*.5,w*.5+8,s.x-w*.5-8);
+            local y=clamp((ay or s.y*.69)-s.y*(.035+math.min(age,4)*.012+(i-1)*.14),s.y*.16,s.y*.85);
+            draw(a,s.x,s.y,i,{x=x,y=y,w=w,pivot={.5,1}}); diag.drawn=diag.drawn+1
+        end
+    end
     if quiet then
-        for _,a in ipairs(active) do if not a.firstDraw and t-a.time<a.duration then queueNotice(a) end end; active={};
+        for _,a in ipairs(active) do if not a.firstDraw and (a.kind=='xp' or t-a.time<a.duration) then queueNotice(a) end end; active={};
     elseif cfg.enabled and not event_status() and not history_open[1] and not options_open[1] then
         -- Release at most one per frame, and never overwrite a live notification in the same lane.
         local busy={}; for _,a in ipairs(active) do if t-a.time<a.duration then busy[lane(a.kind)]=true end end
@@ -1055,7 +1137,7 @@ local function render()
             end
         end
     end
-    if cfg.enabled and s.x>100 and s.y>100 and player_status()==0 and not history_open[1] and not options_open[1] then flush_conquest() end; for i=#active,1,-1 do if t-active[i].time>=active[i].duration or (not active[i].firstDraw and popupAge(active[i],t)>popupLimit(active[i])) then table.remove(active,i) end end
+    if cfg.enabled and s.x>100 and s.y>100 and player_status()==0 and not history_open[1] and not options_open[1] then flush_conquest() end; for i=#active,1,-1 do if (active[i].kind~='xp' or active[i].firstDraw) and (t-active[i].time>=active[i].duration or (not active[i].firstDraw and popupAge(active[i],t)>popupLimit(active[i]))) then table.remove(active,i) end end
     if cfg.enabled and not quiet and not focus.other('ledger') and s.x>100 and s.y>100 and (not event_status() or now()<testUntil) and not history_open[1] and not options_open[1] then
         if cfg.placement=='legacy' then for _,a in ipairs(active) do draw(a,s.x,s.y,1); diag.drawn=diag.drawn+1 end
         else
@@ -1071,7 +1153,8 @@ local function render()
                 right={x=0,y=0,w=0,bottom=0},
                 upper={x=s.x*.025,y=s.y*.16,w=s.x*.27,bottom=s.y*.28},
             }
-            for _,a in ipairs(active) do
+            local ordered={}; for _,a in ipairs(active) do if a.kind=='xp' then ordered[#ordered+1]=a end end; for _,a in ipairs(active) do if a.kind~='xp' then ordered[#ordered+1]=a end end
+            for _,a in ipairs(ordered) do
                 local preferred=sideLane(a)=='left' and {'left','bottom','right','upper'} or {'bottom','right','left','upper'}
                 local placed=false; local txt=tostring(a.display or a.text or ''):sub(1,220)
                 for _,key in ipairs(preferred) do
@@ -1087,6 +1170,7 @@ local function render()
                         z.y=z.y+math.max(estimate,h or 0)+gap; placed=true; a.sideQueuedAt=nil; diag.drawn=diag.drawn+1; break
                     end
                 end
+                if not placed and a.kind=='xp' then draw(a,s.x,s.y,1); placed=true; diag.drawn=diag.drawn+1 end
                 if not placed then overflow[#overflow+1]=a end
             end
             for _,a in ipairs(overflow) do for i=#active,1,-1 do if active[i]==a then table.remove(active,i); break end end; a.sideQueuedAt=a.sideQueuedAt or t;  end
@@ -1166,12 +1250,12 @@ ashita.events.register('command','echo_command',function(e)
     if not ({settings=true,history=true,summary=true,test=true,clear=true,on=true,off=true,hide=true,world=true,combat=true,compact=true,strict=true,system=true,status=true,emotes=true,font=true,seconds=true,opacity=true,height=true,battlex=true,battley=true,placement=true,reset=true,trace=true,diagnose=true,help=true})[k] then return end
     e.blocked=true;
     if k=='diagnose' then
-        local ok,st=pcall(player_status); local msg=('[Echo] v0.3.57 enabled=%s hide=%s ready=%s status=%s events=%d blocked=%d preblocked=%d frames=%d draws=%d fault=%s'):format(tostring(cfg.enabled),tostring(cfg.hide),tostring(render_ready),tostring(ok and st or 'unknown'),diag.events,diag.blocked,diag.preblocked,diag.render,diag.drawn,tostring(lastFault or 'none'));
+        local ok,st=pcall(player_status); local msg=('[Echo] v0.3.64 enabled=%s hide=%s ready=%s status=%s events=%d blocked=%d preblocked=%d frames=%d draws=%d fault=%s'):format(tostring(cfg.enabled),tostring(cfg.hide),tostring(render_ready),tostring(ok and st or 'unknown'),diag.events,diag.blocked,diag.preblocked,diag.render,diag.drawn,tostring(lastFault or 'none'));
         print(msg); pcall(function() local f=io.open(addon.path..'\\Echo-Diagnostics.log','w'); if f then f:write(msg..'\n'); f:close() end end); return
     end
     if k=='trace' then trace_known=v=='on'; print('[Echo] Known-notice trace '..(trace_known and 'ON' or 'OFF')); return end
     if k=='summary' or k=='history' then if focus.other('ledger') then print('[Echo] Close the other custom menu first.'); return end; focus.hold('ledger'); ledgerPage=1; tab=1 end
-    if k=='settings' then options_open[1]=not options_open[1]; return elseif k=='summary' then if playRecord.owner and (not playRecord.requested or now()-playRecord.requested>300) then playRecord.requested=now(); pcall(function() AshitaCore:GetChatManager():QueueCommand(-1,'/playtime') end) end; confirmClear=false; if history_open[1] and summaryMode then history_open[1]=false else history_open[1]=true; options_open[1]=false; summaryMode=true end; return elseif k=='history' then confirmClear=false; summaryMode=false; history_open[1]=not history_open[1]; return elseif k=='test' then test(); return elseif k=='clear' then history={}; active={}; deferred={}; return
+    if k=='settings' then options_open[1]=not options_open[1]; return elseif k=='summary' then if playRecord.owner and (not playRecord.requested or now()-playRecord.requested>300) then playRecord.requested=now(); pcall(function() AshitaCore:GetChatManager():QueueCommand(-1,'/playtime') end) end; confirmClear=false; if history_open[1] and summaryMode then history_open[1]=false else history_open[1]=true; options_open[1]=false; summaryMode=true end; return elseif k=='history' then confirmClear=false; summaryMode=false; history_open[1]=not history_open[1]; return elseif k=='test' then test(); return elseif k=='clear' then history={}; active={}; deferred={}; xpDisplay={}; return
     elseif k=='help' then print('[Echo] '..help); return elseif k=='on' or k=='off' then cfg.enabled=k=='on'; active={}; deferred={}; if k=='on' then fault=nil; pending_error=nil else local lines=conquest_pending; conquest_pending={}; for _,line in ipairs(lines) do print(line) end end
     elseif k=='strict' then print('[Echo] NPC filtering moved to Chronicle; /chronicle npcquiet on or off.'); return
     elseif ({hide=true,world=true,combat=true,compact=true,system=true,status=true,emotes=true})[k] and (v=='on' or v=='off') then cfg[k]=v=='on'

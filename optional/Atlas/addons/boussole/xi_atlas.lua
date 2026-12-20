@@ -1,4 +1,4 @@
--- XI: Atlas 0.14 Wayfinder | Independent map UI on a locally installed Boussole engine.
+-- XI: Atlas 0.15 Wayfinder | Independent map UI on a locally installed Boussole engine.
 local M={}
 local imgui=require('imgui'); local ffi=require('ffi'); local bit=require('bit')
 local focus=assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/xi_focus.lua'))()
@@ -148,6 +148,7 @@ local function localNPCs(e)
  while #npcCache.rows>16 do table.remove(npcCache.rows) end
  return npcCache.rows
 end
+local visual={mini=100,info=100,zoom=46,theme=1,full=100,marker=100,party=100,opacity=97,speed=118,x=100,y=10}
 local function drawMap(d,e,x,y,w,h,zoom,cx,cy,mini,rows)
  local tw,th=imageState().map_texture.width,imageState().map_texture.height
  local scale=(mini and math.max or math.min)(w/tw,h/th)*zoom
@@ -161,7 +162,7 @@ local function drawMap(d,e,x,y,w,h,zoom,cx,cy,mini,rows)
  end
  local function arrow(nx,ny,heading,c,isPlayer)
   if not nx or not ny then return end
-  local px,py=ox+nx*iw,oy+ny*ih; local r=mini and (isPlayer and 13 or 7) or (isPlayer and 18 or 10)
+  local px,py=ox+nx*iw,oy+ny*ih; local r=mini and (isPlayer and 13 or 7) or (isPlayer and 18 or 10); r=r*(isPlayer and visual.marker or visual.party)/100; if r==0 then return end
   if px<x+r+2 or py<y+r+2 or px>x+w-r-2 or py>y+h-r-2 then return end
   if type(heading)~='number' or not d.AddTriangleFilled then
    rect(d,px-r*.65-1,py-r*.65-1,r*1.3+2,r*1.3+2,color(.025,.06,.10),4); rect(d,px-r*.65,py-r*.65,r*1.3,r*1.3,c,3); return
@@ -181,7 +182,7 @@ local function drawMap(d,e,x,y,w,h,zoom,cx,cy,mini,rows)
   end
  end
  local function dot(nx,ny,c,label,sel)
-  if not nx or not ny then return end; local px,py=ox+nx*iw,oy+ny*ih; local r=mini and 4 or 9
+  if not nx or not ny then return end; local px,py=ox+nx*iw,oy+ny*ih; local r=(mini and 4 or 9)*visual.marker/100
   if px<x+r or py<y+r or px>x+w-r or py>y+h-r then return end
   rect(d,px-r-2,py-r-2,2*r+4,2*r+4,color(.03,.04,.05),3)
   rect(d,px-r,py-r,2*r,2*r,c,3)
@@ -241,7 +242,13 @@ local function tracked()
  end end
  return first
 end
+local visualAt=0
+local function readVisual()
+ local t=os.time(); if t==visualAt then return end; visualAt=t
+ pcall(function() local f=io.open(AshitaCore:GetInstallPath()..'config/addons/xi-atlas-visual.txt','r'); if not f then return end; local a,b,c,d,e,g,h,i,j,k,l=f:read('*n','*n','*n','*n','*n','*n','*n','*n','*n','*n','*n'); f:close(); visual.full=clamp(e or 100,85,100); visual.marker=clamp(g or 100,70,140); visual.party=clamp(h or 100,0,140); visual.opacity=clamp(i or 97,50,100); visual.speed=clamp(j or 118,105,135); visual.x=clamp(k or 100,0,100); visual.y=clamp(l or 10,0,100); visual.mini=clamp(a or 100,70,120); visual.info=clamp(b or 100,100,135); visual.zoom=clamp(c or 46,25,65); visual.theme=clamp(d or 1,1,4) end)
+end
 local function draw()
+ readVisual()
  local e=entry(); local ds=imgui.GetIO().DisplaySize; local W,H=ds.x,ds.y; if W<640 or H<420 then return end
  if not e and not cfg.visible then return end
  local name,zone=identity(); local key=name..':'..zone
@@ -252,15 +259,15 @@ local function draw()
  if not cfg.visible and not cfg.mini then return end
  local full=cfg.visible; local menu=nativeMenu(); local playerEntity=GetPlayerEntity(); local battleRoot=playerEntity and tonumber(playerEntity.Status)==1 and type(menu)=='string' and menu:lower():match('(%S+)%s*$')=='playermo'; if not full and (focus.other('atlas') or not e or boussole.visible[1] or boussole.zoning or (menu~='' and not battleRoot)) then return end
  local objective=not full and tracked() or nil
- local s=math.min(W/1280,H/720); local size=math.floor(206*s); local x,y,w,h
+ local s=math.min(W/1280,H/720); local size=math.floor(206*s*visual.mini/100); local x,y,w,h
  local titleLines,stepLines={},{}
  if objective then titleLines=wrap(objective.title,math.max(10,math.floor(186/(17*.57)))); stepLines=wrap(objective.step,math.max(10,math.floor(186/(17*.57)))) end
  local extra=objective and (12+math.min(2,#titleLines)*20+math.min(4,#stepLines)*19)*s or 0
- if full then x,y,w,h=math.floor(W*.015),math.floor(H*.025),math.floor(W*.97),math.floor(H*.95) else x,y,w,h=W-size-8*s,70*s,size,size+108*s+extra end
+ if full then w,h=math.floor(W*.97*visual.full/100),math.floor(H*.95*visual.full/100); x,y=(W-w)/2,(H-h)/2; s=s*visual.full/100 else w,h=size,size+132*s+extra; x=(W-w-8*s)*visual.x/100; y=math.min(70*s*visual.y/10,math.max(0,H-h)) end
  imgui.SetNextWindowPos({x,y},ImGuiCond_Always); imgui.SetNextWindowSize({w,h},ImGuiCond_Always)
  local flags=bit.bor(ImGuiWindowFlags_NoTitleBar,ImGuiWindowFlags_NoResize,ImGuiWindowFlags_NoMove,ImGuiWindowFlags_NoScrollbar,ImGuiWindowFlags_NoSavedSettings,ImGuiWindowFlags_NoBackground,ImGuiWindowFlags_NoInputs)
  if imgui.Begin('##XIAtlas',nil,flags) then
-  local d=imgui.GetWindowDrawList(); local bg=color(.025,.05,.075,.97); local teal=color(.37,.92,.80); local gold=color(.89,.78,.55); local fg=color(.93,.95,.94); local muted=color(.64,.74,.78)
+  local d=imgui.GetWindowDrawList(); local bg=color(.025,.05,.075,visual.opacity/100); local teal=color(.37,.92,.80); local gold=color(.89,.78,.55); local fg=color(.93,.95,.94); local muted=color(.64,.74,.78); if visual.theme==2 then teal=color(.55,.75,1); gold=color(.75,.85,1) elseif visual.theme==3 then teal=color(.92,.68,.38); gold=color(1,.84,.55) elseif visual.theme==4 then teal=color(.78,.65,1); gold=color(.91,.82,1) end
   rect(d,x,y,w,h,bg,7); d:AddRect(point(x,y),point(x+w,y+h),gold,7,0,1.5*s)
   for j=0,7 do local v=j/7; rect(d,x+4*s,y+4*s+j*6*s,w-8*s,6*s,color(.095-.05*v,.18-.09*v,.22-.10*v),0) end
   rect(d,x+6*s,y+4*s,28*s,2*s,teal,1); rect(d,x+w-34*s,y+4*s,28*s,2*s,teal,1)
@@ -269,15 +276,19 @@ local function draw()
    local floorKey=tostring(e.ZoneId)..':'..tostring(e.FloorId); if cfg.miniFloor~=floorKey then cfg.miniFloor=floorKey; cfg.miniX, cfg.miniY=px,py end
    cfg.miniX=ease(cfg.miniX or px,px,dt,16); cfg.miniY=ease(cfg.miniY or py,py,dt,16)
    text(d,x+10*s,y+9*s,fit(zoneName(e),w-43*s,18*s),18*s,gold); text(d,x+w-26*s,y+9*s,'N',18*s,teal)
-   drawMap(d,e,x+6*s,y+33*s,w-12*s,w-12*s,4.6,cfg.miniX,cfg.miniY,true,rows)
+   drawMap(d,e,x+6*s,y+33*s,w-12*s,w-12*s,visual.zoom/10,cfg.miniX,cfg.miniY,true,rows)
    d:AddRect(point(x+5*s,y+32*s),point(x+w-5*s,y+w+22*s),gold,3,0,1.5*s)
-   rect(d,x+5*s,y+w+26*s,w-10*s,76*s,color(.055,.115,.15),3)
+   rect(d,x+5*s,y+w+26*s,w-10*s,101*s,color(.055,.115,.15),3)
    local grid,world=location(e)
    text(d,x+10*s,y+w+27*s,grid,25*s,gold); text(d,x+91*s,y+w+31*s,'X / Sq',17*s,teal)
-   text(d,x+10*s,y+w+56*s,fit(world,w-20*s,16*s),16*s,fg)
-   text(d,x+10*s,y+w+78*s,fit(vanaClock(),w-20*s,16*s),16*s,teal)
+   local info=16*s*visual.info/100
+   local wx,wy=world:match('^(X [%-%d%.]+)%s+(Y [%-%d%.]+)$')
+   local function infoLine(label,yy,col) local fs=math.min(info,(w-20*s)/math.max(1,#label*.65)); text(d,x+10*s,yy,label,fs,col) end
+   infoLine(wx or world,y+w+53*s,fg)
+   if wy then infoLine(wy,y+w+76*s,fg) end
+   infoLine(vanaClock(),y+w+99*s,teal)
    if objective then
-    local ty=y+w+106*s; rect(d,x+5*s,ty,w-10*s,1*s,gold)
+    local ty=y+w+130*s; rect(d,x+5*s,ty,w-10*s,1*s,gold)
     for i=1,math.min(2,#titleLines) do text(d,x+10*s,ty+(5+(i-1)*20)*s,fit(titleLines[i],w-20*s,17*s),17*s,gold) end
     for i=1,math.min(4,#stepLines) do local line=stepLines[i]; if i==4 and #stepLines>4 then line=line..'...' end; text(d,x+10*s,ty+(5+math.min(2,#titleLines)*20+(i-1)*19)*s,fit(line,w-20*s,17*s),17*s,fg) end
    end
@@ -334,7 +345,7 @@ local function action(a)
  if a=='journal' then preview=nil; local r=cfg.focus=='list' and cfg.drawRows[cfg.selected]; cfg.visible=false; focus.release('atlas'); local cmd=rootMenu() and '/aether journal' or '/journal'; if r and (r.kind=='quest' or r.kind=='mission') and tostring(r.id):match('^[%w_%-]+$') and (r.kind=='quest' or tostring(r.area):match('^[%w_%-]+$')) then cmd='/journal atlas-open '..r.kind..' '..r.id..(r.kind=='mission' and (' '..r.area) or '') end; AshitaCore:GetChatManager():QueueCommand(-1,cmd); return end
  if a=='focus' then cfg.status=nil; cfg.focus=cfg.focus=='map' and 'list' or 'map'; motion={}; return end
  if a=='filter' then cycleFilter(1); return end
- if a=='zoomout' or a=='zoomin' then cfg.zoom=clamp(cfg.zoom*(a=='zoomin' and 1.18 or 1/1.18),1,6); return end
+ if a=='zoomout' or a=='zoomin' then cfg.zoom=clamp(cfg.zoom*(a=='zoomin' and visual.speed/100 or 100/visual.speed),1,6); return end
  if a=='ok' and preview and cfg.focus=='map' and cfg.destination and #preview.floors>1 then local n=1; for i,f in ipairs(preview.floors) do if f==preview.entry.FloorId then n=i end end; destinationMap(cfg.destination,preview.floors[n%#preview.floors+1]); return end
  if a=='ok' then local r=cfg.focus=='list' and cfg.drawRows[cfg.selected]; if r and r.mx then cfg.centerX,cfg.centerY=r.mx,r.my; cfg.zoom=math.max(2,cfg.zoom); cfg.focus='map' elseif cfg.focus=='list' and r then cfg.destination=r; if not destinationMap(r) then cfg.status='Destination map unavailable' end elseif e then local px,py=player(e); if px then cfg.centerX,cfg.centerY=px,py end end; return end
  if cfg.focus=='list' then if a=='up' or a=='down' then cfg.selected=(cfg.selected-1+(a=='up' and -1 or 1))%math.max(1,#cfg.drawRows)+1 elseif a=='left' or a=='right' then cycleFilter(a=='left' and -1 or 1) end
