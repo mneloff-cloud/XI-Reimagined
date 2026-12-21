@@ -327,3 +327,13 @@ Minzara — concept, design direction and in-game testing. Asher (ChatGPT) — i
 Atlas integrates [looney’s Boussole](https://github.com/loonsies/boussole) and [Kxteel’s Journal](https://github.com/Kxteel/ffxi-journal). The [Journal patch](optional/Atlas/README.md) credits the original contributors. Experimental [Jump](optional/Jump/README.md) uses the pinned [NaturalGhast XI:HQ](https://github.com/NaturalGhast/xihq) engine.
 
 The optional [tCrossBar TV patch](optional/tCrossBar-TV/README.md) credits ThornyFFXI and includes the upstream license and Ashita GPL notices.
+
+---
+
+## Beyond Vana'diel
+
+If you've enjoyed my work on XI: Reimagined, I also write an original fantasy saga called **ASHIRA**. It's another world I've been building out of my love for RPGs, storytelling, and adventure.
+
+[Explore ASHIRA on Amazon](https://a.co/d/0cerRnSI)
+
+Thanks for playing and supporting my creative projects!
