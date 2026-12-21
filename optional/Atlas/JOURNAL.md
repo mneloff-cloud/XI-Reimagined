@@ -6,7 +6,7 @@ I use the main menu to answer two questions. What was I doing last time, and wha
 
 ## Set up once
 
-1. Start with [Aether 0.7.44](../../AETHER-FOREVER-INSTALL.md). Install the **Journal.0.4.6.zip** asset from [V0.4.5](https://github.com/Kxteel/ffxi-journal/releases/tag/V0.4.5). Check that `Ashita/addons/journal/journal.lua` reports **0.4.5**. The source archive and legacy Controller V2 are different builds.
+1. Start with [Aether 0.7.46](../../AETHER-FOREVER-INSTALL.md). Install the **Journal.0.4.6.zip** asset from [V0.4.5](https://github.com/Kxteel/ffxi-journal/releases/tag/V0.4.5). Check that `Ashita/addons/journal/journal.lua` reports **0.4.5**. The source archive and legacy Controller V2 are different builds.
 2. Exit the game and back up Journal and config. Use **INSTALL-ATLAS.cmd** with Boussole 1.19 for maps, or **INSTALL-JOURNAL.cmd** for Journal alone. Run only one. For an upgrade, follow the [version checks](README.md#updating). Keep your current data separate if switching upstream builds.
 3. After login load Aether and use `/addon load journal`. Keep it loaded. For maps also run `/addon load boussole`. Atlas has no separate add-on to load.
 

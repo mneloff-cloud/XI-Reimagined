@@ -25,8 +25,8 @@ def hook(bs):
 def build(root, journal):
     a=root/'addons'
     changes={}
-    if not re.search(r"(?m)^addon\.name='aether';[^\n]*addon\.version='0\.7\.4[1234]';",get(a/'aether/aether.lua')):
-        raise ValueError('Expected public Aether 0.7.41, 0.7.42, 0.7.43 or 0.7.44. Install Aether 0.7.44 first.')
+    if not re.search(r"(?m)^addon\.name='aether';[^\n]*addon\.version='0\.7\.4[123456]';",get(a/'aether/aether.lua')):
+        raise ValueError('Expected public Aether 0.7.41 through 0.7.46. Install Aether 0.7.46 first.')
     for n in ('aether/xi_focus.lua','aether/controller_bridge.lua','journal/data/npc_positions.lua','journal/data/zone_links.lua'):
         if not (a/n).is_file(): raise ValueError('Missing '+n)
     edits=json.loads(get(HERE/'journal-edits.json'))

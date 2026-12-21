@@ -1,5 +1,11 @@
 # XI: Reimagined update history
 
+## December 21 · Gameplay mods and add-ons
+
+- [Arsenal 0.1.2, Recast 0.2.0 and Evolution 0.2.0](mods/README.md) are independent experimental Forever Offline v0.5.0 imports.
+- [Aether 0.7.46 and Echo 0.3.68](DEC21-UPDATE.md) add portrait memory, directional scrolling and combat notices. XP chains and Gambit Library 1.1.1 are preserved.
+- Optional XIRML job selection now uses two columns. Atlas and Journal installers recognize Aether through 0.7.46.
+
 ## December 20 · Gambit Library 1.1.1 and Aether 0.7.45
 
 - Open the library from Squad Management. Aether releases controller focus before the library opens. Existing field shortcuts stay unchanged.

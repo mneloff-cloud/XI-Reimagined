@@ -1,0 +1,14 @@
+{
+  "id": "xi_arsenal",
+  "name": "XI: Arsenal (Experimental)",
+  "version": "0.1.2",
+  "author": "Minzara",
+  "description": "Level 75 weapon skill progression and proficiency overhaul. No database edits. Experimental.",
+  "supports": [
+    "v0.5.0"
+  ],
+  "modules": [
+    "xi_arsenal"
+  ],
+  "install": "install.py"
+}

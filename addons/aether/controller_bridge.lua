@@ -114,6 +114,7 @@ function M.new(ctx)
         for _,entry in ipairs(B.parked) do if matching(entry,m) and entry.draft.num==num then return entry end end
     end
     function B:close()
+        self.navHold=nil
         if self.page=='progression' then AshitaCore:GetChatManager():QueueCommand(-1,'/xiprogbridge close') end
         -- A forced close during a transmitted write must not silently encourage retrying it.
         abandonRequests()
@@ -331,6 +332,14 @@ function M.new(ctx)
         if not self.active then return end
         if not ready() or self.owner~=ctx.owner() or (self.tactical and ctx.zone and self.tacticalZone~=ctx.zone()) then self:close(); return end
         local now=t()
+        local h=self.navHold
+        if h then
+            if not self.down[h.key] or not self.captured[h.key] or h.page~=self.page or ctx.typing() then self.navHold=nil
+            elseif now>=h.next then
+                h.next=now+(now-h.start>1.2 and .075 or .12)
+                self:input(h.action)
+            end
+        end
         if self.request and now-self.request.sent>15 then
             local kind=self.request.kind
             if (kind=='save' or kind=='delete') and self.draft then self.draft.uncertain=true end
@@ -1424,9 +1433,14 @@ function M.new(ctx)
         if kind=='x' then action=({[0]='up',[1]='down',[2]='left',[3]='right',[12]='ok',[13]='back',[14]='journal',[15]='open',[8]='ledger',[9]='lore',[4]='back'})[id]; pressed=state==1
         elseif id==32 then action=({[0]='up',[9000]='right',[18000]='down',[27000]='left'})[state]; pressed=action~=nil
         else action=({[48]='journal',[49]=self.swap and 'back' or 'ok',[50]=self.swap and 'ok' or 'back',[51]='open',[52]='ledger',[53]='lore',[57]='back'})[id]; pressed=state==128 end
+        local directional=action=='up' or action=='down' or action=='left' or action=='right'
+        local function arm()
+            if directional and self.active then local at=t(); self.navHold={key=key,action=action,start=at,next=at+.32,page=self.page} end
+        end
+        if self.navHold and self.navHold.key==key and (not pressed or self.navHold.action~=action) then self.navHold=nil end
         if kind=='d' and id==32 then
             if self.active or self.captured[key] then e.blocked=true; self.captured[key]=pressed end
-            if self.active and action and self.down[key]~=action then self:input(action) end
+            if self.active and action and self.down[key]~=action then self:input(action); arm() end
             self.down[key]=action; return
         end
         if not action then
@@ -1446,7 +1460,7 @@ function M.new(ctx)
         end
         if self.active and self.tactical and action=='open' then e.blocked=true; self.captured[key]=true; return end
         if self.active or ((action=='open' or action=='journal' or action=='lore' or action=='ledger') and not e.blocked and self.enabled and ready()) then
-            e.blocked=true; self.captured[key]=true; self:input(action)
+            e.blocked=true; self.captured[key]=true; self:input(action); arm()
         end
     end
     -- Compact field hint uses the same lower-left anchor as the expanded menu.

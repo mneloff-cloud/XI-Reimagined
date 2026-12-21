@@ -1,9 +1,9 @@
 -- XI: Echo - transient chat and notifications; no command or packet injection.
-addon.name='echo'; addon.author='Matt and Asher'; addon.version='0.3.64';
+addon.name='echo'; addon.author='Matt and Asher'; addon.version='0.3.68';
 addon.desc='TV-friendly speech bubbles, notices and hidden chat history.';
 require('common'); local imgui=require('imgui'); local settings=require('settings'); local bit=require('bit');
 local focus=assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/xi_focus.lua'))()
-local defaults=T{enabled=true,hide=true,world=true,font=36,seconds=5,opacity=.96,combat=false,strict=false,height=1.8,system=false,status=false,emotes=false,compact=true,battlex=35,battley=48,placement="side"};
+local defaults=T{enabled=true,hide=true,world=true,font=36,seconds=5,opacity=.96,combat=true,strict=false,height=1.8,system=false,status=false,emotes=false,compact=true,battlex=35,battley=48,placement="side"};
 local cfg=defaults; local fault, pending_error; local lastFault=nil; local diag={events=0,blocked=0,render=0,drawn=0,preblocked=0}; local testUntil=0; local summaryMode=false; local confirmClear=false; local demoRecording=false; local history,active={},{}; local history_open,options_open={false},{false}; local serial=0; local now=os.time;
 pcall(function() local ffi=require('ffi'); ffi.cdef[[unsigned long long __stdcall GetTickCount64(void);]]; local k=ffi.load('kernel32'); now=function() return tonumber(k.GetTickCount64())/1000 end end);
 -- Fail open on callback errors; a renderer failure must never keep hiding chat.
@@ -231,7 +231,9 @@ local function initMenu()
     local ok,v=pcall(function() return ashita.memory.find('FFXiMain.dll',0,'8B480C85C974??8B510885D274??3B05',16,0) end);
     menuSig=ok and tonumber(v) or 0; menuSig=menuSig or 0;
 end
+local function inBattle() local ok,p=pcall(GetPlayerEntity); return ok and p and tonumber(p.StatusServer)==1 end
 local function menuQuiet(t)
+    if inBattle() then return false end
     if t<menuNext then return menuCovered end; menuNext=t+.10;
     local ok,id=pcall(function()
         if menuSig<0x10000 then return nil end
@@ -246,14 +248,14 @@ end
 local function transient(a) return lane(a.kind)=='battle' or a.kind=='combat' or a.kind=='status' end
 local function freshPopup(a) return transient(a) or a.kind=='defeat' or a.kind=='reward' or a.kind=='skill' end
 local function popupAge(a,t) return t-(a.receivedAt or a.time) end
-local function popupLimit(a) return a.kind=='xp' and math.huge or (freshPopup(a) and 1.5 or 3) end
+local function popupLimit(a) return a.kind=='xp' and math.huge or (freshPopup(a) and 3 or 4) end
 local function queueNotice(a)
     if a.firstDraw then return end
     for _,v in ipairs(deferred) do if v==a then return end end
     a.firstQueuedAt=a.firstQueuedAt or a.time;
     if popupAge(a,now())>popupLimit(a) then  return end
     if transient(a) then
-        if now()-a.firstQueuedAt>0.65 then return end
+        if now()-a.firstQueuedAt>1.5 then return end
         for i=#deferred,1,-1 do if transient(deferred[i]) then table.remove(deferred,i) end end
     end
     -- Keep original lines in session history; cap pending popups to avoid an endless backlog.
@@ -312,7 +314,7 @@ local function push(k,s,mode,hold)
     if fault or not cfg.enabled or (compact_battle and cfg.compact==false) or k=='story' or (k=='combat' and not cfg.combat) or (k=='system' and not cfg.system and mode~=0) or (k=='status' and not cfg.status and not personal_status) or (k=='emote' and not cfg.emotes) then return end
     if not compact_battle and not cfg.status and not personal_status and noisy_status(s) and k~='say' and k~='party' and k~='shout' and k~='tell' then return end
     a.duration=math.min(20,math.max(cfg.seconds,#s/22+1.5)+(k=='shout' and 2 or 0));
-    if transient(a) then a.duration=math.min(1.65,math.max(0.85,#s/65+0.5)) end
+    if transient(a) then a.duration=math.min(3,math.max(1.8,#s/65+0.8)) end
     if batchable(a) then
         -- Separate presentation from the immutable history entry.
         local popup={}; for key,value in pairs(a) do popup[key]=value end; a=popup;
@@ -427,6 +429,20 @@ local function exact_notice(mode,s)
             or l=='your squad waits outside town. they rejoin you when you leave (no call timer).'
             or l=='camp lifted: you left the area. your squad follows you again.'
             or l=='use the squad tab in the launcher, or !squad equip, to dress your squad.' then return 'squad',s end
+    end
+    -- Exact informational acknowledgements; retain existing prompt safeguards.
+    if body and mode==200 then
+        if l:match('^[%w_%-]+ stands behind the monster in a fight%.$')
+            or l:match('^[%w_%-]+ stands right behind the monster, on your side of it, in a fight %(your trick attack partner: stand behind the monster%)%.$')
+            or l:match('^[%w_%-]+ stays next to you in a fight, not by the monster %(a melee mate only swings when the monster is in its reach from there%)%.$')
+            or l:match('^you pull%. bring them back within %d+ yalms of camp and the squad joins in%.$') then return 'squad',s end
+    end
+    if not channels[mode] and mode~=142 and mode~=144 and mode~=150 and mode~=151 and mode~=152 then
+        if l:match('^%[recruit%] [%w_%-]+ plays at your level %(%d+%) while it is with you%.$') then return 'squad',s end
+        if l:match('^page exp for your squad: [%w_, %d%-]+%.$') then return 'reward',s end
+        if l=='you have registered a new home point!' or l=='you are now able to teleport here from any other home point.' then return 'reward',s end
+        if l:match('^%d+ hp drained from [%w_%-]+%.$') then return 'battle',s end
+        if l:match('^executing shutdown in %d+ seconds%.$') or l:match('^executing shutdown in %d+ seconds%. cancel healing to remain logged in%.$') or l=='cancel healing to remain logged in.' then return 'error',s end
     end
     if follow and l:match('^%[followme%] profile auto applied to %a+ %(%d+ rows?%)$') then return 'squad',s end
     if l:match('^camp set here%. your squad holds this spot')
@@ -632,6 +648,17 @@ local function on_text(e)
             if shown and cfg.hide then e.blocked=true end
         end
         return;
+    end
+    -- Completed squad job changes: only server system notices, never wire records.
+    if mode==200 and not e.injected and plain_notice(e.message) then
+        local name,job,restored=s:match('^[-= ]+SystemMessage%s*[-= ]+%s*Squad: ([%w_%-]+) changed to (%u%u%u)%. Its (%u%u%u) settings restored%.$');
+        if name and job==restored then
+            if not e.blocked and st~=nil and st~=4 and render_ready and not history_open[1] and not options_open[1] then
+                local shown=push('squad',name..' changed to '..job..'. Settings restored.',mode);
+                if shown and cfg.hide then e.blocked=true end
+            end
+            return;
+        end
     end
     -- Exact completed squad dismissal acknowledgement; keep it visible in Echo.
     if tonumber(e.mode)==16584 and not e.injected
@@ -1076,7 +1103,7 @@ local function draw(a,sw,sh,slot,placement)
         pcall(function() local a,b=real_imgui.GetWindowSize(); local h=type(a)=='number' and b or (a.y or a[2]); measured=tonumber(h) or 0 end)
     end; imgui.End(); imgui.PopStyleColor(2); imgui.PopStyleVar(3); return measured
 end
-local function test() demoRecording=true; testUntil=now()+12; push('party','Adventurer: I will take this one!',5); push('shout','Adventurer: Anyone heading to Valkurm Dunes?',2); push('xp','+240 XP',131); push('learn','Adventurer learns Blade: Rin!',131); push('action','The Seeker Bats use Sonic Boom.',20); demoRecording=false end
+local function test() demoRecording=true; testUntil=now()+12; push('party','Party member: I will take this one!',5); push('shout','Adventurer: Anyone heading to Valkurm Dunes?',2); push('xp','+240 XP',131); push('learn','Adventurer learns Blade: Rin!',131); push('action','The Seeker Bats use Sonic Boom.',20); demoRecording=false end
 local help='Commands: test, settings, history, summary, clear, on/off, hide on/off, world on/off, combat on/off, compact on/off, system/status/emotes on/off, font 24-64, seconds 3-20, opacity .6-1, height .3-4, battlex 35-99, battley 6-65, placement side/legacy, reset, trace on/off, diagnose, help.';
 ashita.events.register('load','echo_load',function() initMenu(); cfg=settings.load(defaults); norm(); exportControls(); load_fonts(); settings.register('settings','echo_settings',function(s) if s then cfg=s; norm(); exportControls() end end); push('system','Echo ready. /xecho help or /xecho history.',0) end);
 ashita.events.register('unload','echo_unload',function() focus.release('ledger'); pcall(record.save,life); local lines=conquest_pending; conquest_pending={}; for _,line in ipairs(lines) do print(line) end; settings.save() end);
@@ -1122,7 +1149,7 @@ local function render()
         -- Release at most one per frame, and never overwrite a live notification in the same lane.
         local busy={}; for _,a in ipairs(active) do if t-a.time<a.duration then busy[lane(a.kind)]=true end end
         for i=#deferred,1,-1 do
-            local a=deferred[i]; if (transient(a) and t-(a.firstQueuedAt or a.time)>0.65) or popupAge(a,t)>popupLimit(a) then  table.remove(deferred,i) end
+            local a=deferred[i]; if (transient(a) and t-(a.firstQueuedAt or a.time)>1.5) or popupAge(a,t)>popupLimit(a) then  table.remove(deferred,i) end
         end
         -- Fresh reward/skill batches may replace older batches, never unrelated notices.
         for i,a in ipairs(deferred) do
@@ -1138,7 +1165,7 @@ local function render()
         end
     end
     if cfg.enabled and s.x>100 and s.y>100 and player_status()==0 and not history_open[1] and not options_open[1] then flush_conquest() end; for i=#active,1,-1 do if (active[i].kind~='xp' or active[i].firstDraw) and (t-active[i].time>=active[i].duration or (not active[i].firstDraw and popupAge(active[i],t)>popupLimit(active[i]))) then table.remove(active,i) end end
-    if cfg.enabled and not quiet and not focus.other('ledger') and s.x>100 and s.y>100 and (not event_status() or now()<testUntil) and not history_open[1] and not options_open[1] then
+    if cfg.enabled and not quiet and (inBattle() or not focus.other('ledger')) and s.x>100 and s.y>100 and (not event_status() or now()<testUntil) and not history_open[1] and not options_open[1] then
         if cfg.placement=='legacy' then for _,a in ipairs(active) do draw(a,s.x,s.y,1); diag.drawn=diag.drawn+1 end
         else
             -- Aether battle HUD uses a 1280x720 reference, scaled to the smaller axis.
@@ -1171,6 +1198,7 @@ local function render()
                     end
                 end
                 if not placed and a.kind=='xp' then draw(a,s.x,s.y,1); placed=true; diag.drawn=diag.drawn+1 end
+                if not placed and inBattle() and not a.firstDraw then draw(a,s.x,s.y,1,{x=s.x*.025,y=s.y*.35,w=s.x*.36,pivot={0,0},maxHeight=s.y*.35}); placed=true; diag.drawn=diag.drawn+1 end
                 if not placed then overflow[#overflow+1]=a end
             end
             for _,a in ipairs(overflow) do for i=#active,1,-1 do if active[i]==a then table.remove(active,i); break end end; a.sideQueuedAt=a.sideQueuedAt or t;  end
@@ -1250,7 +1278,7 @@ ashita.events.register('command','echo_command',function(e)
     if not ({settings=true,history=true,summary=true,test=true,clear=true,on=true,off=true,hide=true,world=true,combat=true,compact=true,strict=true,system=true,status=true,emotes=true,font=true,seconds=true,opacity=true,height=true,battlex=true,battley=true,placement=true,reset=true,trace=true,diagnose=true,help=true})[k] then return end
     e.blocked=true;
     if k=='diagnose' then
-        local ok,st=pcall(player_status); local msg=('[Echo] v0.3.64 enabled=%s hide=%s ready=%s status=%s events=%d blocked=%d preblocked=%d frames=%d draws=%d fault=%s'):format(tostring(cfg.enabled),tostring(cfg.hide),tostring(render_ready),tostring(ok and st or 'unknown'),diag.events,diag.blocked,diag.preblocked,diag.render,diag.drawn,tostring(lastFault or 'none'));
+        local ok,st=pcall(player_status); local msg=('[Echo] v0.3.68 enabled=%s hide=%s ready=%s status=%s events=%d blocked=%d preblocked=%d frames=%d draws=%d fault=%s'):format(tostring(cfg.enabled),tostring(cfg.hide),tostring(render_ready),tostring(ok and st or 'unknown'),diag.events,diag.blocked,diag.preblocked,diag.render,diag.drawn,tostring(lastFault or 'none'));
         print(msg); pcall(function() local f=io.open(addon.path..'\\Echo-Diagnostics.log','w'); if f then f:write(msg..'\n'); f:close() end end); return
     end
     if k=='trace' then trace_known=v=='on'; print('[Echo] Known-notice trace '..(trace_known and 'ON' or 'OFF')); return end

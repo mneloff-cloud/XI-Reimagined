@@ -1,0 +1,14 @@
+{
+  "id": "xi_recast",
+  "name": "XI: Recast \u2014 Ultimate Abilities",
+  "version": "0.2.0",
+  "author": "Minzara",
+  "description": "10-minute special abilities with enhanced effects. Exact source checks; launcher-managed backups.",
+  "supports": [
+    "v0.5.0"
+  ],
+  "modules": [
+    "xi_recast"
+  ],
+  "install": "install.py"
+}

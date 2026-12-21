@@ -1,10 +1,10 @@
--- XI: Aether 0.7.45 - Adventure Record | Minzara & Asher
+-- XI: Aether 0.7.46 - Adventure Record | Minzara & Asher
 -- XIRML party companion; optional controller management module. No packet injection or memory writes.
-addon.name='aether'; addon.author='Minzara and Asher'; addon.version='0.7.45';
+addon.name='aether'; addon.author='Minzara and Asher'; addon.version='0.7.46';
 addon.desc='Single-player party menu presentation for XI Forever.';
 require('common');
 local imgui=require('imgui'); local bit=require('bit'); local settings=require('settings');
-local cfg=T{enabled=true,auto=true,width=.725,trace=false,battle=true,target=true,layoutVersion=7,dock=100,dim=0,echoCompat=true,tacticalField=true,tacticalFieldRevision=1,tacticalHint=true,tacticalScale=100,faces=T{}};
+local cfg=T{enabled=true,auto=true,width=.725,trace=false,battle=true,target=true,layoutVersion=7,dock=100,dim=0,echoCompat=true,tacticalField=true,tacticalFieldRevision=1,tacticalHint=true,tacticalScale=100,faces=T{},rememberedFaces=T{}};
 local sig=0; local menu=nil; local lastmenu=nil; local preview=false; local live=false;
 local err_once=false; local suppressed=false; local previewUntil=0; local roster={}; local nextPoll=0; local inbattle=false; local battleUntil=0;
 local zoneName=nil; local targetInfo=nil; local secondaryTarget=nil; local hasTarget=false; local subtarget=false; local selectedSid=nil; local actionUntil=0; local echoCompatAt=nil; local echoCompatDone=false; local faceCache={}; local portraitStatus={}; local now=os.clock;
@@ -246,7 +246,7 @@ local function poll()
     profile={xp=nget(player,'GetExpCurrent'),needed=nget(player,'GetExpNeeded'),nation=nget(player,'GetNation'),rank=nget(player,'GetRank'),rankpoints=nget(player,'GetRankPoints'),attack=nget(player,'GetAttack'),defense=nget(player,'GetDefense')};
     pcall(function() local zid=nget(p,'GetMemberZone',0); if zid and zid>0 then zoneName=AshitaCore:GetResourceManager():GetString('zones.names',zid) end end); local login=nget(player,'GetLoginStatus'); if login and login~=2 then if sq.owner then resetSquad(nil) end; roster={}; targetInfo=nil; secondaryTarget=nil; inbattle=false; return end
     local id=nget(p,'GetMemberServerId',0); if not id or id==0 then if sq.owner then resetSquad(nil) end; roster={}; targetInfo=nil; secondaryTarget=nil; inbattle=false; battleUntil=0; faceCache={}; return end
-    if sq.owner~=id then resetSquad(id) end
+    if sq.owner~=id then resetSquad(id); faceCache={} end
     -- Local player engagement remains authoritative even when the menu pointer is nil or an action menu is up.
     local ok,pe=pcall(GetPlayerEntity); if ok and pe then local good,st=pcall(function() return tonumber(pe.Status) end); if good and st==1 then fight=true end end
     for i=0,5 do
@@ -268,9 +268,21 @@ local function poll()
             if verified then
                 local race,face,rr,ff=appearance(entity,idx,e);
                 m.rawrace=rr; m.rawface=ff;
-                if race and face then faceCache[sid]={race=race,face=face} end
+                if race and face then
+                    faceCache[sid]={race=race,face=face};
+                    cfg.rememberedFaces=cfg.rememberedFaces or T{};
+                    local key=tostring(id)..':'..name:lower(); local old=cfg.rememberedFaces[key];
+                    if type(old)~='table' or old.race~=race or old.face~=face then
+                        cfg.rememberedFaces[key]={race=race,face=face}; save();
+                    end
+                end
             end
-            if faceCache[sid] then m.race=faceCache[sid].race; m.face=faceCache[sid].face end
+            local remembered=cfg.rememberedFaces and cfg.rememberedFaces[tostring(id)..':'..name:lower()];
+            local known=faceCache[sid] or remembered;
+            if type(known)=='table' then
+                local r,f=tonumber(known.race),tonumber(known.face);
+                if r and f and r>=1 and r<=8 and f>=0 and f<=15 then m.race=r; m.face=f end
+            end
             local override=cfg.faces and cfg.faces[name:lower()];
             if type(override)=='table' then m.race=tonumber(override.race); m.face=tonumber(override.face) end
             m.sid=sid; m.index=idx; m.verified=verified==true; m.effects=readEffects(player,p,sid,i);
@@ -1023,7 +1035,7 @@ local function renderer(sw,sh,mode,people)
     if not ok then error(err) end
 end
 ashita.events.register('load','aether_load',function()
-    cfg=settings.load(cfg); init(); bridgeInit(); echoCompatAt=now()+2; echoCompatDone=false; menuLog('Command Deck 0.7.45 signature='..tostring(sig),true); say('Command Deck 0.7.45 loaded. Y/Triangle opens Squads; X/Square opens Journal. LB/L1 opens Ledger; RB/R1 opens Lore. Field LB/L1 opens Tactical Commands (XInput).');
+    cfg=settings.load(cfg); init(); bridgeInit(); echoCompatAt=now()+2; echoCompatDone=false; menuLog('Command Deck 0.7.46 signature='..tostring(sig),true); say('Command Deck 0.7.46 loaded. Y/Triangle opens Squads; X/Square opens Journal. LB/L1 opens Ledger; RB/R1 opens Lore. Field LB/L1 opens Tactical Commands (XInput).');
     if sig==0 then say('Main-menu signature unavailable. Use /aether open or /aether preview.'); end
 end);
 ashita.events.register('unload','aether_unload',function() if jobDisplay.font then pcall(function() jobDisplay.font:destroy() end) end; focus.release('aether'); releaseTextures(); if gdip and gdipToken then pcall(function() gdip.GdiplusShutdown(gdipToken[0]) end); gdipToken=nil; gdip=nil end; save() end);

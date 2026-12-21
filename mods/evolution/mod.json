@@ -1,0 +1,14 @@
+{
+  "id": "xi_evolution",
+  "name": "XI: Evolution \u2014 Job Ascension",
+  "version": "0.2.0",
+  "author": "Minzara",
+  "description": "Earlier abilities, stronger existing traits, tiered regeneration where supported, extended player buffs.",
+  "supports": [
+    "v0.5.0"
+  ],
+  "modules": [
+    "xi_evolution"
+  ],
+  "install": "install.py"
+}
