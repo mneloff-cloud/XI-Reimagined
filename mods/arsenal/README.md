@@ -1,5 +1,7 @@
 # XI: Arsenal
 
+[Gameplay changes](../../GAMEPLAY_CHANGES.md) · [Changelog](../../CHANGELOG.md) · [License and credits](../NOTICE.md)
+
 **0.1.2 — experimental**
 
 204 weapon skills across 14 categories, revised proficiency and Paladin club A+. Original weapon skill damage and animations retained. Equipment permissions unchanged.

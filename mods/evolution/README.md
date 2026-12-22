@@ -1,10 +1,24 @@
-# XI: Evolution
+# XI: Evolution 0.2.1
+
+[Gameplay changes](../../GAMEPLAY_CHANGES.md) · [Changelog](../../CHANGELOG.md) · [License and credits](../NOTICE.md)
+
+[Download ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/mods/evolution/XI_Evolution_0.2.1_Forever_0.5.0.zip) · [Checksum](SHA256SUMS.txt)
+
+Changes job progression, trait ranks, buff duration, Provoke and spell costs. Remove the older Evolution first. Install before Gambit Sync.
+
+Experimental. Requires Forever Offline v0.5.0. Close the game, stop the server and back up your world and Ashita. Import this ZIP using the Forever launcher Mods manager, enable it and restart. To roll back, disable and restore in reverse order. World progress may persist. Modded saves may lose special eligibility.
+
+See GAMEPLAY_CHANGES.md for details. Public gameplay verification pending.
+
+## Earlier release
+
+### XI: Evolution
 
 **0.2.0 — experimental**
 
 Earlier ordinary job abilities, reduced recasts, stronger supported traits, eligible post-75 traits, conditional regeneration and extended player buffs. Existing elemental ninjutsu casting changes retained. No new merit unlocks.
 
-[Download ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/mods/evolution/XI_Evolution_0.2.0_Forever_0.5.0.zip) · [GPLv3 and upstream credits](../NOTICE.md) · [SHA-256](SHA256SUMS.txt)
+[Download ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/mods/evolution/XI_Evolution_0.2.0_Forever_0.5.0.zip) · [GPLv3 and upstream credits](../NOTICE.md) · [SHA-256](SHA256SUMS-0.2.0.txt)
 
 ## Installation
 

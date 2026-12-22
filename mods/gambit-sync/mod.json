@@ -1,0 +1,11 @@
+{
+  "id": "xi_evolution_gambit_sync",
+  "name": "XI Evolution - Gambit Ability Level Sync",
+  "version": "0.1.0",
+  "author": "Minzara",
+  "description": "Optional. Install after Evolution 0.2.x. Reads the installed ability overlay and requires the stock squad table. Disable before changing Evolution. Saved Gambits are untouched.",
+  "supports": [
+    "v0.5.0"
+  ],
+  "install": "install.py"
+}

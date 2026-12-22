@@ -1,9 +1,9 @@
 {
   "id": "xi_evolution",
-  "name": "XI: Evolution \u2014 Job Ascension",
-  "version": "0.2.0",
+  "name": "XI: Evolution \u2014 Combat Balance",
+  "version": "0.2.1",
   "author": "Minzara",
-  "description": "Earlier abilities, stronger existing traits, tiered regeneration where supported, extended player buffs.",
+  "description": "Changes job progression, trait ranks, buff duration, Provoke and spell costs. Remove the older Evolution first. Install before Gambit Sync.",
   "supports": [
     "v0.5.0"
   ],

@@ -1,5 +1,5 @@
 -- XI: Impact. Read-only action packet overlay for Ashita v4.
-addon.name='impact'; addon.author='Matt and Asher'; addon.version='0.4.31';
+addon.name='impact'; addon.author='Matt and Asher'; addon.version='0.4.33';
 addon.desc='JRPG-style floating personal damage, criticals and weapon skills.';
 require('common');
 local imgui=require('imgui'); local settings=require('settings'); local bit=require('bit');
@@ -300,9 +300,16 @@ end
 -- Cache native font state and measurements. A stable font height per hit avoids
 -- rebuilding glyph resources during animation. Only hide lines no longer used.
 local native_fonts, native_failed={},false;
+local measure_cache,measure_count={},0;
+local measure_ring,measure_cursor={},1;
+local measure_limit=2048;
+local cache_hits,cache_misses,font_resizes=0,0,0;
 local native_epoch=0; local had_active=false; local last_layout=nil;
 local function set_native(entry,key,value)
-    if entry[key]~=value then entry.f[key]=value; entry[key]=value end
+    if entry[key]~=value then
+        if key=='font_height' then font_resizes=font_resizes+1 end
+        entry.f[key]=value; entry[key]=value
+    end
 end
 local function hide_native(stale_only)
     for _,entry in pairs(native_fonts) do
@@ -329,7 +336,7 @@ local function ensure_native(key,size,heavy)
 end
 local warm_index,warm_next=1,0;
 local fallback_font_pending=true;
-local warm_keys={'own1value','own1label','own2value','own2label','own1word','own2word','own1effect','own2effect','party1value','party1label','party2value','party2label','party1word','party2word','party1effect','party2effect'};
+local warm_keys={'own1value','own1label','own2value','own2label','own1word','own2word','own1effect','own2effect','party1value','party1label','party2value','party2label','party1word','party2word','party1effect','party2effect','own1valuews','own2valuews','own1valuecrit','own2valuecrit','own1valuespecial','own2valuespecial','own1labeldef','own2labeldef','own1effectdef','own2effectdef'};
 local function warm_native(t)
     if native_failed or not cfg.enabled or t<warm_next or warm_index>#warm_keys then return end
     local screen=imgui.GetIO().DisplaySize;
@@ -337,14 +344,15 @@ local function warm_native(t)
     local key=warm_keys[warm_index]; warm_index=warm_index+1; warm_next=t+.25;
     if native_fonts[key] then return end
     local party=key:sub(1,5)=='party';
-    local value=key:sub(-5)=='value'; local word=key:sub(-4)=='word';
+    local value=key:find('value',1,true)~=nil; local word=key:sub(-4)=='word';
     local scale=clamp(screen.y/1080,.55,2);
-    local px=(value and (party and cfg.party_size or cfg.size) or word and cfg.miss_size or cfg.label_size*(party and .83 or 1))*scale;
+    local px=(value and (party and cfg.party_size or cfg.size) or word and cfg.miss_size or cfg.label_size*(party and .83 or key:sub(-3)=='def' and 1.12 or 1))*scale;
+    if not value then px=math.max(8,px) end
     if cfg.contrast then
         local tv=clamp(screen.y/720,.8,1.8);
         px=math.max(px*((value or word) and 1.15 or 1.10),(party and 10 or ((value or word) and 14 or 12))*tv);
     end
-    if value and not party and cfg.boom and cfg.style=='impact' then px=px*1.08 end
+    if value and not party and cfg.boom and cfg.style=='impact' then px=px*(key:sub(-2)=='ws' and 1.27 or key:sub(-4)=='crit' and 1.24 or key:sub(-7)=='special' and 1.20 or 1.08) end
     local ok,err=pcall(function()
         local entry=ensure_native(key,math.max(6,math.floor(px+.5)),value);
         set_native(entry,'text',value and '0123456789+-' or word and 'MISS EVADE' or 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz');
@@ -357,14 +365,30 @@ local function native_line(key,text,px,col,alpha,x,y,maxw,heavy,lo,hi,outline)
     local entry,family=ensure_native(key,size,heavy);
     if entry.font_family~=family then set_native(entry,'font_family',family); entry.measured_text=nil end
     if entry.measured_text~=text or entry.requested_size~=size or entry.maxw~=maxw then
-        set_native(entry,'text',text); set_native(entry,'font_height',size);
-        local w,h=entry.f:get_text_size(); w=tonumber(w) or 0; h=tonumber(h) or size;
-        if w>maxw then
-            local fitted=math.max(6,math.floor(size*maxw/w));
-            set_native(entry,'font_height',fitted);
-            w,h=entry.f:get_text_size(); w=tonumber(w) or 0; h=tonumber(h) or fitted;
+        local cachekey=family..'|'..size..'|'..maxw..'|'..text;
+        local m=measure_cache[cachekey];
+        set_native(entry,'text',text);
+        if m then
+            cache_hits=cache_hits+1;
+            set_native(entry,'font_height',m.size);
+        else
+            cache_misses=cache_misses+1;
+            set_native(entry,'font_height',size);
+            local w,h=entry.f:get_text_size(); w=tonumber(w) or 0; h=tonumber(h) or size;
+            local fitted=size;
+            if w>maxw then
+                fitted=math.max(6,math.floor(size*maxw/w));
+                set_native(entry,'font_height',fitted);
+                w,h=entry.f:get_text_size(); w=tonumber(w) or 0; h=tonumber(h) or fitted;
+            end
+            m={size=fitted,w=w,h=h};
+            local old=measure_ring[measure_cursor];
+            if old then measure_cache[old]=nil else measure_count=measure_count+1 end
+            measure_ring[measure_cursor]=cachekey;
+            measure_cursor=measure_cursor%measure_limit+1;
+            measure_cache[cachekey]=m;
         end
-        entry.measured_text=text; entry.requested_size=size; entry.maxw=maxw; entry.w=w; entry.h=h;
+        entry.measured_text=text; entry.requested_size=size; entry.maxw=maxw; entry.w=m.w; entry.h=m.h;
     end
     set_native(entry,'color',argb(col,alpha));
     -- Keep the outline dark even during the existing colored glints.
@@ -407,7 +431,13 @@ local function display_text(h)
     if cfg.style=='impact' and (h.kind=='ws' or h.kind=='chain' or h.kind=='burst') then label=string.upper(label) end
     return label,value;
 end
-local function static_text(h) return display_text(h) end
+local function static_text(h)
+    if h.text_rev~=status_revision or h.text_context~=cfg.context or h.text_names~=cfg.show_names or h.text_style~=cfg.style then
+        h.cached_label,h.cached_value=display_text(h);
+        h.text_rev=status_revision; h.text_context=cfg.context; h.text_names=cfg.show_names; h.text_style=cfg.style;
+    end
+    return h.cached_label,h.cached_value;
+end
 -- Four positions total: a quick, subtle rise followed by a completely static hold.
 -- No font height, alpha or text changes during movement.
 local rise_offsets={0,12,21,27};
@@ -924,10 +954,11 @@ local function draw_hit(h,t,sw,sh)
         local ok=pcall(function()
             local key=(big and 'own' or 'party')..h.slot;
             local top=y-height*.40; local lh=0;
-            if label~='' then lh=native_line(key..'label',label,lp,col,alpha,lx,top+ly,w,false,lo,hi,outline) end
-            local vh=native_line(key..(is_word and 'word' or 'value'),value,px,value_col,alpha,x,top+lh+2*scale,w,not is_word,lo,hi,outline);
+            if label~='' then lh=native_line(key..'label'..(big and defense and 'def' or ''),label,lp,col,alpha,lx,top+ly,w,false,lo,hi,outline) end
+            local variant=(not is_word and big and cfg.boom and cfg.style=='impact') and (h.kind=='ws' and 'ws' or h.kind=='critical' and 'crit' or (h.kind=='chain' or h.kind=='burst' or h.kind=='truestrike') and 'special' or '') or '';
+            local vh=native_line(key..(is_word and 'word' or 'value')..variant,value,px,value_col,alpha,x,top+lh+2*scale,w,not is_word,lo,hi,outline);
             -- One optional reusable line per active lane, with fixed label size.
-            if effect then native_line(key..'effect',effect,lp,effect_col,alpha,x,top+lh+vh+6*scale,w,false,lo,hi,outline) end
+            if effect then native_line(key..'effect'..(big and defense and 'def' or ''),effect,lp,effect_col,alpha,x,top+lh+vh+6*scale,w,false,lo,hi,outline) end
         end);
         if ok then return end
         native_failed=true; hide_native(false);
@@ -971,7 +1002,7 @@ ashita.events.register('load','impact_load',function()
     settings.register('settings','impact_settings',function(s)
         if s then cfg=s; normalize(); last_layout=nil; end
     end);
-    say('Loaded 0.4.31 Staged Font Warmup. /impact test ws')
+    say('Loaded 0.4.33 Persistent Font Cache. /impact test ws')
 end);
 ashita.events.register('unload','impact_unload',function() clear(); destroy_native(); settings.save() end);
 ashita.events.register('packet_in','impact_packet',function(e)

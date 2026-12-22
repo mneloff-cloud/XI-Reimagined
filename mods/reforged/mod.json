@@ -1,0 +1,12 @@
+{
+  "id": "xi_reforged",
+  "name": "XI: Reforged - Equipment Mastery",
+  "version": "0.4.0",
+  "author": "Minzara",
+  "description": "Applies equipment changes to the world database. Back up the entire world. Remove the old display mod before removing older gameplay versions. Install gameplay first and restore it last.",
+  "supports": [
+    "v0.5.0"
+  ],
+  "database": true,
+  "install": "install.py"
+}

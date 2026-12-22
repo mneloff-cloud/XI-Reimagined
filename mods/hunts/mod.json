@@ -1,0 +1,11 @@
+{
+  "id": "xi_hunts",
+  "name": "XI: Hunts - Legends of Vana'diel",
+  "author": "Minzara",
+  "version": "0.5.6",
+  "supports": [
+    "v0.5.0"
+  ],
+  "install": "install.py",
+  "description": "Requires Aether and Atlas with Journal integration. Install after client updates. Remove through Mods before replacing client files. Field marks can retire permanently across characters and interfere with quests. Use a disposable world. Journal \u2192 Hunts opens the ledger."
+}

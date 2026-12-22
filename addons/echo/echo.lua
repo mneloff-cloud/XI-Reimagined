@@ -1,5 +1,5 @@
 -- XI: Echo - transient chat and notifications; no command or packet injection.
-addon.name='echo'; addon.author='Matt and Asher'; addon.version='0.3.68';
+addon.name='echo'; addon.author='Matt and Asher'; addon.version='0.3.69';
 addon.desc='TV-friendly speech bubbles, notices and hidden chat history.';
 require('common'); local imgui=require('imgui'); local settings=require('settings'); local bit=require('bit');
 local focus=assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/xi_focus.lua'))()
@@ -1107,7 +1107,31 @@ local function test() demoRecording=true; testUntil=now()+12; push('party','Part
 local help='Commands: test, settings, history, summary, clear, on/off, hide on/off, world on/off, combat on/off, compact on/off, system/status/emotes on/off, font 24-64, seconds 3-20, opacity .6-1, height .3-4, battlex 35-99, battley 6-65, placement side/legacy, reset, trace on/off, diagnose, help.';
 ashita.events.register('load','echo_load',function() initMenu(); cfg=settings.load(defaults); norm(); exportControls(); load_fonts(); settings.register('settings','echo_settings',function(s) if s then cfg=s; norm(); exportControls() end end); push('system','Echo ready. /xecho help or /xecho history.',0) end);
 ashita.events.register('unload','echo_unload',function() focus.release('ledger'); pcall(record.save,life); local lines=conquest_pending; conquest_pending={}; for _,line in ipairs(lines) do print(line) end; settings.save() end);
-ashita.events.register('text_in','echo_text',function(e) pcall(function() ledgerSync(); local mode=tonumber(e.mode) and bit.band(tonumber(e.mode),0xff) or 0; if not channels[mode] and mode~=142 and mode~=144 and mode~=150 and mode~=151 and mode~=152 then playtime.captureEvent(playRecord,e,now()); if not e.injected then local ok,p=pcall(GetPlayerEntity); if ok and p then pcall(record.combat,life,clean(e.message),p.Name) end end end end); guarded_text(e) end);
+ashita.events.register('text_in','echo_text',function(e)
+    local raw=e.message or ''
+    if type(raw)=='string' then
+        local h=clean(raw); local low=h:lower(); local mode=bit.band(tonumber(e.mode) or 0,255)
+        -- Keep original event payload intact for the Hunts consumer.
+        if h:match('^XIH2|%d+|%d+|%d+|%d+|%x+|%x+|%x+|%x+|[^|]+|END$') then e.blocked=true; return end
+        if h:match('^%[Journal%] Alert sound not found: assets/sounds/[%w_%-]+%.wav$') then return end
+        if cfg.enabled and not fault and render_ready and not e.blocked and not history_open[1] and not options_open[1] and (player_status()==0 or player_status()==1) then
+            local kind,msg
+            if h:match('^%[Hunt%] ') then
+                kind=(low:find('loot +',1,true) or low:find('defeated',1,true) or low:find('scylds recovered',1,true) or low:find('milestone',1,true)) and 'reward' or 'quest'
+                msg=h:gsub('Report in Journal > Hunts > My hunt%.','Open Hunts > Active to collect your reward.')
+            elseif low:match('^%[recruit%] [%w_%-]+ hands you .+%.$') then kind='reward'; msg=h:gsub('^%[Recruit%] ','')
+            elseif low:match('^%[recruit%] [%w_%-]+ has %d+ things? for you: make room in your bag and it hands them over%.$') then kind='error'; msg='Squad loot waiting - free inventory space.'
+            elseif low:match('^%[checker%] .+') then kind='quest'; msg=h:gsub('^%[[Cc]hecker%]%s*','')
+            elseif low=='[engage] select an enemy to check.' then kind='error'; msg='Select an enemy to check.'
+            elseif not e.injected and not channels[mode] and low:match("^[%w%s%-%']+ dodges the attack%.$") then kind='battle'; msg=h end
+            if kind then
+                local ok,shown=pcall(push,kind,msg,mode)
+                if ok and shown and cfg.hide then e.blocked=true end
+                return
+            end
+        end
+    end
+     pcall(function() ledgerSync(); local mode=tonumber(e.mode) and bit.band(tonumber(e.mode),0xff) or 0; if not channels[mode] and mode~=142 and mode~=144 and mode~=150 and mode~=151 and mode~=152 then playtime.captureEvent(playRecord,e,now()); if not e.injected then local ok,p=pcall(GetPlayerEntity); if ok and p then pcall(record.combat,life,clean(e.message),p.Name) end end end end); guarded_text(e) end);
 ashita.events.register('packet_in','echo_zone',function(e) if e.id==0x00A or e.id==0x00B then active={}; deferred={}; menuNext=0; menuCovered=false; crafting_actors={}; pending_chain=nil; pending_region=nil; xp_recent={}; xpDisplay={} else local ok,err=pcall(xp_packet,e); if not ok and trace_known then print('[Echo] XP packet skipped: '..tostring(err)) end end end);
 -- Summarize recorded messages only; never infer a kill or a net gil balance.
 local function summarize(list)
@@ -1278,7 +1302,7 @@ ashita.events.register('command','echo_command',function(e)
     if not ({settings=true,history=true,summary=true,test=true,clear=true,on=true,off=true,hide=true,world=true,combat=true,compact=true,strict=true,system=true,status=true,emotes=true,font=true,seconds=true,opacity=true,height=true,battlex=true,battley=true,placement=true,reset=true,trace=true,diagnose=true,help=true})[k] then return end
     e.blocked=true;
     if k=='diagnose' then
-        local ok,st=pcall(player_status); local msg=('[Echo] v0.3.68 enabled=%s hide=%s ready=%s status=%s events=%d blocked=%d preblocked=%d frames=%d draws=%d fault=%s'):format(tostring(cfg.enabled),tostring(cfg.hide),tostring(render_ready),tostring(ok and st or 'unknown'),diag.events,diag.blocked,diag.preblocked,diag.render,diag.drawn,tostring(lastFault or 'none'));
+        local ok,st=pcall(player_status); local msg=('[Echo] v0.3.69 enabled=%s hide=%s ready=%s status=%s events=%d blocked=%d preblocked=%d frames=%d draws=%d fault=%s'):format(tostring(cfg.enabled),tostring(cfg.hide),tostring(render_ready),tostring(ok and st or 'unknown'),diag.events,diag.blocked,diag.preblocked,diag.render,diag.drawn,tostring(lastFault or 'none'));
         print(msg); pcall(function() local f=io.open(addon.path..'\\Echo-Diagnostics.log','w'); if f then f:write(msg..'\n'); f:close() end end); return
     end
     if k=='trace' then trace_known=v=='on'; print('[Echo] Known-notice trace '..(trace_known and 'ON' or 'OFF')); return end

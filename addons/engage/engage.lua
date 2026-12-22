@@ -1,11 +1,11 @@
 addon.name = 'engage';
 addon.author = 'Matt and Asher';
-addon.version = '0.2.4';
+addon.version = '0.2.5';
 addon.desc = 'One-press combat targeting and engagement for FFXI Forever.';
 require('common');
 local bit = require('bit');
 local settings = require('settings');
-local defaults = { enabled=true, party=true, nearest=true, range=24, autoattack=true, spells=true, abilities=true, weaponskills=true, ranged=true, subtarget=true, verbose=false, drawdelay=0.65, timeout=3.0, smart_v2=false, exact=true, fieldattack=true, attackhint=true };
+local defaults = { enabled=true, party=true, nearest=true, range=24, autoattack=true, spells=true, abilities=true, weaponskills=true, ranged=true, subtarget=true, verbose=false, drawdelay=0.65, timeout=3.0, smart_v2=false, exact=true, fieldattack=true, attackhint=true, fieldmenu=true, checkbutton=7 };
 local initial = {}; for k,v in pairs(defaults) do initial[k]=v; end
 local cfg = settings.load(initial);
 local pending, sending, echoes = nil, false, {};
@@ -214,8 +214,10 @@ local function update()
         if s~=1 then cancel('Disengaged'); elseif t>=p.ready then issue_action(p); end
     end
 end
+local openMenu, checkTarget;
 local function help()
     say('/engage on|off | status | scan | cancel | reset | help');
+    say('/engage menu | /engage check | /engage checkbutton 7 (6 or 7, -1 disables)');
     say('/engage attack | /engage ranged | /engage ws "Combo"');
     say('/engage fieldattack on|off | attackhint on|off');
     say('/engage range 24 | drawdelay .65 | timeout 3');
@@ -232,6 +234,9 @@ local function handle(e)
     if arg~=nil then
         e.blocked=true; local a,b=arg:match('^(%S+)%s*(.-)$'); a=(a or 'help'):lower(); b=b or '';
         if a=='on' or a=='off' then cfg.enabled=a=='on'; cancel('Toggled'); settings.save(); say(cfg.enabled and 'Enabled' or 'Disabled'); return; end
+        if a=='menu' then if openMenu then openMenu() end; return; end
+        if a=='check' then if checkTarget then checkTarget() end; return; end
+        if a=='checkbutton' then local v=tonumber(b); if v and v==math.floor(v) and (v==-1 or v==6 or v==7) then cfg.checkbutton=v; settings.save(); else say('Use 6 (left stick), 7 (right stick), or -1 (off).'); end; return; end
         if a=='scan' then local n=nearest_enemy(); local t=target(); say('Status '..status()..' | selected '..(t and tostring(t.Name) or 'none')..' | nearest '..(n and (tostring(n.Name)..' '..string.format('%.1f',distance(n))..' yalms') or 'none')); return; end
         if a=='cancel' then cancel('Manual cancellation'); return; end
         if a=='reset' then for k,v in pairs(defaults) do cfg[k]=v; end cancel('Reset'); settings.save(); say('Defaults restored.'); return; end
@@ -298,6 +303,7 @@ end
 local function canAttack(clear)
  if not fieldContext(clear) or pending or status()~=0 then return false end
  local cur=target(); if cur and eligible(cur) then return true,cur end
+ if cur and id(cur)==id(player()) then return false end
  if cur and not friendly_ids()[id(cur)] and not mob(cur) then return false end
  if not cfg.nearest or (not cur and nearInteraction()) then return false end
  local n=nearest_enemy(); return n~=nil,n
@@ -311,6 +317,56 @@ ashita.events.register('xinput_button','engage_field_a',function(e)
  captured=true; e.blocked=true
  local p=parse('/attack <t>'); if p and n and eligible(n) then local cur=target(); if cur and id(cur)==id(n) then begin(p,cur) else request_target(p,n,'nearest') end end
 end)
+-- Field interaction is independent of smart attack. Wait for confirmed self target.
+local menuRequest, held = nil, {};
+local user32, kernel32;
+pcall(function()
+ ff.cdef[[void __stdcall keybd_event(unsigned char, unsigned char, unsigned long, uintptr_t); void* __stdcall GetForegroundWindow(void); unsigned long __stdcall GetWindowThreadProcessId(void*, unsigned long*); unsigned long __stdcall GetCurrentProcessId(void);]];
+ user32=ff.load('user32'); kernel32=ff.load('kernel32');
+end);
+local function foreground()
+ if not user32 or not kernel32 then return false end
+ local pid=ff.new('unsigned long[1]'); user32.GetWindowThreadProcessId(user32.GetForegroundWindow(),pid);
+ return pid[0]==kernel32.GetCurrentProcessId();
+end
+local function interactionReady()
+ return fieldContext(false) and foreground();
+end
+local function unmodified()
+ if not xi then return false end
+ local state=ff.new('XIEngagePad[1]'); local count=0;
+ for i=0,3 do if xi.XInputGetState(i,state)==0 then count=count+1; local s=state[0]; if s.lt>15 or s.rt>15 or bit.band(s.buttons,0x0300)~=0 then return false end end end
+ return count==1;
+end
+openMenu=function()
+ if not interactionReady() or not unmodified() then return false end
+ cancel('Opening action menu'); local p=player(); if not p then return false end
+ local cur=target(); local wanted=cur and id(cur) or id(p);
+ if not cur then if not send('/target <me>') then return false end end
+ menuRequest={id=wanted,deadline=now()+1.0,ready=now()+0.12}; return true;
+end
+checkTarget=function()
+ if not interactionReady() or not unmodified() then return false end
+ local cur=target(); if not mob(cur) then say('Select an enemy to check.'); return false end
+ cancel('Checking enemy'); menuRequest=nil; return send('/check <t>');
+end
+ashita.events.register('xinput_button','engage_interaction',function(e)
+ if e.injected then return end
+ local b=tonumber(e.button); if not b then return end
+ if tonumber(e.state)~=1 then if held[b] then e.blocked=true; held[b]=nil end; return end
+ if held[b] then e.blocked=true; return end
+ if e.blocked then return end
+ local action=b==1 and cfg.fieldmenu~=false and openMenu or (b==(tonumber(cfg.checkbutton) or 7) and checkTarget or nil);
+ if action then local ok,done=pcall(action); if ok and done then held[b]=true; e.blocked=true end end
+end);
+ashita.events.register('d3d_present','engage_interaction_update',function()
+ if not menuRequest then return end
+ local ok,err=pcall(function()
+  local r=menuRequest; if now()>r.deadline or not interactionReady() then menuRequest=nil; return end
+  if now()<r.ready or id(target())~=r.id then return end
+  menuRequest=nil; user32.keybd_event(13,0,0,0); user32.keybd_event(13,0,2,0);
+ end); if not ok then menuRequest=nil; debuglog(tostring(err)) end
+end);
 local img,shortcuts; pcall(function() img=require('imgui'); shortcuts=assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/field_shortcuts.lua'))() end)
 local function drawAttackHint()
  if not img or not shortcuts or cfg.attackhint==false or not fieldContext(false) then return end
@@ -323,7 +379,7 @@ ashita.events.register('d3d_present','engage_attack_hint',function() pcall(drawA
 local function migrate()
     if cfg.fieldattack==nil then cfg.fieldattack=true; settings.save() end; if cfg.attackhint==nil then cfg.attackhint=true; settings.save() end
 end
-ashita.events.register('load','engage_load',function() migrate(); say('Loaded v0.2.4 Targeting. /engage scan for diagnostics.'); end);
+ashita.events.register('load','engage_load',function() migrate(); say('Loaded v0.2.5. /engage scan for diagnostics.'); end);
 if settings.register then settings.register('settings','engage_settings',function(s) if s then cfg=s; cancel('Character settings changed'); migrate(); end end); end
 ashita.events.register('command','engage_command',function(e)
     local ok,err=pcall(handle,e); if not ok then cancel('Error'); say(tostring(err)); end
@@ -331,5 +387,5 @@ end);
 ashita.events.register('d3d_present','engage_present',function()
     if pending or next(echoes) then local ok,err=pcall(update); if not ok then cancel('Error'); say(tostring(err)); end end
 end);
-ashita.events.register('packet_in','engage_zone',function(e) if e.id==0x00A then cancel('Zone changed'); echoes={}; end end);
+ashita.events.register('packet_in','engage_zone',function(e) if e.id==0x00A then cancel('Zone changed'); menuRequest=nil; held={}; echoes={}; end end);
 ashita.events.register('unload','engage_unload',function() pending=nil; settings.save(); end);

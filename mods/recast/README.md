@@ -1,5 +1,7 @@
 # XI: Recast
 
+[Gameplay changes](../../GAMEPLAY_CHANGES.md) · [Changelog](../../CHANGELOG.md) · [License and credits](../NOTICE.md)
+
 **0.2.0 — experimental**
 
 Ten-minute classic special ability cooldowns. Enhanced effects for selected jobs, including offensive Perfect Dodge and nonlethal Mijin Gakure. Unmodified specials retain their effects.

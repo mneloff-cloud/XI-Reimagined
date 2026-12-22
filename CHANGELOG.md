@@ -1,5 +1,15 @@
 # XI: Reimagined update history
 
+## Gameplay update · development preview
+
+- Echo 0.3.69 — Routes Hunts events and filters duplicate chat alongside XP chains.
+- Engage 0.2.5 — A/Cross still attacks in the field. With XInput, B opens the menu and clicking the right stick checks a target. Try `/engage menu` or `/engage check`. Use `/engage checkbutton 6` for left stick, `7` for right or `-1` to disable the shortcut.
+- Impact 0.4.33 — Reuses font and text measurements during combat.
+
+- Evolution 0.2.1 updates abilities, traits, buffs and magic. Optional Gambit Ability Level Sync 0.1.0 follows its ability overlay.
+- Reforged 0.4.0 changes equipment. Hunts 0.5.6 adds contracts, field marks and rewards. [Exact changes and limitations](GAMEPLAY_CHANGES.md).
+- Retained Arsenal 0.1.2, Recast 0.2.0, Aether 0.7.46, Gambit Library 1.1.1, Atlas 0.15, Journal 0.4.5, Chronicle 0.7.15, Voices 0.5.4 (Q4 0.6.2, Precache 0.1.0), Jump 0.1.3, Trace 0.1.3 and Navigation Probe 0.1.0.
+
 ## December 21 · Gameplay mods and add-ons
 
 - [Arsenal 0.1.2, Recast 0.2.0 and Evolution 0.2.0](mods/README.md) are independent experimental Forever Offline v0.5.0 imports.
