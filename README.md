@@ -2,9 +2,9 @@
 
 [Start here for installation, updates and rollback](https://github.com/mneloff-cloud/XI-Reimagined#installation). Use the links below for the current development previews. Other files on this branch are historical. No earlier patches required.
 
-**[Complete collection](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Dec21-Collection.zip)** · [Checksums](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/SHA256SUMS-Dec21.txt)
+**[Complete collection](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Gameplay-Collection.zip)** · [Checksums](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/SHA256SUMS-Gameplay.txt)
 
-[December 21 update for December 20 installs](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Dec21-Update.zip)
+[Client update for December 21 installs](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Gameplay-Client-Update.zip)
 
 ## Add-ons
 
@@ -12,10 +12,10 @@
 - [XI-Gambit-Library-1.1.1.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Gambit-Library-1.1.1.zip)
 
 - [XI-Aether-0.7.46.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.46.zip)
-- [XI-Echo-0.3.68.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Echo-0.3.68.zip)
+- [XI-Echo-0.3.69.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Echo-0.3.69.zip)
 - [XI-Chronicle-0.7.15-Dec19.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Chronicle-0.7.15-Dec19.zip)
-- [XI-Impact-0.4.31.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Impact-0.4.31.zip)
-- [XI-Engage-0.2.4-Targeting-20261218-Compatibility.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Engage-0.2.4-Targeting-20261218-Compatibility.zip)
+- [XI-Impact-0.4.33.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Impact-0.4.33.zip)
+- [XI-Engage-0.2.5.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Engage-0.2.5.zip)
 - [XI-Voices-0.5.4-Dec19.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Voices-0.5.4-Dec19.zip)
 - [XI-Atlas-0.15-Dec21.zip](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Atlas-0.15-Dec21.zip)
 
