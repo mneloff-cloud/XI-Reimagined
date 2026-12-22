@@ -1,0 +1,10 @@
+{
+  "id": "xi_reforged_display",
+  "name": "XI: Reforged Native Display - Equipment Mastery",
+  "version": "0.4.0",
+  "supports": [
+    "0.5.0"
+  ],
+  "install": "install.py",
+  "description": "English client only. Requires matching Reforged 0.4.0 gameplay. Remove Display before gameplay."
+}

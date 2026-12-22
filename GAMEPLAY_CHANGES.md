@@ -884,7 +884,7 @@ Remove an older display package first, then the older gameplay package. Install 
 
 ## Native Display
 
-**0.4.0** is the English tooltip companion for Reforged. Original descriptions can still show stock values after server changes. The display updates local level and weapon damage fields, multi-hit text, unambiguous positive bonuses and additional modifier lines. Ambiguous bonuses use RF adds increments. Display alone grants no stats. The two reference files ROM/118/108.DAT and 109.DAT cover 4,911 and 5,794 changes. Up to 3,415 additional armor entries require a compatible local English table. See the Reforged CSV for values. Do not install the personal archive. Public conversion and full original-file verification are pending.
+**0.4.0** is the English tooltip companion for Reforged. Original descriptions can still show stock values after server changes. The display updates local level and weapon damage fields, multi-hit text, unambiguous positive bonuses and additional modifier lines. Ambiguous bonuses use RF adds increments. Display alone grants no stats. The two reference files ROM/118/108.DAT and 109.DAT cover 4,911 and 5,794 changes. Up to 3,415 additional armor entries require a compatible local English table. See the Reforged CSV for values. [Install or restore the experimental local patch](mods/native-display/README.md). All 10,705 reconstructed test records matched the reference. Untouched full client files and live launcher behavior remain unverified.
 
 ## Hunts
 

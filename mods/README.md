@@ -9,6 +9,7 @@ Optional mods for XI: Forever Offline v0.5.0. Experimental; not required by the 
 - [XI: Evolution 0.2.1](./evolution/README.md) — Earlier ordinary job abilities, reduced recasts, stronger supported traits, eligible post-75 traits, conditional regeneration and extended player buffs. Existing elemental ninjutsu casting changes retained. No new merit unlocks.
 
 - [Reforged 0.4.0](./reforged/README.md) adjusts equipment stats and requirements.
+- [Reforged Native Display 0.4.0](./native-display/README.md) updates English equipment text locally. Install after Reforged. Experimental.
 - [Hunts 0.5.6](./hunts/README.md) adds contracts and rewards. Field marks can retire across characters. Use a disposable world.
 - [Gambit Ability Level Sync 0.1.0](./gambit-sync/README.md) optionally aligns squad ability levels with Evolution.
 

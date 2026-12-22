@@ -9,3 +9,5 @@ Applies equipment changes to the world database. Back up the entire world. Remov
 Experimental. Requires Forever Offline v0.5.0. Close the game, stop the server and back up your world and Ashita. Import this ZIP using the Forever launcher Mods manager, enable it and restart. To roll back, disable and restore in reverse order. World progress may persist. Modded saves may lose special eligibility.
 
 See GAMEPLAY_CHANGES.md for details. Public gameplay verification pending.
+
+[Optional local Native Display patch](../native-display/README.md) · [Equipment comparison](Equipment.csv)

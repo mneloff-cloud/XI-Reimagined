@@ -7,6 +7,7 @@
 - Impact 0.4.33 — Reuses font and text measurements during combat.
 
 - Evolution 0.2.1 updates abilities, traits, buffs and magic. Optional Gambit Ability Level Sync 0.1.0 follows its ability overlay.
+- [Native Display 0.4.0](mods/native-display/README.md) builds equipment tooltips locally with hash checks and launcher backups.
 - Reforged 0.4.0 changes equipment. Hunts 0.5.6 adds contracts, field marks and rewards. [Exact changes and limitations](GAMEPLAY_CHANGES.md).
 - Retained Arsenal 0.1.2, Recast 0.2.0, Aether 0.7.46, Gambit Library 1.1.1, Atlas 0.15, Journal 0.4.5, Chronicle 0.7.15, Voices 0.5.4 (Q4 0.6.2, Precache 0.1.0), Jump 0.1.3, Trace 0.1.3 and Navigation Probe 0.1.0.
 

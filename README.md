@@ -128,6 +128,7 @@ Optional experimental server-side mods for XI: Forever Offline v0.5.0. Install t
 - [XI: Recast](mods/recast/README.md) — special abilities
 - [XI: Evolution 0.2.1](mods/evolution/README.md) — job progression and buffs
 - [Reforged 0.4.0](mods/reforged/README.md) adjusts equipment stats and requirements.
+- [Reforged Native Display 0.4.0](mods/native-display/README.md) updates English equipment text locally. Install after Reforged. Experimental.
 - [Hunts 0.5.6](mods/hunts/README.md) adds contracts and rewards. Field marks can retire across characters. Use a disposable world.
 - [Gambit Ability Level Sync 0.1.0](mods/gambit-sync/README.md) optionally aligns squad ability levels with Evolution.
 
