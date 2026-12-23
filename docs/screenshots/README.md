@@ -1,8 +1,10 @@
-# XI: Reimagined — current gameplay gallery
+# XI: Reimagined — gameplay gallery — earlier builds
+
+> Visual archive: all screenshots and video links on this page show earlier development builds. Current menus, controls and features may differ; see the current edition and Guild guides.
 
 [Project home](../../README.md)
 
-59 screenshots from the latest personal gameplay capture set. Public development builds may differ. Select an image to enlarge it.
+59 screenshots from an earlier personal gameplay capture set. Public development builds may differ. Select an image to enlarge it.
 
 ## Aether and party menus
 
