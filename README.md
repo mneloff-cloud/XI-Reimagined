@@ -10,11 +10,15 @@
 
 [Gameplay gallery](docs/screenshots/README.md) · [Video showcase](https://youtu.be/0RyMWM3Vqwc) · [Player walkthrough](docs/screenshots/TOUR.md) · [Changelog](CHANGELOG.md)
 
-## Easy setup — Windows preview
+## Install XI: Reimagined — Guided Installer (Beta)
 
-[![Download guided installer](https://img.shields.io/badge/Download-Guided%20Installer-2867B2?style=for-the-badge)](https://github.com/mneloff-cloud/XI-Reimagined/archive/refs/heads/windows-setup.zip)
+[![Download guided installer](https://img.shields.io/badge/Download-Installer%20ZIP%20(Beta)-2867B2?style=for-the-badge)](https://github.com/mneloff-cloud/XI-Reimagined/archive/refs/heads/windows-setup.zip)
 
-**Fresh installs only; Windows testing pending.** Download the ZIP, extract it, review the included script, then double-click **Install XI Reimagined.cmd**. Select your Forever edition and Ashita folder. If Windows blocks PowerShell scripts, follow the manual setup guide rather than bypassing policy. The script checks release checksums, runs Aether's compatibility check, backs up Ashita and copies the bundled add-ons plus Guild R2. It prepares individual gameplay ZIPs in a desktop folder for import through Forever Mods.
+**New to XI: Reimagined? Start here.** The download has been confirmed; complete Windows installation testing is pending. This beta is for fresh installations only.
+
+**Three steps:** Download and extract the ZIP → double-click the installer → import your chosen gameplay mods in Forever.
+
+ Download the ZIP, extract it, review the included script, then double-click **Install XI Reimagined.cmd**. Select your Forever edition and Ashita folder. If Windows blocks PowerShell scripts, follow the manual setup guide rather than bypassing policy. The script checks release checksums, runs Aether's compatibility check, backs up Ashita and copies the bundled add-ons plus Guild R2. It prepares individual gameplay ZIPs in a desktop folder for import through Forever Mods.
 
 Requires compatible XIRML and Python 3.9+ already installed. Back up your world and stop the game/server first. Optional tools, Voices companion, portraits and in-game loading still need their normal setup. Existing modded installations should follow the manual update guide instead. No execution-policy bypass or automatic server edits.
 
