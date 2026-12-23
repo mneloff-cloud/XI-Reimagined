@@ -8,7 +8,34 @@ The new Guild entry, Atlas return and personal checklist change the interface on
 
 [Both editions and downloads](FOREVER.md) · [Anatomy controls and setup](mods/anatomy/README.md)
 
+## Gameplay handbook
+
+*Preserve the world. Reimagine the experience.*
+
+The design goal is a controller-first, single-player-inspired level-75 adventure: more meaningful equipment, more frequent tactical decisions, less waiting, and reasons to explore familiar zones. These are optional changes, not a claim of stock balance.
+
+[Anatomy](#anatomy-019-and-0110) · [Jobs](#evolution) · [Special abilities](#recast) · [Weapons](#arsenal) · [Equipment](#reforged) · [Tooltips](#native-display) · [Hunts and exploration](#hunts) · [Squad compatibility](#gambit-sync)
+
+| Area | Design intent and practical changes |
+|---|---|
+| **Anatomy** | Combat becomes a tactical choice rather than simply reducing a health bar. Aim for legs to control movement, arms to reduce offensive pressure, or coordinate the squad to expose the torso. The rare fatal head strike is a gamble, not the default strategy. |
+| **Jobs** | The aim is to make jobs feel complete within the level-75 adventure, reduce downtime and let party roles emerge earlier. Provoke every 10 seconds instead of 30 helps tanks respond; earlier Chivalry and Devotion support sustained adventuring. The tables distinguish unlocks, recasts, MP costs, traits and duration floors. |
+| **Special abilities** | Signature abilities should be part of an adventure rather than saved for an entire evening. The listed two-hour abilities become ten-minute tools; selected weaker specials receive additional effects. This changes encounter pacing and is not intended as stock balance. |
+| **Weapons** | Weapon skill progression is compressed into the level-75 journey so players encounter more of each weapon’s moveset while leveling. For example, Shoulder Tackle moves from 40 to 15 skill and Asuran Fists from 250 to 170. Skill points are not job levels. Reforged, not Arsenal, changes equipped weapon damage and stats. |
+| **Equipment** | The equipment philosophy is to make gear progression meaningful across the level-75 journey, including role-oriented survival and mana bonuses. For example, Hexed Haubert moves from level 99 to 75 and gains 16 HP and 3 VIT; Hexed Doublet gains 16 MP and 4 magic accuracy. Weapon damage and maximum hits are also changed by this module. Use the item CSV to compare individual weapons and armor rather than assuming every item receives the same bonuses. |
+| **Tooltips** | The client should describe the gear the server actually uses. This optional local patch is cosmetic and does not grant stats; Reforged is the gameplay authority. |
+| **Hunts and exploration** | The goal is to turn notorious monsters into a reason to explore Vana’diel rather than wait for timers. Field marks, bonus experience, Scylds, milestone rewards, trails and exchange items create a parallel adventure progression. Training pages and active camps reward staying engaged in a region. Native marks retain their own conditions; world-wide retirement and pending loot are important exceptions. |
+| **Squad compatibility** | Earlier job unlocks should also be usable by squad AI where supported. This compatibility layer aligns existing ability rows rather than rewriting AI or inventing abilities. |
+
+**Equipment lookup:** [Every named item and its stat changes](mods/reforged/Equipment.csv) · [Every raw field change](mods/reforged/Fields.csv). **Hunt lookup:** the Hunts section includes the full mark catalog, milestones, trails, exchange and camp tables.
+
+[Return to project home](README.md) · [Installation and editions](FOREVER.md) · [Guild interface](GUILD.md)
+
 ## Anatomy 0.1.9 and 0.1.10
+
+### Design intent
+
+Combat becomes a tactical choice rather than simply reducing a health bar. Aim for legs to control movement, arms to reduce offensive pressure, or coordinate the squad to expose the torso. The rare fatal head strike is a gamble, not the default strategy.
 
 In stock combat you target the enemy as a whole. Anatomy lets you pick a part as well. I can aim at the legs to stop a runner or weaken the weapon arm while my squad works on the guard. Only profiled enemies participate. This changes server combat and requires Forever Offline and Engage 0.2.15.
 
@@ -81,6 +108,10 @@ The tables below compare against stock 0.5.0. Current ports retain these mod pay
 Read arrows as before → after. Single values stay the same. A dash means no explicit field. Times are seconds unless marked. Evolution reads base and era catalogs even when a given era isn't active. Its tables use the reference installer’s input order and actual generated overrides. Check your own era and module order if the running value differs. Where stock depends on the casting source, the table states the exact rule instead of assigning a single timer.
 
 ## Evolution
+
+### Design intent
+
+The aim is to make jobs feel complete within the level-75 adventure, reduce downtime and let party roles emerge earlier. Provoke every 10 seconds instead of 30 helps tanks respond; earlier Chivalry and Devotion support sustained adventuring. The tables distinguish unlocks, recasts, MP costs, traits and duration floors.
 
 **0.2.1** replaces 0.2.0. Disable Sync first. Restore stock effect scripts before enabling the replacement. The installer checks hashes. No new pet commands or merit unlocks. Provoke can be used more frequently, and Flash and Foil cap existing MP cost and recast at 10. These affect tanking uptime. They do not directly raise cumulative or volatile enmity. Cure and Curaga cost 85% of listed MP, selected elemental spells 80%, rounded up. Healing power is unchanged by this overlay. Elemental ninjutsu cast time halves with a 0.5 s floor and no increase to faster casts.
 
@@ -632,6 +663,10 @@ Ranks are raw server modifier values. Post-75 ranks that receive a level overrid
 
 ## Recast
 
+### Design intent
+
+Signature abilities should be part of an adventure rather than saved for an entire evening. The listed two-hour abilities become ten-minute tools; selected weaker specials receive additional effects. This changes encounter pacing and is not intended as stock balance.
+
 **0.2.0** replaces the listed special recasts with 600 seconds. No added level or duration overrides except the Regen below. The base ability table is shown before any era-specific recast changes. Effect entries below are additions to the stock scripts, in raw server units. Other specials keep their original effects.
 
 
@@ -676,6 +711,10 @@ Ranks are raw server modifier values. Post-75 ranks that receive a level overrid
 
 
 ## Arsenal
+
+### Design intent
+
+Weapon skill progression is compressed into the level-75 journey so players encounter more of each weapon’s moveset while leveling. For example, Shoulder Tackle moves from 40 to 15 skill and Asuran Fists from 250 to 170. Skill points are not job levels. Reforged, not Arsenal, changes equipped weapon damage and stats.
 
 **0.1.2** changes weapon skill thresholds and proficiency ranks. Skill points are not character levels. Stock unlock requirements and main-job-only flags are cleared on these rows. Jobs listed are the replacement eligibility list. This leaves weapon damage formulas, animations and equipment permission tables alone. Compare against the base tables before era restrictions.
 
@@ -941,6 +980,10 @@ Ranks are raw server modifier values. Post-75 ranks that receive a level overrid
 
 ## Reforged
 
+### Design intent
+
+The equipment philosophy is to make gear progression meaningful across the level-75 journey, including role-oriented survival and mana bonuses. For example, Hexed Haubert moves from level 99 to 75 and gains 16 HP and 3 VIT; Hexed Doublet gains 16 MP and 4 magic accuracy. Weapon damage and maximum hits are also changed by this module. Use the item CSV to compare individual weapons and armor rather than assuming every item receives the same bonuses.
+
 **0.4.0** applies a verified SQL plan to equipment levels, weapon damage, maximum hits and player and companion modifiers. These affect tanking, attacks and sustain through equipped stats. There is no global change to hate rules. The public CSV omits client tooltip text. The [complete item comparison](mods/reforged/Equipment.csv) gives the name, jobs, level, role and individual stat deltas. The raw numeric export below is authoritative for each changed field. Haste uses hundredths of one percent. A missing old modifier means an insertion. Fisher’s Torque (10925) accepts starting level 81 or 75. The plan records the detected baseline for rollback.
 
 Remove an older display package first, then the older gameplay package. Install gameplay before the optional display. Do not force a database mismatch. Restore the saved world if a manual database change prevents removal.
@@ -958,9 +1001,17 @@ Remove an older display package first, then the older gameplay package. Install 
 
 ## Native Display
 
+### Design intent
+
+The client should describe the gear the server actually uses. This optional local patch is cosmetic and does not grant stats; Reforged is the gameplay authority.
+
 **0.4.0** is the English tooltip companion for Reforged. Original descriptions can still show stock values after server changes. The display updates local level and weapon damage fields, multi-hit text, unambiguous positive bonuses and additional modifier lines. Ambiguous bonuses use RF adds increments. Display alone grants no stats. The two reference files ROM/118/108.DAT and 109.DAT cover 4,911 and 5,794 changes. Up to 3,415 additional armor entries require a compatible local English table. See the Reforged CSV for values. [Install or restore the experimental local patch](mods/native-display/README.md). All 10,705 reconstructed test records matched the reference. Untouched full client files and live launcher behavior remain unverified.
 
 ## Hunts
+
+### Design intent
+
+The goal is to turn notorious monsters into a reason to explore Vana’diel rather than wait for timers. Field marks, bonus experience, Scylds, milestone rewards, trails and exchange items create a parallel adventure progression. Training pages and active camps reward staying engaged in a region. Native marks retain their own conditions; world-wide retirement and pending loot are important exceptions.
 
 **0.5.6** requires a compatible Aether controller bridge and Atlas. Install them first. Disable Hunts before updating either add-on and reapply last. The installer checks stock Lua files, specific spawn data and menu anchors. It does not replace Echo. Open Journal → Hunts, use LB/RB to switch tabs, A to track or claim, X to open Atlas and Y for tab-specific actions including pending loot retry.
 
@@ -1515,6 +1566,10 @@ Training page EXP becomes floor(1.5 × eligible stock payout). Gil and tabs beco
 
 
 ## Gambit Sync
+
+### Design intent
+
+Earlier job unlocks should also be usable by squad AI where supported. This compatibility layer aligns existing ability rows rather than rewriting AI or inventing abilities.
 
 **Evolution Gambit Ability Level Sync 0.1.0** is optional. Enable Evolution 0.2.x first and stop the server. Stock squad AI consults a static ability level table and can reject a newly available skill. Sync reads Evolution’s generated overlay and lowers only existing matching rows. It leaves special abilities, merit, pet, main-job and expansion restrictions intact. It does not edit saved Gambits, change AI priorities or create missing rows. Disable Sync before replacing Evolution. Re-enable after generating the new overlay. A different source hash stops installation.
 
