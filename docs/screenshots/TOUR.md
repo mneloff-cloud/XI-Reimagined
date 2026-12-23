@@ -1,5 +1,7 @@
 # XI: Reimagined gameplay gallery
 
+> Visual archive: all screenshots and video links on this page show earlier development builds. Current menus, controls and features may differ; see the current edition and Guild guides.
+
 [Home](../../README.md) · [Downloads](../../README.md#downloads) · [Installation](../../README.md#installation)
 
 I took these 51 frames while playing Forever Offline. Select any picture to see it at full size. My party, equipment, bindings and optional add-ons reflect my save. They don’t come with the download.
