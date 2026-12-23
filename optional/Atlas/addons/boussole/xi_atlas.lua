@@ -149,6 +149,7 @@ local function localNPCs(e)
  return npcCache.rows
 end
 local visual={mini=100,info=100,zoom=46,theme=1,full=100,marker=100,party=100,opacity=97,speed=118,x=100,y=10}
+local xihPins; do local ok,v=pcall(dofile,AshitaCore:GetInstallPath()..'addons/aether/xih_pins.lua'); if ok then xihPins=v end end
 local function drawMap(d,e,x,y,w,h,zoom,cx,cy,mini,rows)
  local tw,th=imageState().map_texture.width,imageState().map_texture.height
  local scale=(mini and math.max or math.min)(w/tw,h/th)*zoom
@@ -197,8 +198,9 @@ local function drawMap(d,e,x,y,w,h,zoom,cx,cy,mini,rows)
    if not mini and view.z>=2 and i<=6 and px<x+w-95 and py>y+18 then text(d,px+5,py-12,fit(n.name,math.min(95,x+w-px-8),12),12,color(.95,.96,1)) end
   end
  end
- if cfg.destination then local dx,dy=marker(e,cfg.destination); if dx then dot(dx,dy,color(1,.75,.25),'!',true) end end
+ if cfg.destination then local dx,dy=marker(e,cfg.destination); if cfg.destination.xih and xihPins then dx=nil end; if dx then dot(dx,dy,color(1,.75,.25),'!',true) end end
  for i,r in ipairs(rows) do if r.mx then dot(r.mx,r.my,r.status=='active' and color(.4,.95,.8) or color(.95,.78,.35),r.accuracy=='grid' and '~' or tostring(i),i==cfg.selected and not mini) end end
+ if xihPins then pcall(xihPins,d,e,x,y,w,h,ox,oy,iw,ih,mini,marker,point,color,text,cfg.destination,npcUtils) end
  -- Show current party members only; no hidden enemy or entity tracking.
  local mm=AshitaCore:GetMemoryManager(); local party=mm:GetParty(); local ent=mm:GetEntity()
  for i=1,(preview and 0 or 5) do
@@ -338,11 +340,16 @@ local function destinationMap(r, floor)
  if not x then cfg.status='Destination map | exact point unavailable' elseif r.accuracy=='grid' then cfg.status='Approximate grid | '..r.grid end
  return true
 end
+local returnToken
+local function returnToOrigin()
+ local token=returnToken; returnToken=nil
+ if token then AshitaCore:GetChatManager():QueueCommand(-1,'/aether mapreturn '..token) end
+end
 local function action(a)
  if cfg.focus=='list' and (a=='up' or a=='down' or a=='filter') then cfg.destination=nil end
  local e=entry()
- if a=='back' then preview=nil; cfg.destination=nil; cfg.visible=false; motion={}; focus.release('atlas'); return end
- if a=='journal' then preview=nil; local r=cfg.focus=='list' and cfg.drawRows[cfg.selected]; cfg.visible=false; focus.release('atlas'); local cmd=rootMenu() and '/aether journal' or '/journal'; if r and (r.kind=='quest' or r.kind=='mission') and tostring(r.id):match('^[%w_%-]+$') and (r.kind=='quest' or tostring(r.area):match('^[%w_%-]+$')) then cmd='/journal atlas-open '..r.kind..' '..r.id..(r.kind=='mission' and (' '..r.area) or '') end; AshitaCore:GetChatManager():QueueCommand(-1,cmd); return end
+ if a=='back' then preview=nil; cfg.destination=nil; cfg.visible=false; motion={}; focus.release('atlas'); returnToOrigin(); return end
+ if a=='journal' then if returnToken then preview=nil; cfg.destination=nil; cfg.visible=false; focus.release('atlas'); returnToOrigin(); return end; preview=nil; local r=cfg.focus=='list' and cfg.drawRows[cfg.selected]; cfg.visible=false; focus.release('atlas'); local cmd=rootMenu() and '/aether journal' or '/journal'; if r and (r.kind=='quest' or r.kind=='mission') and tostring(r.id):match('^[%w_%-]+$') and (r.kind=='quest' or tostring(r.area):match('^[%w_%-]+$')) then cmd='/journal atlas-open '..r.kind..' '..r.id..(r.kind=='mission' and (' '..r.area) or '') end; AshitaCore:GetChatManager():QueueCommand(-1,cmd); return end
  if a=='focus' then cfg.status=nil; cfg.focus=cfg.focus=='map' and 'list' or 'map'; motion={}; return end
  if a=='filter' then cycleFilter(1); return end
  if a=='zoomout' or a=='zoomin' then cfg.zoom=clamp(cfg.zoom*(a=='zoomin' and visual.speed/100 or 100/visual.speed),1,6); return end
@@ -388,7 +395,7 @@ function M.command(e)
   return false
  end
  if cmd~='/atlas' then return false end; e.blocked=true
- if sub=='objective' then
+ if sub=='objective' then returnToken=nil
   journalTarget=nil
   local f=io.open(AshitaCore:GetInstallPath()..'config/addons/xi-quest-focus.tsv','r')
   if f then
@@ -400,11 +407,11 @@ function M.command(e)
   if not journalTarget then say('Select the objective again in Journal.'); return true end
   if not openMap(true) then cfg.pending=os.time()+12 end
  elseif sub=='journalfocus' then
-  journalTarget=nil
+  returnToken=tostring(a[3] or ''):match('^%d+%-%d+$'); journalTarget=nil
   local f=io.open(AshitaCore:GetInstallPath()..'config/addons/xi-aether-map.tsv','r')
-  if f then local a=split(f:read('*l') or ''); f:close(); local name=identity(); if #a==15 and a[2]==name and math.abs(os.time()-(tonumber(a[1]) or 0))<20 then journalTarget={title=a[6],step=a[8],zone=tonumber(a[10]),x=tonumber(a[11]),y=tonumber(a[12]),h=tonumber(a[13]),accuracy=a[14],grid=a[15]} end end
+  if f then local a=split(f:read('*l') or ''); f:close(); local name=identity(); if #a==15 and a[2]==name and math.abs(os.time()-(tonumber(a[1]) or 0))<20 then journalTarget={title=a[6],xih=a[3]=='hunt',step=a[8],zone=tonumber(a[10]),x=tonumber(a[11]),y=tonumber(a[12]),h=tonumber(a[13]),accuracy=a[14],grid=a[15]} end end
   if not openMap(true) then cfg.pending=os.time()+12 end
- elseif sub=='show' or sub=='' then if not openMap() then cfg.pending=os.time()+12; say('Map queued. Close chat/log to open.') end
+ elseif sub=='show' or sub=='' then returnToken=nil; if not openMap() then cfg.pending=os.time()+12; say('Map queued. Close chat/log to open.') end
  elseif sub=='hide' then cfg.pending=nil; cfg.visible=false; focus.release('atlas')
  elseif sub=='tracker' then
   local v=(a[3] or ''):lower()
@@ -424,8 +431,8 @@ function M.command(e)
  return true
 end
 function M.update()
- if not boussole or boussole.zoning or not GetPlayerEntity() then cfg.visible=false; cfg.pending=nil; focus.release('atlas'); return end
- if cfg.pending then if os.time()>cfg.pending then cfg.pending=nil; journalTarget=nil; say('Map request expired. Close native menu/log and retry.') elseif fieldSafe(journalTarget~=nil) and openMap(journalTarget~=nil) then cfg.pending=nil end end
+ if not boussole or boussole.zoning or not GetPlayerEntity() then cfg.visible=false; cfg.pending=nil; returnToken=nil; focus.release('atlas'); return end
+ if cfg.pending then if os.time()>cfg.pending then cfg.pending=nil; journalTarget=nil; returnToOrigin(); say('Map request expired. Close native menu/log and retry.') elseif fieldSafe(journalTarget~=nil) and openMap(journalTarget~=nil) then cfg.pending=nil end end
  if cfg.visible and ((nativeMenu()~='' and not (journalOverlay and rootMenu())) or not focus.hold('atlas')) then cfg.visible=false end
  if not cfg.visible then preview=nil; cfg.destination=nil; focus.release('atlas') end
  if cfg.visible and journalTarget then

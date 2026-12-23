@@ -16,6 +16,10 @@ I originally made these add-ons for myself and figured other people might enjoy 
 
 **[Forever 0.5.0 — Legacy](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/XI-Reimagined-Forever-0.5.0-Legacy.zip)** · **[Forever 0.5.7 — Current](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/XI-Reimagined-Forever-0.5.7-Current.zip)**
 
+[Guild & Journal R2](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/GUILD.md) · [Drop-in client](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Guild-Journal-R2.zip) · [Legacy Hunts 0.5.6.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Hunts-0.5.6.1-Forever-0.5.0-Guild-R2.zip) · [Current Hunts 0.5.7.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Hunts-0.5.7.1-Forever-0.5.7-Guild-R2.zip)
+
+Restore previous Hunts before copying the drop-in client, then enable the matching Hunts ZIP. Journal is owner-confirmed. R2 awaits live testing.
+
 [Installation, compatibility and individual downloads](FOREVER.md) · [Anatomy guide](mods/anatomy/README.md) · [Checksums](releases/dual-1/SHA256SUMS.txt)
 
 With Engage 0.2.15 and optional Anatomy, hold R1/RB to target a limb, weaken a weapon arm or set up a cinematic Total Break. Both editions include the same controller features. Choose the one matching your launcher.
@@ -97,10 +101,11 @@ I wanted to spend more time looking at Vana’diel and less time digging through
 | Field with one XInput pad | LB | Aether tactical commands |
 | Field with XInput | A / Cross | Engage attacks an eligible enemy or leaves A free for interaction |
 | Anatomy in combat | Hold R1/RB + right stick or D-pad | Aim, then release the shoulder button to select a part |
+| Field with XInput | RT / R2 | Adventurers Guild with R2 Hunts, or `/aether guild` |
 | Field with XInput | X / Square | Atlas map |
 | Field with XInput | Y / Triangle | Jump, if installed and enabled (experimental, local offline only) |
 
-Release both triggers and other buttons first. Each shortcut needs its add-on. Use `/engage fieldattack off` to disable the attack binding. Use `/engage attackhint off` to hide the prompt while keeping the binding active. Live button conflicts and custom layouts still need testing.
+For shortcuts other than Guild, release both triggers and other buttons first. Each shortcut needs its add-on. Use `/engage fieldattack off` to disable the attack binding. Use `/engage attackhint off` to hide the prompt while keeping the binding active. Live button conflicts and custom layouts still need testing.
 
 ## Downloads
 
@@ -117,14 +122,14 @@ I use Windows, FFXI Forever Offline and Ashita v4. Start with a working game. Ea
 | Download ZIP | Version | What it does | Instructions |
 |---|---|---|---|
 | [Gambit Library](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Gambit-Library-1.1.1.zip) | 1.1.1 | Controller build browser for Forever Squads. Use Aether 0.7.46 for the menu entry | [Guide](DEC20-UPDATE.md) |
-| [Aether](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/XI-Aether-0.7.46-Dual-1.zip) | 0.7.46 | Tactical commands, squads, Camp, roles and Gambits. Requires compatible XIRML | [Guide](addons/aether/README.md) |
+| [Aether R2 drop-in](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Aether-0.7.46-Guild-R2.zip) · [Base](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/XI-Aether-0.7.46-Dual-1.zip) | 0.7.46 | Tactical commands, squads, Camp, roles and Gambits. Requires compatible XIRML | [Guide](addons/aether/README.md) |
 | [Echo](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Echo-0.3.69.zip) | 0.3.69 | XP Impact, chains, Adventure Ledger and notices | [Guide](addons/echo/README.md) |
 | [Chronicle](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Chronicle-0.7.15-Dec19.zip) | 0.7.15 | Large dialogue, Lore Compendium and narration | [Guide](addons/chronicle/README.md) |
 | [Impact](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Impact-0.4.33.zip) | 0.4.33 | Animated damage, healing and defensive feedback | [Guide](addons/impact/README.md) |
 | [Engage](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/XI-Engage-0.2.15.zip) | 0.2.15 | A/Cross field attack and targeting | [Guide](addons/engage/README.md) |
 | [Trace](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Trace-0.1.3.zip) | 0.1.3 | Optional troubleshooting log | [Guide](addons/xitrace/README.md) |
 | [Voices](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Voices-0.5.4-Dec19.zip) | Lua 0.5.4 / Q4 0.6.2 / Precache 0.1.0 | Local NPC speech with a separate Windows companion | [Guide](addons/xivoices/README.md) |
-| [Atlas](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Atlas-0.15-Dec21.zip) | 0.15 | Map and minimap through Boussole and Journal | [Guide](optional/Atlas/README.md) |
+| [Atlas R2 drop-in](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Atlas-0.15-Guild-R2.zip) · [Base](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Atlas-0.15-Dec21.zip) | 0.15 | Map and minimap through Boussole and Journal | [Guide](optional/Atlas/README.md) |
 | [Jump](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Jump-0.1.3-Experimental.zip) | 0.1.3 | Experimental, local Forever Offline only. Native code can crash the game | [Guide](optional/Jump/README.md) |
 
 ## Optional integrations and tools
@@ -138,7 +143,7 @@ I use Windows, FFXI Forever Offline and Ashita v4. Start with a working game. Ea
 | [Voices Q4 Latency](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Voices-Q4-0.6.2-Compatibility.zip) | 0.6.2 | Existing voice setup | [Guide](tools/q4/README.md) |
 | [Voices Precache](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Voices-Precache-0.1.0.zip) | 0.1.0 | Experimental local audio library | [Guide](tools/pre/README.md) |
 | [NPC casting helper](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Voices-NPC-Casting.zip) | Optional | Correct a voice assignment | [Guide](tools/cast/README.md) |
-| [Journal integration](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Journal-0.4.5-Dec21.zip) | 0.4.5 | Adventure Journal data and controller navigation. Also included in Atlas | [Guide](optional/Atlas/README.md) |
+| [Journal integration R2 drop-in](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Journal-0.4.5-Bridge-R2.zip) · [Base](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/Journal-0.4.5-Dec21.zip) | 0.4.5 | Adventure Journal data and controller navigation. Also included in Atlas | [Guide](optional/Atlas/README.md) |
 | [tCrossBar TV](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/tCrossBar-2.21-TV-V2-Compatibility.zip) | V2 for 2.21 | Optional larger binding editor | [Guide](optional/tCrossBar-TV/README.md) |
 
 **Aether and Echo install separately.** For Aether use the [Forever guide](AETHER-FOREVER-INSTALL.md). For Voices, [start the Windows companion](addons/xivoices/README.md#start-here-on-windows) before loading the add-on. Both optional XIRML experiments are in the Aether ZIP and off by default. [Trade counts](AETHER-FOREVER-INSTALL.md#experimental-trade-counts) and the [alternate DAT test](ALTERNATE-DAT-TEST.txt) are separate and cannot be combined.
@@ -157,7 +162,7 @@ Optional gameplay overhauls for Forever Offline. Install the matching edition th
 | Evolution | Job progression and buffs | [Guide](mods/evolution/README.md) |
 | Reforged | Equipment stats and requirements | [Guide](mods/reforged/README.md) |
 | Native Display | Local equipment text matching Reforged; experimental | [Guide](mods/native-display/README.md) |
-| Hunts | Contracts, rewards and Field Marks | [Guide](mods/hunts/README.md) |
+| [Hunts R2](GUILD.md) | Contracts, rewards and Field Marks | [Guide](mods/hunts/README.md) |
 | Gambit Ability Level Sync | Optional squad ability alignment with Evolution | [Guide](mods/gambit-sync/README.md) |
 
 [**Choose your version and download mods**](FOREVER.md) · [Gameplay comparison tables](GAMEPLAY_CHANGES.md) · [Mod installation and compatibility](mods/README.md)
@@ -196,7 +201,7 @@ Launch Forever and log in. Type **one command at a time in game chat**, pressing
 | Download | Load in this order | First check |
 |---|---|---|
 | [Voices](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Voices-0.5.4-Dec19.zip) | `/addon load xivoices` | Wait for READY in Windows, then try `/xiv test` |
-| [Aether](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/XI-Aether-0.7.46-Dual-1.zip) | `/addon load aether` | `/aether status`, then open the party menu |
+| [Aether R2 drop-in](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Aether-0.7.46-Guild-R2.zip) · [Base](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/XI-Aether-0.7.46-Dual-1.zip) | `/addon load aether` | `/aether status`, then open the party menu |
 | [Chronicle](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Chronicle-0.7.15-Dec19.zip) | `/addon load chronicle` | `/chronicle test` shows sample dialogue |
 | [Impact](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Impact-0.4.33.zip) | `/addon load impact` | `/impact test thunder` shows sample hits |
 | [Engage](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/XI-Engage-0.2.15.zip) | `/addon load engage` | `/engage scan` checks nearby targets without attacking |

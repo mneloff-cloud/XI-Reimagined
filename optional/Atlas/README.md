@@ -1,5 +1,11 @@
 # XI: Atlas 0.15 and Journal 0.4.5
 
+[Guild & Journal R2](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/GUILD.md) · [Drop-in client](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Guild-Journal-R2.zip) · [Legacy Hunts 0.5.6.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Hunts-0.5.6.1-Forever-0.5.0-Guild-R2.zip) · [Current Hunts 0.5.7.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Hunts-0.5.7.1-Forever-0.5.7-Guild-R2.zip)
+
+Restore previous Hunts before copying the drop-in client, then enable the matching Hunts ZIP. Journal is owner-confirmed. R2 awaits live testing.
+
+Use RT/R2 or `/aether guild` for Hunts. In Journal, select an active step to mark complete or incomplete. This checklist is personal. Back from Atlas restores the previous page. The instructions below cover initial setup before R2.
+
 **December 19** · In Aether’s **Add-on settings**, use **Atlas main map & theme** for marker sizes, theme, opacity and zoom speed. **Atlas minimap** controls size, position, zoom and information text. Atlas reads these preferences from `Ashita/config/addons/xi-atlas-visual.txt`. Keep your existing file. The Journal handoff and optional objective tracker remain available. [Update guide](../../DEC19-UPDATE.md)
 
 Atlas 0.15 adds a map legend, a clearer focus border and updated controller hints. Press X to switch between the map and list. The D-pad pans or selects according to focus. Mounted access depends on the game state. The Journal objective handoff remains available.

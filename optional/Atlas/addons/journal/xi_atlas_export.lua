@@ -1,4 +1,4 @@
--- XI: Atlas 0.12 | Journal bridge. Uses installed Journal data, not copied quest content.
+-- XI: Atlas 0.15 Guild R2 | Journal bridge. Uses installed Journal data, not copied quest content.
 local M={}
 -- Track the actual Journal window, not its always-on tracker/compass.
 local focus=assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/xi_focus.lua'))()
@@ -81,8 +81,8 @@ local function rows(logic,zone)
  for _,r in ipairs(logic.GetActiveNow() or {}) do
   local p=pins[tostring(r.kind):lower()..':'..tostring(r.id)..':'..tostring(r.name)]
   local step=r.step_text
-  if p and type(p.steps)=='table' then local s=p.steps[tonumber(p.step) or 1]; if type(s)=='table' then s=s.text end; if type(s)=='string' then step=s end end
-  if r.all_done and not p then step=nil end
+  -- A pin is a navigation preference, not evidence of quest progression.
+  if r.all_done then step='Checklist complete; confirm quest turn-in in game.' end
   local npc,grid=logic.compass.ParseStep(step or '',logic.GetStyles())
   add(r.kind,r.id,r.area,r.name,npc,step,'active',grid)
  end
@@ -157,6 +157,12 @@ function M.export(logic)
  end
  f:write('END\n'); f:close(); os.remove(path); assert(os.rename(path..'.tmp',path))
 end
+function M.mark(logic,kind,id,area,index)
+ local t=require('tracker'); local item
+ if kind=='mission' then item=t.GetMission(area,id) elseif kind=='quest' then for _,v in ipairs(t.GetQuestList() or {}) do if tostring(v.id)==tostring(id) then if item then return false end; item=v end end end
+ if not item or not tonumber(index) then return false end
+ return logic.ToggleStepMark(kind,tostring(item.id),item.name,item.steps or {},tonumber(index))
+end
 function M.navigate(logic,kind,item,i)
  local name,zone=identity(); if name=='' or zone<=0 then return false end
  local step=(item.steps or {})[i]; if type(step)=='table' then step=step.text end
@@ -175,4 +181,13 @@ function M.navigate(logic,kind,item,i)
  for j=1,10 do if j>1 then f:write('\t') end; f:write(clean(fields[j])) end; f:write('\n'); f:close(); return true
 end
 
+-- Handle the R1 command here so the upstream Journal entry point stays intact.
+ashita.events.register('command','xi_journal_mark',function(e)
+ local args=e.command:args()
+ if (args[1] or ''):lower()~='/xiguild' or (args[2] or ''):lower()~='atlas-mark' or e.blocked then return end
+ e.blocked=true
+ local logic=require('logic')
+ local ok,changed=pcall(M.mark,logic,args[3],args[4],args[5],args[6])
+ if ok and changed then pcall(M.export,logic) end
+end)
 return M

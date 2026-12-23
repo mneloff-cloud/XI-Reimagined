@@ -1,5 +1,14 @@
 # XI: Reimagined update history
 
+## Guild & Journal R1 + R2 · Both Forever editions
+
+[Guild & Journal R2](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/GUILD.md) · [Drop-in client](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Guild-Journal-R2.zip) · [Legacy Hunts 0.5.6.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Hunts-0.5.6.1-Forever-0.5.0-Guild-R2.zip) · [Current Hunts 0.5.7.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Hunts-0.5.7.1-Forever-0.5.7-Guild-R2.zip)
+
+Restore previous Hunts before copying the drop-in client, then enable the matching Hunts ZIP. Journal is owner-confirmed. R2 awaits live testing.
+
+- R1 adds RT/R2 Guild access, manual objective checks and Atlas return to the same page.
+- R2 loads Hunts on demand and handles Guild input, rendering and pins without injecting hooks twice. Aether 0.7.46, Atlas 0.15 and Journal 0.4.5 retain their base versions.
+
 ## December 23 · [Dual release](FOREVER.md)
 
 - Legacy freezes the pre-upgrade gameplay with Anatomy 0.1.9 and Engage 0.2.15. Hunts retains Field Marks, active spawn retry and pending loot recovery. Echo 0.3.69 keeps chat cleanup and XP chains. Optional Gambit Sync follows Evolution.

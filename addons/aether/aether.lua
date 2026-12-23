@@ -450,6 +450,12 @@ local function fieldReady()
     end); if not ok then return false,'read failure: '..tostring(yes) end; return yes,why
 end
 local systemTrigger=false
+local guildTrigger=false
+local function pollGuildTrigger()
+    if not tacticalXlib then return false end
+    local ok,pressed=pcall(function() local pad=require('ffi').new('XIAetherTacticalPad[1]'); local count,down=0,false; for i=0,3 do if tacticalXlib.XInputGetState(i,pad)==0 then count=count+1; down=pad[0].rt>100 and pad[0].lt<30 end end; return count==1 and down end)
+    local edge=ok and pressed and not guildTrigger; guildTrigger=ok and pressed or false; return edge
+end
 local function pollSystemTrigger()
     if not tacticalXlib then return end
     local ok,pressed=pcall(function() local pad=require("ffi").new("XIAetherTacticalPad[1]"); local count,down=0,false; for i=0,3 do if tacticalXlib.XInputGetState(i,pad)==0 then count=count+1; down=pad[0].lt>100 and pad[0].rt<30 end end; return count==1 and down end)
@@ -1012,7 +1018,7 @@ local function renderer(sw,sh,mode,people)
             rect(bx+1,fy,bw-2,1,{.42,.56,.54,1});
             rect(bx+1,fy+bh-1,bw-2,1,C.line);
             if bridge and bridge.enabled then
-                local gap=6; local half=(bw-4*gap)/5;
+                local gap=4; local half=(bw-5*gap)/6;
                 local function shortcut(xx,ww,key,label)
                     rect(xx+3,fy+3,ww-6,bh-6,{.095,.19,.23,1},3);
                     local ks=fit(key,ww-18,20,15); local ls=fit(label,ww-18,25,18);
@@ -1027,6 +1033,7 @@ local function renderer(sw,sh,mode,people)
                 rect(bx+3*half+gap*2.5,fy+4,1,bh-8,C.line);
                 shortcut(bx+3*(half+gap),half,'RB / R1','Lore');
                 shortcut(bx+4*(half+gap),half,'LT / L2','System');
+                shortcut(bx+5*(half+gap),half,'RT / R2','Guild');
             else text(bx+10,fy+2,'Gambits: /gambits',22,C.text) end
         end
 
@@ -1080,6 +1087,8 @@ ashita.events.register('d3d_present','aether_render',function()
             elseif bridge and not bridge.active and fieldReady() then tacticalPending=nil; bridgeSafe('openTactical') end
         end
         if pollSystemTrigger() and bridge and not bridge.active and bridgeReady() then bridgeSafe('openSystem') end
+        if pollGuildTrigger() and bridge and not bridge.active and bridgeReady() then bridgeSafe('openGuild') end
+        if bridge and bridge.mapReturnPending then local r=bridge.mapReturnPending; if t>r.expires or bridge.active then bridge.mapReturnPending=nil elseif bridgeReady() then bridge.mapReturnPending=nil; bridgeSafe('returnMap',r.token) end end
         if bridge and bridge.active then
             if not focus.hold('aether') then bridgeSafe('close') else bridgeSafe('tick') end
         else focus.release('aether') end
@@ -1112,6 +1121,8 @@ ashita.events.register('command','aether_command',function(e)
         elseif bridge and bridge.active and bridge.tactical then bridgeSafe('close')
         elseif bridge and not bridge.active then if fieldReady() then bridgeSafe('openTactical') else tacticalPending=now()+12; say('Tactical queued. Close chat/log to open.') end
         else say('Close the active menu first.') end
+    elseif c=='guild' then if bridgeReady() and bridge and not bridge.active then bridgeSafe('openGuild') else say('Open the adventure menu first.') end
+    elseif c=='mapreturn' then if bridge and not bridge.active then bridge.mapReturnPending={token=v,expires=now()+2} end
     elseif c=='system' then if bridgeReady() and bridge and not bridge.active then bridgeSafe('openSystem') else say('Open the adventure menu first.') end
     elseif c=='manage' then
         if bridge then if bridge.active then bridgeSafe('close') elseif bridgeReady() then bridgeSafe('open') else say('Open your native main menu first.') end else say('Command Deck module unavailable.') end

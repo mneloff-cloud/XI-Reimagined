@@ -1,0 +1,6 @@
+1bc4e6886e6a3a3bd004a756ba76aac5b73427f29c39d2b31daba32ffc6875b1  XI-Aether-0.7.46-Guild-R2.zip
+2fa9e62ddf87add740ac6f62889e17f9000b077e5f6e0b1a40670d146e5d937d  XI-Atlas-0.15-Guild-R2.zip
+9764ac4f0d253e09e8d1f36d7375cd2a1c6229ab5614c3c4832c7bdaf9042d66  XI-Guild-Journal-R2.zip
+ee66706b09aed19c880b78052cd7391b661aa8d8c689f9170018fff1898ba3f3  XI-Hunts-0.5.6.1-Forever-0.5.0-Guild-R2.zip
+49342d4e8a547937c6e9ddd9c68dbc5ea3237462e6717d95618353ce970f2a55  XI-Hunts-0.5.7.1-Forever-0.5.7-Guild-R2.zip
+5a4bb09495a4c32bd219a7005d3d5770e6a1b3b51c22ee153cc3f44f0bbfb06f  XI-Journal-0.4.5-Bridge-R2.zip

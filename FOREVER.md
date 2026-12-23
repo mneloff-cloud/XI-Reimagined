@@ -1,5 +1,9 @@
 # Choose your Forever Offline edition
 
+[Guild & Journal R2](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/GUILD.md) · [Drop-in client](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Guild-Journal-R2.zip) · [Legacy Hunts 0.5.6.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Hunts-0.5.6.1-Forever-0.5.0-Guild-R2.zip) · [Current Hunts 0.5.7.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Hunts-0.5.7.1-Forever-0.5.7-Guild-R2.zip)
+
+Restore previous Hunts before copying the drop-in client, then enable the matching Hunts ZIP. Journal is owner-confirmed. R2 awaits live testing. The original collections below remain available. On fresh installs finish the base client setup, then copy R2 and use the R2 Hunts ZIP instead of the bundled Hunts.
+
 **[Forever 0.5.0 — Legacy](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/XI-Reimagined-Forever-0.5.0-Legacy.zip)** · **[Forever 0.5.7 — Current](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/XI-Reimagined-Forever-0.5.7-Current.zip)**
 
 [Checksums](releases/dual-1/SHA256SUMS.txt) · [Gameplay tables](GAMEPLAY_CHANGES.md) · [Changes](CHANGELOG.md)
@@ -23,7 +27,7 @@ Check the version in your Forever launcher. Use one column only. Both downloads 
 2. Right-click the matching collection and choose **Extract All** into an empty folder outside the game. Open **Client**. This is your source folder. Never import the collection itself into Mods.
 3. Follow the [Ashita setup](README.md#installation). Copy chosen add-on folders into Ashita/addons. Keep Aether’s installer with its supporting folders. Install [XIRML and Aether](AETHER-FOREVER-INSTALL.md) with the new installer below. Install Atlas and Journal before Hunts. Copy the whole Engage folder including sounds and the two Aether field helpers before Anatomy.
 4. In Forever’s Mods manager, import individual ZIPs from **Mods** intact. Enable Evolution before optional Gambit Sync, Reforged before Native Display. Start PLAY once with Display off, then exit before enabling Display. Install Hunts and Anatomy after the client files. Stop if any check reports a conflict.
-5. Restart the server and game. Load Engage with `/addon load engage` and check `/anatomy status` in a normal field battle. For Hunts open Journal → Hunts. Test menus, targeting and zoning before continuing your save.
+5. Restart the server and game. Load Engage with `/addon load engage` and check `/anatomy status` in a normal field battle. For the original Dual 1 Hunts open Journal → Hunts. With the R2 update use RT/R2 or `/aether guild`. Test menus, targeting and zoning before continuing your save.
 
 ## Aether menu check
 

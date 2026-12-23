@@ -77,7 +77,11 @@ function M.new(ctx)
     local function ready() if B.tactical then return ctx.fieldReady and ctx.fieldReady() end; return ctx.ready() end
     local function log(s) if ctx.log then ctx.log('Command Deck: '..tostring(s)) end end
     local function say(s) B.notice=s; log(s) end
-    local function view(page) B.page=page; B.selected=1; B.scroll=1; B.confirm=nil end
+    local function view(page)
+        if B.page and B.page:match('^journal') and page:match('^journal') and B.page~=page then B.journalNav=B.journalNav or {}; B.journalNav[B.page]={B.selected,B.scroll} end
+        B.page=page; B.selected=1; B.scroll=1; B.confirm=nil
+    end
+    local function journalBack(page) local old=B.journalNav and B.journalNav[page]; view(page); if old then B.selected,B.scroll=old[1],old[2] end end
     local function cancelRequests() B.request=nil; B.queued=nil; B.pending=nil end
     local function abandonRequests()
         local q=B.request or B.queued
@@ -372,7 +376,16 @@ function M.new(ctx)
         if not ok then self.request=nil; self.pending=nil; say('Command failed: '..tostring(err)) end
     end
     function B:chat(command) if type(command)=='string' and command:lower():match('^/say%s') then self.lastChat=t() end end
+    local function loadGuild()
+        if B.xih then return true end
+        local ok, result = pcall(function()
+            return dofile(AshitaCore:GetInstallPath()..'addons/aether/xih_ledger.lua')(ctx)
+        end)
+        if ok and type(result)=='table' then B.xih=result; return true end
+        log('Guild unavailable: '..tostring(result)); return false
+    end
     function B:text(e)
+        if type(e.message)=='string' and e.message:find('XIH2|',1,true) and loadGuild() then self.xih.receive(e); return end
         if not self.active or not self.request then return end
         local q=self.request; local meta=q.meta
         local v=e.message; if type(v)~='string' or v=='' then v=e.message_modified or '' end
@@ -666,11 +679,30 @@ function M.new(ctx)
         local name=tostring(AshitaCore:GetMemoryManager():GetParty():GetMemberName(0)); if f:read('*l')~=name then f:close(); return {} end
         local out={}; for line in f:lines() do local title,body=line:match('^(.-)\t(.*)$'); if title then out[#out+1]={title=title,body=body} end end; f:close(); return out
     end
+    function B:openGuild()
+        if not self.enabled or not ready() then return false end
+        if not loadGuild() then say('Install XI Hunts to access the Adventurers Guild.'); return false end
+        self.active=true; self.owner=ctx.owner(); self.tactical=false; view('journalhunts'); self.xih.open(); return true
+    end
+    function B:openObjectiveMap()
+        self.mapSerial=(self.mapSerial or 0)+1
+        local token=tostring(os.time())..'-'..self.mapSerial
+        self.mapReturn={token=token,owner=ctx.owner(),page=self.page,selected=self.selected,scroll=self.scroll}
+        self.active=false; self.navHold=nil; ctx.external('/atlas journalfocus '..token)
+    end
+    function B:returnMap(token)
+        local r=self.mapReturn; self.mapReturn=nil
+        if not r or r.token~=token or r.owner~=ctx.owner() or not ready() then return false end
+        self.active=true; self.owner=r.owner; self.tactical=false; self.page=r.page; self.selected=r.selected; self.scroll=r.scroll; return true
+    end
     function B:openJournal()
         if not self.enabled or not ready() then return false end
-        self.active=true; self.owner=ctx.owner(); self.tactical=false; self.notice='Adventure Journal'; view('journalhome'); self.journalRows=journalRows(); return true
+        self.active=true; self.owner=ctx.owner(); self.tactical=false; self.notice='Adventure Journal'; self.journalNav={}; self.mapReturn=nil; view('journalhome'); self.journalRows=journalRows(); return true
     end
     function B:journalMenuRows(a)
+        if self.journalItem and (self.page=='journaldetail' or self.page=='journalstep') and (not self.questRefresh or t()>=self.questRefresh) then
+            self.questRefresh=t()+2; local d=questDetails(self.journalItem); if #d>0 then self.questDetails=d; if self.questStep and tonumber(self.questStep[2]) then for _,st in ipairs(d) do if st[2]==self.questStep[2] then self.questStep=st; break end end end end
+        end
         if self.page=='journalhome' then
             for _,v in ipairs({{'Active objectives','active'},{'Main story and missions','mission'},{'Side quests','quest'},{'Nearby discovery','available'}}) do local label,filter=v[1],v[2]; row(a,label,({active='Continue your tracked adventures',mission='Nation and story progression',quest='Optional adventures and rewards',available='Find adventures in this area'})[filter],function() self.journalFilter=filter; self.journalRows=journalRows(); view('journallist') end) end
             for _,v in ipairs({{'Mission archive','/journal'},{'Quest archive / search','/journal quest'},{'Favorites','/journal favorites'},{'Progress and active history','/journal active'},{'Adventurer guides','/journal guide'},{'Leveling camps','/journal camps'},{'Personal notes','/journal notes'},{'Vana dex','/journal monsters'},{'Item catalog','/journal items'},{'Community chat','/journal chat'},{'Journal settings','/journal settings'}}) do local label,cmd=v[1],v[2]; local native=({['Leveling camps']='camps',['Adventurer guides']='guide',['Personal notes']='notes'})[label]; row(a,label,native and 'Browse in Adventure Journal' or 'Original reference / B to exit',function() if native then self.refKind=native; self.refData=native=='notes' and notesSnapshot() or reference(native); view('journalreference') else self:close(); ctx.external(cmd) end end) end
@@ -704,18 +736,18 @@ function M.new(ctx)
             local r=self.journalItem
             if r then
                 row(a,'Show on Atlas',r[12]=='unknown' and 'Location not verified; map opens normally' or 'Open objective navigation',function()
-                    local f=io.open(AshitaCore:GetInstallPath()..'config/addons/xi-aether-map.tsv','w'); if f then f:write(tostring(os.time()),'\t',tostring(AshitaCore:GetMemoryManager():GetParty():GetMemberName(0)),'\t',table.concat(r,'\t'),'\n'); f:close() end
-                    self:close(); ctx.external('/atlas journalfocus')
+                    if objectiveMap(r) then self:openObjectiveMap() else say('Unable to write objective map request.') end
                 end)
                 if r[7]=='active' then row(a,'Track this objective','Display beneath Atlas minimap',function() local f=io.open(AshitaCore:GetInstallPath()..'config/addons/xi-atlas-tracker.txt','w'); if f then f:write('1\n',table.concat({r[1],r[3],r[2],r[5]},'|'),'\n'); f:close() end; self.notice='Tracker preference saved' end) end
-                local d=self.questDetails or {}; for _,st in ipairs(d) do local step=st; row(a,(st[4]=='done' and 'Completed ' or 'Objective ')..st[2],st[3],function() self.questStep=step; view('journalstep') end) end
+                local d=self.questDetails or {}; local current=false; for _,st in ipairs(d) do local step=st; local label=st[4]=='done' and 'Completed ' or (not current and 'Next unchecked ' or 'Upcoming '); if st[4]~='done' then current=true end; row(a,label..st[2],st[3],function() self.questStep=step; view('journalstep') end) end
                 if d.reward and d.reward~='' then row(a,'Rewards',d.reward,function() self.questStep={nil,'Rewards',d.reward}; view('journalstep') end) end
                 row(a,'Original quest tools','Checklist editing, notes and favorites',function() self:close(); ctx.external('/journal atlas-open '..r[1]..' '..r[2]..' '..r[3]) end)
             end
         elseif self.page=='journalstep' then
             local st=self.questStep; local r=self.journalItem
-            if st and r and tonumber(st[2]) then row(a,'Show this objective on Atlas',st[9]=='unknown' and 'Destination not verified' or 'Navigate to selected step',function() if objectiveMap(r,st) then self:close(); ctx.external('/atlas journalfocus') end end) end
-            row(a,'Back to quest','All objectives and rewards',function() view('journaldetail') end)
+            if st and r and tonumber(st[2]) then row(a,'Show this objective on Atlas',st[9]=='unknown' and 'Destination not verified' or 'Navigate to selected step',function() if objectiveMap(r,st) then self:openObjectiveMap() end end) end
+            if st and r and r[7]=='active' and tonumber(st[2]) then row(a,st[4]=='done' and 'Mark incomplete' or 'Mark objective complete','Personal checklist; does not alter server quest state',function() ctx.send('/xiguild atlas-mark '..r[1]..' '..r[2]..' '..(r[3]~='' and r[3] or '-')..' '..st[2]); self.questRefresh=t()+1 end) end
+            row(a,'Back to quest','All objectives and rewards',function() journalBack('journaldetail') end)
         end
     end
     local progPath=AshitaCore:GetInstallPath()..'addons/xifedit/xi_progression_state.txt'
@@ -1327,6 +1359,7 @@ function M.new(ctx)
         return a
     end
     function B:back()
+        if self.page=="journalhunts" then self:close(); return end
         if self.page=='progression' then local p=progRead(); if not p or p.page=='home' then progSend('close'); view('system') else self.progressWait=p.token; progSend('back') end; return end
         if self.confirm then self.confirm=nil; self.selected=1; return end
         if self.tactical then
@@ -1336,13 +1369,13 @@ function M.new(ctx)
             else view('tactical') end
             return
         end
-        if self.page=='journalrefread' then view(self.refKind=='notes' and 'journalreference' or 'journalrefgroup'); return end
-        if self.page=='journalrefgroup' then view('journalreference'); return end
-        if self.page=='journalreference' then view('journalhome'); return end
+        if self.page=='journalrefread' then journalBack(self.refKind=='notes' and 'journalreference' or 'journalrefgroup'); return end
+        if self.page=='journalrefgroup' then journalBack('journalreference'); return end
+        if self.page=='journalreference' then journalBack('journalhome'); return end
         if self.page=='journalhome' then self:close(); return end
-        if self.page=='journallist' then view('journalhome'); return end
-        if self.page=='journalstep' then view('journaldetail'); return end
-        if self.page=='journaldetail' then view('journallist'); return end
+        if self.page=='journallist' then journalBack('journalhome'); return end
+        if self.page=='journalstep' then journalBack('journaldetail'); return end
+        if self.page=='journaldetail' then journalBack('journallist'); return end
         if self.page=='system' then self:close(); return end
         if self.page=='interface' and self.systemOrigin then self.systemOrigin=nil; view('system'); return end
         if self.page=='hub' then self:close(); return end
@@ -1386,6 +1419,7 @@ function M.new(ctx)
         else view('member') end
     end
     function B:input(action)
+        if self.active and self.page=="journalhunts" and self.xih then self.xih.input(action,self,view); return true end
         if not self.active then
             if action=='open' then return self:open() end
             if action=='journal' then return self:openJournal() end
@@ -1497,6 +1531,7 @@ function M.new(ctx)
         rect(x+8,bottom+57,w-16,32,{.04,.09,.12,1},4); label(x+16,bottom+62,(self.page=='camplevels' and 'Left/Right Adjust / A Apply' or (self.page=='campenemy' and 'A Toggle' or 'A Select'))..'   /   B Back   /   LB Close',w-32,21,C.teal)
     end
     function B:draw(g)
+        if self.page=="journalhunts" and self.xih then return self.xih.draw(g) end
         local rect,text,fit,diamond,corner,portrait,C=g.rect,g.text,g.fit,g.diamond,g.corner,g.portrait,g.C
         local width,hh=g.width,g.hh; local rows=self:rows(); self.selected=math.max(1,math.min(math.max(#rows,1),self.selected)); local journalPage=self.page:match("^journal")~=nil; local current=not journalPage and liveMate() or nil
         local function bound(x,y,value,span,size,min,col)
@@ -1576,7 +1611,9 @@ function M.new(ctx)
             elseif detail then
                 rect(x,y,w,math.min(190,hh*.31),{.105,.095,.085,1},7); rect(x,y,3,math.min(190,hh*.31),gold)
                 bound(x+16,y+10,r[4],w-32,31,20,gold)
-                bound(x+16,y+45,r[1]:upper()..'  /  '..r[7]:upper(),w-32,17,14,teal)
+                local d=self.questDetails or {}; local done=0; for _,s in ipairs(d) do if s[4]=='done' then done=done+1 end end
+                bound(x+16,y+45,r[1]:upper()..' / '..r[7]:upper()..' / '..done..' OF '..#d..' CHECKED (PERSONAL)',w-32,17,14,teal)
+                rect(x+16,y+66,w-32,3,{.20,.22,.25,1}); if #d>0 then rect(x+16,y+66,(w-32)*done/#d,3,teal) end
                 local yy=y+76; local st=self.page=='journalstep' and self.questStep; local description=st and st[3] or r[6]; for _,line in ipairs(wrapped(description,w-32,19)) do if yy+22>y+math.min(190,hh*.31)-32 then break end; bound(x+16,yy,line,w-32,23,19,C.text); yy=yy+24 end
                 local dest=tonumber(st and st[5] or r[8]); local zn='Location not verified'; if dest and dest>0 then local ok,v=pcall(function() return AshitaCore:GetResourceManager():GetString('zones.names',dest) end); if ok and v then zn=tostring(v) end end
                 bound(x+16,y+math.min(190,hh*.31)-30,zn..(r[13]~='' and '  /  '..r[13] or ''),w-32,20,15,teal)

@@ -1,5 +1,11 @@
 # XI: Aether 0.7.46 (development preview)
 
+[Guild & Journal R2](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/GUILD.md) · [Drop-in client](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Guild-Journal-R2.zip) · [Legacy Hunts 0.5.6.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Hunts-0.5.6.1-Forever-0.5.0-Guild-R2.zip) · [Current Hunts 0.5.7.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Hunts-0.5.7.1-Forever-0.5.7-Guild-R2.zip)
+
+Restore previous Hunts before copying the drop-in client, then enable the matching Hunts ZIP. Journal is owner-confirmed. R2 awaits live testing.
+
+Use RT/R2 or `/aether guild` for Hunts. In Journal, select an active step to mark complete or incomplete. This checklist is personal. Back from Atlas restores the previous page. The instructions below cover initial setup before R2.
+
 [Dual edition setup](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/FOREVER.md) · Use the Dual 1 installer for Forever 0.5.7. The owner verified the menu contract in game. Use the optional Job Selection patch last. Legacy recovery scripts are for older builds.
 
 Hold a direction to scroll. Aether remembers party appearances locally for future portraits. Keep your local settings private. [Update and rollback](../../DEC21-UPDATE.md)
