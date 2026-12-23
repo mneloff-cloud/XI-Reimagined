@@ -12,9 +12,9 @@
 
 ## Easy setup — Windows preview
 
-[![Download guided installer](https://img.shields.io/badge/Download-Guided%20Installer-2867B2?style=for-the-badge)](https://github.com/mneloff-cloud/XI-Reimagined/raw/refs/heads/main/tools/setup/Install-XI-Reimagined.ps1?download=1)
+[![Download guided installer](https://img.shields.io/badge/Download-Guided%20Installer-2867B2?style=for-the-badge)](https://github.com/mneloff-cloud/XI-Reimagined/archive/refs/heads/windows-setup.zip)
 
-**Fresh installs only; Windows testing pending.** Download the PowerShell script (if your browser still displays source, use the GitHub file page’s Download raw file button: [installer file](tools/setup/Install-XI-Reimagined.ps1)), review it, then right-click and choose Run with PowerShell if permitted by your local policy. Select your Forever edition and Ashita folder. The script checks release checksums, runs Aether's compatibility check, backs up Ashita and copies the bundled add-ons plus Guild R2. It prepares individual gameplay ZIPs in a desktop folder for import through Forever Mods.
+**Fresh installs only; Windows testing pending.** Download the ZIP, extract it, review the included script, then double-click **Install XI Reimagined.cmd**. Select your Forever edition and Ashita folder. If Windows blocks PowerShell scripts, follow the manual setup guide rather than bypassing policy. The script checks release checksums, runs Aether's compatibility check, backs up Ashita and copies the bundled add-ons plus Guild R2. It prepares individual gameplay ZIPs in a desktop folder for import through Forever Mods.
 
 Requires compatible XIRML and Python 3.9+ already installed. Back up your world and stop the game/server first. Optional tools, Voices companion, portraits and in-game loading still need their normal setup. Existing modded installations should follow the manual update guide instead. No execution-policy bypass or automatic server edits.
 
