@@ -1,5 +1,7 @@
 # XI: Aether 0.7.46 (development preview)
 
+> Visual archive: all screenshots and video links on this page show earlier development builds. Current menus, controls and features may differ; see the current edition and Guild guides.
+
 [Guild & Journal R2](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/GUILD.md) · [Drop-in client](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Guild-Journal-R2.zip) · [Legacy Hunts 0.5.6.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Hunts-0.5.6.1-Forever-0.5.0-Guild-R2.zip) · [Current Hunts 0.5.7.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Hunts-0.5.7.1-Forever-0.5.7-Guild-R2.zip)
 
 Restore previous Hunts before copying the drop-in client, then enable the matching Hunts ZIP. Journal is owner-confirmed. R2 awaits live testing.
@@ -23,7 +25,7 @@ Developmental public update. Independent Windows and in-game confirmation is pen
 
 If menus stopped working after Forever updated, check the [December 18 repair guide](../../tools/repair/README.md) before reinstalling. The standard installer now handles both confirmed DAT revisions.
 
-## Latest gameplay screenshots
+## Gameplay screenshots — earlier builds
 
 [![Full six-member Aether party main menu](../../docs/screenshots/current/adventure-journal.jpg)](../../docs/screenshots/current/adventure-journal.jpg)
 
