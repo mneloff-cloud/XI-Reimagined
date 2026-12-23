@@ -1,5 +1,7 @@
 # XI: Reimagined — extended setup and historical reference
 
+> Visual archive: all screenshots and video links on this page show earlier development builds. Current menus, controls and features may differ; see the current edition and Guild guides.
+
 *Preserve the world. Reimagine the experience.*
 
 [![Current Aether party portrait menu](docs/screenshots/current/adventure-journal.jpg)](docs/screenshots/current/adventure-journal.jpg)
