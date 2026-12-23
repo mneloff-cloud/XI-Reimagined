@@ -12,13 +12,21 @@ I play FFXI Forever Offline on a TV with a controller. When I press A in the fie
 
 I originally made these add-ons for myself and figured other people might enjoy them too. I mostly test them by playing. Bug reports are welcome, though I can't promise regular support, fixes, or compatibility with every setup.
 
+## Play your edition
+
+**[Forever 0.5.0 — Legacy](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/XI-Reimagined-Forever-0.5.0-Legacy.zip)** · **[Forever 0.5.7 — Current](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/XI-Reimagined-Forever-0.5.7-Current.zip)**
+
+[Installation, compatibility and individual downloads](FOREVER.md) · [Anatomy guide](mods/anatomy/README.md) · [Checksums](releases/dual-1/SHA256SUMS.txt)
+
+With Engage 0.2.15 and optional Anatomy, hold R1/RB to target a limb, weaken a weapon arm or set up a cinematic Total Break. Both editions include the same controller features. Choose the one matching your launcher.
+
 ## Gameplay update
 
-[Gameplay changes and comparison tables](GAMEPLAY_CHANGES.md) · [Changelog](CHANGELOG.md) · [Client update](GAMEPLAY-UPDATE.md)
+[Gameplay changes and comparison tables](GAMEPLAY_CHANGES.md) · [Changelog](CHANGELOG.md) · [Prior client update](GAMEPLAY-UPDATE.md)
 
 [Optional gameplay downloads](#gameplay-mods) include Hunts, Reforged and squad level sync. Update Echo, Engage and Impact first.
 
-[Client instructions](GAMEPLAY-UPDATE.md) · [Optional two-column XIRML job menu](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-XIRML-Job-Selection.zip) · [Gameplay mods](#gameplay-mods)
+[Dual edition instructions](FOREVER.md) · [Optional two-column XIRML job menu](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-XIRML-Job-Selection.zip) · [Gameplay mods](#gameplay-mods)
 
 Aether remembers party portraits and supports held directions. Echo keeps XP chains visible alongside the expanded combat notices.
 
@@ -26,9 +34,9 @@ Aether remembers party portraits and supports held directions. Echo keeps XP cha
 
 Open **Gambit Library** in Aether’s Squad Management menu to browse GS files, review rules and choose a build for a squad member. Includes controller navigation. Bring your own GS codes. Development preview. [Setup and rollback](DEC20-UPDATE.md).
 
-**[Update a December 21 install](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Gameplay-Client-Update.zip)** · [Checksums](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/SHA256SUMS-Gameplay.txt) · [What changed](CHANGELOG.md)
+**[Historical December 21 patch](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Gameplay-Client-Update.zip)** · [Checksums](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/SHA256SUMS-Gameplay.txt) · [What changed](CHANGELOG.md)
 
-**[Download collection](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Gameplay-Collection.zip)** · [First installation](#installation) · [Update an existing installation](#update-an-existing-installation) · [Screenshots](docs/screenshots/README.md) · [Releases](https://github.com/mneloff-cloud/XI-Reimagined/releases)
+**[Previous client-only collection](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Gameplay-Collection.zip)** · [First installation](#installation) · [Update an existing installation](#update-an-existing-installation) · [Screenshots](docs/screenshots/README.md) · [Releases](https://github.com/mneloff-cloud/XI-Reimagined/releases)
 
 **Older Hotfix 2 recovery only.** [Download Recovery v2](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Compatibility-Repair-v2.zip) · [repair guide](tools/repair/README.md). Run the contract repair only if needed, then the Lua repair for matching Aether and optional Jump builds on the confirmed December 18 Forever DAT. Recovery skips Aether 0.7.46. New installs use the normal Aether installer.
 
@@ -74,6 +82,7 @@ I wanted to spend more time looking at Vana’diel and less time digging through
 | Main menu | RB / R1 | Chronicle’s Lore Compendium |
 | Field with one XInput pad | LB | Aether tactical commands |
 | Field with XInput | A / Cross | Engage attacks an eligible enemy or leaves A free for interaction |
+| Anatomy in combat | Hold R1/RB + right stick or D-pad | Aim, then release the shoulder button to select a part |
 | Field with XInput | X / Square | Atlas map |
 | Field with XInput | Y / Triangle | Jump, if installed and enabled (experimental, local offline only) |
 
@@ -81,7 +90,9 @@ Release both triggers and other buttons first. Each shortcut needs its add-on. U
 
 ## Downloads
 
-**[Download the complete collection](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Gameplay-Collection.zip)** · [What changed](CHANGELOG.md)
+**[Forever 0.5.0 — Legacy](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/XI-Reimagined-Forever-0.5.0-Legacy.zip)** · **[Forever 0.5.7 — Current](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/XI-Reimagined-Forever-0.5.7-Current.zip)** · [Individual mods](FOREVER.md)
+
+**[Previous client-only collection](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Reimagined-Gameplay-Collection.zip)** · [What changed](CHANGELOG.md)
 
 I use Windows, FFXI Forever Offline and Ashita v4. Start with a working game. Each current add-on includes its earlier fixes. Optional patches still require their host add-ons. Pick the complete package or just the add-ons you want. Earlier release nicknames are labels for old versions. **You can skip every earlier patch.**
 
@@ -92,11 +103,11 @@ I use Windows, FFXI Forever Offline and Ashita v4. Start with a working game. Ea
 | Download ZIP | Version | What it does | Instructions |
 |---|---|---|---|
 | [Gambit Library](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Gambit-Library-1.1.1.zip) | 1.1.1 | Controller build browser for Forever Squads. Use Aether 0.7.46 for the menu entry | [Guide](DEC20-UPDATE.md) |
-| [Aether](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.46.zip) | 0.7.46 | Tactical commands, squads, Camp, roles and Gambits. Requires compatible XIRML | [Guide](addons/aether/README.md) |
+| [Aether](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/XI-Aether-0.7.46-Dual-1.zip) | 0.7.46 | Tactical commands, squads, Camp, roles and Gambits. Requires compatible XIRML | [Guide](addons/aether/README.md) |
 | [Echo](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Echo-0.3.69.zip) | 0.3.69 | XP Impact, chains, Adventure Ledger and notices | [Guide](addons/echo/README.md) |
 | [Chronicle](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Chronicle-0.7.15-Dec19.zip) | 0.7.15 | Large dialogue, Lore Compendium and narration | [Guide](addons/chronicle/README.md) |
 | [Impact](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Impact-0.4.33.zip) | 0.4.33 | Animated damage, healing and defensive feedback | [Guide](addons/impact/README.md) |
-| [Engage](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Engage-0.2.5.zip) | 0.2.5 | A/Cross field attack and targeting | [Guide](addons/engage/README.md) |
+| [Engage](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/XI-Engage-0.2.15.zip) | 0.2.15 | A/Cross field attack and targeting | [Guide](addons/engage/README.md) |
 | [Trace](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Trace-0.1.3.zip) | 0.1.3 | Optional troubleshooting log | [Guide](addons/xitrace/README.md) |
 | [Voices](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Voices-0.5.4-Dec19.zip) | Lua 0.5.4 / Q4 0.6.2 / Precache 0.1.0 | Local NPC speech with a separate Windows companion | [Guide](addons/xivoices/README.md) |
 | [Atlas](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Atlas-0.15-Dec21.zip) | 0.15 | Map and minimap through Boussole and Journal | [Guide](optional/Atlas/README.md) |
@@ -122,6 +133,10 @@ I use Windows, FFXI Forever Offline and Ashita v4. Start with a working game. Ea
 
 ## Gameplay Mods
 
+[All eight mods for both versions](FOREVER.md) · [Anatomy](mods/anatomy/README.md)
+
+### Legacy downloads
+
 Optional experimental server-side mods for XI: Forever Offline v0.5.0. Install through the Forever Mods manager, separately from Ashita add-ons.
 
 - [XI: Arsenal](mods/arsenal/README.md) — weapon progression
@@ -135,6 +150,8 @@ Optional experimental server-side mods for XI: Forever Offline v0.5.0. Install t
 [Gameplay mods installation and compatibility](mods/README.md)
 
 ## Installation
+
+Start with [your Forever edition](FOREVER.md). For either dual collection, open Client before following the steps below. Leave the Mods ZIPs intact.
 
 For Gambit Library, follow the [additional installation steps](DEC20-UPDATE.md) after installing Aether. Load the existing Forever Gambits editor before xigambits.
 
@@ -166,10 +183,10 @@ Launch Forever and log in. Type **one command at a time in game chat**, pressing
 | Download | Load in this order | First check |
 |---|---|---|
 | [Voices](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Voices-0.5.4-Dec19.zip) | `/addon load xivoices` | Wait for READY in Windows, then try `/xiv test` |
-| [Aether](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Aether-0.7.46.zip) | `/addon load aether` | `/aether status`, then open the party menu |
+| [Aether](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/XI-Aether-0.7.46-Dual-1.zip) | `/addon load aether` | `/aether status`, then open the party menu |
 | [Chronicle](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Chronicle-0.7.15-Dec19.zip) | `/addon load chronicle` | `/chronicle test` shows sample dialogue |
 | [Impact](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Impact-0.4.33.zip) | `/addon load impact` | `/impact test thunder` shows sample hits |
-| [Engage](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Engage-0.2.5.zip) | `/addon load engage` | `/engage scan` checks nearby targets without attacking |
+| [Engage](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/XI-Engage-0.2.15.zip) | `/addon load engage` | `/engage scan` checks nearby targets without attacking |
 | [Echo](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Echo-0.3.69.zip) | `/addon load echo` | `/xecho test` shows sample notifications |
 | [Trace](https://github.com/mneloff-cloud/XI-Reimagined/raw/downloads/XI-Trace-0.1.3.zip) | `/addon load xitrace` | Only for troubleshooting. Reproduce the problem, then `/addon unload xitrace` and check XI-Trace.log |
 
@@ -179,7 +196,7 @@ If Ashita can’t find an add-on, check the folder depth and spelling. If two ov
 
 ## Update an existing installation
 
-**Already on December 21?** Follow the [three-file update](GAMEPLAY-UPDATE.md).
+**Upgrading from a previous release?** Follow the [edition upgrade steps](FOREVER.md#update-or-restore). The older three-file patch predates Anatomy.
 
 **No previous patches needed.** Save drafts and close the game, Ashita and voice windows. Back up the folders you use outside Ashita, including config, portraits, macros, voice assets, casting overrides and ledger records. Extract the new download into an empty folder. Never overwrite the entire Ashita directory.
 
@@ -187,7 +204,7 @@ If Ashita can’t find an add-on, check the folder depth and spelling. If two ov
 |---|---|
 | Aether with working menus | [Run the guarded update](AETHER-FOREVER-INSTALL.md#update-a-working-installation) even on 0.7.41. New templates need matching contract entries. |
 | Echo or Chronicle | From Echo 0.3.47 or Chronicle 0.7.12 replace only `echo.lua` or `chronicle.lua`. Older versions need all three Lua files per folder plus `aether/xi_focus.lua`. |
-| Engage or Impact | Replace even the earlier Engage 0.2.4. For Engage field controls also copy aether/xi_focus.lua and aether/field_shortcuts.lua if missing. Replace `engage.lua` or `impact.lua` in its matching folder |
+| Engage or Impact | Restore Anatomy first. Copy the entire Engage folder and both Aether field helpers, then reinstall matching Anatomy. Impact can be updated separately |
 | Voices with working Q4 | Replace `nano_q4_latency.py` even on Q4 0.6.2. Update `xivoices.lua` if older than 0.5.4. Keep models and caches. |
 | Trace | Replace `xitrace.lua` for 0.1.3 |
 | tCrossBar TV V2 | Keep working bindings and macros |

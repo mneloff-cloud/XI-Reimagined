@@ -3,6 +3,7 @@ import argparse, hashlib, json, pathlib, re, shutil, datetime, sys
 ROOT=pathlib.Path(__file__).resolve().parent
 PATCH=json.loads((ROOT/'compatibility/xirml/contract-patch.json').read_text(encoding='utf-8'))
 DEC18=dict(PATCH['dat'],sha256='3c3f0503e5e5b3b43c111514052b8975822c292108f5e928afc3db6c68d2bcae',fnv1a64='b14a48303b1de895')
+CURRENT=dict(DEC18,sha256='c823ebd2ff1cb0278a65041be9053f326ed45ff6d5d4be11c5c11a744e1ae6e4',fnv1a64='975a5e1f725066bb',bytes=4316656)
 def digest(d):
     return hashlib.sha256(json.dumps(d,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
 def patched_contract(d):
@@ -20,6 +21,21 @@ def patched_contract(d):
     d['screens'].extend(update['additional'])
     if digest(d)!=update['target']: raise ValueError('Unexpected merchant layout. No files changed.')
     return d
+
+def for_client(current,actual):
+    current=json.loads(json.dumps(current))
+    known=(DEC18,CURRENT,PATCH['dat'])
+    target=next((d for d in known if d['sha256']==actual),None)
+    if not target: raise ValueError('Unknown client')
+    if current.get('provenance',{}).get('dat') in known:
+        current['provenance']['dat']=PATCH['dat'].copy()
+    job=next((d for d in current.get('screens',[]) if d['id']=='jobcselu'),None)
+    custom=job and job.get('document')=='aether-job-select.rml'
+    if custom: job['document']='contract.rml'
+    new=patched_contract(current)
+    if custom: next(d for d in new['screens'] if d['id']=='jobcselu')['document']='aether-job-select.rml'
+    new['provenance']['dat']=target.copy()
+    return new
 
 def merged_settings(s):
     # Only change the keys required for the Aether/XIRML/Echo combination.
@@ -54,13 +70,10 @@ def main():
     dat=a.dat or root.parent/'Game/SquareEnix/FINAL FANTASY XI/ROM/119/51.DAT'
     if not dat.is_file(): raise ValueError('Cannot find the local ROM/119/51.DAT. Supply --dat with the correct full path.')
     raw=dat.read_bytes(); actual=hashlib.sha256(raw).hexdigest()
-    if (actual,len(raw)) not in {(d['sha256'],d['bytes']) for d in (PATCH['dat'],DEC18)}:
+    if (actual,len(raw)) not in {(d['sha256'],d['bytes']) for d in (PATCH['dat'],DEC18,CURRENT)}:
         raise ValueError(f'Local DAT does not match the known Forever fix (SHA256 {actual}, {len(raw)} bytes). No files changed. Do not force or replace the DAT.')
     current=json.loads(cp.read_text(encoding='utf-8-sig'))
-    if actual==DEC18['sha256'] and current.get('provenance',{}).get('dat')==DEC18:
-        current['provenance']['dat']=PATCH['dat'].copy()
-    new=patched_contract(current)
-    if actual==DEC18['sha256']: new['provenance']['dat']=DEC18.copy()
+    new=for_client(current,actual)
     conf=merged_settings(ini.read_text(encoding='utf-8-sig'))
     for rel in ('addons/aether/aether.lua','addons/aether/controller_bridge.lua',
                 'addons/aether/xi_focus.lua','addons/aether/field_guide.lua',

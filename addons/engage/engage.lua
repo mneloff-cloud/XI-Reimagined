@@ -1,6 +1,6 @@
 addon.name = 'engage';
 addon.author = 'Matt and Asher';
-addon.version = '0.2.5';
+addon.version = '0.2.15';
 addon.desc = 'One-press combat targeting and engagement for FFXI Forever.';
 require('common');
 local bit = require('bit');
@@ -368,8 +368,12 @@ ashita.events.register('d3d_present','engage_interaction_update',function()
  end); if not ok then menuRequest=nil; debuglog(tostring(err)) end
 end);
 local img,shortcuts; pcall(function() img=require('imgui'); shortcuts=assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/field_shortcuts.lua'))() end)
+local hintReady,hintNext=false,0
 local function drawAttackHint()
- if not img or not shortcuts or cfg.attackhint==false or not fieldContext(false) then return end
+ if not img or not shortcuts or cfg.attackhint==false then return end
+ -- Render eligibility is cached; button handlers retain fresh checks.
+ local t=now(); if t>=hintNext then hintNext=t+.12; hintReady=fieldContext(false) end
+ if not hintReady then return end
  -- Keep the key visible between targets. Native A remains untouched unless canAttack passes.
  local fighting=status()==1; local cur=target(); local interact=cur and not mob(cur) and not friendly_ids()[id(cur)]
  local label=interact and 'Interact' or (pending and 'Engaging...' or 'Attack')
@@ -379,7 +383,7 @@ ashita.events.register('d3d_present','engage_attack_hint',function() pcall(drawA
 local function migrate()
     if cfg.fieldattack==nil then cfg.fieldattack=true; settings.save() end; if cfg.attackhint==nil then cfg.attackhint=true; settings.save() end
 end
-ashita.events.register('load','engage_load',function() migrate(); say('Loaded v0.2.5. /engage scan for diagnostics.'); end);
+ashita.events.register('load','engage_load',function() migrate(); say('Loaded v0.2.15. /engage scan for diagnostics.'); end);
 if settings.register then settings.register('settings','engage_settings',function(s) if s then cfg=s; cancel('Character settings changed'); migrate(); end end); end
 ashita.events.register('command','engage_command',function(e)
     local ok,err=pcall(handle,e); if not ok then cancel('Error'); say(tostring(err)); end
@@ -389,3 +393,87 @@ ashita.events.register('d3d_present','engage_present',function()
 end);
 ashita.events.register('packet_in','engage_zone',function(e) if e.id==0x00A then cancel('Zone changed'); menuRequest=nil; held={}; echoes={}; end end);
 ashita.events.register('unload','engage_unload',function() pending=nil; settings.save(); end);
+
+-- XI_ANATOMY_014
+do
+    local ok,err=pcall(function()
+        local init=assert(loadfile(AshitaCore:GetInstallPath()..'addons/engage/anatomy.lua'))()
+        local friends,friendAt={},0
+        local padState=ff and ff.new('XIEngagePad[1]') or nil
+        local C={
+          img=img,bit=bit,now=now,say=say,id=id,mob=mob,target=target,
+          cancel=cancel,eligible=eligible,distance=distance,select=select_exact,
+          root=AshitaCore:GetInstallPath()..'config/addons/',
+          playerId=function() return id(player()) end,
+          zone=function() return tonumber(mm():GetParty():GetMemberZone(0)) or 0 end,
+          ready=function() return cfg.enabled and mm():GetPlayer():GetLoginStatus()==2 end,
+          friendsCached=function()
+              local t=now(); if t>=friendAt or not next(friends) then friends=friendly_ids(); friendAt=t+.25 end
+              return friends
+          end,
+          mobIndex=function(i)
+              local flags=tonumber(mm():GetEntity():GetSpawnFlags(i)) or 0
+              return bit.band(flags,0x10)~=0 and bit.band(flags,0x0D)==0
+          end,
+          switchPacket=function(bytes)
+              return pcall(function() AshitaCore:GetPacketManager():AddOutgoingPacket(0x01A,bytes) end)
+          end,
+          battle=function() return cfg.enabled and status()==1 end,
+          visible=function()
+              if not focus or not shortcuts or not shortcuts.visible(focus,'engage') or not foreground() then return false end
+              local chat=AshitaCore:GetChatManager():IsInputOpen()
+              return chat==false or tonumber(chat)==0
+          end,
+          displayVisible=function()
+              if not foreground() then return false end
+              local chat=AshitaCore:GetChatManager():IsInputOpen()
+              return not (chat==true or (tonumber(chat) or 0)~=0) and not (focus and focus.other('engage'))
+          end,
+          focusHold=function() return not focus or focus.hold('engage') end,
+          focusRelease=function() if focus then focus.release('engage') end end,
+          controllerLive=function()
+              if not xi or not padState then return true end
+              local count,down=0,false
+              for n=0,3 do if xi.XInputGetState(n,padState)==0 then
+                  count=count+1;down=bit.band(padState[0].buttons,0x0200)~=0
+              end end
+              return count==1,down
+          end,
+          chord=function()
+              if not xi or not padState then return false end
+              -- Allow ordinary engaged target lock; never steal actions with hotbar triggers.
+              local count,held=0,false
+              for i=0,3 do
+                  if xi.XInputGetState(i,padState)==0 then
+                      count=count+1; local s=padState[0]
+                      held=s.lt<=15 and s.rt<=15 and bit.band(s.buttons,0xF330)==0
+                  end
+              end
+              return count==1 and held
+          end
+        }
+        local base=AshitaCore:GetInstallPath()..'addons/engage/'
+        local okp,project=pcall(function() return assert(loadfile(base..'anatomy_projection.lua'))()(C) end)
+        if okp then C.project=project end
+        C.loadPrefs=function() return cfg.anatomyVisual end
+        C.savePrefs=function(v) cfg.anatomyVisual=v;settings.save() end
+        local audioOk,audio=pcall(function() return assert(loadfile(base..'anatomy_audio.lua'))()(ff,base,say) end)
+        if audioOk then C.play=audio end
+        if xi and padState then
+            C.precisionPoll=function()
+                for n=0,3 do
+                    if xi.XInputGetState(n,padState)==0 then
+                        local q=padState[0]
+                        return tonumber(q.buttons),tonumber(q.rx),tonumber(q.ry)
+                    end
+                end
+            end
+        end
+        C.readInput=assert(loadfile(base..'anatomy_input.lua'))()(ff)
+        C.gate=assert(loadfile(base..'precision_gate.lua'))()
+        C.fxModule=assert(loadfile(base..'anatomy_fx.lua'))()
+        C.hudFactory=assert(loadfile(base..'anatomy_hud.lua'))()
+        init(C)
+    end)
+    if not ok then say('Anatomy extension unavailable: '..tostring(err)) end
+end

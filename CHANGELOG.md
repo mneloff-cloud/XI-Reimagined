@@ -1,5 +1,22 @@
 # XI: Reimagined update history
 
+## December 23 · [Dual release](FOREVER.md)
+
+- Legacy freezes the pre-upgrade gameplay with Anatomy 0.1.9 and Engage 0.2.15. Hunts retains Field Marks, active spawn retry and pending loot recovery. Echo 0.3.69 keeps chat cleanup and XP chains. Optional Gambit Sync follows Evolution.
+- Current ports the same gameplay to Forever 0.5.7. Aether 0.7.46 now ships with a menu installer that recognizes the owner-tested 0.5.7 contract. Native Display 0.4.1 reconstructs locally, subject to equipment checks.
+- Shared public defaults, older downloads and historical releases remain intact.
+
+| Optional mod | 0.5.0 Legacy | 0.5.7 Current |
+|---|---|---|
+| [Anatomy](mods/anatomy/README.md) | [0.1.9](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/0.5.0/XI-anatomy-0.1.9-Forever-0.5.0.zip) | [0.1.10](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/0.5.7/XI-anatomy-0.1.10-Forever-0.5.7.zip) |
+| [Arsenal](mods/arsenal/README.md) | [0.1.2](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/mods/arsenal/XI_Arsenal_0.1.2_Forever_0.5.0.zip) | [0.1.3](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/0.5.7/XI-arsenal-0.1.3-Forever-0.5.7.zip) |
+| [Evolution](mods/evolution/README.md) | [0.2.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/mods/evolution/XI_Evolution_0.2.1_Forever_0.5.0.zip) | [0.2.2](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/0.5.7/XI-evolution-0.2.2-Forever-0.5.7.zip) |
+| [Recast](mods/recast/README.md) | [0.2.0](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/mods/recast/XI_Recast_0.2.0_Forever_0.5.0.zip) | [0.2.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/0.5.7/XI-recast-0.2.1-Forever-0.5.7.zip) |
+| [Reforged](mods/reforged/README.md) | [0.4.0](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/mods/reforged/XI_Reforged_0.4.0_Forever_0.5.0.zip) | [0.4.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/0.5.7/XI-reforged-0.4.1-Forever-0.5.7.zip) |
+| [Reforged Native Display](mods/native-display/README.md) | [0.4.0](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/mods/native-display/XI_Native_Display_0.4.0_Forever_0.5.0.zip) | [0.4.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/0.5.7/XI-native-display-0.4.1-Forever-0.5.7.zip) |
+| [Hunts](mods/hunts/README.md) | [0.5.6](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/mods/hunts/XI_Hunts_0.5.6_Forever_0.5.0.zip) | [0.5.7](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/0.5.7/XI-hunts-0.5.7-Forever-0.5.7.zip) |
+| [Evolution Gambit Ability Level Sync](mods/gambit-sync/README.md) | [0.1.0](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/mods/gambit-sync/XI_Gambit_Sync_0.1.0_Forever_0.5.0.zip) | [0.1.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/0.5.7/XI-gambit-sync-0.1.1-Forever-0.5.7.zip) |
+
 ## Gameplay update · development preview
 
 - Echo 0.3.69 — Routes Hunts events and filters duplicate chat alongside XP chains.

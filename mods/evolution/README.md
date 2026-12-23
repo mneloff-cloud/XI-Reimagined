@@ -1,5 +1,11 @@
 # XI: Evolution 0.2.1
 
+[0.5.0 → 0.2.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/mods/evolution/XI_Evolution_0.2.1_Forever_0.5.0.zip) · [0.5.7 → 0.2.2](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/0.5.7/XI-evolution-0.2.2-Forever-0.5.7.zip)
+
+[Install, switch editions or roll back](../../FOREVER.md) · [Gameplay changes](../../GAMEPLAY_CHANGES.md) · [Changelog](../../CHANGELOG.md)
+
+The original guide below covers Legacy. Use the Current download above for 0.5.7 with matching dependencies.
+
 [Gameplay changes](../../GAMEPLAY_CHANGES.md) · [Changelog](../../CHANGELOG.md) · [License and credits](../NOTICE.md)
 
 [Download ZIP](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/mods/evolution/XI_Evolution_0.2.1_Forever_0.5.0.zip) · [Checksum](SHA256SUMS.txt)

@@ -1,5 +1,9 @@
 # XI: Reimagined — Gameplay Mods
 
+[Choose Legacy or Current and get all eight mods](../FOREVER.md) · [Anatomy targeting](anatomy/README.md)
+
+## Legacy reference
+
 [Gameplay changes](../GAMEPLAY_CHANGES.md) · [Changelog](../CHANGELOG.md)
 
 Optional mods for XI: Forever Offline v0.5.0. Experimental; not required by the client add-ons.
