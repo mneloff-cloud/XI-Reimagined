@@ -10,6 +10,16 @@
 
 [Gameplay gallery](docs/screenshots/README.md) · [Video showcase](https://youtu.be/0RyMWM3Vqwc) · [Player walkthrough](docs/screenshots/TOUR.md) · [Changelog](CHANGELOG.md)
 
+## Easy setup — Windows preview
+
+[![Download guided installer](https://img.shields.io/badge/Download-Guided%20Installer-2867B2?style=for-the-badge)](https://raw.githubusercontent.com/mneloff-cloud/XI-Reimagined/main/tools/setup/Install-XI-Reimagined.ps1)
+
+**Fresh installs only; Windows testing pending.** Download the PowerShell script (save the file if your browser displays its source), review it, then right-click and choose Run with PowerShell if permitted by your local policy. Select your Forever edition and Ashita folder. The script checks release checksums, runs Aether's compatibility check, backs up Ashita and copies the bundled add-ons plus Guild R2. It prepares individual gameplay ZIPs in a desktop folder for import through Forever Mods.
+
+Requires compatible XIRML and Python 3.9+ already installed. Back up your world and stop the game/server first. Optional tools, Voices companion, portraits and in-game loading still need their normal setup. Existing modded installations should follow the manual update guide instead. No execution-policy bypass or automatic server edits.
+
+[Manual setup and mod order](FOREVER.md) · [XIRML prerequisites](AETHER-FOREVER-INSTALL.md)
+
 ## Play your edition
 
 **[Forever 0.5.0 — Legacy](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/XI-Reimagined-Forever-0.5.0-Legacy.zip)** · **[Forever 0.5.7 — Current](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/XI-Reimagined-Forever-0.5.7-Current.zip)**
