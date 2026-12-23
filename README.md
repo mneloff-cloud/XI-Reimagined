@@ -20,6 +20,20 @@ I originally made these add-ons for myself and figured other people might enjoy 
 
 With Engage 0.2.15 and optional Anatomy, hold R1/RB to target a limb, weaken a weapon arm or set up a cinematic Total Break. Both editions include the same controller features. Choose the one matching your launcher.
 
+## Explore XI: Reimagined
+
+| Client add-ons | Gameplay mods |
+|---|---|
+| Controller-first menus, party management, maps, quest objectives, voiced dialogue and combat feedback. | Optional changes to combat, equipment, progression and hunting contracts. |
+| [Browse add-ons](#add-ons) | [Browse all eight mods](#gameplay-mods) |
+| [Client installation](#installation) | [Version-specific installation](FOREVER.md) |
+
+### Featured: Anatomy — tactical combat
+
+Choose where to strike, weaken an enemy's weapon arm, immobilize its legs and expose its torso through Total Break. Hold R1/RB and aim with the right stick or D-pad using Engage 0.2.15. Anatomy is optional and requires the matching Forever edition.
+
+[**Read the Anatomy combat guide**](mods/anatomy/README.md) · [Download your edition](FOREVER.md)
+
 ## Gameplay update
 
 [Gameplay changes and comparison tables](GAMEPLAY_CHANGES.md) · [Changelog](CHANGELOG.md) · [Prior client update](GAMEPLAY-UPDATE.md)
@@ -133,21 +147,20 @@ I use Windows, FFXI Forever Offline and Ashita v4. Start with a working game. Ea
 
 ## Gameplay Mods
 
-[All eight mods for both versions](FOREVER.md) · [Anatomy](mods/anatomy/README.md)
+Optional gameplay overhauls for Forever Offline. Install the matching edition through Forever's Mods manager, separately from Ashita add-ons.
 
-### Legacy downloads
+| Mod | What it changes | Guide |
+|---|---|---|
+| **Anatomy** | Tactical limb targeting, injuries, weakened arms, rooted legs and cinematic Total Break | [Combat guide](mods/anatomy/README.md) |
+| Arsenal | Weapon progression | [Guide](mods/arsenal/README.md) |
+| Recast | Special ability recasts | [Guide](mods/recast/README.md) |
+| Evolution | Job progression and buffs | [Guide](mods/evolution/README.md) |
+| Reforged | Equipment stats and requirements | [Guide](mods/reforged/README.md) |
+| Native Display | Local equipment text matching Reforged; experimental | [Guide](mods/native-display/README.md) |
+| Hunts | Contracts, rewards and Field Marks | [Guide](mods/hunts/README.md) |
+| Gambit Ability Level Sync | Optional squad ability alignment with Evolution | [Guide](mods/gambit-sync/README.md) |
 
-Optional experimental server-side mods for XI: Forever Offline v0.5.0. Install through the Forever Mods manager, separately from Ashita add-ons.
-
-- [XI: Arsenal](mods/arsenal/README.md) — weapon progression
-- [XI: Recast](mods/recast/README.md) — special abilities
-- [XI: Evolution 0.2.1](mods/evolution/README.md) — job progression and buffs
-- [Reforged 0.4.0](mods/reforged/README.md) adjusts equipment stats and requirements.
-- [Reforged Native Display 0.4.0](mods/native-display/README.md) updates English equipment text locally. Install after Reforged. Experimental.
-- [Hunts 0.5.6](mods/hunts/README.md) adds contracts and rewards. Field marks can retire across characters. Use a disposable world.
-- [Gambit Ability Level Sync 0.1.0](mods/gambit-sync/README.md) optionally aligns squad ability levels with Evolution.
-
-[Gameplay mods installation and compatibility](mods/README.md)
+[**Choose your version and download mods**](FOREVER.md) · [Gameplay comparison tables](GAMEPLAY_CHANGES.md) · [Mod installation and compatibility](mods/README.md)
 
 ## Installation
 
