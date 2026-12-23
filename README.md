@@ -1,6 +1,6 @@
 # XI: Reimagined — Start here
 
-Guided Windows setup preview for Forever Offline 0.5.0 and 0.5.7.
+Guided Windows installer (Beta) for Forever Offline 0.5.0 and 0.5.7.
 
 ## Before you start
 
@@ -28,4 +28,4 @@ Start the server and game. Follow the [add-on loading instructions](https://gith
 
 [Main project](https://github.com/mneloff-cloud/XI-Reimagined) · [Manual installation](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/FOREVER.md)
 
-The installer is a preview: download packaging confirmed, full Windows installation not yet verified. It does not automatically activate server mods or install upstream dependencies.
+The installer is in beta: download packaging confirmed, full Windows installation not yet verified. It does not automatically activate server mods or install upstream dependencies.
