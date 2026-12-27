@@ -6,6 +6,10 @@
 
 This release targets **Forever Offline 0.5.7 only**. Check the launcher before copying anything. It combines Guild R2, the Journey panels and three matching server mods. No intermediate patches are needed. Gameplay saves, client settings and the game itself are separate.
 
+## Compatibility audit
+
+The December 27 compatibility audit reports all 36 regional tables passing simulated deployment, including nine previously conflicting Hunts tables, with conflict protection retained. Simulated rollback covered 408 file paths including Anatomy. Live gameplay and Native Display DAT validation remain pending.
+
 ## Existing players
 
 1. Exit the game and stop the server. Back up the world, launcher mod backups and Ashita, including config, portraits, macros and Coliseum career files. Keep a separate copy outside the game.
