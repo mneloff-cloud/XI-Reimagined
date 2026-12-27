@@ -1,0 +1,4 @@
+f0f2b55fb9e188fe98e3a175427afecb0dff4e06adc355f9c2146883f443f723  XI-Expanded-0.2.8-Forever-0.5.7-r1.zip
+006be161acdd77c3068e2f90b55cfc98bcd47f187bf8af30d089684540ebcd4b  XI-Progression-Mods-0.5.7-r1.zip
+040719f06100c06c65fcf6c6b6593ffc74bbea1f1c0bf6f385dfc5519d4936ca  XI-Reimagined-Progression-0.5.7-r1.zip
+b7125569f0fec6edad779c1e0ae9da6adf10868d443e74b9b56d8c7386d69d2a  XI-Setup-Progression-0.5.7-r1.zip
