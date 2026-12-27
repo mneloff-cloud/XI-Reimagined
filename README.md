@@ -28,6 +28,32 @@ In Adventure Journal, check your story rewards and bind favorite equipment at th
 
 **Upgrading?** Restore Anatomy, Expanded, Coliseum and Hunts first. Copy the client files, then deploy the mods in reverse order. The client includes [Gear Shift 0.2.3](addons/gearshift/README.md). Screenshots and videos are historical demonstrations.
 
+## What the 0.5.7 progression overhaul adds
+
+### Expanded Vana’diel — a level-75 adventure across expansions
+
+- **World access and balance:** enables expansion flags, removes content restrictions and retains the level-75 cap. Supported field tables scale levels above 75; 27 tables changed and nine overlapping Hunts tables were skipped in deployment simulation.
+- **Original story restoration:** ports Shantotto missions 6–14 and two battlefields, repairs selected Seekers and Wings progression checks and waiting periods, and adapts Balamor’s Ruse and Maiden of the Dusk into offline field encounters. Uses installed native events rather than replacing the original narrative.
+- **Adventure Rewards:** missions, quests, unique hunts, Coliseum wins, camps, regional marks and story milestones earn accomplishment seals. Review and claim rewards through Journal.
+- **Forge & Ascension:** bind favorite equipped weapons or armor, earn up to nine ranks and specialize as Striker, Guardian, Arcanist, Healer or Minstrel. Up to four active bindings contribute bonuses; unequipping removes their effects.
+- **Legendary equipment:** 36 job-filtered level-75 legendary offers and 16 regular equipment offers, with story or accomplishment requirements. No automatic equipment grants.
+- **Regional camps and marks:** establish camps at field tiers 25, 50 or 75, recover HP/MP, reveal marks and earn seals for discoveries and first clears.
+- **Abyssea:** 16 guided optional encounters using native quests, Maw registration, Traverser Stones and Visitant status.
+
+**Story coverage is partial:** late Rhapsodies, Resurgence, Crystalline Prophecy and some Wings/Seekers battles remain unfinished. [Detailed mechanics and mission audit](mods/expanded/README.md).
+
+### Coliseum — The Crown of Vana’diel
+
+Enter tournaments at levels 10–75 with one, two, three or six fighters per side and brackets of eight, sixteen or thirty-two companies. Fight rivals, review rematches, travel directly with your summoned squad, and earn Victor Marks. Seventeen reward offers require currency, wins, level and sometimes a championship. Chronicle presents tagged rival introductions; the overlay provides match notices and an original victory cue. [Coliseum guide](mods/coliseum/README.md).
+
+### Hunts, Camps & Legends — the Adventurers’ Guild
+
+Track Field Marks, claim hunt milestones, exchange Scylds, complete Fields/Grounds training pages and discover 22 leveling camps. Active nearby combat sustains camp bonuses; 60 active minutes earns mastery. Forty exchange offers provide additional goals. Field retirement can affect other characters and quests. [Guild guide](mods/hunts/README.md) · [Current reward tables](REWARDS.md).
+
+### Gear Shift and integrated controls
+
+Configure action-specific equipment swaps for weapon skills, spells and job abilities, with combat equipment restoration. Aether exposes the action-equipment menu, Journal hosts Adventure Rewards and Forge, and RT/R2 opens the Guild. Chronicle handles Coliseum introductions while Echo handles reward notices. [Gear Shift guide](addons/gearshift/README.md) · [Player instructions](PROGRESSION.md).
+
 ## Earlier editions · Guided Installer (Beta)
 
 [![Download guided installer](https://img.shields.io/badge/Download-Installer%20ZIP%20(Beta)-2867B2?style=for-the-badge)](https://github.com/mneloff-cloud/XI-Reimagined/archive/refs/heads/windows-setup.zip)
