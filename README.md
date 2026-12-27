@@ -28,11 +28,13 @@ In Adventure Journal, check your story rewards and bind favorite equipment at th
 
 **Upgrading?** Restore Anatomy, Expanded, Coliseum and Hunts first. Copy the client files, then deploy the mods in reverse order. The client includes [Gear Shift 0.2.3](addons/gearshift/README.md). Screenshots and videos are historical demonstrations.
 
+**Compatibility audit:** The December 27 compatibility audit reports all 36 regional tables passing simulated deployment, including nine previously conflicting Hunts tables, with conflict protection retained. Simulated rollback covered 408 file paths including Anatomy. Live gameplay and Native Display DAT validation remain pending.
+
 ## What the 0.5.7 progression overhaul adds
 
 ### Expanded Vana’diel — a level-75 adventure across expansions
 
-- **World access and balance:** enables expansion flags, removes content restrictions and retains the level-75 cap. Supported field tables scale levels above 75; 27 tables changed and nine overlapping Hunts tables were skipped in deployment simulation.
+- **World access and balance:** enables expansion flags, removes content restrictions and retains the level-75 cap. Supported field tables scale levels above 75; all 36 regional tables now pass simulated deployment, including nine previously conflicting Hunts tables.
 - **Original story restoration:** ports Shantotto missions 6–14 and two battlefields, repairs selected Seekers and Wings progression checks and waiting periods, and adapts Balamor’s Ruse and Maiden of the Dusk into offline field encounters. Uses installed native events rather than replacing the original narrative.
 - **Adventure Rewards:** missions, quests, unique hunts, Coliseum wins, camps, regional marks and story milestones earn accomplishment seals. Review and claim rewards through Journal.
 - **Forge & Ascension:** bind favorite equipped weapons or armor, earn up to nine ranks and specialize as Striker, Guardian, Arcanist, Healer or Minstrel. Up to four active bindings contribute bonuses; unequipping removes their effects.
@@ -93,6 +95,8 @@ With Engage 0.2.15 and optional Anatomy, hold R1/RB to target a limb, weaken a w
 
 ## Add-ons
 
+**Current progression additions:** [Gear Shift](addons/gearshift/README.md), [Coliseum overlay](mods/coliseum/README.md), [Aether, Chronicle, Echo and Engage updates](PROGRESSION.md). The earlier individual downloads below are retained for compatibility and history.
+
 For the progression edition use the new links above. The previous downloads remain available below. Client-side features are modular; choose the ones you want. Install through Ashita, not the Forever Mods manager.
 
 | Download ZIP | Version | What it does | Instructions |
@@ -134,6 +138,8 @@ Optional gameplay overhauls for Forever Offline. Install the matching edition th
 | Mod | What it changes | Guide |
 |---|---|---|
 | **Anatomy** | Tactical limb targeting, injuries, weakened arms, rooted legs and cinematic Total Break | [Combat guide](mods/anatomy/README.md) |
+| [Expanded Vana’diel](mods/expanded/README.md) | Expansion access, canonical mission repairs, Forge, accomplishment rewards and Abyssea | [Guide](mods/expanded/README.md) |
+| [Coliseum](mods/coliseum/README.md) | Rival tournaments, brackets, championship rewards and direct travel | [Guide](mods/coliseum/README.md) |
 | Arsenal | Weapon progression | [Guide](mods/arsenal/README.md) |
 | Recast | Special ability recasts | [Guide](mods/recast/README.md) |
 | Evolution | Job progression and buffs | [Guide](mods/evolution/README.md) |
