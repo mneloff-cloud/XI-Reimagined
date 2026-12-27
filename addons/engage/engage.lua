@@ -1,6 +1,6 @@
 addon.name = 'engage';
 addon.author = 'Matt and Asher';
-addon.version = '0.2.15';
+addon.version = '0.2.16';
 addon.desc = 'One-press combat targeting and engagement for FFXI Forever.';
 require('common');
 local bit = require('bit');
@@ -383,7 +383,7 @@ ashita.events.register('d3d_present','engage_attack_hint',function() pcall(drawA
 local function migrate()
     if cfg.fieldattack==nil then cfg.fieldattack=true; settings.save() end; if cfg.attackhint==nil then cfg.attackhint=true; settings.save() end
 end
-ashita.events.register('load','engage_load',function() migrate(); say('Loaded v0.2.15. /engage scan for diagnostics.'); end);
+ashita.events.register('load','engage_load',function() migrate(); say('Loaded v0.2.16. /engage scan for diagnostics.'); end);
 if settings.register then settings.register('settings','engage_settings',function(s) if s then cfg=s; cancel('Character settings changed'); migrate(); end end); end
 ashita.events.register('command','engage_command',function(e)
     local ok,err=pcall(handle,e); if not ok then cancel('Error'); say(tostring(err)); end

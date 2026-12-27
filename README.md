@@ -10,11 +10,29 @@
 
 [Gameplay gallery](docs/screenshots/README.md) · [Video showcase](https://youtu.be/0RyMWM3Vqwc) · [Player walkthrough](docs/screenshots/TOUR.md) · [Changelog](CHANGELOG.md)
 
-## Install XI: Reimagined — Guided Installer (Beta)
+## Forever 0.5.7 · Progression
+
+**[Complete 0.5.7 collection](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Reimagined-Progression-0.5.7.zip) · [Client drop-in](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Progression-Client-0.5.7.zip) · [Three progression mods](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Progression-Mods-0.5.7.zip)**
+
+[Install or update](PROGRESSION.md) · [Reward catalog](REWARDS.md) · [Fresh Windows installer (beta)](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Setup-Progression-0.5.7.zip) · [Checksums](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/SHA256SUMS.txt)
+
+In Adventure Journal, check your story rewards and bind favorite equipment at the Forge. Open the Guild with RT/R2 for camps, hunts, Abyssea and the Coliseum. Some original missions remain unfinished. [Story coverage](PROGRESSION.md#story-coverage-and-limits)
+
+| Individual download | What you get |
+|---|---|
+| [Expanded Vana’diel 0.2.8](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Expanded-0.2.8-Forever-0.5.7.zip) | [Adventure Rewards, Forge and regional encounters](mods/expanded/README.md) |
+| [Coliseum 0.3.2](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Coliseum-0.3.2-Forever-0.5.7.zip) | [Tournament brackets, rivals and Victor Marks](mods/coliseum/README.md) |
+| [Hunts, Camps and Legends 0.5.7.5](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Hunts-0.5.7.5-Forever-0.5.7.zip) | [22 camps, training and exchange rewards](mods/hunts/README.md) |
+| [Aether progression](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Aether-0.7.49-Progression.zip) · [Chronicle](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Chronicle-0.7.15-Progression.zip) · [Coliseum overlay](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Coliseum-Client-0.3.2.zip) | Controller menus, dialogue and TV presentation |
+| [Gear Shift 0.2.3](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Gear-Shift-0.2.3.zip) · [Echo 0.3.70](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Echo-0.3.70.zip) · [Engage 0.2.16](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Engage-0.2.16.zip) | Action equipment, Coliseum notices and field controls |
+
+**Upgrading?** Restore Anatomy, Expanded, Coliseum and Hunts first. Copy the client files, then deploy the mods in reverse order. The client includes [Gear Shift 0.2.3](addons/gearshift/README.md). Screenshots and videos are historical demonstrations.
+
+## Earlier editions · Guided Installer (Beta)
 
 [![Download guided installer](https://img.shields.io/badge/Download-Installer%20ZIP%20(Beta)-2867B2?style=for-the-badge)](https://github.com/mneloff-cloud/XI-Reimagined/archive/refs/heads/windows-setup.zip)
 
-**New to XI: Reimagined? Start here.** The download has been confirmed; complete Windows installation testing is pending. This beta is for fresh installations only.
+**Earlier releases only. For progression use the setup above.** The download has been confirmed; complete Windows installation testing is pending. This beta is for fresh installations only.
 
 **Three steps:** Download and extract the ZIP → double-click the installer → import your chosen gameplay mods in Forever.
 
@@ -24,9 +42,9 @@ Requires compatible XIRML and Python 3.9+ already installed. Back up your world 
 
 [Manual setup and mod order](FOREVER.md) · [XIRML prerequisites](AETHER-FOREVER-INSTALL.md)
 
-## Play your edition
+## Earlier collections and downloads
 
-**[Forever 0.5.0 — Legacy](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/XI-Reimagined-Forever-0.5.0-Legacy.zip)** · **[Forever 0.5.7 — Current](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/XI-Reimagined-Forever-0.5.7-Current.zip)**
+**[Forever 0.5.0 — Legacy](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/XI-Reimagined-Forever-0.5.0-Legacy.zip)** · **[Forever 0.5.7 — Previous Dual 1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/XI-Reimagined-Forever-0.5.7-Current.zip)**
 
 [Guild & Journal R2](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/GUILD.md) · [Drop-in client](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Guild-Journal-R2.zip) · [Legacy Hunts 0.5.6.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Hunts-0.5.6.1-Forever-0.5.0-Guild-R2.zip) · [Current Hunts 0.5.7.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Hunts-0.5.7.1-Forever-0.5.7-Guild-R2.zip)
 
@@ -49,7 +67,7 @@ With Engage 0.2.15 and optional Anatomy, hold R1/RB to target a limb, weaken a w
 
 ## Add-ons
 
-Client-side features are modular; choose the ones you want. Install through Ashita, not the Forever Mods manager.
+For the progression edition use the new links above. The previous downloads remain available below. Client-side features are modular; choose the ones you want. Install through Ashita, not the Forever Mods manager.
 
 | Download ZIP | Version | What it does | Instructions |
 |---|---|---|---|
@@ -95,7 +113,7 @@ Optional gameplay overhauls for Forever Offline. Install the matching edition th
 | Evolution | Job progression and buffs | [Guide](mods/evolution/README.md) |
 | Reforged | Equipment stats and requirements | [Guide](mods/reforged/README.md) |
 | Native Display | Local equipment text matching Reforged; experimental | [Guide](mods/native-display/README.md) |
-| [Hunts R2](GUILD.md) | Contracts, rewards and Field Marks | [Guide](mods/hunts/README.md) |
+| [Hunts 0.5.7.5](mods/hunts/README.md) · [Previous R2](GUILD.md) | Contracts, rewards and Field Marks | [Guide](mods/hunts/README.md) |
 | Gambit Ability Level Sync | Optional squad ability alignment with Evolution | [Guide](mods/gambit-sync/README.md) |
 
 [**Choose your version and download mods**](FOREVER.md) · [Gameplay comparison tables](GAMEPLAY_CHANGES.md) · [Mod installation and compatibility](mods/README.md)
@@ -106,8 +124,8 @@ Optional gameplay overhauls for Forever Offline. Install the matching edition th
 1. Start with a working Forever installation and back up your world and Ashita.
 2. [Choose the matching edition](FOREVER.md), extract the collection outside the game and follow the client setup instructions.
 3. Install [Aether and XIRML](AETHER-FOREVER-INSTALL.md), then the desired add-ons. [Full client installation and load commands](PROJECT-REFERENCE.md#installation).
-4. Follow the [Guild & Journal update](GUILD.md) for the latest drop-in client and matching Hunts. Restore older mods before copying replacement files.
-5. Import optional gameplay mod ZIPs individually through Forever Mods. Follow dependency order in [the edition guide](FOREVER.md).
+4. For progression use the [0.5.7 client and matching Hunts](PROGRESSION.md). Do not layer the older R2 drop-in over this release.
+5. Import optional gameplay mod ZIPs individually through Forever Mods. Follow the [progression deployment order](PROGRESSION.md#deploy-the-server-mods) or the [earlier edition guide](FOREVER.md).
 
 ## Controller quick reference
 
@@ -127,9 +145,13 @@ Optional gameplay overhauls for Forever Offline. Install the matching edition th
 
 ## Downloads
 
-[Both editions and individual mod downloads](FOREVER.md) · [Latest Guild & Journal drop-ins](GUILD.md) · [All releases](https://github.com/mneloff-cloud/XI-Reimagined/releases) · [Historical downloads and extended reference](PROJECT-REFERENCE.md#downloads)
+[Current 0.5.7 progression](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Reimagined-Progression-0.5.7.zip) · [Setup and upgrade](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/PROGRESSION.md) · [Reward catalog](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/REWARDS.md)
+
+[Both editions and individual mod downloads](FOREVER.md) · [Previous Guild & Journal drop-ins](GUILD.md) · [All releases](https://github.com/mneloff-cloud/XI-Reimagined/releases) · [Historical downloads and extended reference](PROJECT-REFERENCE.md#downloads)
 
 ## Update an existing installation
+
+For the current edition use the [progression upgrade order](PROGRESSION.md#existing-players). The earlier instructions below predate this update.
 
 [Edition upgrade and rollback](FOREVER.md#update-or-restore) · [Guild update](GUILD.md) · [Detailed client update table](PROJECT-REFERENCE.md#update-an-existing-installation)
 

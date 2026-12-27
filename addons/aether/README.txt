@@ -1,4 +1,8 @@
-# XI: Aether 0.7.46 (development preview)
+# XI: Aether 0.7.49 (development preview)
+
+[Current 0.5.7 progression](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Reimagined-Progression-0.5.7.zip) · [Setup and upgrade](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/PROGRESSION.md) · [Reward catalog](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/REWARDS.md)
+
+Expanded Vana’diel 0.2.8 · Coliseum 0.3.2 · Hunts, Camps and Legends 0.5.7.5. For this release, install the progression client after the base integrations. Do not apply earlier R2 files afterward. The original download instructions below apply to earlier builds. [Aether progression drop-in](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Aether-0.7.49-Progression.zip). Journal → Adventure Rewards or Forge & Ascension. RT/R2 opens the Guild. Load the included Gear Shift add-on separately.
 
 [Guild & Journal R2](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/GUILD.md) · [Drop-in client](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Guild-Journal-R2.zip) · [Legacy Hunts 0.5.6.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Hunts-0.5.6.1-Forever-0.5.0-Guild-R2.zip) · [Current Hunts 0.5.7.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Hunts-0.5.7.1-Forever-0.5.7-Guild-R2.zip)
 

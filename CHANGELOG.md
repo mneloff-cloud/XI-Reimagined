@@ -1,5 +1,15 @@
 # XI: Reimagined update history
 
+## December 27, 2026 · Forever 0.5.7 only
+
+[Current 0.5.7 progression](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Reimagined-Progression-0.5.7.zip) · [Setup and upgrade](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/PROGRESSION.md) · [Reward catalog](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/REWARDS.md)
+
+- Expanded Vana’diel 0.2.8 adds the Adventure Rewards and Forge panels, regional encounters, Abyssea guidance and partial mission repairs.
+- Coliseum 0.3.2 adds tournaments, returning rivals, a TV overlay, Chronicle introductions and a 17-item reward catalog.
+- Hunts, Camps and Legends 0.5.7.5 updates camps, Guild milestones, exchange prices and unique-mark gates.
+- The Aether command hub opens the included Gear Shift 0.2.3 editor. Public Chronicle retains its settings and skips private tracing. The original victory cue is included. Aether 0.7.49 handles panel focus and overlay loading. Echo 0.3.70 routes Coliseum messages and Engage 0.2.16 retains existing public settings.
+- Offline checks only. Older downloads stay available.
+
 ## Guild & Journal R1 + R2 · Both Forever editions
 
 [Guild & Journal R2](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/GUILD.md) · [Drop-in client](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Guild-Journal-R2.zip) · [Legacy Hunts 0.5.6.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Hunts-0.5.6.1-Forever-0.5.0-Guild-R2.zip) · [Current Hunts 0.5.7.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Hunts-0.5.7.1-Forever-0.5.7-Guild-R2.zip)

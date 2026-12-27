@@ -679,10 +679,27 @@ function M.new(ctx)
         local name=tostring(AshitaCore:GetMemoryManager():GetParty():GetMemberName(0)); if f:read('*l')~=name then f:close(); return {} end
         local out={}; for line in f:lines() do local title,body=line:match('^(.-)\t(.*)$'); if title then out[#out+1]={title=title,body=body} end end; f:close(); return out
     end
+    function B:openColiseum(origin)
+        if not self.enabled or not ready() then return false end
+        if not self.xic then
+            local ok,mod=pcall(dofile,AshitaCore:GetInstallPath()..'addons/aether/xic_coliseum.lua')
+            if not ok then say('Coliseum client files missing.'); return false end
+            self.xic=mod(ctx)
+        end
+        self.active=true; self.owner=ctx.owner(); self.tactical=false; view('coliseum'); self.xic.open(origin); return true
+    end
+    function B:openJourney(group,origin)
+        if not self.xij then
+            local ok,mod=pcall(dofile,AshitaCore:GetInstallPath()..'addons/aether/xij_journey.lua')
+            if not ok then say('Expanded Vana diel client missing.'); return false end
+            self.xij=mod(ctx)
+        end
+        self.xij.open(origin,group); view('xijourney'); return true
+    end
     function B:openGuild()
         if not self.enabled or not ready() then return false end
         if not loadGuild() then say('Install XI Hunts to access the Adventurers Guild.'); return false end
-        self.active=true; self.owner=ctx.owner(); self.tactical=false; view('journalhunts'); self.xih.open(); return true
+        self.active=true; self.owner=ctx.owner(); self.tactical=false; self.guildOrigin=nil; view('journalguildhome'); return true
     end
     function B:openObjectiveMap()
         self.mapSerial=(self.mapSerial or 0)+1
@@ -703,7 +720,17 @@ function M.new(ctx)
         if self.journalItem and (self.page=='journaldetail' or self.page=='journalstep') and (not self.questRefresh or t()>=self.questRefresh) then
             self.questRefresh=t()+2; local d=questDetails(self.journalItem); if #d>0 then self.questDetails=d; if self.questStep and tonumber(self.questStep[2]) then for _,st in ipairs(d) do if st[2]==self.questStep[2] then self.questStep=st; break end end end end
         end
+        if self.page=='journalguildhome' then
+            row(a,'Hunts & Camps','Guild marks, training and rewards',function() if loadGuild() then view('journalhunts'); self.xih.open() end end)
+            row(a,'Regional camps & hunts','Local camps and regional marks',function() self:openJourney('fields','journalguildhome') end)
+            row(a,'Abyssea','Regional quests and boss encounters',function() self:openJourney('aby','journalguildhome') end)
+            row(a,'Coliseum','Tournaments and rivals',function() self:openColiseum('journalguildhome') end)
+            return
+        end
         if self.page=='journalhome' then
+            row(a,'Forge & Ascension','Upgrade equipment and legendary weapons',function() self:openJourney('forge','journalhome') end)
+            row(a,'Adventure Rewards','Claim earned rewards',function() self:openJourney('rewards','journalhome') end)
+            row(a,'Adventurers Guild','Hunts, camps and tournaments',function() self.guildOrigin='journalhome'; view('journalguildhome') end)
             for _,v in ipairs({{'Active objectives','active'},{'Main story and missions','mission'},{'Side quests','quest'},{'Nearby discovery','available'}}) do local label,filter=v[1],v[2]; row(a,label,({active='Continue your tracked adventures',mission='Nation and story progression',quest='Optional adventures and rewards',available='Find adventures in this area'})[filter],function() self.journalFilter=filter; self.journalRows=journalRows(); view('journallist') end) end
             for _,v in ipairs({{'Mission archive','/journal'},{'Quest archive / search','/journal quest'},{'Favorites','/journal favorites'},{'Progress and active history','/journal active'},{'Adventurer guides','/journal guide'},{'Leveling camps','/journal camps'},{'Personal notes','/journal notes'},{'Vana dex','/journal monsters'},{'Item catalog','/journal items'},{'Community chat','/journal chat'},{'Journal settings','/journal settings'}}) do local label,cmd=v[1],v[2]; local native=({['Leveling camps']='camps',['Adventurer guides']='guide',['Personal notes']='notes'})[label]; row(a,label,native and 'Browse in Adventure Journal' or 'Original reference / B to exit',function() if native then self.refKind=native; self.refData=native=='notes' and notesSnapshot() or reference(native); view('journalreference') else self:close(); ctx.external(cmd) end end) end
         elseif self.page=='journalreference' then
@@ -1003,6 +1030,12 @@ function M.new(ctx)
                 if not ctx.external then say('Gambit Library launcher unavailable.'); return end
                 self:close(); ctx.external('/xigambits frommenu')
             end)
+            row(a,'Gearshift / Action equipment','Equip ability-specific gear, then restore your combat set',function()
+                if self.pending then say('Wait for the current change to finish.'); return end
+                if not ctx.external then say('Gearshift launcher unavailable.'); return end
+                self:close(); ctx.external('/gearshift frommenu')
+            end)
+            row(a,'Coliseum / The Crown','Adventure tournament registry',function() if not busy() then self:openColiseum('hub') end end)
             row(a,'Return to adventure menu','Native game commands',function() self:close() end)
         elseif self.page=='system' then
             row(a,'Streamlined Progression','Optional offline character customization',function() os.remove(progPath); self.progressWait=nil; self.progressPage=nil; view('progression'); progSend('open') end)
@@ -1359,7 +1392,10 @@ function M.new(ctx)
         return a
     end
     function B:back()
-        if self.page=="journalhunts" then self:close(); return end
+        if self.page=='xijourney' and self.xij then return self.xij.input('back',self,view) end
+        if self.page=='journalguildhome' then if self.guildOrigin then view(self.guildOrigin); self.guildOrigin=nil else self:close() end; return end
+        if self.page=='coliseum' and self.xic then self.xic.input('back',self,view);return end
+        if self.page=="journalhunts" then view("journalguildhome"); return end
         if self.page=='progression' then local p=progRead(); if not p or p.page=='home' then progSend('close'); view('system') else self.progressWait=p.token; progSend('back') end; return end
         if self.confirm then self.confirm=nil; self.selected=1; return end
         if self.tactical then
@@ -1419,6 +1455,9 @@ function M.new(ctx)
         else view('member') end
     end
     function B:input(action)
+        if self.active and self.page=='xijourney' and self.xij then return self.xij.input(action,self,view) end
+        if self.active and self.page=='journalhunts' and action=='back' and self.xih and not self.xih.confirm and not self.xih.previousTab then view('journalguildhome'); return true end
+        if self.active and self.page=='coliseum' and self.xic then return self.xic.input(action,self,view) end
         if self.active and self.page=="journalhunts" and self.xih then self.xih.input(action,self,view); return true end
         if not self.active then
             if action=='open' then return self:open() end
@@ -1531,6 +1570,8 @@ function M.new(ctx)
         rect(x+8,bottom+57,w-16,32,{.04,.09,.12,1},4); label(x+16,bottom+62,(self.page=='camplevels' and 'Left/Right Adjust / A Apply' or (self.page=='campenemy' and 'A Toggle' or 'A Select'))..'   /   B Back   /   LB Close',w-32,21,C.teal)
     end
     function B:draw(g)
+        if self.page=='xijourney' and self.xij then return self.xij.draw(g,self) end
+        if self.page=='coliseum' and self.xic then return self.xic.draw(g,self) end
         if self.page=="journalhunts" and self.xih then return self.xih.draw(g) end
         local rect,text,fit,diamond,corner,portrait,C=g.rect,g.text,g.fit,g.diamond,g.corner,g.portrait,g.C
         local width,hh=g.width,g.hh; local rows=self:rows(); self.selected=math.max(1,math.min(math.max(#rows,1),self.selected)); local journalPage=self.page:match("^journal")~=nil; local current=not journalPage and liveMate() or nil
@@ -1602,7 +1643,7 @@ function M.new(ctx)
             rect(18,18,width-36,hh-36,{.045,.052,.069,1},6)
             corner(24,24,1,1,24,gold); corner(width-24,24,-1,1,24,gold); corner(24,hh-24,1,-1,24,gold); corner(width-24,hh-24,-1,-1,24,gold)
             rect(x+12,92,w-24,1,gold); diamond(x+22,55,19,{.23,.17,.10,1},gold); icon(rect,x+12,45,{label='Guide'},'journalhome',gold,3)
-            bound(x+56,28,'ADVENTURE JOURNAL',w-70,38,24,gold)
+            bound(x+56,28,self.page=='journalguildhome' and 'ADVENTURERS GUILD' or 'ADVENTURE JOURNAL',w-70,38,24,gold)
             bound(x+56,67,'VANA’DIEL  •  THE ADVENTURER’S RECORD',w-55,18,14,teal)
             local r=self.journalItem; local detail=(self.page=='journaldetail' or self.page=='journalstep') and r
             local y=110; local footer=hh-58; local rh=60; local left=w; local panelX

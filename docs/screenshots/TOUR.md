@@ -1,5 +1,7 @@
 # XI: Reimagined gameplay gallery
 
+**Historical demonstration.** These images and videos predate the December 27 progression release. [Current 0.5.7 progression](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Reimagined-Progression-0.5.7.zip) · [Setup and upgrade](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/PROGRESSION.md) · [Reward catalog](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/REWARDS.md)
+
 > Visual archive: all screenshots and video links on this page show earlier development builds. Current menus, controls and features may differ; see the current edition and Guild guides.
 
 [Home](../../README.md) · [Downloads](../../README.md#downloads) · [Installation](../../README.md#installation)

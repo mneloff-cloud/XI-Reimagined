@@ -1,5 +1,9 @@
 # Aether 0.7.46 on Forever Offline
 
+[Current 0.5.7 progression](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Reimagined-Progression-0.5.7.zip) · [Setup and upgrade](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/PROGRESSION.md) · [Reward catalog](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/REWARDS.md)
+
+Expanded Vana’diel 0.2.8 · Coliseum 0.3.2 · Hunts, Camps and Legends 0.5.7.5. For this release, install the progression client after the base integrations. Do not apply earlier R2 files afterward. The original download instructions below apply to earlier builds.
+
 [Dual edition setup](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/FOREVER.md) · Use the Dual 1 installer for Forever 0.5.7. The owner verified the menu contract in game. Use the optional Job Selection patch last. Legacy recovery scripts are for older builds.
 
 [Optional two-column job menu](optional/XIRML-Job-Selection/README.md) · Apply last after the base install.

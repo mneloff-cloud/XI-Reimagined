@@ -1,0 +1,13 @@
+446e3424b306aa47ec590f0db5143c252c5ff866ad4f5a75a34d0d88c401f278  XI-Aether-0.7.49-Progression.zip
+03a3f9839fadb26bc32d5e1253dea42e3360186bd5f1ca8dcb420443ac2b10f4  XI-Chronicle-0.7.15-Progression.zip
+c27c1e469617230def65871565156c54912317abd75742ab47c1311c252214c4  XI-Coliseum-0.3.2-Forever-0.5.7.zip
+4e3ba10ccca4deff1541cce599e1010e4fe2b16f24e0e498ad205969d66c6647  XI-Coliseum-Client-0.3.2.zip
+5ceba1412e5c215265ce64c8c9820e8dc773b9bb11c5fe1cf7423bdef3bc22a3  XI-Echo-0.3.70.zip
+e5d22a8c7f3c47ee9803e9053d9a77fd4050c336c53439de15d5581a7ca0eb37  XI-Engage-0.2.16.zip
+e0f6d77ba68b8a3650066ecce887afd9c297fc35bdb03609449ef9d0cd7f6cb3  XI-Expanded-0.2.8-Forever-0.5.7.zip
+4c4cfb2e8bef3323341ef92224c509b2c919a542b6720a9d01c88b602446b325  XI-Gear-Shift-0.2.3.zip
+9a92e993c2b5d7a0c5ab7c824dd07a6bf4841bca40534b01a3a91fabd6f717a1  XI-Hunts-0.5.7.5-Forever-0.5.7.zip
+052d833eb54e7e7ce6b6e225cabd0edcac99f9726cd72b8e37d9473fe9bdbf0c  XI-Progression-Client-0.5.7.zip
+2e7e0c9043b06d1dfaa9bf14dea6d9581196c45689d60ac57df75d35d4ee9e5e  XI-Progression-Mods-0.5.7.zip
+e72359bcd4e0e77777e84c75560cb64dc36951278428e3fec6561810ee14a126  XI-Reimagined-Progression-0.5.7.zip
+11a4d7a1b448d718b4e8b39ed52ee6055eb20adee0ec1de93e2ccd0d20d20a21  XI-Setup-Progression-0.5.7.zip

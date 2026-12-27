@@ -1,4 +1,10 @@
-# XI: Engage 0.2.15
+# XI: Engage 0.2.16
+
+[Download Engage 0.2.16](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Engage-0.2.16.zip) · [Current 0.5.7 progression](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Reimagined-Progression-0.5.7.zip) · [Setup and upgrade](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/PROGRESSION.md) · [Reward catalog](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/REWARDS.md)
+
+Maintains Anatomy precision controls and the shared input gate. This revision keeps the public settings behavior.
+
+## Earlier release and setup reference
 
 [Anatomy and R1 precision aiming](https://github.com/mneloff-cloud/XI-Reimagined/tree/main/mods/anatomy) require the matching optional Forever mod for injuries. Restore Anatomy before upgrading Engage. Copy the full folder, then enable Anatomy again.
 

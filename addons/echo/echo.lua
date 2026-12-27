@@ -1,5 +1,5 @@
 -- XI: Echo - transient chat and notifications; no command or packet injection.
-addon.name='echo'; addon.author='Matt and Asher'; addon.version='0.3.69';
+addon.name='echo'; addon.author='Matt and Asher'; addon.version='0.3.70';
 addon.desc='TV-friendly speech bubbles, notices and hidden chat history.';
 require('common'); local imgui=require('imgui'); local settings=require('settings'); local bit=require('bit');
 local focus=assert(loadfile(AshitaCore:GetInstallPath()..'addons/aether/xi_focus.lua'))()
@@ -1116,7 +1116,10 @@ ashita.events.register('text_in','echo_text',function(e)
         if h:match('^%[Journal%] Alert sound not found: assets/sounds/[%w_%-]+%.wav$') then return end
         if cfg.enabled and not fault and render_ready and not e.blocked and not history_open[1] and not options_open[1] and (player_status()==0 or player_status()==1) then
             local kind,msg
-            if h:match('^%[Hunt%] ') then
+            if h:match('^%[Coliseum%] ') then
+                kind=(low:find('victory',1,true) or low:find('awarded',1,true) or low:find('marks',1,true)) and 'reward' or 'quest'
+                msg=h:gsub('^%[Coliseum%] ','Coliseum: ')
+            elseif h:match('^%[Hunt%] ') then
                 kind=(low:find('loot +',1,true) or low:find('defeated',1,true) or low:find('scylds recovered',1,true) or low:find('milestone',1,true)) and 'reward' or 'quest'
                 msg=h:gsub('Report in Journal > Hunts > My hunt%.','Open Hunts > Active to collect your reward.')
             elseif low:match('^%[recruit%] [%w_%-]+ hands you .+%.$') then kind='reward'; msg=h:gsub('^%[Recruit%] ','')
@@ -1302,7 +1305,7 @@ ashita.events.register('command','echo_command',function(e)
     if not ({settings=true,history=true,summary=true,test=true,clear=true,on=true,off=true,hide=true,world=true,combat=true,compact=true,strict=true,system=true,status=true,emotes=true,font=true,seconds=true,opacity=true,height=true,battlex=true,battley=true,placement=true,reset=true,trace=true,diagnose=true,help=true})[k] then return end
     e.blocked=true;
     if k=='diagnose' then
-        local ok,st=pcall(player_status); local msg=('[Echo] v0.3.69 enabled=%s hide=%s ready=%s status=%s events=%d blocked=%d preblocked=%d frames=%d draws=%d fault=%s'):format(tostring(cfg.enabled),tostring(cfg.hide),tostring(render_ready),tostring(ok and st or 'unknown'),diag.events,diag.blocked,diag.preblocked,diag.render,diag.drawn,tostring(lastFault or 'none'));
+        local ok,st=pcall(player_status); local msg=('[Echo] v0.3.70 enabled=%s hide=%s ready=%s status=%s events=%d blocked=%d preblocked=%d frames=%d draws=%d fault=%s'):format(tostring(cfg.enabled),tostring(cfg.hide),tostring(render_ready),tostring(ok and st or 'unknown'),diag.events,diag.blocked,diag.preblocked,diag.render,diag.drawn,tostring(lastFault or 'none'));
         print(msg); pcall(function() local f=io.open(addon.path..'\\Echo-Diagnostics.log','w'); if f then f:write(msg..'\n'); f:close() end end); return
     end
     if k=='trace' then trace_known=v=='on'; print('[Echo] Known-notice trace '..(trace_known and 'ON' or 'OFF')); return end

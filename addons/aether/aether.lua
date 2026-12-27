@@ -1,6 +1,6 @@
--- XI: Aether 0.7.46 - Adventure Record | Minzara & Asher
+-- XI: Aether 0.7.49 - Adventure Record | Minzara & Asher
 -- XIRML party companion; optional controller management module. No packet injection or memory writes.
-addon.name='aether'; addon.author='Minzara and Asher'; addon.version='0.7.46';
+addon.name='aether'; addon.author='Minzara and Asher'; addon.version='0.7.49';
 addon.desc='Single-player party menu presentation for XI Forever.';
 require('common');
 local imgui=require('imgui'); local bit=require('bit'); local settings=require('settings');
@@ -542,7 +542,7 @@ local function bridgeInit()
             send=function(cmd) sq.lastSend=now(); sq.lastCommand=cmd; AshitaCore:GetChatManager():QueueCommand(1,cmd) end,
             external=function(cmd)
                 live=false; focus.release('aether')
-                if cmd=='/xigambits frommenu' then
+                if cmd=='/xigambits frommenu' or cmd=='/gearshift frommenu' then
                     -- Same external-command handoff as Journal/Lore. Keep the native menu
                     -- available underneath and suspend Aether until the library takes focus.
                     suppressed=false; externalUntil=now()+1.25
@@ -1042,7 +1042,8 @@ local function renderer(sw,sh,mode,people)
     if not ok then error(err) end
 end
 ashita.events.register('load','aether_load',function()
-    cfg=settings.load(cfg); init(); bridgeInit(); echoCompatAt=now()+2; echoCompatDone=false; menuLog('Command Deck 0.7.46 signature='..tostring(sig),true); say('Command Deck 0.7.46 loaded. Y/Triangle opens Squads; X/Square opens Journal. LB/L1 opens Ledger; RB/R1 opens Lore. Field LB/L1 opens Tactical Commands (XInput).');
+    cfg=settings.load(cfg); init(); bridgeInit(); echoCompatAt=now()+2; echoCompatDone=false; menuLog('Command Deck 0.7.49 signature='..tostring(sig),true); say('Command Deck 0.7.49 loaded. Y/Triangle opens Squads; X/Square opens Journal. LB/L1 opens Ledger; RB/R1 opens Lore. Field LB/L1 opens Tactical Commands (XInput).');
+    local xic=io.open(AshitaCore:GetInstallPath()..'addons/xicoliseum/xicoliseum.lua','rb'); if xic then xic:close(); pcall(function() AshitaCore:GetChatManager():QueueCommand(1,'/addon load xicoliseum') end) end
     if sig==0 then say('Main-menu signature unavailable. Use /aether open or /aether preview.'); end
 end);
 ashita.events.register('unload','aether_unload',function() if jobDisplay.font then pcall(function() jobDisplay.font:destroy() end) end; focus.release('aether'); releaseTextures(); if gdip and gdipToken then pcall(function() gdip.GdiplusShutdown(gdipToken[0]) end); gdipToken=nil; gdip=nil end; save() end);
@@ -1121,6 +1122,7 @@ ashita.events.register('command','aether_command',function(e)
         elseif bridge and bridge.active and bridge.tactical then bridgeSafe('close')
         elseif bridge and not bridge.active then if fieldReady() then bridgeSafe('openTactical') else tacticalPending=now()+12; say('Tactical queued. Close chat/log to open.') end
         else say('Close the active menu first.') end
+    elseif c=='coliseum' then if bridgeReady() and bridge and not bridge.active then bridgeSafe('openColiseum') else say('Open the adventure menu first, then Journal > Coliseum.') end
     elseif c=='guild' then if bridgeReady() and bridge and not bridge.active then bridgeSafe('openGuild') else say('Open the adventure menu first.') end
     elseif c=='mapreturn' then if bridge and not bridge.active then bridge.mapReturnPending={token=v,expires=now()+2} end
     elseif c=='system' then if bridgeReady() and bridge and not bridge.active then bridgeSafe('openSystem') else say('Open the adventure menu first.') end

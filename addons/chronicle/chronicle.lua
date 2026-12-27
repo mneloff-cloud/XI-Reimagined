@@ -1068,6 +1068,10 @@ end);
 ashita.events.register('unload','chronicle_unload',function() restore_native(); release_fallback(); if story then pcall(story.release) end; settings.save(); end);
 ashita.events.register('text_in','chronicle_text',function(e)
     if not cfg.enabled then return; end
+    local rawStory=type(e.message)=='string' and e.message:gsub('[\030\031].',''):gsub('%z+$',''):match('^%[XICSTORY%]%s*(.+)');
+    if rawStory and not e.injected then
+        local line=parse(rawStory); if line then line.name=line.name or 'Coliseum Herald'; line.no_hide=true; show(line,false); restore_native(); e.blocked=true; return end
+    end
     local mode=bit.band(tonumber(e.mode) or 0,255);
     local st=status();
     local line, auto=parse(e.message);

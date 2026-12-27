@@ -1,4 +1,10 @@
-# XI: Echo 0.3.69
+# XI: Echo 0.3.70
+
+[Download Echo 0.3.70](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Echo-0.3.70.zip) · [Current 0.5.7 progression](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Reimagined-Progression-0.5.7.zip) · [Setup and upgrade](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/PROGRESSION.md) · [Reward catalog](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/REWARDS.md)
+
+Coliseum victories, awards and marks use reward notices. Other Coliseum messages use quest notices.
+
+## Earlier release and setup reference
 
 Routes Hunts events and filters duplicate chat alongside XP chains.
 

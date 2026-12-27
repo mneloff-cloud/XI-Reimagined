@@ -1,3 +1,17 @@
+# Hunts, Camps and Legends 0.5.7.5 · Forever 0.5.7
+
+[Download mod](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Hunts-0.5.7.5-Forever-0.5.7.zip) · [Current 0.5.7 progression](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Reimagined-Progression-0.5.7.zip) · [Setup and upgrade](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/PROGRESSION.md) · [Reward catalog](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/REWARDS.md)
+
+Use the matching client first. Import this ZIP intact through Forever Mods. Deploy Hunts, Coliseum, Expanded, then optional Anatomy. Reverse the order to restore. Back up the world and Ashita before changing versions.
+
+### Adventurers’ Guild
+
+Tap RT/R2 with the other trigger released on a single XInput controller or use `/aether guild`. The Guild is also in the Journal. **Hunts & Camps** includes Field Marks, training pages, the Scyld exchange and 22 camp locations. Field retirement persists across characters and can affect quests. Select a nearby camp in your level range. Stay within 100 yalms horizontally and 12 vertically. Combat by you or nearby party members keeps activity ticking for up to two minutes. Mastery requires 60 active minutes in a session. Zoning ends the session. Claim Guild milestones manually. Check the catalog before spending Scylds.
+
+**Regional camps & hunts** uses a separate Journey system. At the required field tier (25, 50 or 75), establish a camp to recover HP/MP, earn a seal and reveal a mark. First clear awards two seals. **Abyssea** lists guided encounters. Register the corresponding quest at its Maw, bring a Traverser Stone and obtain Visitant status. The 16 optional encounters do not recreate every native battlefield or reward.
+
+## Previous builds
+
 # XI: Hunts · Guild R2
 
 [Guild & Journal R2](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/GUILD.md) · [Drop-in client](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Guild-Journal-R2.zip) · [Legacy Hunts 0.5.6.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Hunts-0.5.6.1-Forever-0.5.0-Guild-R2.zip) · [Current Hunts 0.5.7.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Hunts-0.5.7.1-Forever-0.5.7-Guild-R2.zip)

@@ -1,5 +1,51 @@
 # Gameplay changes · Forever Offline 0.5.0 and 0.5.7
 
+## December 27 · Forever 0.5.7 progression
+
+[Current 0.5.7 progression](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Reimagined-Progression-0.5.7.zip) · [Setup and upgrade](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/PROGRESSION.md) · [Reward catalog](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/REWARDS.md)
+
+### Adventure Rewards and Forge
+
+Press X/Square in Aether’s main menu or use `/aether journal`. **Adventure Rewards** reviews completed deeds outside combat. Left/right changes tabs, up/down selects a row, confirm acts and Back cancels a prompt or returns. Select equipment to claim it. No automatic equipment grants. Check free inventory and avoid duplicate base items.
+
+Seals come from counted missions (2 each, first 60), quests (1 each, first 60), unique marks (first 30), Coliseum wins (first 10), camps (1), regional marks (2), mission logs represented (2) and up to eight story milestones (8 each). Spending reduces available seals but keeps earned Forge rank.
+
+**Forge & Ascension** lets you bind an equipped main, ranged, head, body, hands, legs or feet item by ID. A matching equipped item must meet the current level requirement. Every 16 earned points adds a rank up to 9. Effective rank is capped at one per ten levels, with two additional ranks at 75. Up to four active bindings count. With R effective ranks and B counted bindings, HP rises by 3×R×B and accuracy and magic accuracy by R×B. Striker favors attack and STR, Guardian defense and VIT, Arcanist magic attack and INT, Healer cure potency and MND, Minstrel CHR and MP. Unequipping removes the associated bonus. Release bindings to clear them without losing the equipment.
+
+**Legends** has 36 free level-75 offers filtered by job. Meet the ToAU finale or 45-mission route, or the Adoulin finale or 90-mission plus 25-quest route, depending on the item. The 16 regular offers use seals. See the catalog for job masks decoded into job names.
+
+**Gearshift / Action equipment** in Aether’s command hub sends `/gearshift frommenu` to a separately installed Gearshift add-on. It is intended for action-specific swaps and restoring combat equipment. The client includes Gear Shift 0.2.3. Load it with `/addon load gearshift`. Type `/gearshift` to configure weapon skills, spells or job abilities. Swaps start disabled. Assign a slot, then use `/gearshift on`. Check `/gearshift status` and use `/gearshift off` to stop automatic swaps. Forge works independently. Keep your own profiles.
+
+## Story coverage and limits
+
+Journal remains the story tracker. Its manual checklist does not grant mission credit. Expansion flags and alternate rewards do not complete unfinished canonical content. The supplied audit identifies missing Rhapsodies scripts from **Where Divinities Collide** onward, 47 Resurgence placeholders including the epilogue, 11 Crystalline Prophecy placeholders and gaps in Wings and Seekers battlefields. Shantotto restoration and targeted mission repairs are partial. [Mission audit](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/mods/expanded/STORY_CHECK.csv) records the earlier source review. “Inspect in game” is not a pass.
+
+
+### Mission changes to verify
+
+* A Shantotto Ascension keeps Forever missions 1–5. After Enemy of the Empire I, bring the Black Book to Gustav Tunnel and examine the Outcropping. The port covers 6–14, including both battlefields, through An Uneasy Peace and the Fin flag. Test Battaru Royale at Full Moon Fountain, Project Shantottofication at Sacrificial Chamber, then the return to Windurst Walls via Waters or Woods. The server uses your installed client's events. No cutscene assets are included.
+* Seekers of Adoulin waives three coalition spending checks. Twelve mission files across Seekers and Wings shorten selected next-day waits for new transitions. Existing stored timers expire normally. Behind the Sluices uses five actors, counts four distinct defeats and permits recovering the crank at the Storage Container after failure. Test the Antiquated Sluice Gate, then return to Rala for the native scene.
+* Two experimental offline field encounters use native templates instead of the unavailable full instances. At Balamor’s Ruse, defeat an eligible local mob for the simulacrum, examine Sluice Gate #5, win and examine again. At Maiden of the Dusk, bring Primal Glow to the Ornate Door in Walk of Echoes, view the lead-in and examine again to face both phases. These adaptations differ in location, mechanics and roster. Only the initiating character gets progress. No custom dialogue. Existing event handlers handle completion.
+
+The server preset enables the listed expansion flags, disables content restriction and sets the level cap to 75. The field adjustment leaves levels through 75 intact, scales the excess to one fifth rounded up and applies per-zone caps. It skips modified tables. In a clean-source deployment simulation after Hunts, 27 files changed and nine were skipped. Do not force skipped files.
+
+
+### Coliseum
+
+Choose **Guild → Coliseum → Play** at levels 10–75. Select 1, 2, 3 or 6 fighters per side and 8, 16 or 32 companies. Bring the selected number of living nearby members including yourself. For direct travel use yourself and your summoned squad only. Choose Fight Now or use `!coliseum queue`. The queue expires after 180 seconds. Use `!coliseum return` after fighting. Review Rivals for rematches and Rewards for 17 offers gated by Victor Marks, wins, level and sometimes a crown. Owning the base item blocks purchase. Do not retry an unresolved transaction blindly.
+
+Chronicle displays tagged introductions as dialogue. The overlay adds TV-sized match notices and tracking. Use `/coliseum test` to preview presentation. The original six-second victory cue is included. Toggle it with `/coliseum sound`. Echo 0.3.70 separates Coliseum rewards and quest notices. Keep Hunts’ separate original fanfare.
+
+
+
+### Adventurers’ Guild
+
+Tap RT/R2 with the other trigger released on a single XInput controller or use `/aether guild`. The Guild is also in the Journal. **Hunts & Camps** includes Field Marks, training pages, the Scyld exchange and 22 camp locations. Field retirement persists across characters and can affect quests. Select a nearby camp in your level range. Stay within 100 yalms horizontally and 12 vertically. Combat by you or nearby party members keeps activity ticking for up to two minutes. Mastery requires 60 active minutes in a session. Zoning ends the session. Claim Guild milestones manually. Check the catalog before spending Scylds.
+
+**Regional camps & hunts** uses a separate Journey system. At the required field tier (25, 50 or 75), establish a camp to recover HP/MP, earn a seal and reveal a mark. First clear awards two seals. **Abyssea** lists guided encounters. Register the corresponding quest at its Maw, bring a Traverser Stone and obtain Visitant status. The 16 optional encounters do not recreate every native battlefield or reward.
+
+## Earlier editions
+
 [Guild & Journal R2](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/GUILD.md) · [Drop-in client](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Guild-Journal-R2.zip) · [Legacy Hunts 0.5.6.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Hunts-0.5.6.1-Forever-0.5.0-Guild-R2.zip) · [Current Hunts 0.5.7.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Hunts-0.5.7.1-Forever-0.5.7-Guild-R2.zip)
 
 Restore previous Hunts before copying the drop-in client, then enable the matching Hunts ZIP. Journal is owner-confirmed. R2 awaits live testing.

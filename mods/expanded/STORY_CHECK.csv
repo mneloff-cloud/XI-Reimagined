@@ -1,0 +1,460 @@
+Log,Mission key,Forever 0.5.7,server-base,Zone references,Script,0.2.0 change
+ACP,A_CRYSTALLINE_PROPHECY,Inspect in game,Inspect in game,LOWER_JEUNO,acp/01_A_Crystalline_Prophecy.lua,Unchanged
+ACP,THE_ECHO_AWAKENS,Placeholder,Placeholder,,acp/02_The_Echo_Awakens.lua,Unchanged
+ACP,GATHERER_OF_LIGHT_I,Placeholder,Placeholder,,acp/03_Gatherer_Of_Light_I.lua,Unchanged
+ACP,GATHERER_OF_LIGHT_II,Placeholder,Placeholder,,acp/04_Gatherer_Of_Light_II.lua,Unchanged
+ACP,THOSE_WHO_LURK_IN_SHADOWS_I,Placeholder,Placeholder,,acp/05_Those_Who_Lurk_In_Shadows_I.lua,Unchanged
+ACP,THOSE_WHO_LURK_IN_SHADOWS_II,Placeholder,Placeholder,,acp/06_Those_Who_Lurk_In_Shadows_II.lua,Unchanged
+ACP,THOSE_WHO_LURK_IN_SHADOWS_III,Placeholder,Placeholder,,acp/07_Those_Who_Lurk_In_Shadows_III.lua,Unchanged
+ACP,REMEMBER_ME_IN_YOUR_DREAMS,Placeholder,Placeholder,,acp/08_Remember_Me_In_Your_Dreams.lua,Unchanged
+ACP,BORN_OF_HER_NIGHTMARES,Placeholder,Placeholder,,acp/09_Born_Of_Her_Nightmares.lua,Unchanged
+ACP,BANISHING_THE_ECHO,Placeholder,Placeholder,,acp/10_Banishing_The_Echo.lua,Unchanged
+ACP,ODE_OF_LIFE_BESTOWING,Placeholder,Placeholder,,acp/11_Ode_Of_Life_Bestowing.lua,Unchanged
+ACP,A_CRYSTALLINE_PROPHECY_FIN,Placeholder,Placeholder,,acp/12_A_Crystalline_Prophecy_Fin.lua,Unchanged
+AMK,A_MOOGLE_KUPO_DETAT,Inspect in game,Inspect in game,,amk/01_A_Moogle_Kupo_dEtat.lua,Unchanged
+AMK,DRENCHED_IT_BEGAN_WITH_A_RAINDROP,Inspect in game,Inspect in game,,amk/02_Drenched_It_Began_with_a_Raindrop.lua,Unchanged
+AMK,HASTEN_IN_A_JAM_IN_JEUNO,Inspect in game,Inspect in game,UPPER_JEUNO,amk/03_Hasten_In_a_Jam_in_Jeuno.lua,Unchanged
+AMK,WELCOME_TO_MY_DECREPIT_DOMICILE,Inspect in game,Inspect in game,UPPER_JEUNO,amk/04_Welcome_To_My_Decrepit_Domicile.lua,Unchanged
+AMK,CURSES_A_HORRIFICALLY_HARROWING_HEX,Inspect in game,Inspect in game,WINDURST_WALLS,amk/05_Curses_A_Horrifically_Harrowing_Hex.lua,Unchanged
+AMK,AN_ERRAND_THE_PROFESSORS_PRICE,Inspect in game,Inspect in game,"OUTER_HORUTOTO_RUINS, WINDURST_WALLS, UPPER_JEUNO",amk/06_An_Errand_The_Professors_Price.lua,Unchanged
+AMK,SHOCK_ARRANT_ABUSE_OF_AUTHORITY,Inspect in game,Inspect in game,UPPER_JEUNO,amk/07_Shock_Arrant_Abuse_of_Authority.lua,Unchanged
+AMK,LENDER_BEWARE_READ_THE_FINE_PRINT,Inspect in game,Inspect in game,"SEA_SERPENT_GROTTO, UPPER_JEUNO",amk/08_Lender_Beware_Read_the_Fine_Print.lua,Unchanged
+AMK,RESCUE_A_MOOGLES_LABOR_OF_LOVE,Inspect in game,Inspect in game,"QUICKSAND_CAVES, CHAMBER_OF_ORACLES",amk/09_Rescue_A_Moogles_Labor_of_Love.lua,Unchanged
+AMK,ROAR_A_CAT_BURGLAR_BARES_HER_FANGS,Inspect in game,Inspect in game,"SEA_SERPENT_GROTTO, UPPER_JEUNO",amk/10_Roar_A_Cat_Burglar_Bares_Her_Fangs.lua,Unchanged
+AMK,RELIEF_A_TRIUMPHANT_RETURN,Inspect in game,Inspect in game,UPPER_JEUNO,amk/11_Relief_A_Triumphant_Return.lua,Unchanged
+AMK,JOY_SUMMONED_TO_A_FABULOUS_FETE,Inspect in game,Inspect in game,CASTLE_ZVAHL_BAILEYS,amk/12_Joy_Summoned_to_a_Fabulous_Fete.lua,Unchanged
+AMK,A_CHALLENGE_YOU_COULD_BE_A_WINNER,Inspect in game,Inspect in game,"CASTLE_ZVAHL_BAILEYS, BEAUCEDINE_GLACIER, XARCABARD, CASTLE_ZVAHL_KEEP, THRONE_ROOM",amk/13_A_Challenge_You_Could_Be_a_Winner.lua,Unchanged
+AMK,SMASH_A_MALEVOLENT_MENACE,Inspect in game,Inspect in game,UPPER_JEUNO,amk/14_Smash_A_Malevolent_Menace.lua,Unchanged
+ASA,A_SHANTOTTO_ASCENSION,Inspect in game,Inspect in game,WINDURST_WALLS,asa/01_A_Shantotto_Ascension.lua,Unchanged
+ASA,BURGEONING_DREAD,Inspect in game,Inspect in game,"EAST_SARUTABARUTA, WEST_SARUTABARUTA",asa/02_Burgeoning_Dread.lua,Unchanged
+ASA,THAT_WHICH_CURDLES_BLOOD,Inspect in game,Inspect in game,"PORT_WINDURST, SOUTHERN_SAN_DORIA, BASTOK_MINES, QUFIM_ISLAND",asa/03_That_Which_Curdles_Blood.lua,Unchanged
+ASA,SUGAR_COATED_DIRECTIVE,Inspect in game,Inspect in game,"CLOISTER_OF_FLAMES, CLOISTER_OF_FROST, CLOISTER_OF_GALES, CLOISTER_OF_STORMS, CLOISTER_OF_TIDES, CLOISTER_OF_TREMORS, QUFIM_ISLAND",asa/04_Sugar-Coated_Directive.lua,Unchanged
+ASA,ENEMY_OF_THE_EMPIRE_I,Inspect in game,Inspect in game,NORG,asa/05_Enemy_Of_The_Empire_I.lua,Unchanged
+ASA,ENEMY_OF_THE_EMPIRE_II,Placeholder,Inspect in game,,asa/06_Enemy_Of_The_Empire_II.lua,Port from server-base
+ASA,SUGAR_COATED_SUBTERFUGE,Placeholder,Inspect in game,,asa/07_Sugar-Coated_Subterfuge.lua,Port from server-base
+ASA,SHANTOTTO_IN_CHAINS,Placeholder,Inspect in game,,asa/08_Shantotto_In_Chains.lua,Port from server-base
+ASA,FOUNTAIN_OF_TROUBLE,Placeholder,Inspect in game,,asa/09_Fountain_Of_Trouble.lua,Port from server-base
+ASA,BATTARU_ROYALE,Placeholder,Inspect in game,,asa/10_Battaru_Royale.lua,Port from server-base
+ASA,ROMANCING_THE_CLONE,Placeholder,Inspect in game,,asa/11_Romancing_The_Clone.lua,Port from server-base
+ASA,SISTERS_IN_ARMS,Placeholder,Inspect in game,,asa/12_Sisters_In_Arms.lua,Port from server-base
+ASA,PROJECT_SHANTOTTOFICATION,Placeholder,Inspect in game,,asa/13_Project_Shantottofication.lua,Port from server-base
+ASA,AN_UNEASY_PEACE,Placeholder,Inspect in game,,asa/14_An_Uneasy_Peace.lua,Port from server-base
+ASA,A_SHANTOTTO_ASCENSION_FIN,Placeholder,Placeholder,,asa/15_A_Shantotto_Ascension_Fin.lua,Unchanged
+BASTOK,THE_ZERUHN_REPORT,Inspect in game,Inspect in game,"BASTOK_MARKETS, BASTOK_MINES, METALWORKS, PORT_BASTOK, ZERUHN_MINES",bastok/1_1_The_Zeruhn_Report.lua,Unchanged
+BASTOK,GEOLOGICAL_SURVEY,Inspect in game,Inspect in game,"BASTOK_MARKETS, BASTOK_MINES, METALWORKS, PORT_BASTOK, DANGRUF_WADI",bastok/1_2_A_Geological_Survey.lua,Unchanged
+BASTOK,FETICHISM,Inspect in game,Inspect in game,"BASTOK_MARKETS, BASTOK_MINES, METALWORKS, PORT_BASTOK",bastok/1_3_Fetichism.lua,Unchanged
+BASTOK,THE_CRYSTAL_LINE,Inspect in game,Inspect in game,"BASTOK_MARKETS, BASTOK_MINES, METALWORKS, PORT_BASTOK",bastok/2_1_The_Crystal_Line.lua,Unchanged
+BASTOK,WADING_BEASTS,Inspect in game,Inspect in game,"BASTOK_MARKETS, BASTOK_MINES, METALWORKS, PORT_BASTOK",bastok/2_2_Wading_Beasts.lua,Unchanged
+BASTOK,THE_EMISSARY,Inspect in game,Inspect in game,"BASTOK_MARKETS, BASTOK_MINES, METALWORKS, PORT_BASTOK, NORTHERN_SAN_DORIA, PORT_WINDURST",bastok/2_3_0_The_Emissary.lua,Unchanged
+BASTOK,THE_EMISSARY_SANDORIA,Inspect in game,Inspect in game,"CHATEAU_DORAGUILLE, NORTHERN_SAN_DORIA, GHELSBA_OUTPOST",bastok/2_3_1_The_Emissary_Sandoria.lua,Unchanged
+BASTOK,THE_EMISSARY_WINDURST,Inspect in game,Inspect in game,"NORTHERN_SAN_DORIA, GIDDEUS, HEAVENS_TOWER, PORT_WINDURST",bastok/2_3_2_The_Emissary_Windurst.lua,Unchanged
+BASTOK,THE_EMISSARY_SANDORIA2,Inspect in game,Inspect in game,"CHATEAU_DORAGUILLE, NORTHERN_SAN_DORIA, HORLAIS_PEAK",bastok/2_3_3_The_Emissary_Sandoria2.lua,Unchanged
+BASTOK,THE_EMISSARY_WINDURST2,Inspect in game,Inspect in game,"PORT_WINDURST, BALGAS_DAIS, HEAVENS_TOWER",bastok/2_3_4_The_Emissary_Windurst2.lua,Unchanged
+BASTOK,THE_FOUR_MUSKETEERS,Inspect in game,Inspect in game,"BASTOK_MARKETS, BASTOK_MINES, METALWORKS, PORT_BASTOK, BEADEAUX, PASHHOW_MARSHLANDS",bastok/3_1_The_Four_Musketeers.lua,Unchanged
+BASTOK,TO_THE_FORSAKEN_MINES,Inspect in game,Inspect in game,"GUSGEN_MINES, BASTOK_MARKETS, BASTOK_MINES, METALWORKS, PORT_BASTOK",bastok/3_2_To_the_Forsaken_Mines.lua,Unchanged
+BASTOK,JEUNO,Inspect in game,Inspect in game,"LOWER_DELKFUTTS_TOWER, BASTOK_MARKETS, BASTOK_MINES, METALWORKS, PORT_BASTOK, RULUDE_GARDENS",bastok/3_3_Jeuno.lua,Unchanged
+BASTOK,MAGICITE,Inspect in game,Inspect in game,"RULUDE_GARDENS, UPPER_JEUNO, LOWER_JEUNO, ALTAR_ROOM, MONASTIC_CAVERN, QULUN_DOME",bastok/4_1_Magicite.lua,Unchanged
+BASTOK,DARKNESS_RISING,Inspect in game,Inspect in game,"BASTOK_MARKETS, BASTOK_MINES, METALWORKS, PORT_BASTOK, FEIYIN, QUBIA_ARENA",bastok/5_1_Darkness_Rising.lua,Unchanged
+BASTOK,XARCABARD_LAND_OF_TRUTHS,Inspect in game,Inspect in game,"BASTOK_MARKETS, BASTOK_MINES, METALWORKS, PORT_BASTOK, THRONE_ROOM",bastok/5_2_Xarcabard_Land_of_Truths.lua,Unchanged
+BASTOK,RETURN_OF_THE_TALEKEEPER,Inspect in game,Inspect in game,"BASTOK_MARKETS, BASTOK_MINES, METALWORKS, PORT_BASTOK, WESTERN_ALTEPA_DESERT, ZERUHN_MINES",bastok/6_1_Return_of_the_Talekeeper.lua,Unchanged
+BASTOK,THE_PIRATES_COVE,Inspect in game,Inspect in game,"BASTOK_MARKETS, BASTOK_MINES, IFRITS_CAULDRON, METALWORKS, PORT_BASTOK, NORG",bastok/6_2_The_Pirates_Cove.lua,Unchanged
+BASTOK,THE_FINAL_IMAGE,Inspect in game,Inspect in game,"BASTOK_MARKETS, BASTOK_MINES, METALWORKS, PORT_BASTOK, ROMAEVE",bastok/7_1_The_Final_Image.lua,Unchanged
+BASTOK,ON_MY_WAY,Inspect in game,Inspect in game,"BASTOK_MARKETS, BASTOK_MINES, METALWORKS, PORT_BASTOK, WAUGHROON_SHRINE",bastok/7_2_On_My_Way.lua,Unchanged
+BASTOK,THE_CHAINS_THAT_BIND_US,Inspect in game,Inspect in game,"BASTOK_MARKETS, BASTOK_MINES, METALWORKS, PORT_BASTOK, QUICKSAND_CAVES",bastok/8_1_The_Chains_That_Bind_Us.lua,Unchanged
+BASTOK,ENTER_THE_TALEKEEPER,Inspect in game,Inspect in game,"BASTOK_MARKETS, BASTOK_MINES, METALWORKS, PORT_BASTOK, KUFTAL_TUNNEL, ZERUHN_MINES",bastok/8_2_Enter_the_Talekeeper.lua,Unchanged
+BASTOK,THE_SALT_OF_THE_EARTH,Inspect in game,Inspect in game,"BASTOK_MARKETS, BASTOK_MINES, GUSTAV_TUNNEL, METALWORKS, PORT_BASTOK, RABAO",bastok/9_1_The_Salt_of_the_Earth.lua,Unchanged
+BASTOK,WHERE_TWO_PATHS_CONVERGE,Inspect in game,Inspect in game,"BASTOK_MARKETS, BASTOK_MINES, METALWORKS, PORT_BASTOK, THRONE_ROOM",bastok/9_2_Where_Two_Paths_Converge.lua,Unchanged
+COP,THE_RITES_OF_LIFE,Inspect in game,Inspect in game,"LOWER_DELKFUTTS_TOWER, UPPER_JEUNO, RULUDE_GARDENS",cop/1_1_The_Rites_of_Life.lua,Unchanged
+COP,BELOW_THE_ARKS,Inspect in game,Inspect in game,"RULUDE_GARDENS, UPPER_JEUNO, KONSCHTAT_HIGHLANDS, LA_THEINE_PLATEAU, TAHRONGI_CANYON, HALL_OF_TRANSFERENCE, PROMYVION_DEM, SPIRE_OF_DEM, PROMYVION_HOLLA, SPIRE_OF_HOLLA, PROMYVION_MEA, SPIRE_OF_MEA",cop/1_2_Below_the_Arks.lua,Unchanged
+COP,THE_MOTHERCRYSTALS,Inspect in game,Inspect in game,"KONSCHTAT_HIGHLANDS, LA_THEINE_PLATEAU, TAHRONGI_CANYON, HALL_OF_TRANSFERENCE, PROMYVION_DEM, SPIRE_OF_DEM, PROMYVION_HOLLA, SPIRE_OF_HOLLA, PROMYVION_MEA, SPIRE_OF_MEA",cop/1_3_The_Mothercrystals.lua,Unchanged
+COP,AN_INVITATION_WEST,Inspect in game,Inspect in game,"LUFAISE_MEADOWS, TAVNAZIAN_SAFEHOLD",cop/2_1_An_Invitation_West.lua,Unchanged
+COP,THE_LOST_CITY,Inspect in game,Inspect in game,TAVNAZIAN_SAFEHOLD,cop/2_2_The_Lost_City.lua,Unchanged
+COP,DISTANT_BELIEFS,Inspect in game,Inspect in game,"TAVNAZIAN_SAFEHOLD, PHOMIUNA_AQUEDUCTS",cop/2_3_Distant_Beliefs.lua,Unchanged
+COP,AN_ETERNAL_MELODY,Inspect in game,Inspect in game,"TAVNAZIAN_SAFEHOLD, MISAREAUX_COAST",cop/2_4_An_Eternal_Melody.lua,Unchanged
+COP,ANCIENT_VOWS,Inspect in game,Inspect in game,"TAVNAZIAN_SAFEHOLD, MISAREAUX_COAST, RIVERNE_SITE_A01, MONARCH_LINN",cop/2_5_Ancient_Vows.lua,Unchanged
+COP,THE_CALL_OF_THE_WYRMKING,Inspect in game,Inspect in game,"SOUTH_GUSTABERG, PORT_BASTOK, METALWORKS",cop/3_1_The_Call_of_the_Wyrmking.lua,Unchanged
+COP,A_VESSEL_WITHOUT_A_CAPTAIN,Inspect in game,Inspect in game,"METALWORKS, LOWER_JEUNO, RULUDE_GARDENS",cop/3_2_A_Vessel_Without_a_Captain.lua,Unchanged
+COP,THE_ROAD_FORKS,Inspect in game,Inspect in game,"ATTOHWA_CHASM, CARPENTERS_LANDING, NORTHERN_SAN_DORIA, SOUTHERN_SAN_DORIA, WINDURST_WATERS, WINDURST_WALLS, PORT_WINDURST, METALWORKS",cop/3_3_The_Road_Forks.lua,Unchanged
+COP,TENDING_AGED_WOUNDS,Inspect in game,Inspect in game,"METALWORKS, LOWER_JEUNO",cop/3_4_Tending_Aged_Wounds.lua,Unchanged
+COP,DARKNESS_NAMED,Inspect in game,Inspect in game,"UPPER_JEUNO, LOWER_JEUNO, THE_SHROUDED_MAW, TAVNAZIAN_SAFEHOLD",cop/3_5_Darkness_Named.lua,Unchanged
+COP,SHELTERING_DOUBT,Inspect in game,Inspect in game,"TAVNAZIAN_SAFEHOLD, MISAREAUX_COAST",cop/4_1_Sheltering_Doubt.lua,Unchanged
+COP,THE_SAVAGE,Inspect in game,Inspect in game,"MISAREAUX_COAST, MONARCH_LINN, TAVNAZIAN_SAFEHOLD",cop/4_2_The_Savage.lua,Unchanged
+COP,THE_SECRETS_OF_WORSHIP,Inspect in game,Inspect in game,"SACRARIUM, TAVNAZIAN_SAFEHOLD, MISAREAUX_COAST",cop/4_3_The_Secrets_of_Worship.lua,Unchanged
+COP,SLANDEROUS_UTTERINGS,Inspect in game,Inspect in game,"TAVNAZIAN_SAFEHOLD, SEALIONS_DEN",cop/4_4_Slanderous_Utterings.lua,Unchanged
+COP,THE_ENDURING_TUMULT_OF_WAR,Inspect in game,Inspect in game,"PROMYVION_VAHZL, PSOXJA, TAVNAZIAN_SAFEHOLD, NORTHERN_SAN_DORIA, PORT_SAN_DORIA, PORT_BASTOK, METALWORKS",cop/5_1_The_Enduring_Tumult_of_War.lua,Unchanged
+COP,DESIRES_OF_EMPTINESS,Inspect in game,Inspect in game,"PROMYVION_VAHZL, PSOXJA, SPIRE_OF_VAHZL, BEAUCEDINE_GLACIER, METALWORKS",cop/5_2_Desires_of_Emptiness.lua,Unchanged
+COP,THREE_PATHS,Inspect in game,Inspect in game,"LOWER_DELKFUTTS_TOWER, METALWORKS, TAVNAZIAN_SAFEHOLD, WINDURST_WOODS, BIBIKI_BAY, WINDURST_WALLS, OLDTON_MOVALPOLOS, MINE_SHAFT_2716, LA_THEINE_PLATEAU, PSOXJA, UPPER_JEUNO, RULUDE_GARDENS, BATALLIA_DOWNS, SOUTHERN_SAN_DORIA, PORT_SAN_DORIA, NORTHERN_SAN_DORIA, WINDURST_WATERS, BONEYARD_GULLY, BEARCLAW_PINNACLE",cop/5_3_Three_Paths.lua,Unchanged
+COP,FOR_WHOM_THE_VERSE_IS_SUNG,Inspect in game,Inspect in game,"RULUDE_GARDENS, UPPER_JEUNO",cop/6_1_For_Whom_the_Verse_is_Sung.lua,Unchanged
+COP,A_PLACE_TO_RETURN,Inspect in game,Inspect in game,"MISAREAUX_COAST, RULUDE_GARDENS",cop/6_2_A_Place_to_Return.lua,Unchanged
+COP,MORE_QUESTIONS_THAN_ANSWERS,Inspect in game,Inspect in game,"RULUDE_GARDENS, SELBINA",cop/6_3_More_Questions_than_Answers.lua,Unchanged
+COP,ONE_TO_BE_FEARED,Inspect in game,Inspect in game,"METALWORKS, TAVNAZIAN_SAFEHOLD, SEALIONS_DEN",cop/6_4_One_to_be_Feared.lua,Unchanged
+COP,CHAINS_AND_BONDS,Inspect in game,Inspect in game,"LUFAISE_MEADOWS, TAVNAZIAN_SAFEHOLD, SEALIONS_DEN",cop/7_1_Chains_and_Bonds.lua,Unchanged
+COP,FLAMES_IN_THE_DARKNESS,Inspect in game,Inspect in game,"MISAREAUX_COAST, SEALIONS_DEN, RULUDE_GARDENS, UPPER_JEUNO",cop/7_2_Flames_in_the_Darkness.lua,Unchanged
+COP,FIRE_IN_THE_EYES_OF_MEN,Inspect in game,Inspect in game,"MINE_SHAFT_2716, METALWORKS",cop/7_3_Fire_in_the_Eyes_of_Men.lua,Unchanged
+COP,CALM_BEFORE_THE_STORM,Inspect in game,Inspect in game,"CARPENTERS_LANDING, BIBIKI_BAY, MISAREAUX_COAST, METALWORKS, SEALIONS_DEN",cop/7_4_Calm_Before_the_Storm.lua,Unchanged
+COP,THE_WARRIORS_PATH,Inspect in game,Inspect in game,"ALTAIEU, SEALIONS_DEN",cop/7_5_The_Warriors_Path.lua,Unchanged
+COP,GARDEN_OF_ANTIQUITY,Inspect in game,Inspect in game,"ALTAIEU, GRAND_PALACE_OF_HUXZOI",cop/8_1_Garden_of_Antiquity.lua,Unchanged
+COP,A_FATE_DECIDED,Inspect in game,Inspect in game,GRAND_PALACE_OF_HUXZOI,cop/8_2_A_Fate_Decided.lua,Unchanged
+COP,WHEN_ANGELS_FALL,Inspect in game,Inspect in game,"ALTAIEU, THE_GARDEN_OF_RUHMET",cop/8_3_When_Angels_Fall.lua,Unchanged
+COP,DAWN,Inspect in game,Inspect in game,"THE_GARDEN_OF_RUHMET, EMPYREAL_PARADOX, RULUDE_GARDENS, UPPER_JEUNO, TAVNAZIAN_SAFEHOLD, LUFAISE_MEADOWS, NORG, SOUTHERN_SAN_DORIA, ULEGUERAND_RANGE, PORT_WINDURST, BIBIKI_BAY, MHAURA, OLDTON_MOVALPOLOS, METALWORKS",cop/8_4_Dawn.lua,Unchanged
+ZILART,THE_NEW_FRONTIER,Inspect in game,Inspect in game,NORG,rotz/01_The_New_Frontier.lua,Unchanged
+ZILART,WELCOME_TNORG,Inspect in game,Inspect in game,NORG,rotz/02_Welcome_to_Norg.lua,Unchanged
+ZILART,KAZHAMS_CHIEFTAINESS,Inspect in game,Inspect in game,"NORG, KAZHAM",rotz/03_Kazhams_Chieftainess.lua,Unchanged
+ZILART,THE_TEMPLE_OF_UGGALEPIH,Inspect in game,Inspect in game,"NORG, KAZHAM, SACRIFICIAL_CHAMBER",rotz/04_The_Temple_of_Uggalepih.lua,Unchanged
+ZILART,HEADSTONE_PILGRIMAGE,Inspect in game,Inspect in game,"BEHEMOTHS_DOMINION, CAPE_TERIGGAN, CLOISTER_OF_FROST, LA_THEINE_PLATEAU, WESTERN_ALTEPA_DESERT, YUHTUNGA_JUNGLE, THE_SANCTUARY_OF_ZITAH, NORG",rotz/05_Headstone_Pilgrimage.lua,Unchanged
+ZILART,THROUGH_THE_QUICKSAND_CAVES,Inspect in game,Inspect in game,"NORG, CHAMBER_OF_ORACLES",rotz/06_Through_the_Quicksand_Caves.lua,Unchanged
+ZILART,THE_CHAMBER_OF_ORACLES,Inspect in game,Inspect in game,CHAMBER_OF_ORACLES,rotz/07_The_Chamber_of_Oracles.lua,Unchanged
+ZILART,RETURN_TO_DELKFUTTS_TOWER,Inspect in game,Inspect in game,"LOWER_DELKFUTTS_TOWER, LOWER_JEUNO, NORG, STELLAR_FULCRUM",rotz/08_Return_to_Delkfutts_Tower.lua,Unchanged
+ZILART,ROMAEVE,Inspect in game,Inspect in game,"LOWER_JEUNO, NORG",rotz/09_RoMaeve.lua,Unchanged
+ZILART,THE_TEMPLE_OF_DESOLATION,Inspect in game,Inspect in game,"LOWER_JEUNO, NORG, HALL_OF_THE_GODS",rotz/10_The_Temple_of_Desolation.lua,Unchanged
+ZILART,THE_HALL_OF_THE_GODS,Inspect in game,Inspect in game,"HALL_OF_THE_GODS, LOWER_JEUNO, NORG",rotz/11_The_Hall_of_the_Gods.lua,Unchanged
+ZILART,THE_MITHRA_AND_THE_CRYSTAL,Inspect in game,Inspect in game,"QUICKSAND_CAVES, LOWER_JEUNO, NORG, RABAO, HALL_OF_THE_GODS",rotz/12_The_Mithra_and_the_Crystal.lua,Unchanged
+ZILART,THE_GATE_OF_THE_GODS,Inspect in game,Inspect in game,RUAUN_GARDENS,rotz/13_The_Gate_of_the_Gods.lua,Unchanged
+ZILART,ARK_ANGELS,Inspect in game,Inspect in game,"NORG, THE_SHRINE_OF_RUAVITAU, LALOFF_AMPHITHEATER",rotz/14_Ark_Angels.lua,Unchanged
+ZILART,THE_SEALED_SHRINE,Inspect in game,Inspect in game,"NORG, LOWER_JEUNO, THE_SHRINE_OF_RUAVITAU",rotz/15_The_Sealed_Shrine.lua,Unchanged
+ZILART,THE_CELESTIAL_NEXUS,Inspect in game,Inspect in game,"NORG, THE_CELESTIAL_NEXUS",rotz/16_The_Celestial_Nexus.lua,Unchanged
+ZILART,AWAKENING,Inspect in game,Inspect in game,"NORG, LOWER_JEUNO",rotz/17_Awakening.lua,Unchanged
+ROV,RHAPSODIES_OF_VANADIEL,Inspect in game,Inspect in game,,rov/1_01_Rhapsodies_of_Vanadiel.lua,Unchanged
+ROV,RESONANCE,Inspect in game,Inspect in game,"MHAURA, SELBINA",rov/1_02_Resonance.lua,Unchanged
+ROV,EMISSARY_FROM_THE_SEAS,Inspect in game,Inspect in game,"SELBINA, MHAURA",rov/1_03_Emissary_from_the_Seas.lua,Unchanged
+ROV,SET_FREE,Inspect in game,Inspect in game,"SELBINA, MHAURA",rov/1_04_Set_Free.lua,Unchanged
+ROV,THE_BEGINNING,Inspect in game,Inspect in game,"NORG, SELBINA, MHAURA",rov/1_05_The_Beginning.lua,Unchanged
+ROV,FLAMES_OF_PRAYER,Inspect in game,Inspect in game,NORG,rov/1_06_Flames_of_Prayer.lua,Unchanged
+ROV,THE_PATH_UNTRAVELED,Inspect in game,Inspect in game,"NORG, KONSCHTAT_HIGHLANDS, LA_THEINE_PLATEAU, TAHRONGI_CANYON",rov/1_07_The_Path_Untraveled.lua,Unchanged
+ROV,AT_THE_HEAVENS_DOOR,Inspect in game,Inspect in game,"NORG, QUFIM_ISLAND",rov/1_08_At_Heavens_Door.lua,Unchanged
+ROV,THE_LIONS_ROAR,Inspect in game,Inspect in game,QUFIM_ISLAND,rov/1_09_The_Lions_Roar.lua,Unchanged
+ROV,EDDIES_OF_DESPAIR_I,Inspect in game,Inspect in game,"QUFIM_ISLAND, ESCHA_ZITAH",rov/1_10_Eddies_of_Despair_I.lua,Unchanged
+ROV,A_LAND_AFTER_TIME,Inspect in game,Inspect in game,"KONSCHTAT_HIGHLANDS, LA_THEINE_PLATEAU, TAHRONGI_CANYON",rov/1_11_A_Land_After_Time.lua,Unchanged
+ROV,FATES_CALL,Inspect in game,Inspect in game,,rov/1_12_Fates_Call.lua,Unchanged
+ROV,WHAT_LIES_BEYOND,Inspect in game,Inspect in game,NORG,rov/1_13_What_Lies_Beyond.lua,Unchanged
+ROV,THE_TIES_THAT_BIND,Inspect in game,Inspect in game,SEA_SERPENT_GROTTO,rov/1_14_The_Ties_that_Bind.lua,Unchanged
+ROV,IMPURITY,Inspect in game,Inspect in game,YUHTUNGA_JUNGLE,rov/1_15_Impurity.lua,Unchanged
+ROV,THE_LOST_AVATAR,Inspect in game,Inspect in game,YUHTUNGA_JUNGLE,rov/1_16_The_Lost_Avatar.lua,Unchanged
+ROV,VOLTO_OSCURO,Inspect in game,Inspect in game,NORG,rov/1_17_Volto_Oscuro.lua,Unchanged
+ROV,RING_MY_BELL,Inspect in game,Inspect in game,NORG,rov/1_18_Ring_My_Bell.lua,Unchanged
+ROV,SPIRITS_AWOKEN,Inspect in game,Inspect in game,LOWER_DELKFUTTS_TOWER,rov/2_01_Spirits_Awoken.lua,Unchanged
+ROV,CRASHING_WAVES,Inspect in game,Inspect in game,RULUDE_GARDENS,rov/2_02_Crashing_Waves.lua,Unchanged
+ROV,CALL_TO_SERVE,Inspect in game,Inspect in game,PORT_JEUNO,rov/2_03_Call_to_Serve.lua,Unchanged
+ROV,NUMBERING_DAYS,Inspect in game,Inspect in game,UPPER_JEUNO,rov/2_04_Numbering_Days.lua,Unchanged
+ROV,INESCAPABLE_BINDS,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,rov/2_05_Inescapable_Binds.lua,Unchanged
+ROV,DESERT_WINDS,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,rov/2_06_Desert_Winds.lua,Unchanged
+ROV,EVER_FORWARD,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,rov/2_07_Ever_Forward.lua,Unchanged
+ROV,APHMAUS_LIGHT,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,rov/2_09_Aphmaus_Light.lua,Unchanged
+ROV,REUNITED,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,rov/2_10_Reunited.lua,Unchanged
+ROV,TAKE_WING,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,rov/2_11_Take_Wing.lua,Unchanged
+ROV,PRIME_NUMBER,Inspect in game,Inspect in game,"ALZADAAL_UNDERSEA_RUINS, THE_SHROUDED_MAW",rov/2_12_Prime_Number.lua,Unchanged
+ROV,FROM_THE_RUINS,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,rov/2_13_From_the_Ruins.lua,Unchanged
+ROV,CAUTERIZE,Inspect in game,Inspect in game,"BATALLIA_DOWNS, ROLANBERRY_FIELDS, SAUROMUGUE_CHAMPAIGN, BATALLIA_DOWNS_S, ROLANBERRY_FIELDS_S, SAUROMUGUE_CHAMPAIGN_S",rov/2_14_Cauterize.lua,Unchanged
+ROV,UNCERTAIN_DESTINATIONS,Inspect in game,Inspect in game,,rov/2_15_Uncertain_Destinations.lua,Unchanged
+ROV,GANGED_UP_ON,Inspect in game,Inspect in game,SOUTHERN_SAN_DORIA_S,rov/2_16_Ganged_Up_On.lua,Unchanged
+ROV,SACRIFICE,Inspect in game,Inspect in game,"WALK_OF_ECHOES, GRAUBERG_S",rov/2_17_Sacrifice.lua,Unchanged
+ROV,SOMBER_DREAMS,Inspect in game,Inspect in game,"GRAUBERG_S, WALK_OF_ECHOES",rov/2_18_Somber_Dreams.lua,Unchanged
+ROV,OF_LIGHT_AND_DARKNESS,Inspect in game,Inspect in game,NORG,rov/2_19_Of_Light_and_Darkness.lua,Unchanged
+ROV,TEMPORARY_FAREWELLS,Inspect in game,Inspect in game,MISAREAUX_COAST,rov/2_20_Temporary_Farewells.lua,Unchanged
+ROV,BRUSHING_UP,Inspect in game,Inspect in game,MISAREAUX_COAST,rov/2_21_Brushing_Up.lua,Unchanged
+ROV,KEEP_ON_GIVING,Inspect in game,Inspect in game,MISAREAUX_COAST,rov/2_22_Keep_On_Giving.lua,Unchanged
+ROV,PAST_IMPERFECT,Inspect in game,Inspect in game,NORG,rov/2_23_Past_Imperfect.lua,Unchanged
+ROV,THE_CURSED_TEMPLE,Inspect in game,Inspect in game,TEMPLE_OF_UGGALEPIH,rov/2_24_The_Cursed_Temple.lua,Unchanged
+ROV,WISDOM_OF_OUR_FOREFATHERS,Inspect in game,Inspect in game,TEMPLE_OF_UGGALEPIH,rov/2_25_Wisdom_of_Our_Forefathers.lua,Unchanged
+SANDORIA,SMASH_THE_ORCISH_SCOUTS,Inspect in game,Inspect in game,"SOUTHERN_SAN_DORIA, NORTHERN_SAN_DORIA",sandoria/1_1_Smash_the_Orcish_Scouts.lua,Unchanged
+SANDORIA,BAT_HUNT,Inspect in game,Inspect in game,"SOUTHERN_SAN_DORIA, NORTHERN_SAN_DORIA, KING_RANPERRES_TOMB",sandoria/1_2_Bat_Hunt.lua,Unchanged
+SANDORIA,SAVE_THE_CHILDREN,Inspect in game,Inspect in game,"SOUTHERN_SAN_DORIA, NORTHERN_SAN_DORIA, GHELSBA_OUTPOST",sandoria/1_3_Save_the_Children.lua,Unchanged
+SANDORIA,THE_RESCUE_DRILL,Inspect in game,Inspect in game,"LA_THEINE_PLATEAU, ORDELLES_CAVES, SOUTHERN_SAN_DORIA, NORTHERN_SAN_DORIA",sandoria/2_1_The_Rescue_Drill.lua,Unchanged
+SANDORIA,THE_DAVOI_REPORT,Inspect in game,Inspect in game,"SOUTHERN_SAN_DORIA, NORTHERN_SAN_DORIA, DAVOI",sandoria/2_2_The_Davoi_Report.lua,Unchanged
+SANDORIA,JOURNEY_ABROAD,Inspect in game,Inspect in game,"SOUTHERN_SAN_DORIA, NORTHERN_SAN_DORIA, CHATEAU_DORAGUILLE, METALWORKS, WINDURST_WOODS",sandoria/2_3_0_Journey_Abroad.lua,Unchanged
+SANDORIA,JOURNEY_TO_BASTOK,Inspect in game,Inspect in game,METALWORKS,sandoria/2_3_1_Journey_to_Bastok.lua,Unchanged
+SANDORIA,JOURNEY_TO_WINDURST,Inspect in game,Inspect in game,"GIDDEUS, HEAVENS_TOWER, WINDURST_WOODS",sandoria/2_3_2_Journey_to_Windurst.lua,Unchanged
+SANDORIA,JOURNEY_TO_BASTOK2,Inspect in game,Inspect in game,"METALWORKS, WAUGHROON_SHRINE",sandoria/2_3_3_Journey_to_Bastok2.lua,Unchanged
+SANDORIA,JOURNEY_TO_WINDURST2,Inspect in game,Inspect in game,"BALGAS_DAIS, HEAVENS_TOWER, WINDURST_WOODS",sandoria/2_3_4_Journey_to_Windurst2.lua,Unchanged
+SANDORIA,INFILTRATE_DAVOI,Inspect in game,Inspect in game,"SOUTHERN_SAN_DORIA, NORTHERN_SAN_DORIA, CHATEAU_DORAGUILLE, DAVOI",sandoria/3_1_Infiltrate_Davoi.lua,Unchanged
+SANDORIA,THE_CRYSTAL_SPRING,Inspect in game,Inspect in game,"SOUTHERN_SAN_DORIA, NORTHERN_SAN_DORIA, CHATEAU_DORAGUILLE",sandoria/3_2_The_Crystal_Spring.lua,Unchanged
+SANDORIA,APPOINTMENT_TO_JEUNO,Inspect in game,Inspect in game,"SOUTHERN_SAN_DORIA, NORTHERN_SAN_DORIA, LOWER_DELKFUTTS_TOWER, CHATEAU_DORAGUILLE, RULUDE_GARDENS",sandoria/3_3_Appointment_to_Jeuno.lua,Unchanged
+SANDORIA,MAGICITE,Inspect in game,Inspect in game,"RULUDE_GARDENS, UPPER_JEUNO, LOWER_JEUNO, ALTAR_ROOM, MONASTIC_CAVERN, QULUN_DOME",sandoria/4_1_Magicite.lua,Unchanged
+SANDORIA,THE_RUINS_OF_FEI_YIN,Inspect in game,Inspect in game,"CHATEAU_DORAGUILLE, SOUTHERN_SAN_DORIA, NORTHERN_SAN_DORIA, FEIYIN, QUBIA_ARENA",sandoria/5_1_The_Ruins_of_FeiYin.lua,Unchanged
+SANDORIA,THE_SHADOW_LORD,Inspect in game,Inspect in game,"CHATEAU_DORAGUILLE, SOUTHERN_SAN_DORIA, NORTHERN_SAN_DORIA, THRONE_ROOM",sandoria/5_2_The_Shadow_Lord.lua,Unchanged
+SANDORIA,LEAUTES_LAST_WISHES,Inspect in game,Inspect in game,"WESTERN_ALTEPA_DESERT, SOUTHERN_SAN_DORIA, NORTHERN_SAN_DORIA, CHATEAU_DORAGUILLE",sandoria/6_1_Leautes_Last_Wishes.lua,Unchanged
+SANDORIA,RANPERRES_FINAL_REST,Inspect in game,Inspect in game,"KING_RANPERRES_TOMB, SOUTHERN_SAN_DORIA, NORTHERN_SAN_DORIA, CHATEAU_DORAGUILLE",sandoria/6_2_Ranperres_Final_Rest.lua,Unchanged
+SANDORIA,PRESTIGE_OF_THE_PAPSQUE,Inspect in game,Inspect in game,"WEST_RONFAURE, SOUTHERN_SAN_DORIA, NORTHERN_SAN_DORIA",sandoria/7_1_Prestige_of_the_Papsque.lua,Unchanged
+SANDORIA,THE_SECRET_WEAPON,Inspect in game,Inspect in game,"NORTHERN_SAN_DORIA, SOUTHERN_SAN_DORIA, CHATEAU_DORAGUILLE, HORLAIS_PEAK",sandoria/7_2_The_Secret_Weapon.lua,Unchanged
+SANDORIA,COMING_OF_AGE,Inspect in game,Inspect in game,"QUICKSAND_CAVES, SOUTHERN_SAN_DORIA, NORTHERN_SAN_DORIA, CHATEAU_DORAGUILLE",sandoria/8_1_Coming_of_Age.lua,Unchanged
+SANDORIA,LIGHTBRINGER,Inspect in game,Inspect in game,"CHATEAU_DORAGUILLE, TEMPLE_OF_UGGALEPIH, SOUTHERN_SAN_DORIA, NORTHERN_SAN_DORIA",sandoria/8_2_Lightbringer.lua,Unchanged
+SANDORIA,BREAKING_BARRIERS,Inspect in game,Inspect in game,"BATALLIA_DOWNS, VALLEY_OF_SORROWS, XARCABARD, SOUTHERN_SAN_DORIA, NORTHERN_SAN_DORIA, CHATEAU_DORAGUILLE",sandoria/9_1_Breaking_Barriers.lua,Unchanged
+SANDORIA,THE_HEIR_TO_THE_LIGHT,Inspect in game,Inspect in game,"SOUTHERN_SAN_DORIA, NORTHERN_SAN_DORIA, CHATEAU_DORAGUILLE, FEIYIN, QUBIA_ARENA, KING_RANPERRES_TOMB",sandoria/9_2_The_Heir_to_the_Light.lua,Unchanged
+SOA,RUMORS_FROM_THE_WEST,Inspect in game,Inspect in game,"LOWER_JEUNO, NORTHERN_SAN_DORIA, BASTOK_MARKETS, WINDURST_WOODS",soa/1_1_Rumors_from_the_West.lua,Unchanged
+SOA,THE_GEOMAGNETRON,Inspect in game,Inspect in game,LOWER_JEUNO,soa/1_2_The_Geomagnetron.lua,Unchanged
+SOA,ONWARD_TO_ADOULIN,Inspect in game,Inspect in game,"LOWER_JEUNO, CEIZAK_BATTLEGROUNDS",soa/1_3_Onward_to_Adoulin.lua,Unchanged
+SOA,HEARTWINGS_AND_THE_KINDHEARTED,Inspect in game,Inspect in game,WESTERN_ADOULIN,soa/1_4_Heartwings_and_the_Kindhearted.lua,Unchanged
+SOA,PIONEER_REGISTRATION,Inspect in game,Inspect in game,WESTERN_ADOULIN,soa/1_5_Pioneer_Registration.lua,Unchanged
+SOA,LIFE_ON_THE_FRONTIER,Inspect in game,Inspect in game,WESTERN_ADOULIN,soa/1_6_Life_on_the_Frontier.lua,Mission patch
+SOA,MEETING_OF_THE_MINDS,Inspect in game,Inspect in game,EASTERN_ADOULIN,soa/1_7_Meeting_of_the_Minds.lua,Unchanged
+SOA,ARCIELA_APPEARS_AGAIN,Inspect in game,Inspect in game,WESTERN_ADOULIN,soa/1_8_Arciela_Appears_Again.lua,Mission patch
+SOA,BUDDING_PROSPECTS,Inspect in game,Inspect in game,WESTERN_ADOULIN,soa/2_1_0_Budding_Prospects.lua,Unchanged
+SOA,THE_LIGHT_SHINING_IN_YOUR_EYES,Inspect in game,Inspect in game,WESTERN_ADOULIN,soa/2_1_1_The_Light_Shining_in_Your_Eyes.lua,Unchanged
+SOA,THE_HEIRLOOM,Inspect in game,Inspect in game,"WESTERN_ADOULIN, EASTERN_ADOULIN",soa/2_1_2_The_Heirloom.lua,Unchanged
+SOA,AN_AIMLESS_JOURNEY,Inspect in game,Inspect in game,CIRDAS_CAVERNS,soa/2_2_0_An_Aimless_Journey.lua,Unchanged
+SOA,ORTHARSYNE,Inspect in game,Inspect in game,YORCIA_WEALD,soa/2_2_1_Ortharsyne.lua,Unchanged
+SOA,IN_THE_PRESENCE_OF_ROYALTY,Inspect in game,Inspect in game,YORCIA_WEALD,soa/2_2_2_In_the_Presence_of_Royalty.lua,Mission patch
+SOA,THE_TWIN_WORLD_TREES,Inspect in game,Inspect in game,"WESTERN_ADOULIN, EASTERN_ADOULIN",soa/2_3_The_Twin_World_Trees.lua,Unchanged
+SOA,HONOR_AND_AUDACITY,Inspect in game,Inspect in game,"WESTERN_ADOULIN, RALA_WATERWAYS",soa/2_4_0_Honor_and_Audacity.lua,Unchanged
+SOA,THE_WATERGARDEN_COLISEUM,Inspect in game,Inspect in game,RALA_WATERWAYS,soa/2_4_1_The_Watergarden_Coliseum.lua,Mission patch
+SOA,FRICTION_AND_FISSURES,Inspect in game,Inspect in game,WESTERN_ADOULIN,soa/2_5_0_Friction_and_Fissures.lua,Unchanged
+SOA,THE_CELENNIA_MEMORIAL_LIBRARY,Inspect in game,Inspect in game,"WESTERN_ADOULIN, CELENNIA_MEMORIAL_LIBRARY",soa/2_5_1_The_Celennia_Memorial_Library.lua,Unchanged
+SOA,FOR_WHOM_DO_WE_TOIL,Inspect in game,Inspect in game,"WESTERN_ADOULIN, RALA_WATERWAYS, EASTERN_ADOULIN, CELENNIA_MEMORIAL_LIBRARY",soa/2_5_2_For_Whom_Do_We_Toil.lua,Unchanged
+SOA,AIMING_FOR_YGNAS,Inspect in game,Inspect in game,"WESTERN_ADOULIN, EASTERN_ADOULIN",soa/2_6_0_Aiming_for_Ygnas.lua,Unchanged
+SOA,CALAMITY_IN_THE_KITCHEN,Inspect in game,Inspect in game,RALA_WATERWAYS,soa/2_6_1_Calamity_in_the_Kitchen.lua,Unchanged
+SOA,ARCIELAS_PROMISE,Inspect in game,Inspect in game,"RALA_WATERWAYS, EASTERN_ADOULIN",soa/2_6_2_Arcielas_Promise.lua,Unchanged
+SOA,PREDATOR_AND_PREY,Inspect in game,Inspect in game,"WESTERN_ADOULIN, RALA_WATERWAYS",soa/2_7_0_Predators_and_Prey.lua,Unchanged
+SOA,BEHIND_THE_SLUICES,Inspect in game,Inspect in game,RALA_WATERWAYS,soa/2_7_1_Behind_the_Sluices.lua,Mission patch
+SOA,THE_LEAFKIN_MONARCH,Inspect in game,Inspect in game,EASTERN_ADOULIN,soa/2_7_2_The_Leafkin_Monarch.lua,Mission patch
+SOA,YGGDRASIL,Inspect in game,Inspect in game,WESTERN_ADOULIN,soa/2_7_3_Yggdrasil.lua,Mission patch
+SOA,RETURN_OF_THE_EXORCIST,Inspect in game,Inspect in game,WESTERN_ADOULIN,soa/3_1_0_Return_of_the_Exorcist.lua,Unchanged
+SOA,THE_MERCILESS_ONE,Inspect in game,Inspect in game,"WESTERN_ADOULIN, EASTERN_ADOULIN",soa/3_1_1_The_Merciless_One.lua,Unchanged
+SOA,A_CURSE_FROM_THE_PAST,Inspect in game,Inspect in game,"EASTERN_ADOULIN, WESTERN_ADOULIN",soa/3_1_2_A_Curse_from_the_Past.lua,Unchanged
+SOA,THE_PURGATION,Inspect in game,Inspect in game,"WESTERN_ADOULIN, EASTERN_ADOULIN",soa/3_1_3_The_Purgation.lua,Mission patch
+SOA,THE_KEY,Inspect in game,Inspect in game,WESTERN_ADOULIN,soa/3_1_4_The_Key.lua,Unchanged
+SOA,THE_PRINCESSS_DILEMMA,Inspect in game,Inspect in game,"WESTERN_ADOULIN, CELENNIA_MEMORIAL_LIBRARY",soa/3_2_0_The_Princesss_Dilemma.lua,Unchanged
+SOA,DARK_CLOUDS_AHEAD,Inspect in game,Inspect in game,WESTERN_ADOULIN,soa/3_2_1_Dark_Clouds_Ahead.lua,Mission patch
+SOA,THE_SMALLEST_OF_FAVORS,Inspect in game,Inspect in game,"WESTERN_ADOULIN, CEIZAK_BATTLEGROUNDS",soa/3_2_2_The_Smallest_of_Favors.lua,Unchanged
+SOA,SUMMONED_BY_SPIRITS,Inspect in game,Inspect in game,"WESTERN_ADOULIN, CELENNIA_MEMORIAL_LIBRARY",soa/3_3_0_Summoned_by_Spirits.lua,Unchanged
+SOA,EVIL_ENTITIES,Inspect in game,Inspect in game,"WESTERN_ADOULIN, CEIZAK_BATTLEGROUNDS",soa/3_3_1_Evil_Entities.lua,Unchanged
+SOA,ADOULIN_CALLING,Inspect in game,Inspect in game,"CEIZAK_BATTLEGROUNDS, WESTERN_ADOULIN, EASTERN_ADOULIN",soa/3_3_2_Adoulin_Calling.lua,Unchanged
+SOA,THE_DISAPPEARANCE_OF_NYLINE,Inspect in game,Inspect in game,"WESTERN_ADOULIN, EASTERN_ADOULIN, FORET_DE_HENNETIEL",soa/3_3_3_The_Disappearance_of_Nyline.lua,Unchanged
+SOA,SHARED_CONSCIOUSNESS,Inspect in game,Inspect in game,"WESTERN_ADOULIN, EASTERN_ADOULIN",soa/3_3_4_Shared_Consciousness.lua,Mission patch
+SOA,CLEAR_SKIES,Inspect in game,Inspect in game,WESTERN_ADOULIN,soa/3_3_5_Clear_Skies.lua,Unchanged
+SOA,THE_MAN_IN_BLACK,Inspect in game,Inspect in game,WESTERN_ADOULIN,soa/3_4_0_The_Man_in_Black.lua,Unchanged
+SOA,TO_THE_VICTOR,Inspect in game,Inspect in game,WESTERN_ADOULIN,soa/3_4_1_To_the_Victor.lua,Unchanged
+SOA,AN_EXTRAORDINARY_GENTLEMAN,Inspect in game,Inspect in game,WESTERN_ADOULIN,soa/3_4_2_An_Extraordinary_Gentleman.lua,Unchanged
+SOA,THE_ORDERS_TREASURES,Inspect in game,Inspect in game,"WESTERN_ADOULIN, CELENNIA_MEMORIAL_LIBRARY",soa/3_4_3_The_Orders_Treasures.lua,Unchanged
+SOA,AUGUSTS_HEIRLOOM,Inspect in game,Inspect in game,"EASTERN_ADOULIN, WESTERN_ADOULIN",soa/3_4_4_Augusts_Heirloom.lua,Unchanged
+SOA,BEAUTY_AND_THE_BEAST,Inspect in game,Inspect in game,"CEIZAK_BATTLEGROUNDS, EASTERN_ADOULIN, WESTERN_ADOULIN",soa/3_5_0_Beauty_and_the_Beast.lua,Unchanged
+SOA,WILDCAT_WITH_A_GOLD_PELT,Inspect in game,Inspect in game,"EASTERN_ADOULIN, WESTERN_ADOULIN",soa/3_5_1_Wildcat_with_a_Gold_Pelt.lua,Unchanged
+SOA,IN_SEARCH_OF_ARCIELA,Inspect in game,Inspect in game,"EASTERN_ADOULIN, WESTERN_ADOULIN",soa/3_5_2_In_Search_of_Arciela.lua,Unchanged
+SOA,LOOKING_FOR_LEADS,Inspect in game,Inspect in game,"WESTERN_ADOULIN, EASTERN_ADOULIN",soa/3_5_3_Looking_for_Leads.lua,Unchanged
+SOA,DRIFTING_NORTHWEST,Inspect in game,Inspect in game,"KAMIHR_DRIFTS, WESTERN_ADOULIN",soa/3_6_0_Drifting_Northwest.lua,Unchanged
+SOA,KUMHAU_THE_FLASHFROST_NAAKUAL,Inspect in game,Inspect in game,"WESTERN_ADOULIN, KAMIHR_DRIFTS, CEIZAK_BATTLEGROUNDS",soa/3_6_1_Kumhau_the_Flashfrost_Naakual.lua,Unchanged
+SOA,SOUL_SIPHON,Inspect in game,Inspect in game,"WESTERN_ADOULIN, KAMIHR_DRIFTS, CIRDAS_CAVERNS",soa/3_6_2_Soul_Siphon.lua,Unchanged
+SOA,STONEWALLED,Inspect in game,Inspect in game,"WESTERN_ADOULIN, KAMIHR_DRIFTS, CIRDAS_CAVERNS_U, CIRDAS_CAVERNS",soa/3_6_3_Stonewalled.lua,Unchanged
+SOA,SALVATION,Inspect in game,Inspect in game,"KAMIHR_DRIFTS, WESTERN_ADOULIN",soa/3_6_4_Salvation.lua,Mission patch
+SOA,GLIMMER_OF_PORTENT,Inspect in game,Inspect in game,WESTERN_ADOULIN,soa/3_6_5_Glimmer_of_Portent.lua,Unchanged
+SOA,INTO_THE_FIRE,Inspect in game,Inspect in game,WESTERN_ADOULIN,soa/4_1_0_Into_the_Fire.lua,Unchanged
+SOA,MELVIEN_DE_MALECROIX,Inspect in game,Inspect in game,WESTERN_ADOULIN,soa/4_1_1_Melvien_de_Malecroix.lua,Unchanged
+SOA,COURIER_CATASTROPHE,Inspect in game,Inspect in game,WESTERN_ADOULIN,soa/4_1_2_Courier_Catastrophe.lua,Unchanged
+SOA,DONE_AND_DELIVERED,Inspect in game,Inspect in game,WESTERN_ADOULIN,soa/4_1_3_Done_and_Delivered.lua,Unchanged
+SOA,MINISTERIAL_WHISPERS,Inspect in game,Inspect in game,WESTERN_ADOULIN,soa/4_1_4_Ministerial_Whispers.lua,Mission patch
+SOA,A_DAY_IN_THE_LIFE_OF_A_PIONEER,Inspect in game,Inspect in game,WESTERN_ADOULIN,soa/4_1_5_A_Day_in_the_Life_of_a_Pioneer.lua,Unchanged
+SOA,LIGHTING_THE_WAY,Inspect in game,Inspect in game,"WESTERN_ADOULIN, KAMIHR_DRIFTS, MOUNT_KAMIHR",soa/4_2_0_Lighting_the_Way.lua,Unchanged
+SOA,SAJJAKA,Inspect in game,Inspect in game,"WESTERN_ADOULIN, CELENNIA_MEMORIAL_LIBRARY",soa/4_2_1_Sajjaka.lua,Unchanged
+SOA,STUDYING_UP,Inspect in game,Inspect in game,"WESTERN_ADOULIN, KAMIHR_DRIFTS, MOUNT_KAMIHR",soa/4_2_2_Studying_Up.lua,Unchanged
+SOA,A_VOW_OF_TRUTH,Inspect in game,Inspect in game,"WESTERN_ADOULIN, WOH_GATES",soa/4_2_3_A_Vow_of_Truth.lua,Unchanged
+SOA,DARRCUILN,Inspect in game,Inspect in game,"WESTERN_ADOULIN, WOH_GATES",soa/4_2_4_Darrcuiln.lua,Unchanged
+SOA,THE_GATES,Inspect in game,Inspect in game,"WESTERN_ADOULIN, WOH_GATES, CIRDAS_CAVERNS_U",soa/4_3_0_The_Gates.lua,Unchanged
+SOA,MORIMAR,Inspect in game,Inspect in game,"WESTERN_ADOULIN, KAMIHR_DRIFTS, MOUNT_KAMIHR",soa/4_3_1_Morimar.lua,Unchanged
+SOA,A_NEW_FORCE_ARISES,Inspect in game,Inspect in game,"MOUNT_KAMIHR, OUTER_RAKAZNAR, CELENNIA_MEMORIAL_LIBRARY, KAMIHR_DRIFTS, WESTERN_ADOULIN",soa/4_3_2_A_New_Force_Arises.lua,Unchanged
+SOA,THE_SACRED_SAPLING,Inspect in game,Inspect in game,"EASTERN_ADOULIN, WESTERN_ADOULIN",soa/4_3_3_The_Sacred_Sapling.lua,Unchanged
+SOA,TREE_GRAFTING,Inspect in game,Inspect in game,"EASTERN_ADOULIN, WESTERN_ADOULIN",soa/4_3_4_Tree_Grafting.lua,Unchanged
+SOA,A_SHROUDED_CANOPY,Inspect in game,Inspect in game,"WESTERN_ADOULIN, LEAFALLIA",soa/4_3_5_A_Shrouded_Canopy.lua,Unchanged
+SOA,LEAFALLIA,Inspect in game,Inspect in game,"WESTERN_ADOULIN, LEAFALLIA",soa/4_3_6_Leafallia.lua,Unchanged
+SOA,ROSULATIAS_PROMISE,Inspect in game,Inspect in game,"LEAFALLIA, WESTERN_ADOULIN",soa/4_3_7_Rosulatias_Promise.lua,Unchanged
+SOA,THE_LIGHTSLAND,Inspect in game,Inspect in game,"EASTERN_ADOULIN, WESTERN_ADOULIN, LEAFALLIA",soa/4_3_8_The_Lightsland.lua,Unchanged
+SOA,THE_LIGHT_OF_DAWN_COMES,Inspect in game,Inspect in game,WESTERN_ADOULIN,soa/4_3_9_The_Light_of_Dawn_Comes.lua,Unchanged
+SOA,CRIES_FROM_THE_DEEP,Inspect in game,Inspect in game,"WESTERN_ADOULIN, EASTERN_ADOULIN",soa/4_4_0_Cries_from_the_Deep.lua,Unchanged
+SOA,SEEDS_OF_DOUBT,Inspect in game,Inspect in game,"WESTERN_ADOULIN, EASTERN_ADOULIN, RALA_WATERWAYS",soa/4_4_1_Seeds_of_Doubt.lua,Unchanged
+SOA,THE_TOMATOES_OF_WRATH,Inspect in game,Inspect in game,"WESTERN_ADOULIN, EASTERN_ADOULIN, RALA_WATERWAYS",soa/4_4_2_The_Tomatoes_of_Wrath.lua,Unchanged
+SOA,A_GRAVE_MISTAKE,Inspect in game,Inspect in game,"EASTERN_ADOULIN, RALA_WATERWAYS, WESTERN_ADOULIN",soa/4_4_3_A_Grave_Mistake.lua,Unchanged
+SOA,AN_EMERGENCY_CONVOCATION,Inspect in game,Inspect in game,"WESTERN_ADOULIN, EASTERN_ADOULIN",soa/4_4_4_An_Emergency_Convocation.lua,Mission patch
+SOA,BALAMOR_THE_DEATHBORNE_XOL,Inspect in game,Inspect in game,"WESTERN_ADOULIN, EASTERN_ADOULIN",soa/4_5_0_Balamor_the_Deathborne_Xol.lua,Unchanged
+SOA,ANAGNORISIS,Inspect in game,Inspect in game,"WESTERN_ADOULIN, EASTERN_ADOULIN",soa/4_5_1_Anagnorisis.lua,Unchanged
+SOA,JUST_THE_THING,Inspect in game,Inspect in game,"WESTERN_ADOULIN, CELENNIA_MEMORIAL_LIBRARY",soa/4_5_2_Just_the_Thing.lua,Unchanged
+SOA,SUGARCOATED_SALVATION,Inspect in game,Inspect in game,"EASTERN_ADOULIN, WESTERN_ADOULIN, CELENNIA_MEMORIAL_LIBRARY",soa/4_5_3_Sugarcoated_Salvation.lua,Unchanged
+SOA,ARCIELAS_RESOLVE,Inspect in game,Inspect in game,"WESTERN_ADOULIN, EASTERN_ADOULIN, RALA_WATERWAYS",soa/4_5_4_Arcielas_Resolve.lua,Unchanged
+SOA,BALAMORS_RUSE,Inspect in game,Inspect in game,"WESTERN_ADOULIN, RALA_WATERWAYS, RALA_WATERWAYS_U",soa/4_6_0_Balamors_Ruse.lua,Mission patch
+SOA,THE_CHARLATAN,Inspect in game,Inspect in game,"WESTERN_ADOULIN, EASTERN_ADOULIN",soa/4_6_1_The_Charlatan.lua,Unchanged
+SOA,ROYAL_BLESSINGS,Inspect in game,Inspect in game,WESTERN_ADOULIN,soa/4_6_2_Royal_Blessings.lua,Unchanged
+SOA,ARBOREAL_RUMORS,Inspect in game,Inspect in game,"WESTERN_ADOULIN, EASTERN_ADOULIN",soa/5_1_0_Arboreal_Rumors.lua,Unchanged
+SOA,ARCIELAS_MISSIVE,Inspect in game,Inspect in game,"WESTERN_ADOULIN, EASTERN_ADOULIN",soa/5_1_1_Arcielas_Missive.lua,Unchanged
+SOA,HEROES_UNITE,Inspect in game,Inspect in game,"WESTERN_ADOULIN, KAMIHR_DRIFTS, MOUNT_KAMIHR",soa/5_1_2_Heroes_Unite.lua,Unchanged
+SOA,A_PORTENT_MOST_OMINOUS,Inspect in game,Inspect in game,"WESTERN_ADOULIN, LEAFALLIA",soa/5_1_3_A_Portent_Most_Ominous.lua,Unchanged
+SOA,YGGDRASIL_BECKONS,Inspect in game,Inspect in game,"WESTERN_ADOULIN, CIRDAS_CAVERNS, CIRDAS_CAVERNS_U, YORCIA_WEALD, YORCIA_WEALD_U, LEAFALLIA",soa/5_2_0_Yggdrasil_Beckons.lua,Unchanged
+SOA,RETURNING_TO_THE_TREES,Inspect in game,Inspect in game,"WESTERN_ADOULIN, LEAFALLIA",soa/5_2_1_Returning_to_the_Trees.lua,Unchanged
+SOA,THE_KEY_TO_THE_TURRIS,Inspect in game,Inspect in game,"WESTERN_ADOULIN, RAKAZNAR_TURRIS, KAMIHR_DRIFTS",soa/5_2_2_The_Key_to_the_Turris.lua,Unchanged
+SOA,TEODORS_SUMMONS,Inspect in game,Inspect in game,"WESTERN_ADOULIN, KAMIHR_DRIFTS, MOUNT_KAMIHR",soa/5_3_0_Teodors_Summons.lua,Unchanged
+SOA,THE_SEVENTH_GUARDIAN,Inspect in game,Inspect in game,"WESTERN_ADOULIN, RALA_WATERWAYS",soa/5_3_1_The_Seventh_Guardian.lua,Unchanged
+SOA,WATERY_GRAVE,Inspect in game,Inspect in game,"RALA_WATERWAYS, RALA_WATERWAYS_U",soa/5_3_2_Watery_Grave.lua,Unchanged
+SOA,BLOOD_FOR_BLOOD,Inspect in game,Inspect in game,RAKAZNAR_TURRIS,soa/5_3_3_Blood_for_Blood.lua,Unchanged
+SOA,RECKONING,Battle review,Battle review,"RAKAZNAR_TURRIS, RAKAZNAR_INNER_COURT",soa/5_4_0_Reckoning.lua,Unchanged
+SOA,ABOMINATION,Battle review,Battle review,"RAKAZNAR_TURRIS, CEIZAK_BATTLEGROUNDS, RAKAZNAR_INNER_COURT",soa/5_4_1_Abomination.lua,Unchanged
+SOA,UNDYING_LIGHT,Inspect in game,Inspect in game,"WESTERN_ADOULIN, EASTERN_ADOULIN",soa/5_5_0_Undying_Light.lua,Mission patch
+SOA,THE_LIGHT_WITHIN,Inspect in game,Inspect in game,"CEIZAK_BATTLEGROUNDS, LEAFALLIA, EASTERN_ADOULIN",soa/5_5_1_The_Light_Within.lua,Unchanged
+TOAU,LAND_OF_SACRED_SERPENTS,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/01_Land_of_Sacred_Serpents.lua,Unchanged
+TOAU,IMMORTAL_SENTRIES,Inspect in game,Inspect in game,"AHT_URHGAN_WHITEGATE, ARRAPAGO_REEF, BHAFLAU_THICKETS, CAEDARVA_MIRE, MOUNT_ZHAYOLM",toau/02_Immortal_Sentries.lua,Unchanged
+TOAU,PRESIDENT_SALAHEEM,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/03_President_Salaheem.lua,Unchanged
+TOAU,KNIGHT_OF_GOLD,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/04_Knight_of_Gold.lua,Unchanged
+TOAU,CONFESSIONS_OF_ROYALTY,Inspect in game,Inspect in game,"AHT_URHGAN_WHITEGATE, CHATEAU_DORAGUILLE, NORTHERN_SAN_DORIA",toau/05_Confessions_of_Royalty.lua,Unchanged
+TOAU,EASTERLY_WINDS,Inspect in game,Inspect in game,"AHT_URHGAN_WHITEGATE, CHATEAU_DORAGUILLE, RULUDE_GARDENS",toau/06_Easterly_Winds.lua,Unchanged
+TOAU,WESTERLY_WINDS,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/07_Westerly_Winds.lua,Unchanged
+TOAU,A_MERCENARY_LIFE,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/08_A_Mercenary_Life.lua,Unchanged
+TOAU,UNDERSEA_SCOUTING,Inspect in game,Inspect in game,"AHT_URHGAN_WHITEGATE, ALZADAAL_UNDERSEA_RUINS",toau/09_Undersea_Scouting.lua,Unchanged
+TOAU,ASTRAL_WAVES,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/10_Astral_Waves.lua,Unchanged
+TOAU,IMPERIAL_SCHEMES,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/11_Imperial_Schemes.lua,Unchanged
+TOAU,ROYAL_PUPPETEER,Inspect in game,Inspect in game,"AHT_URHGAN_WHITEGATE, NASHMAU",toau/12_Royal_Puppeteer.lua,Unchanged
+TOAU,LOST_KINGDOM,Inspect in game,Inspect in game,"CAEDARVA_MIRE, AHT_URHGAN_WHITEGATE, NASHMAU",toau/13_Lost_Kingdom.lua,Unchanged
+TOAU,THE_DOLPHIN_CREST,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/14_The_Dolphin_Crest.lua,Unchanged
+TOAU,THE_BLACK_COFFIN,Inspect in game,Inspect in game,"AHT_URHGAN_WHITEGATE, ARRAPAGO_REEF, NASHMAU",toau/15_The_Black_Coffin.lua,Unchanged
+TOAU,GHOSTS_OF_THE_PAST,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/16_Ghosts_of_the_Past.lua,Unchanged
+TOAU,GUESTS_OF_THE_EMPIRE,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/17_Guests_of_the_Empire.lua,Unchanged
+TOAU,PASSING_GLORY,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/18_Passing_Glory.lua,Unchanged
+TOAU,SWEETS_FOR_THE_SOUL,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/19_Sweets_for_the_Soul.lua,Unchanged
+TOAU,TEAHOUSE_TUMULT,Inspect in game,Inspect in game,"AHT_URHGAN_WHITEGATE, AYDEEWA_SUBTERRANE",toau/20_Teahouse_Tumult.lua,Unchanged
+TOAU,FINDERS_KEEPERS,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/21_Finders_Keepers.lua,Unchanged
+TOAU,SHIELD_OF_DIPLOMACY,Inspect in game,Inspect in game,"AHT_URHGAN_WHITEGATE, NAVUKGO_EXECUTION_CHAMBER",toau/22_Shield_of_Diplomacy.lua,Unchanged
+TOAU,SOCIAL_GRACES,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/23_Social_Graces.lua,Unchanged
+TOAU,FOILED_AMBITION,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/24_Foiled_Ambition.lua,Unchanged
+TOAU,PLAYING_THE_PART,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/25_Playing_the_Part.lua,Unchanged
+TOAU,SEAL_OF_THE_SERPENT,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/26_Seal_of_the_Serpent.lua,Unchanged
+TOAU,MISPLACED_NOBILITY,Inspect in game,Inspect in game,"AHT_URHGAN_WHITEGATE, AYDEEWA_SUBTERRANE",toau/27_Misplaced_Nobility.lua,Unchanged
+TOAU,BASTION_OF_KNOWLEDGE,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/28_Bastion_of_Knowledge.lua,Unchanged
+TOAU,PUPPET_IN_PERIL,Inspect in game,Inspect in game,"AHT_URHGAN_WHITEGATE, JADE_SEPULCHER",toau/29_Puppet_in_Peril.lua,Unchanged
+TOAU,PREVALENCE_OF_PIRATES,Inspect in game,Inspect in game,"AHT_URHGAN_WHITEGATE, ARRAPAGO_REEF",toau/30_Prevalence_of_Pirates.lua,Unchanged
+TOAU,SHADES_OF_VENGEANCE,Inspect in game,Inspect in game,"AHT_URHGAN_WHITEGATE, CAEDARVA_MIRE",toau/31_Shades_of_Vengeance.lua,Unchanged
+TOAU,IN_THE_BLOOD,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/32_In_the_Blood.lua,Unchanged
+TOAU,SENTINELS_HONOR,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/33_Sentinels_Honor.lua,Unchanged
+TOAU,TESTING_THE_WATERS,Inspect in game,Inspect in game,"AHT_URHGAN_WHITEGATE, ARRAPAGO_REEF, TALACCA_COVE",toau/34_Testing_the_Waters.lua,Unchanged
+TOAU,LEGACY_OF_THE_LOST,Inspect in game,Inspect in game,"AHT_URHGAN_WHITEGATE, TALACCA_COVE",toau/35_Legacy_of_the_Lost.lua,Unchanged
+TOAU,GAZE_OF_THE_SABOTEUR,Inspect in game,Inspect in game,"AHT_URHGAN_WHITEGATE, HAZHALM_TESTING_GROUNDS",toau/36_Gaze_of_the_Saboteur.lua,Unchanged
+TOAU,PATH_OF_BLOOD,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/37_Path_of_Blood.lua,Unchanged
+TOAU,STIRRINGS_OF_WAR,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/38_Stirrings_of_War.lua,Unchanged
+TOAU,ALLIED_RUMBLINGS,Inspect in game,Inspect in game,"AHT_URHGAN_WHITEGATE, RULUDE_GARDENS",toau/39_Allied_Rumblings.lua,Unchanged
+TOAU,UNRAVELING_REASON,Inspect in game,Inspect in game,"AHT_URHGAN_WHITEGATE, RULUDE_GARDENS, WAJAOM_WOODLANDS",toau/40_Unraveling_Reason.lua,Unchanged
+TOAU,LIGHT_OF_JUDGMENT,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/41_Light_of_Judgement.lua,Unchanged
+TOAU,PATH_OF_DARKNESS,Inspect in game,Inspect in game,"AHT_URHGAN_WHITEGATE, ALZADAAL_UNDERSEA_RUINS",toau/42_Path_of_Darkness.lua,Unchanged
+TOAU,FANGS_OF_THE_LION,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/43_Fangs_of_the_Lion.lua,Unchanged
+TOAU,NASHMEIRAS_PLEA,Inspect in game,Inspect in game,"AHT_URHGAN_WHITEGATE, ALZADAAL_UNDERSEA_RUINS",toau/44_Nashmeiras_Plea.lua,Unchanged
+TOAU,RAGNAROK,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/45_Ragnarok.lua,Unchanged
+TOAU,IMPERIAL_CORONATION,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/46_Imperial_Coronation.lua,Unchanged
+TOAU,THE_EMPRESS_CROWNED,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/47_The_Empress_Crowned.lua,Unchanged
+TOAU,ETERNAL_MERCENARY,Inspect in game,Inspect in game,AHT_URHGAN_WHITEGATE,toau/48_Eternal_Mercenary.lua,Unchanged
+TVR,TO_MOVALPOLOS,Placeholder,Placeholder,,tvr/10_1_To_Movalpolos.lua,Unchanged
+TVR,MAGH_BIHU_ON_THE_PROWL,Placeholder,Placeholder,,tvr/10_2_Magh_Bihu_on_the_Prowl.lua,Unchanged
+TVR,DAZBOGS_101,Placeholder,Placeholder,,tvr/10_3_101_Dazbogs.lua,Unchanged
+TVR,KIPDRIX_THE_FAITHFUL,Placeholder,Placeholder,,tvr/10_4_Kipdrix_the_Faithful.lua,Unchanged
+TVR,DUKE_ALLOCESS_DECISION,Placeholder,Placeholder,,tvr/10_5_Duke_Allocess_Decision.lua,Unchanged
+TVR,ODINS_EYE,Placeholder,Placeholder,,tvr/10_6_Odins_Eye.lua,Unchanged
+TVR,MOGLESSE_OBLIGE,Placeholder,Placeholder,,tvr/11_1_Moglesse_Oblige.lua,Unchanged
+TVR,THE_VORACIOUS_BEAST,Placeholder,Placeholder,,tvr/11_2_The_Voracious_Beast.lua,Unchanged
+TVR,YOUR_DECISION,Placeholder,Placeholder,,tvr/11_3_Your_Decision.lua,Unchanged
+TVR,THE_VORACIOUS_RESURGENCE,Placeholder,Placeholder,,tvr/1_1_The_Voracious_Resurgence.lua,Unchanged
+TVR,THE_GLOOM_PHANTOMS_APPROACH,Placeholder,Placeholder,,tvr/1_2_The_Gloom_Phantoms_Approach.lua,Unchanged
+TVR,THE_BRYGID_CUP,Placeholder,Placeholder,,tvr/1_3_The_Brygid_Cup.lua,Unchanged
+TVR,THE_DESTINY_DESTROYERS,Placeholder,Placeholder,,tvr/1_4_The_Destiny_Destroyers.lua,Unchanged
+TVR,KUPIPIS_DILEMMA,Placeholder,Placeholder,,tvr/2_1_Kupipis_Dilemma.lua,Unchanged
+TVR,THE_CARDIANS_DUTY,Placeholder,Placeholder,,tvr/2_2_The_Cardians_Duty.lua,Unchanged
+TVR,ZHUU_BUXUS_GAMBIT,Placeholder,Placeholder,,tvr/2_3_Zhuu_Buxus_Gambit.lua,Unchanged
+TVR,STAR_ONION_FORTUNE,Placeholder,Placeholder,,tvr/2_4_Star_Onion_Fortune.lua,Unchanged
+TVR,THE_DOLL_WHISPERER,Placeholder,Placeholder,,tvr/2_5_The_Doll_Whisperer.lua,Unchanged
+TVR,DANCING_PRINCE,Placeholder,Placeholder,,tvr/3_1_Dancing_Prince.lua,Unchanged
+TVR,CLAIDIES_CONCERN,Placeholder,Placeholder,,tvr/3_2_Claidies_Concern.lua,Unchanged
+TVR,CURILLA_UNLEASHED,Placeholder,Placeholder,,tvr/3_3_Curilla_Unleashed.lua,Unchanged
+TVR,RUN_EXCENMILLE_RUN,Placeholder,Placeholder,,tvr/3_4_Run_Excenmille_Run.lua,Unchanged
+TVR,OF_KNIGHTS_AND_ORCS,Placeholder,Placeholder,,tvr/3_5_Of_Knights_and_Orcs.lua,Unchanged
+TVR,BEST_SERVED_COLD,Placeholder,Placeholder,,tvr/4_1_Best_Served_Cold.lua,Unchanged
+TVR,CORNELIAS_CALL_TO_ACTION,Placeholder,Placeholder,,tvr/4_2_Cornelias_Call_to_Action.lua,Unchanged
+TVR,NAJA_THE_AMBITIOUS,Placeholder,Placeholder,,tvr/4_3_Naja_the_Ambitious.lua,Unchanged
+TVR,RAUBAHN_THE_BLUE,Placeholder,Placeholder,,tvr/4_4_Raubahn_the_Blue.lua,Unchanged
+TVR,GHATSADS_QUANDARY,Placeholder,Placeholder,,tvr/5_1_Ghatsads_Quandary.lua,Unchanged
+TVR,THE_REVELATION,Placeholder,Placeholder,,tvr/5_2_The_Revelation.lua,Unchanged
+TVR,TATEEYAS_WORRIES,Placeholder,Placeholder,,tvr/5_3_Tateeyas_Worries.lua,Unchanged
+TVR,THE_SEAGULL_PHRATRIE,Placeholder,Placeholder,,tvr/5_4_The_Seagull_Phratrie.lua,Unchanged
+TVR,THE_SEA_SAGE,Placeholder,Placeholder,,tvr/5_5_The_Sea_Sage.lua,Unchanged
+TVR,SKY_MOON_INCANTRIX,Placeholder,Placeholder,,tvr/6_1_Sky_Moon_Incantrix.lua,Unchanged
+TVR,NIIS_LAST_STAND,Placeholder,Placeholder,,tvr/6_2_Niis_Last_Stand.lua,Unchanged
+TVR,DANCE_OF_THE_TENGU,Placeholder,Placeholder,,tvr/6_3_Dance_of_the_Tengu.lua,Unchanged
+TVR,RAEBRIMMS_REBIRTH,Placeholder,Placeholder,,tvr/7_1_Raebrimms_Rebirth.lua,Unchanged
+TVR,URAN_MAFRAN_OF_THE_MAELSTROM,Placeholder,Placeholder,,tvr/7_2_Uran_Mafran_of_the_Maelstrom.lua,Unchanged
+TVR,KORU_MORUS_HYPOTHESIS,Placeholder,Placeholder,,tvr/7_3_Koru_Morus_Hypothesis.lua,Unchanged
+TVR,ALTENNIA_BURNS_BRIGHT,Placeholder,Placeholder,,tvr/7_4_Altennia_Burns_Bright.lua,Unchanged
+TVR,MAAT_ON_THE_RAMPAGE,Placeholder,Placeholder,,tvr/8_1_Maat_on_the_Rampage.lua,Unchanged
+TVR,NOT_JUST_A_PRETTY_FACE,Placeholder,Placeholder,,tvr/8_2_Not_Just_a_Pretty_Face.lua,Unchanged
+TVR,DELKFUTT_THE_GREAT,Placeholder,Placeholder,,tvr/8_3_Delkfutt_the_Great.lua,Unchanged
+TVR,OSHASHAS_VIOLATION,Placeholder,Placeholder,,tvr/9_1_Oshasha_Violation.lua,Unchanged
+TVR,PHANTASMIC_HEROES,Placeholder,Placeholder,,tvr/9_2_Phantasmic_Heroes.lua,Unchanged
+TVR,SKOKKR_UNDRBORNS_TEMPTATION,Placeholder,Placeholder,,tvr/9_3_Skokkr_Undrborns_Temptation.lua,Unchanged
+TVR,THE_PRIME_WEAPONS,Placeholder,Placeholder,,tvr/9_4_The_Prime_Weapons.lua,Unchanged
+TVR,EPILOGUE,Placeholder,Placeholder,,tvr/Epilogue.lua,Unchanged
+WINDURST,THE_HORUTOTO_RUINS_EXPERIMENT,Inspect in game,Inspect in game,"INNER_HORUTOTO_RUINS, EAST_SARUTABARUTA, PORT_WINDURST, WINDURST_WALLS, WINDURST_WATERS, WINDURST_WOODS",windurst/1_1_The_Horutoto_Ruins_Experiment.lua,Unchanged
+WINDURST,THE_HEART_OF_THE_MATTER,Inspect in game,Inspect in game,"EAST_SARUTABARUTA, OUTER_HORUTOTO_RUINS, PORT_WINDURST, WINDURST_WALLS, WINDURST_WATERS, WINDURST_WOODS",windurst/1_2_The_Heart_of_the_Matter.lua,Unchanged
+WINDURST,THE_PRICE_OF_PEACE,Inspect in game,Inspect in game,"GIDDEUS, PORT_WINDURST, WINDURST_WALLS, WINDURST_WATERS, WINDURST_WOODS",windurst/1_3_The_Price_of_Peace.lua,Unchanged
+WINDURST,LOST_FOR_WORDS,Inspect in game,Inspect in game,"MAZE_OF_SHAKHRAMI, WINDURST_WALLS, PORT_WINDURST, WINDURST_WATERS, WINDURST_WOODS, INNER_HORUTOTO_RUINS",windurst/2_1_Lost_for_Words.lua,Unchanged
+WINDURST,A_TESTING_TIME,Inspect in game,Inspect in game,"PORT_WINDURST, WINDURST_WALLS, WINDURST_WATERS, WINDURST_WOODS, TAHRONGI_CANYON, BUBURIMU_PENINSULA",windurst/2_2_A_Testing_Time.lua,Unchanged
+WINDURST,THE_THREE_KINGDOMS,Inspect in game,Inspect in game,"NORTHERN_SAN_DORIA, PORT_WINDURST, WINDURST_WALLS, WINDURST_WATERS, WINDURST_WOODS, HEAVENS_TOWER, METALWORKS",windurst/2_3_0_The_Three_Kingdoms.lua,Unchanged
+WINDURST,THE_THREE_KINGDOMS_SANDORIA,Inspect in game,Inspect in game,"CHATEAU_DORAGUILLE, NORTHERN_SAN_DORIA, GHELSBA_OUTPOST",windurst/2_3_1_The_Three_Kingdoms_Sandoria.lua,Unchanged
+WINDURST,THE_THREE_KINGDOMS_BASTOK,Inspect in game,Inspect in game,METALWORKS,windurst/2_3_2_The_Three_Kingdoms_Bastok.lua,Unchanged
+WINDURST,THE_THREE_KINGDOMS_SANDORIA2,Inspect in game,Inspect in game,"CHATEAU_DORAGUILLE, NORTHERN_SAN_DORIA, HORLAIS_PEAK",windurst/2_3_3_The_Three_Kingdoms_Sandoria2.lua,Unchanged
+WINDURST,THE_THREE_KINGDOMS_BASTOK2,Inspect in game,Inspect in game,"METALWORKS, WAUGHROON_SHRINE",windurst/2_3_4_The_Three_Kingdoms_Bastok2.lua,Unchanged
+WINDURST,TO_EACH_HIS_OWN_RIGHT,Inspect in game,Inspect in game,"PORT_WINDURST, WINDURST_WALLS, WINDURST_WATERS, WINDURST_WOODS, CASTLE_OZTROJA, HEAVENS_TOWER",windurst/3_1_To_Each_His_Own_Right.lua,Unchanged
+WINDURST,WRITTEN_IN_THE_STARS,Inspect in game,Inspect in game,"HEAVENS_TOWER, PORT_WINDURST, WINDURST_WALLS, WINDURST_WATERS, WINDURST_WOODS, INNER_HORUTOTO_RUINS",windurst/3_2_Written_in_the_Stars.lua,Unchanged
+WINDURST,A_NEW_JOURNEY,Inspect in game,Inspect in game,"LOWER_DELKFUTTS_TOWER, PORT_WINDURST, WINDURST_WALLS, WINDURST_WATERS, WINDURST_WOODS, HEAVENS_TOWER, RULUDE_GARDENS",windurst/3_3_A_New_Journey.lua,Unchanged
+WINDURST,MAGICITE,Inspect in game,Inspect in game,"RULUDE_GARDENS, UPPER_JEUNO, LOWER_JEUNO, ALTAR_ROOM, MONASTIC_CAVERN, QULUN_DOME",windurst/4_1_Magicite.lua,Unchanged
+WINDURST,THE_FINAL_SEAL,Inspect in game,Inspect in game,"WINDURST_WATERS, PORT_WINDURST, WINDURST_WOODS, WINDURST_WALLS, HEAVENS_TOWER, FEIYIN, QUBIA_ARENA",windurst/5_1_The_Final_Seal.lua,Unchanged
+WINDURST,THE_SHADOW_AWAITS,Inspect in game,Inspect in game,"PORT_WINDURST, WINDURST_WALLS, WINDURST_WATERS, WINDURST_WOODS, HEAVENS_TOWER, THRONE_ROOM",windurst/5_2_The_Shadow_Awaits.lua,Unchanged
+WINDURST,FULL_MOON_FOUNTAIN,Inspect in game,Inspect in game,"OUTER_HORUTOTO_RUINS, PORT_WINDURST, WINDURST_WALLS, WINDURST_WATERS, WINDURST_WOODS, FULL_MOON_FOUNTAIN",windurst/6_1_Full_Moon_Fountain.lua,Unchanged
+WINDURST,SAINTLY_INVITATION,Inspect in game,Inspect in game,"PORT_WINDURST, WINDURST_WALLS, WINDURST_WATERS, WINDURST_WOODS, HEAVENS_TOWER, BALGAS_DAIS, CASTLE_OZTROJA",windurst/6_2_Saintly_Invitation.lua,Unchanged
+WINDURST,THE_SIXTH_MINISTRY,Inspect in game,Inspect in game,"TORAIMARAI_CANAL, PORT_WINDURST, WINDURST_WALLS, WINDURST_WATERS, WINDURST_WOODS",windurst/7_1_The_Sixth_Ministry.lua,Unchanged
+WINDURST,AWAKENING_OF_THE_GODS,Inspect in game,Inspect in game,"PORT_WINDURST, WINDURST_WALLS, WINDURST_WATERS, WINDURST_WOODS, KAZHAM, TEMPLE_OF_UGGALEPIH",windurst/7_2_Awakening_of_the_Gods.lua,Unchanged
+WINDURST,VAIN,Inspect in game,Inspect in game,"PORT_WINDURST, WINDURST_WALLS, WINDURST_WATERS, WINDURST_WOODS, BATALLIA_DOWNS, BEAUCEDINE_GLACIER, BUBURIMU_PENINSULA, DAVOI, EAST_RONFAURE, EAST_SARUTABARUTA, KONSCHTAT_HIGHLANDS, LA_THEINE_PLATEAU, MERIPHATAUD_MOUNTAINS, NORTH_GUSTABERG, PASHHOW_MARSHLANDS, ROLANBERRY_FIELDS, ROMAEVE, SAUROMUGUE_CHAMPAIGN, SOUTH_GUSTABERG, TAHRONGI_CANYON, THE_SANCTUARY_OF_ZITAH, VALKURM_DUNES, WEST_RONFAURE, WEST_SARUTABARUTA, XARCABARD",windurst/8_1_Vain.lua,Unchanged
+WINDURST,THE_JESTER_WHOD_BE_KING,Inspect in game,Inspect in game,"OUTER_HORUTOTO_RUINS, PORT_WINDURST, WINDURST_WALLS, WINDURST_WATERS, WINDURST_WOODS, DAVOI, FEIYIN, HEAVENS_TOWER, INNER_HORUTOTO_RUINS",windurst/8_2_The_Jester_Whod_be_King.lua,Unchanged
+WINDURST,DOLL_OF_THE_DEAD,Inspect in game,Inspect in game,"THE_BOYAHDA_TREE, PORT_WINDURST, WINDURST_WALLS, WINDURST_WATERS, WINDURST_WOODS, FULL_MOON_FOUNTAIN, HEAVENS_TOWER",windurst/9_1_Doll_of_the_Dead.lua,Unchanged
+WINDURST,MOON_READING,Inspect in game,Inspect in game,"HEAVENS_TOWER, PORT_WINDURST, WINDURST_WALLS, WINDURST_WATERS, WINDURST_WOODS, CHAMBER_OF_ORACLES, FULL_MOON_FOUNTAIN, ROMAEVE, TEMPLE_OF_UGGALEPIH",windurst/9_2_Moon_Reading.lua,Unchanged
+WOTG,CAVERNOUS_MAWS,Inspect in game,Inspect in game,"BATALLIA_DOWNS, ROLANBERRY_FIELDS, SAUROMUGUE_CHAMPAIGN",wotg/01_Cavernous_Maws.lua,Unchanged
+WOTG,BACK_TO_THE_BEGINNING,Inspect in game,Inspect in game,"BATALLIA_DOWNS, ROLANBERRY_FIELDS, SAUROMUGUE_CHAMPAIGN, BATALLIA_DOWNS_S, ROLANBERRY_FIELDS_S, SAUROMUGUE_CHAMPAIGN_S",wotg/02_Back_to_the_Beginning.lua,Unchanged
+WOTG,CAIT_SITH,Inspect in game,Inspect in game,SOUTHERN_SAN_DORIA_S,wotg/03_Cait_Sith.lua,Unchanged
+WOTG,THE_QUEEN_OF_THE_DANCE,Inspect in game,Inspect in game,"SOUTHERN_SAN_DORIA_S, UPPER_JEUNO",wotg/04_The_Queen_of_the_Dance.lua,Unchanged
+WOTG,WHILE_THE_CAT_IS_AWAY,Inspect in game,Inspect in game,EAST_RONFAURE_S,wotg/05_While_the_Cat_is_Away.lua,Unchanged
+WOTG,A_TIMESWEPT_BUTTERFLY,Inspect in game,Inspect in game,LA_VAULE_S,wotg/06_A_Timeswept_Butterfly.lua,Unchanged
+WOTG,PURPLE_THE_NEW_BLACK,Inspect in game,Inspect in game,LA_VAULE_S,wotg/07_Purple_The_New_Black.lua,Unchanged
+WOTG,IN_THE_NAME_OF_THE_FATHER,Inspect in game,Inspect in game,SOUTHERN_SAN_DORIA_S,wotg/08_In_the_Name_of_the_Father.lua,Unchanged
+WOTG,DANCERS_IN_DISTRESS,Inspect in game,Inspect in game,"JUGNER_FOREST_S, SOUTHERN_SAN_DORIA_S",wotg/09_Dancers_in_Distress.lua,Unchanged
+WOTG,DAUGHTER_OF_A_KNIGHT,Inspect in game,Inspect in game,"JUGNER_FOREST_S, JUGNER_FOREST, SOUTHERN_SAN_DORIA",wotg/10_Daughter_of_a_Knight.lua,Unchanged
+WOTG,A_SPOONFUL_OF_SUGAR,Inspect in game,Inspect in game,SOUTHERN_SAN_DORIA_S,wotg/11_A_Spoonful_of_Sugar.lua,Unchanged
+WOTG,AFFAIRS_OF_STATE,Inspect in game,Inspect in game,"WINDURST_WATERS_S, BASTOK_MARKETS_S",wotg/12_Affairs_of_State.lua,Unchanged
+WOTG,BORNE_BY_THE_WIND,Inspect in game,Inspect in game,"BASTOK_MARKETS_S, WINDURST_WATERS_S, SAUROMUGUE_CHAMPAIGN_S",wotg/13_Borne_by_the_Wind.lua,Unchanged
+WOTG,A_NATION_ON_THE_BRINK,Inspect in game,Inspect in game,"SAUROMUGUE_CHAMPAIGN_S, BATALLIA_DOWNS_S, EVERBLOOM_HOLLOW",wotg/14_A_Nation_on_the_Brink.lua,Unchanged
+WOTG,CROSSROADS_OF_TIME,Inspect in game,Inspect in game,SOUTHERN_SAN_DORIA_S,wotg/15_Crossroads_of_Time.lua,Unchanged
+WOTG,SANDSWEPT_MEMORIES,Inspect in game,Inspect in game,SOUTHERN_SAN_DORIA_S,wotg/16_Sandswept_Memories.lua,Unchanged
+WOTG,NORTHLAND_EXPOSURE,Inspect in game,Inspect in game,BEAUCEDINE_GLACIER_S,wotg/17_Northland_Exposure.lua,Unchanged
+WOTG,TRAITOR_IN_THE_MIDST,Inspect in game,Inspect in game,BEAUCEDINE_GLACIER_S,wotg/18_Traitor_in_the_Midst.lua,Unchanged
+WOTG,BETRAYAL_AT_BEAUCEDINE,Inspect in game,Inspect in game,BEAUCEDINE_GLACIER_S,wotg/19_Betrayal_at_Beaucedine.lua,Unchanged
+WOTG,ON_THIN_ICE,Inspect in game,Inspect in game,SOUTHERN_SAN_DORIA_S,wotg/20_On_Thin_Ice.lua,Unchanged
+WOTG,PROOF_OF_VALOR,Inspect in game,Inspect in game,SOUTHERN_SAN_DORIA_S,wotg/21_Proof_of_Valor.lua,Unchanged
+WOTG,A_SANGUINARY_PRELUDE,Inspect in game,Inspect in game,BEAUCEDINE_GLACIER_S,wotg/22_A_Sanguinary_Prelude.lua,Unchanged
+WOTG,DUNGEONS_AND_DANCERS,Battle review,Battle review,"BEAUCEDINE_GLACIER_S, EVERBLOOM_HOLLOW",wotg/23_Dungeons_and_Dancers.lua,Unchanged
+WOTG,DISTORTER_OF_TIME,Battle review,Battle review,"BEAUCEDINE_GLACIER_S, RUHOTZ_SILVERMINES",wotg/24_Distorter_of_Time.lua,Unchanged
+WOTG,THE_WILL_OF_THE_WORLD,Inspect in game,Inspect in game,SOUTHERN_SAN_DORIA_S,wotg/25_The_Will_of_the_World.lua,Unchanged
+WOTG,FATE_IN_HAZE,Inspect in game,Inspect in game,SOUTHERN_SAN_DORIA_S,wotg/26_Fate_in_Haze.lua,Unchanged
+WOTG,THE_SCENT_OF_BATTLE,Inspect in game,Inspect in game,SAUROMUGUE_CHAMPAIGN_S,wotg/27_The_Scent_of_Battle.lua,Unchanged
+WOTG,ANOTHER_WORLD,Inspect in game,Inspect in game,"SOUTHERN_SAN_DORIA, CHATEAU_DORAGUILLE",wotg/28_Another_World.lua,Unchanged
+WOTG,A_HAWK_IN_REPOSE,Inspect in game,Inspect in game,BATALLIA_DOWNS,wotg/29_A_Hawk_in_Repose.lua,Unchanged
+WOTG,THE_BATTLE_OF_XARCABARD,Inspect in game,Inspect in game,XARCABARD_S,wotg/30_The_Battle_of_Xarcabard.lua,Unchanged
+WOTG,PRELUDE_TO_A_STORM,Inspect in game,Inspect in game,"XARCABARD_S, GHOYUS_REVERIE",wotg/31_Prelude_to_a_Storm.lua,Unchanged
+WOTG,STORMS_CRESCENDO,Inspect in game,Inspect in game,"XARCABARD_S, GHOYUS_REVERIE",wotg/32_Storms_Crescendo.lua,Unchanged
+WOTG,INTO_THE_BEASTS_MAW,Battle review,Battle review,"CASTLE_ZVAHL_BAILEYS_S, XARCABARD_S, GHOYUS_REVERIE",wotg/33_Into_the_Beasts_Maw.lua,Unchanged
+WOTG,THE_HUNTER_ENSNARED,Inspect in game,Inspect in game,XARCABARD_S,wotg/34_The_Hunter_Ensnared.lua,Unchanged
+WOTG,FLIGHT_OF_THE_LION,Inspect in game,Inspect in game,SAUROMUGUE_CHAMPAIGN_S,wotg/35_Flight_of_the_Lion.lua,Unchanged
+WOTG,FALL_OF_THE_HAWK,Inspect in game,Inspect in game,CASTLE_ZVAHL_BAILEYS_S,wotg/36_Fall_of_the_Hawk.lua,Unchanged
+WOTG,DARKNESS_DESCENDS,Battle review,Battle review,THRONE_ROOM_S,wotg/37_Darkness_Descends.lua,Unchanged
+WOTG,ADIEU_LILISETTE,Inspect in game,Inspect in game,SOUTHERN_SAN_DORIA_S,wotg/38_Adieu_Lilisette.lua,Unchanged
+WOTG,BY_THE_FADING_LIGHT,Inspect in game,Inspect in game,XARCABARD_S,wotg/39_By_the_Fading_Light.lua,Unchanged
+WOTG,EDGE_OF_EXISTENCE,Inspect in game,Inspect in game,"BATALLIA_DOWNS, ROLANBERRY_FIELDS, SAUROMUGUE_CHAMPAIGN, BATALLIA_DOWNS_S, ROLANBERRY_FIELDS_S, SAUROMUGUE_CHAMPAIGN_S",wotg/40_Edge_of_Existence.lua,Unchanged
+WOTG,HER_MEMORIES,Inspect in game,Inspect in game,,wotg/41_Her_Memories.lua,Unchanged
+WOTG,FORGET_ME_NOT,Inspect in game,Inspect in game,"BATALLIA_DOWNS, ROLANBERRY_FIELDS, SAUROMUGUE_CHAMPAIGN, BATALLIA_DOWNS_S, ROLANBERRY_FIELDS_S, SAUROMUGUE_CHAMPAIGN_S, GRAUBERG_S",wotg/42_Forget_Me_Not.lua,Unchanged
+WOTG,PILLAR_OF_HOPE,Inspect in game,Inspect in game,GRAUBERG_S,wotg/43_Pillar_of_Hope.lua,Mission patch
+WOTG,GLIMMER_OF_LIFE,Inspect in game,Inspect in game,GRAUBERG_S,wotg/44_Glimmer_of_Life.lua,Unchanged
+WOTG,TIME_SLIPS_AWAY,Inspect in game,Inspect in game,GRAUBERG_S,wotg/45_Time_Slips_Away.lua,Unchanged
+WOTG,WHEN_WILLS_COLLIDE,Battle review,Battle review,"GRAUBERG_S, WALK_OF_ECHOES",wotg/46_When_Wills_Collide.lua,Unchanged
+WOTG,WHISPERS_OF_DAWN,Inspect in game,Inspect in game,GRAUBERG_S,wotg/47_Whispers_of_Dawn.lua,Mission patch
+WOTG,A_DREAMY_INTERLUDE,Inspect in game,Inspect in game,GRAUBERG_S,wotg/48_A_Dreamy_Interlude.lua,Unchanged
+WOTG,CAIT_IN_THE_WOODS,Inspect in game,Inspect in game,EAST_RONFAURE_S,wotg/49_Cait_in_the_Woods.lua,Unchanged
+WOTG,FORK_IN_THE_ROAD,Inspect in game,Inspect in game,"JUGNER_FOREST_S, LA_VAULE_S, SOUTHERN_SAN_DORIA_S, BEAUCEDINE_GLACIER_S, XARCABARD_S, THRONE_ROOM_S, WALK_OF_ECHOES",wotg/50_Fork_in_the_Road.lua,Unchanged
+WOTG,MAIDEN_OF_THE_DUSK,Battle review,Battle review,"GRAUBERG_S, WALK_OF_ECHOES",wotg/51_Maiden_of_the_Dusk.lua,Mission patch
+WOTG,WHERE_IT_ALL_BEGAN,Inspect in game,Inspect in game,SOUTHERN_SAN_DORIA_S,wotg/52_Where_It_All_Began.lua,Unchanged
+WOTG,A_TOKEN_OF_TROTH,Inspect in game,Inspect in game,SAUROMUGUE_CHAMPAIGN_S,wotg/53_Token_of_Troth.lua,Unchanged
+WOTG,LEST_WE_FORGET,Inspect in game,Inspect in game,GRAUBERG_S,wotg/54_Lest_We_Forget.lua,Unchanged

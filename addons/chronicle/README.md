@@ -1,5 +1,9 @@
 # XI: Chronicle 0.7.15
 
+[Current 0.5.7 progression](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Reimagined-Progression-0.5.7.zip) · [Setup and upgrade](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/PROGRESSION.md) · [Reward catalog](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/REWARDS.md)
+
+Expanded Vana’diel 0.2.8 · Coliseum 0.3.2 · Hunts, Camps and Legends 0.5.7.5. For this release, install the progression client after the base integrations. Do not apply earlier R2 files afterward. The original download instructions below apply to earlier builds. [Chronicle progression edition](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Chronicle-0.7.15-Progression.zip). Load Chronicle before the first match for Coliseum introductions. Tagged lines fall back to normal chat without the overlay.
+
 **December 19** · The December 19 package keeps the 0.7.15 dialogue and shop positioning behavior. Use `/chronicle settings` to adjust placement. Check NPC and shop dialogue at your resolution. Gameplay confirmation is pending. [Update guide](../../DEC19-UPDATE.md)
 
 **December 18** · This build changes how Chronicle holds live conversations and shop greetings on screen. The positioning fix is **awaiting gameplay confirmation**. Keep your existing settings when updating.
