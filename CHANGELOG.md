@@ -8,7 +8,7 @@
 - Coliseum 0.3.2 adds tournaments, returning rivals, a TV overlay, Chronicle introductions and a 17-item reward catalog.
 - Hunts, Camps and Legends 0.5.7.5 updates camps, Guild milestones, exchange prices and unique-mark gates.
 - The Aether command hub opens the included Gear Shift 0.2.3 editor. Public Chronicle retains its settings and skips private tracing. The original victory cue is included. Aether 0.7.49 handles panel focus and overlay loading. Echo 0.3.70 routes Coliseum messages and Engage 0.2.16 retains existing public settings.
-- Offline checks only. Older downloads stay available.
+- The December 27 compatibility audit reports all 36 regional tables passing simulated deployment, including nine previously conflicting Hunts tables, with conflict protection retained. Simulated rollback covered 408 file paths including Anatomy. Live gameplay and Native Display DAT validation remain pending. Four affected downloads were rebuilt and their published checksums verified, according to the audit report. Older downloads stay available.
 
 ## Guild & Journal R1 + R2 · Both Forever editions
 
