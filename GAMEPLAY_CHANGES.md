@@ -27,7 +27,7 @@ Journal remains the story tracker. Its manual checklist does not grant mission c
 * Seekers of Adoulin waives three coalition spending checks. Twelve mission files across Seekers and Wings shorten selected next-day waits for new transitions. Existing stored timers expire normally. Behind the Sluices uses five actors, counts four distinct defeats and permits recovering the crank at the Storage Container after failure. Test the Antiquated Sluice Gate, then return to Rala for the native scene.
 * Two experimental offline field encounters use native templates instead of the unavailable full instances. At Balamor’s Ruse, defeat an eligible local mob for the simulacrum, examine Sluice Gate #5, win and examine again. At Maiden of the Dusk, bring Primal Glow to the Ornate Door in Walk of Echoes, view the lead-in and examine again to face both phases. These adaptations differ in location, mechanics and roster. Only the initiating character gets progress. No custom dialogue. Existing event handlers handle completion.
 
-The server preset enables the listed expansion flags, disables content restriction and sets the level cap to 75. The field adjustment leaves levels through 75 intact, scales the excess to one fifth rounded up and applies per-zone caps. It skips modified tables. In a clean-source deployment simulation after Hunts, 27 files changed and nine were skipped. Do not force skipped files.
+The server preset enables the listed expansion flags, disables content restriction and sets the level cap to 75. The field adjustment leaves levels through 75 intact, scales the excess to one fifth rounded up and applies per-zone caps. The December 27 compatibility audit reports all 36 regional tables passing simulated deployment, including nine previously conflicting Hunts tables, with conflict protection retained. Simulated rollback covered 408 file paths including Anatomy. Live gameplay and Native Display DAT validation remain pending. Do not bypass conflict protection.
 
 
 ### Coliseum
@@ -45,6 +45,8 @@ Tap RT/R2 with the other trigger released on a single XInput controller or use `
 **Regional camps & hunts** uses a separate Journey system. At the required field tier (25, 50 or 75), establish a camp to recover HP/MP, earn a seal and reveal a mark. First clear awards two seals. **Abyssea** lists guided encounters. Register the corresponding quest at its Maw, bring a Traverser Stone and obtain Visitant status. The 16 optional encounters do not recreate every native battlefield or reward.
 
 ## Earlier editions
+
+> Historical balance tables below describe earlier builds, not the current 0.5.7 progression economy. For current equipment prices, unlock requirements, 40 Guild exchange offers, 17 Coliseum rewards, 52 Journey equipment offers and 22 camps, use the [current reward catalog](REWARDS.md). For current mechanics and installation use [Progression](PROGRESSION.md).
 
 [Guild & Journal R2](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/GUILD.md) · [Drop-in client](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Guild-Journal-R2.zip) · [Legacy Hunts 0.5.6.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Hunts-0.5.6.1-Forever-0.5.0-Guild-R2.zip) · [Current Hunts 0.5.7.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/guild-r2/XI-Hunts-0.5.7.1-Forever-0.5.7-Guild-R2.zip)
 
