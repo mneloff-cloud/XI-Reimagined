@@ -25,6 +25,8 @@ Check the version in your Forever launcher. Use one column only. Both downloads 
 | [Hunts](mods/hunts/README.md) | [0.5.6](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/mods/hunts/XI_Hunts_0.5.6_Forever_0.5.0.zip) | [0.5.7](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/0.5.7/XI-hunts-0.5.7-Forever-0.5.7.zip) |
 | [Evolution Gambit Ability Level Sync](mods/gambit-sync/README.md) | [0.1.0](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/mods/gambit-sync/XI_Gambit_Sync_0.1.0_Forever_0.5.0.zip) | [0.1.1](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/dual-1/0.5.7/XI-gambit-sync-0.1.1-Forever-0.5.7.zip) |
 
+> [New-player step-by-step setup](START-HERE.md) explains which components are optional and what to do after Aether's check passes. A newer launcher (including 0.5.10) is not an automatically supported edition.
+
 ## Fresh install
 
 1. Start unmodified Forever once, exit the game and stop the server. Back up the world, Ashita and game files. Use a test world. Mods can affect eligibility and saved progress.
