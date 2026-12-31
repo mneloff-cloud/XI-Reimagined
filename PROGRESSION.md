@@ -6,6 +6,8 @@
 
 This release targets **Forever Offline 0.5.7 only**. Check the launcher before copying anything. It combines Guild R2, the Journey panels and three matching server mods. No intermediate patches are needed. Gameplay saves, client settings and the game itself are separate.
 
+> First-time player? Use [Start Here](START-HERE.md) for Python, XIRML, folder examples and the exact Aether check/apply sequence. If you only want the interface, test Aether before importing gameplay mods. The 0.5.7 setup beta does not automatically install third-party prerequisites, and 0.5.10 has not been validated.
+
 ## Compatibility audit
 
 The December 27 compatibility audit reports all 36 regional tables passing simulated deployment, including nine previously conflicting Hunts tables, with conflict protection retained. Simulated rollback covered 408 file paths including Anatomy. Live gameplay and Native Display DAT validation remain pending.
