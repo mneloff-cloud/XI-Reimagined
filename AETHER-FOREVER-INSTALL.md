@@ -1,4 +1,6 @@
-# Aether 0.7.46 on Forever Offline
+# Aether on Forever Offline
+
+> **New player? [Start here: a single step-by-step setup guide](START-HERE.md).** If you already see **Compatibility checks passed**, go straight to [Apply Aether](#apply-aether-after-a-successful-check). The check itself does not install anything. Forever 0.5.10 and other unlisted builds are not officially validated. A matching XIRML build is required for your actual Ashita version.
 
 [Current 0.5.7 progression](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Reimagined-Progression-0.5.7.zip) · [Setup and upgrade](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/PROGRESSION.md) · [Reward catalog](https://github.com/mneloff-cloud/XI-Reimagined/blob/main/REWARDS.md)
 
@@ -80,7 +82,7 @@ If any are missing, check that you extracted the complete plugin package to the 
 
 ## 3. Open Command Prompt in the right place
 
-Extract the Aether ZIP or full package to a **new folder outside Ashita**. Keep it for rollback. Find the folder containing `INSTALL-AETHER.py`, `RESTORE-AETHER.py`, `addons`, `config` and `compatibility`.
+Extract the Aether ZIP (or the Client portion of the matching full package) to a **new staging folder outside Ashita**, e.g. `C:\\XI-Setup`. You do not install Aether *into* this staging folder; it holds the installer and source files. The installer writes to your actual Ashita folder. Keep the staging folder for rollback. Find the folder containing `INSTALL-AETHER.py`, `RESTORE-AETHER.py`, `addons`, `config` and `compatibility`.
 
 Click the File Explorer address bar in **that folder**, type `cmd` and press Enter. A Command Prompt opens. Enter each command below separately in that window. Keep it open through step 4.
 
@@ -104,25 +106,36 @@ Run the check. This command won't install anything.
 py -3 INSTALL-AETHER.py --ashita "%ASHITA%"
 ```
 
-- **Compatibility checks passed** — You can proceed to the install command below.
-- **Can't open INSTALL-AETHER.py** — Reopen Command Prompt in the extracted package folder and repeat the path step.
-- **Missing settings, contract or templates** — Check the Ashita path and step 2.
-- **Cannot find the local DAT** — Locate your own game's `ROM\119\51.DAT`. Replace the second path in this example and repeat the check. Keep the same `--dat` option when you apply.
-- **DAT mismatch or unrecognized contract** — Stop. The menu files differ from the versions this fix supports. Don't change the checks, force the patch or replace the DAT. Share the error and your Ashita and XIRML versions after removing personal paths.
+### Apply Aether after a successful check
 
-```bat
-py -3 INSTALL-AETHER.py --ashita "%ASHITA%" --dat "D:\Games\FINAL FANTASY XI\ROM\119\51.DAT"
-```
+**If the check says "Compatibility checks passed" or "Check only", run this next.** The check did not change anything. No extra DAT command is necessary if the default check passed.
 
-**Optional alternate DAT test:** If the standard check reports exactly 4,283,184 bytes and the SHA256 in [these notes](ALTERNATE-DAT-TEST.txt), follow those steps instead. The experimental companion uses the same backup and rollback tools. It does not fix an unknown contract. For any other mismatch, stop. Never replace your game DAT.
-
-**Only after a successful check**, repeat the exact command that passed with a space and `--apply` at the end. If the automatic DAT check worked, use:
+Close FFXI and Ashita completely. Keep the same Command Prompt window open, then run:
 
 ```bat
 py -3 INSTALL-AETHER.py --ashita "%ASHITA%" --apply
 ```
 
-Save the **Backup** folder path printed in the window. Wait for **Installed**. If installation stops after printing the backup path, keep the game closed and see [rollback](#rollback).
+If you closed Command Prompt, reopen it in the extracted package folder and repeat the `set "ASHITA=..."` step first. This variable is not saved across windows. Save the **Backup** folder path printed in the window. Wait for **Installed**. If installation stops after printing the backup path, keep the game closed and see [rollback](#rollback).
+
+### Only if the check fails
+
+Do not run these steps if the normal compatibility check passed.
+
+- **Can't open INSTALL-AETHER.py** — Reopen Command Prompt in the extracted package folder and repeat the path step.
+- **Missing settings, contract or templates** — Check the Ashita path and [step 2](#2-check-xirml-first).
+- **Cannot find the local DAT** — Locate your own game's `ROM\119\51.DAT`. Substitute the actual path below. This is a diagnostic check, not an install.
+- **DAT mismatch or unrecognized contract** — Stop. Do not force the patch, change fingerprints or replace the DAT. Share the error and your Forever, Ashita and XIRML versions after removing personal paths.
+
+Only when the installer cannot locate the DAT automatically:
+
+```bat
+py -3 INSTALL-AETHER.py --ashita "%ASHITA%" --dat "D:\Games\FINAL FANTASY XI\ROM\119\51.DAT"
+```
+
+If that exact command passes, repeat it with `--apply` at the end, keeping the same DAT path. Otherwise stop.
+
+**Optional alternate DAT test:** If the standard check reports exactly 4,283,184 bytes and the SHA256 in [these notes](ALTERNATE-DAT-TEST.txt), follow those steps instead. This is experimental; it does not fix an unknown contract. For any other mismatch, stop. Never replace your game DAT.
 
 This installs all six Aether Lua files, including the controller bridge and shared helpers, fourteen RML templates plus item-jobs.rcss, the xi-aether theme and the portrait tools. It updates your local contract and merges XIRML settings. It never writes to the DAT. **Echo is optional and installed separately.** [Update Echo separately](https://github.com/mneloff-cloud/XI-Reimagined/tree/main/addons/echo) for 0.3.47. The Aether installer leaves your Echo folder alone.
 
@@ -150,6 +163,8 @@ If you installed Echo separately, enter `/addon load echo` then `/xecho on` afte
 Turning XIRML chat off leaves the game's own chat and slash commands available to Echo. Aether also requests this automatically. Leave Trace off unless diagnosing a problem.
 
 ## First checks and common problems
+
+**XIRML says “client resources differ from imported data; declared menus stay native”:** The plugin may have loaded successfully while intentionally declining to replace mismatched menus. Before applying Aether, this can be a reason to run the normal guarded check, not to replace game data. If the warning remains after a successful installation, verify the real Ashita directory, matching XIRML version and installed contract. Stop if menus remain broken. A passing file check is not proof of full compatibility with Forever 0.5.10 or a newer Ashita DLL.
 
 1. Enter `/aether status` and open the main menu. Look for the party panel. Check equipment, inventory, Magic, Gil, Status and party selection. Try an NPC choice and make sure you can still type in chat. Check the target and battle displays during normal play.
 2. **Only with Echo:** Close the menus. Enter `/xecho test` and look for sample notices. Try `/xecho diagnose` for counters and the last fault. Some messages wait until menus close. If you see the old chat box, try Reactive Window Sizing On, Minimum Lines 0 and Resize Time 3.
