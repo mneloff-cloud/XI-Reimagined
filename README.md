@@ -10,6 +10,14 @@
 
 [Gameplay gallery](docs/screenshots/README.md) · [Video showcase](https://youtu.be/0RyMWM3Vqwc) · [Player walkthrough](docs/screenshots/TOUR.md) · [Changelog](CHANGELOG.md)
 
+## New here? Start with installation
+
+**[START HERE — step-by-step setup for new players](START-HERE.md)** · [Aether compatibility and troubleshooting](AETHER-FOREVER-INSTALL.md)
+
+- **Only want the modern controller menus?** Start with the matching XIRML plugin and Aether. Gameplay mods and voice tools are optional.
+- **Forever 0.5.7** is the current progression target. **0.5.0** is preserved as Legacy. **0.5.10 and other versions are not officially validated.** Aether's compatibility check is not a guarantee of full-stack support.
+- **Already passed the Aether check?** [Apply the installer next](AETHER-FOREVER-INSTALL.md#apply-aether-after-a-successful-check), not the optional DAT diagnostic.
+
 ## Forever 0.5.7 · Progression
 
 **[Complete 0.5.7 collection](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Reimagined-Progression-0.5.7.zip) · [Client drop-in](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Progression-Client-0.5.7.zip) · [Three progression mods](https://github.com/mneloff-cloud/XI-Reimagined/raw/main/releases/progression-057/XI-Progression-Mods-0.5.7.zip)**
@@ -198,7 +206,7 @@ For the current edition use the [progression upgrade order](PROGRESSION.md#exist
 | Hear NPC dialogue and revisit lore | [Voices](addons/xivoices/README.md) · [Chronicle](addons/chronicle/README.md) |
 | Customize combat feedback and notifications | [Impact](addons/impact/README.md) · [Echo](addons/echo/README.md) |
 | Compare every gameplay change | [Detailed balance tables](GAMEPLAY_CHANGES.md) |
-| Troubleshoot or restore | [Extended reference](PROJECT-REFERENCE.md#rollback) · [Trace](addons/xitrace/README.md) |
+| Troubleshoot or restore | [Start here / installation FAQ](START-HERE.md) · [Aether troubleshooting](AETHER-FOREVER-INSTALL.md#first-checks-and-common-problems) · [Extended reference](PROJECT-REFERENCE.md#rollback) · [Trace](addons/xitrace/README.md) |
 
 ## Gameplay showcase — earlier build
 
